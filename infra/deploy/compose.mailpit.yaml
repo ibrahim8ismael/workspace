@@ -36,6 +36,9 @@ services:
     environment:
       NODE_ENV: development
       REDIS_QUEUE_URL: redis://redis-queue:6379
+      MAIL_PROVIDER: smtp
+      RESEND_API_KEY: ''
+      RESEND_FROM: ''
       SMTP_HOST: mailpit
       SMTP_PORT: '1025'
       SMTP_SECURE: 'false'

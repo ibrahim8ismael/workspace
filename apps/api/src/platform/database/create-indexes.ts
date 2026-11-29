@@ -23,7 +23,9 @@ try {
   await new OfficeJoinTicketModels(connection).createIndexes();
   await new ConversationModels(connection).createIndexes();
   await new MediaWebhookModels(connection).createIndexes();
-  await new AuditService(connection).model.createIndexes();
+  const audit = new AuditService(connection);
+  await audit.model.createIndexes();
+  await audit.mirrorOutbox.createIndexes();
   await outboxModel(connection).createIndexes();
   console.info('Backend indexes created. No indexes were dropped.');
 } finally {

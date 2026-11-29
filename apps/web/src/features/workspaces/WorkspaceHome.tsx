@@ -34,6 +34,10 @@ type Props = {
   onLogout: () => void;
   loggingOut: boolean;
   onRetryWorkspaces: () => void;
+  hasMoreWorkspaces: boolean;
+  loadingMoreWorkspaces: boolean;
+  moreWorkspacesError: string;
+  onLoadMoreWorkspaces: () => void;
   onUnauthorized: () => void;
   onOpenSecurity: () => void;
   onViewCompany: (workspaceId: string) => void;
@@ -72,6 +76,10 @@ export function WorkspaceHome({
   onLogout,
   loggingOut,
   onRetryWorkspaces,
+  hasMoreWorkspaces,
+  loadingMoreWorkspaces,
+  moreWorkspacesError,
+  onLoadMoreWorkspaces,
   onUnauthorized,
   onOpenSecurity,
   onViewCompany,
@@ -417,7 +425,9 @@ export function WorkspaceHome({
             </span>
             <p>
               {companyQuery
-                ? 'No companies match your search.'
+                ? hasMoreWorkspaces
+                  ? 'No matches in the companies loaded so far.'
+                  : 'No companies match your search.'
                 : 'You have not joined a company yet.'}
             </p>
             {!companyQuery && (
@@ -439,6 +449,19 @@ export function WorkspaceHome({
                 </button>
               </div>
             )}
+          </div>
+        )}
+        {!loading && !loadError && hasMoreWorkspaces && (
+          <div className="dashboard-empty-actions">
+            <button
+              className="dashboard-secondary"
+              type="button"
+              disabled={loadingMoreWorkspaces || loggingOut || mutationPending}
+              onClick={onLoadMoreWorkspaces}
+            >
+              {loadingMoreWorkspaces ? 'Loading more companies…' : 'Load more companies'}
+            </button>
+            {moreWorkspacesError && <p role="alert">{moreWorkspacesError}</p>}
           </div>
         )}
       </div>

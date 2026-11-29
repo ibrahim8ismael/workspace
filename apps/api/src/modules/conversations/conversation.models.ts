@@ -36,11 +36,11 @@ officeMessageSchema.index(
   { workspaceId: 1, officeId: 1, senderId: 1, clientMessageId: 1 },
   { unique: true },
 );
-officeMessageSchema.index({ workspaceId: 1, officeId: 1, createdAt: -1 });
+officeMessageSchema.index({ workspaceId: 1, officeId: 1, createdAt: -1, _id: -1 });
 officeMessageSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 officeMessageSchema.set('collection', 'office_messages');
 
-// Keep legacy General history and its indexes intact. Social/DMs use a new collection.
+// General remains in office_messages. Social and DMs use their own scoped collection.
 const scopedMessageSchema = new Schema<ScopedMessageRecord>(
   {
     ...messageFields,

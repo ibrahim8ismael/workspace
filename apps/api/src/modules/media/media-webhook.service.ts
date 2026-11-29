@@ -6,9 +6,8 @@ import { DatabaseService } from '../../platform/database/database.service.js';
 import { fail, invariant } from '../../platform/http/errors.js';
 import { MediaMeetingScreenShareLifecycleService } from './media-meeting-screen-share-lifecycle.service.js';
 import type { MediaWebhookDisposition } from './media-webhook.models.js';
-import { MediaWebhookModels } from './media-webhook.models.js';
+import { MEDIA_WEBHOOK_RETENTION_SECONDS, MediaWebhookModels } from './media-webhook.models.js';
 
-const DEDUPLICATION_RETENTION_DAYS = 30;
 const OBSERVED_EVENTS = new Set([
   'room_started',
   'room_finished',
@@ -104,6 +103,12 @@ export class MediaWebhookService {
       'validation_failed',
     );
 
+    const now = new Date();
+    const retentionMs = MEDIA_WEBHOOK_RETENTION_SECONDS * 1000;
+    if (occurredAt.getTime() <= now.getTime() - retentionMs) {
+      return { disposition: 'ignored' as const };
+    }
+
     await this.screenShareLifecycle.reconcileWebhook({
       eventName: event.event,
       roomName: event.room.name as string,
@@ -124,8 +129,7 @@ export class MediaWebhookService {
         : {}),
     });
 
-    const now = new Date();
-    const expiresAt = new Date(now.getTime() + DEDUPLICATION_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+    const expiresAt = new Date(now.getTime() + retentionMs);
     const participantIdentity = event.participant?.identity as string | undefined;
     const store = () =>
       this.db.transaction(async (session) => {
@@ -152,25 +156,20 @@ export class MediaWebhookService {
             ],
             { session },
           );
-        } else if (occurredAt.getTime() > cursor.occurredAt.getTime()) {
-          disposition = 'advanced';
-          const advanced = await this.observations.roomCursors.updateOne(
+        } else {
+          const elapsed = occurredAt.getTime() - cursor.occurredAt.getTime();
+          disposition = elapsed > 0 ? 'advanced' : elapsed < 0 ? 'late' : 'same_time';
+          const updated = await this.observations.roomCursors.updateOne(
             { _id: roomName, occurredAt: cursor.occurredAt },
             {
-              $set: {
-                eventId: event.id as string,
-                eventName: event.event as string,
-                occurredAt,
-                updatedAt: now,
-              },
+              $max: { updatedAt: now },
+              ...(elapsed > 0 && {
+                $set: { eventId: event.id as string, eventName: event.event as string, occurredAt },
+              }),
             },
             { session },
           );
-          invariant(advanced.modifiedCount === 1, 409, 'conflict');
-        } else if (occurredAt.getTime() < cursor.occurredAt.getTime()) {
-          disposition = 'late';
-        } else {
-          disposition = 'same_time';
+          invariant(updated.matchedCount === 1, 409, 'conflict');
         }
 
         await this.observations.events.create(

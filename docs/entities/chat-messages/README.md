@@ -14,7 +14,7 @@ The conversations module persists and delivers text chat through the supplied Op
 
 ## Retention and retries
 
-Text is trimmed and limited to 1–4000 characters. History returns the latest 100 messages in chronological order. All messages expire exactly 90 days after creation; queries filter expired messages before asynchronous MongoDB TTL deletion.
+Text is trimmed and limited to 1–4000 characters. History returns up to 100 messages per page in chronological order. The channel and DM endpoints expose a cursor for older pages, and the chat view offers **Load older messages** while more retained history is available. Messages expire 90 days after creation. Queries filter expired messages before asynchronous MongoDB TTL deletion.
 
 Idempotency is scoped to the sender, workspace, office and conversation. An unchanged retry returns the original message; changing the text for the same key returns `409 idempotency_conflict`. The browser preserves a failed draft and retry ID per conversation, prevents overlapping duplicate sends, and clears only the sent conversation's unchanged draft on success.
 
@@ -36,4 +36,4 @@ All routes are under `/api/workspaces/:workspaceId/offices/:officeId`:
 
 POST bodies are strict `{ clientMessageId, text }`, protected by CSRF and a shared 60-per-minute actor/workspace budget across all conversation routes. New responses use `spaceMessageSchema` / `spaceMessagesResponseSchema`; legacy responses retain the old DTO. Contracts are in `packages/contracts/src/http/chat.ts`.
 
-Attachments, reactions, edits/deletion, moderation, search, pagination, group DMs and custom channels remain outside this issue. See [implementation evidence](PLAN.md).
+Attachments, reactions, edits/deletion, moderation, search, group DMs and custom channels remain outside this issue. See [implementation evidence](PLAN.md).

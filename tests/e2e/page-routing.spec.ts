@@ -94,6 +94,49 @@ async function login(page: Page) {
   await page.getByLabel('Password', { exact: true }).fill('a long routing password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
+
+test('loads more companies without losing the current list after a page failure', async ({
+  page,
+}) => {
+  await mockApi(page, true);
+  const cursor = 'cGFnZS10d28';
+  const laterCompany = {
+    ...company,
+    id: crypto.randomUUID(),
+    name: 'Later Company',
+    slug: 'later-company',
+  };
+  let retries = 0;
+  await page.route(/\/api\/workspaces\?after=/, async (route) => {
+    const after = new URL(route.request().url()).searchParams.get('after');
+    if (after === 'first') {
+      await route.fulfill({ json: { workspaces: [company], nextCursor: cursor } });
+      return;
+    }
+    expect(after).toBe(cursor);
+    if (++retries === 1) {
+      await route.fulfill({
+        status: 503,
+        json: {
+          error: { code: 'service_unavailable', message: 'Unavailable', requestId: workspaceId },
+        },
+      });
+      return;
+    }
+    await route.fulfill({ json: { workspaces: [company, laterCompany] } });
+  });
+  await page.goto('/companies');
+  await expect(page.getByText(company.name, { exact: true })).toBeVisible();
+  const more = page.getByRole('button', { name: 'Load more companies' });
+  await more.click();
+  await expect(page.getByRole('alert')).toContainText('Try again', { ignoreCase: true });
+  await expect(page.getByText(company.name, { exact: true })).toBeVisible();
+  await more.click();
+  const laterCard = page.locator(`[data-workspace-id="${laterCompany.id}"]`);
+  await expect(laterCard.getByRole('link', { name: 'Open office' })).toBeVisible();
+  await expect(page.getByText(company.name, { exact: true })).toHaveCount(1);
+  await expect(more).toHaveCount(0);
+});
 test('auth destinations have distinct URLs, support history and preserve token links', async ({
   page,
 }) => {

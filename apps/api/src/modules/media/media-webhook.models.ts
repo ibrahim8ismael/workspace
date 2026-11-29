@@ -4,6 +4,8 @@ import { Schema } from 'mongoose';
 import type { Connection, Model } from 'mongoose';
 import { registerModel, schemaOptions } from '../../platform/database/models.js';
 
+export const MEDIA_WEBHOOK_RETENTION_SECONDS = 30 * 24 * 60 * 60;
+
 export type MediaWebhookDisposition = 'advanced' | 'late' | 'same_time';
 
 export interface MediaWebhookEventRecord {
@@ -56,6 +58,10 @@ const mediaWebhookRoomCursorSchema = new Schema<MediaWebhookRoomCursorRecord>(
   schemaOptions,
 );
 mediaWebhookRoomCursorSchema.set('collection', 'media_webhook_room_cursors');
+mediaWebhookRoomCursorSchema.index(
+  { updatedAt: 1 },
+  { expireAfterSeconds: MEDIA_WEBHOOK_RETENTION_SECONDS },
+);
 
 @Injectable()
 export class MediaWebhookModels {

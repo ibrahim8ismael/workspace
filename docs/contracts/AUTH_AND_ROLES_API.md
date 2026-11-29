@@ -13,7 +13,7 @@ The prefix is `/api`. Authentication uses the opaque `__Host-gather_session` coo
 1. Request `GET /api/auth/csrf` with `Sec-Fetch-Site: same-origin` and `X-Requested-With: XMLHttpRequest`. An optional Origin must exactly match `APP_ORIGIN`. It returns `{ csrfToken }` and creates an anonymous cookie if needed. A valid existing session is preserved.
 2. Every state-changing call sends `Content-Type: application/json`, exact `Origin: <APP_ORIGIN>`, the cookie, and `X-CSRF-Token: <csrfToken>`. Send `{}` for empty commands. Missing/wrong Origin or CSRF fails before domain changes.
 3. Login and reauthentication rotate cookie and CSRF bindings. Use the returned CSRF token for subsequent mutations. GET `auth/csrf` can retrieve the binding of the current valid session without replacing its cookie.
-4. Durable company commands (create workspace, invite/revoke, accept invitation, member removal/leave, owner transfer) require `Idempotency-Key`: 16–100 ASCII letters/digits/underscores/hyphens; UUIDs work. Reusing a key with different content fails with `idempotency_conflict`. Repeated results describe the original operation; they are never ongoing authorization evidence.
+4. Durable company commands (create workspace, invite/revoke, accept invitation, member removal/leave, owner transfer) require `Idempotency-Key`: 16–100 ASCII letters/digits/underscores/hyphens; UUIDs work. A committed result can be replayed for 30 days from when the operation was recorded, subject to current authorization. While the record exists, reusing a key with different content fails with `idempotency_conflict`. MongoDB deletes expired records asynchronously, so an older retry may still replay or may execute as a new command. After 30 days, verify the current resource state before retrying an uncertain command, and use a new key for any new intent. Repeated results describe the original operation; they are never ongoing authorization evidence.
 
 All private responses are no-store. Errors have `{ error: { code, message, requestId } }`; responses do not echo raw exception details or request payloads. Expect 400 for invalid DTOs/tokens, 401 for missing/stale authentication, 403 for CSRF/Origin/tenant denial, 404 for scoped absent resources, 409 for state/quota/idempotency conflicts, 413 for oversized bodies, 429 for budgets, and 503 for unavailable dependencies. JSON request bodies are limited to 4 KiB.
 
@@ -52,7 +52,7 @@ A workspace is the current MVP company boundary. The owner accepted one company/
 | Method/path | Input | Permission / success |
 |---|---|---|
 | POST `/workspaces` | `name`, `slug`, optional `roomCount` (1–100) | Verified active account; 201 `{ workspace }`, initial owner + selected office map. The current web form submits its five-room default; omitted values keep the existing Vivo layout for older clients. |
-| GET `/workspaces` | — | Current memberships; 200 `{ workspaces }` (bounded list) |
+| GET `/workspaces` | Optional `after` query parameter | Returns up to 100 active workspaces with active memberships, ordered by creation time and ID. Request `after=first`, then pass each `nextCursor` back as `after` until the response omits it. The legacy request without `after` still returns `{ workspaces }`. |
 | GET `/workspaces/:workspaceId` | UUID | Current member/owner; 200 `{ workspace }` including `officeId`, `revision`, and `roomCount` |
 | PATCH `/workspaces/:workspaceId` | `name`, `expectedRevision` | Current owner; tenant-scoped rename with revision conflict and required idempotency key |
 | PATCH `/workspaces/:workspaceId/offices/:officeId/rooms` | `roomCount`, `expectedRevision` | Current owner; revision-safe generated map update; rejects while office participants are connected |
@@ -60,7 +60,7 @@ A workspace is the current MVP company boundary. The owner accepted one company/
 | PATCH `/workspaces/:workspaceId/members/:userId/role` | `role: admin\|member` | Current owner with recent password proof when granting Admin; audited, idempotent role transition |
 | POST `/workspaces/:workspaceId/invitations` | `email` | Current owner or admin; 201 safe invitation metadata; code sent through outbox |
 | GET `/workspaces/:workspaceId/invitations` | UUID | Current owner or admin; safe metadata/status, never token/digest |
-| DELETE `/workspaces/:workspaceId/invitations/:invitationId` | JSON `{}` | Current owner or admin; revoke pending invite |
+| DELETE `/workspaces/:workspaceId/invitations/:invitationId` | JSON `{}` | Current owner or admin. Returns `200` with `{ "message": "Invitation revoked." }` for the first revocation, for an already revoked invitation, or for a saved replay. Retries preserve the original revocation timestamp and audit event. With no saved result, accepted or absent invitations return `404`. |
 | POST `/invitations/accept` | `token` | Matching verified mailbox; atomically consume/create or reactivate membership |
 | DELETE `/workspaces/:workspaceId/members/:userId` | JSON `{}` | Owner removes Admins or Members; Admin removes ordinary Members; Owner and other Admins are protected |
 | POST `/workspaces/:workspaceId/leave` | `{}` | Current admin/member; Owner transfers first |

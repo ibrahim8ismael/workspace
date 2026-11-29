@@ -628,6 +628,10 @@ function RoutedApp() {
   const [state, setState] = useState<AccountState>('loading');
   const [account, setAccount] = useState<AccountDto | null>(null);
   const [workspaces, setWorkspaces] = useState<WorkspaceDto[]>([]);
+  const [workspaceCursor, setWorkspaceCursor] = useState<string>();
+  const [loadingMoreWorkspaces, setLoadingMoreWorkspaces] = useState(false);
+  const [moreWorkspacesError, setMoreWorkspacesError] = useState('');
+  const moreWorkspacesRequest = useRef<AbortController | null>(null);
   const [loadingWorkspaces, setLoadingWorkspaces] = useState(false);
   const [status, setStatus] = useState('');
   const [workspaceError, setWorkspaceError] = useState('');
@@ -652,6 +656,7 @@ function RoutedApp() {
 
   useEffect(
     () => () => {
+      moreWorkspacesRequest.current?.abort();
       mutationGeneration.current += 1;
       mutationLock.current = false;
       api.clearSessionMemory();
@@ -707,6 +712,7 @@ function RoutedApp() {
         if (current !== generation.current) return;
         setAccount(null);
         setWorkspaces([]);
+        setWorkspaceCursor(undefined);
         setState('signed-out');
         const unauthorized = error instanceof ApiError && error.status === 401;
         if (!unauthorized) setStatus(messageForApi(error));
@@ -718,13 +724,17 @@ function RoutedApp() {
       setState('signed-in');
       setLoadingWorkspaces(true);
       try {
-        const rows = await api.workspaces();
-        if (current === generation.current) setWorkspaces(rows);
+        const page = await api.workspaces();
+        if (current === generation.current) {
+          setWorkspaces(page.workspaces);
+          setWorkspaceCursor(page.nextCursor);
+        }
       } catch (error) {
         if (current !== generation.current) return;
         if (error instanceof ApiError && error.status === 401) {
           setAccount(null);
           setWorkspaces([]);
+          setWorkspaceCursor(undefined);
           setState('signed-out');
         } else setWorkspaceError(messageForApi(error));
         if (!(error instanceof ApiError && error.status === 401))
@@ -742,6 +752,8 @@ function RoutedApp() {
     const current = ++generation.current;
     setAccount(found);
     setWorkspaces([]);
+    setWorkspaceCursor(undefined);
+    setMoreWorkspacesError('');
     setState('signed-in');
     navigate(safeReturnTo(new URLSearchParams(location.search).get('returnTo')), { replace: true });
     setLoadingWorkspaces(true);
@@ -749,14 +761,18 @@ function RoutedApp() {
     setWorkspaceError('');
     setWorkspaceLoadError('');
     try {
-      const rows = await api.workspaces();
-      if (current === generation.current) setWorkspaces(rows);
+      const page = await api.workspaces();
+      if (current === generation.current) {
+        setWorkspaces(page.workspaces);
+        setWorkspaceCursor(page.nextCursor);
+      }
     } catch (error) {
       if (current !== generation.current) return;
       if (error instanceof ApiError && error.status === 401) {
         api.clearSessionMemory();
         setAccount(null);
         setWorkspaces([]);
+        setWorkspaceCursor(undefined);
         setState('signed-out');
       } else {
         setWorkspaceError(messageForApi(error));
@@ -769,6 +785,11 @@ function RoutedApp() {
 
   function signedOut(notice = '') {
     generation.current += 1;
+    moreWorkspacesRequest.current?.abort();
+    moreWorkspacesRequest.current = null;
+    setWorkspaceCursor(undefined);
+    setLoadingMoreWorkspaces(false);
+    setMoreWorkspacesError('');
     mutationGeneration.current += 1;
     mutationLock.current = false;
     api.clearSessionMemory();
@@ -867,8 +888,11 @@ function RoutedApp() {
     setWorkspaceLoadError('');
     setWorkspaceError('');
     try {
-      const rows = await api.workspaces();
-      if (current === generation.current) setWorkspaces(rows);
+      const page = await api.workspaces();
+      if (current === generation.current) {
+        setWorkspaces(page.workspaces);
+        setWorkspaceCursor(page.nextCursor);
+      }
     } catch (error) {
       if (current !== generation.current) return;
       if (error instanceof ApiError && error.status === 401) signedOut();
@@ -878,6 +902,33 @@ function RoutedApp() {
       }
     } finally {
       if (current === generation.current) setLoadingWorkspaces(false);
+    }
+  }
+
+  async function loadMoreWorkspaces() {
+    if (!workspaceCursor || moreWorkspacesRequest.current) return;
+    const current = generation.current;
+    const controller = new AbortController();
+    moreWorkspacesRequest.current = controller;
+    setLoadingMoreWorkspaces(true);
+    setMoreWorkspacesError('');
+    try {
+      const page = await api.workspaces(controller.signal, workspaceCursor);
+      if (current !== generation.current || controller.signal.aborted) return;
+      setWorkspaces((rows) => {
+        const known = new Set(rows.map(({ id }) => id));
+        return [...rows, ...page.workspaces.filter(({ id }) => !known.has(id))];
+      });
+      setWorkspaceCursor(page.nextCursor);
+    } catch (error) {
+      if (current !== generation.current || controller.signal.aborted) return;
+      if (error instanceof ApiError && error.status === 401) signedOut();
+      else setMoreWorkspacesError(messageForApi(error));
+    } finally {
+      if (moreWorkspacesRequest.current === controller) {
+        moreWorkspacesRequest.current = null;
+        if (current === generation.current) setLoadingMoreWorkspaces(false);
+      }
     }
   }
 
@@ -1036,6 +1087,10 @@ function RoutedApp() {
       onLogout={() => void logout()}
       loggingOut={loggingOut}
       onRetryWorkspaces={() => void retryWorkspaces()}
+      hasMoreWorkspaces={Boolean(workspaceCursor)}
+      loadingMoreWorkspaces={loadingMoreWorkspaces}
+      moreWorkspacesError={moreWorkspacesError}
+      onLoadMoreWorkspaces={() => void loadMoreWorkspaces()}
       onUnauthorized={signedOut}
       onOpenSecurity={openSecurity}
       onViewCompany={openCompany}

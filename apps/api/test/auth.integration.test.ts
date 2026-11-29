@@ -65,14 +65,20 @@ import {
   mediaTokenResponseSchema,
 } from '@gather/contracts';
 import { IdentityModels } from '../dist/modules/identity/identity.models.js';
-import { TenancyModels } from '../dist/modules/tenancy/tenancy.models.js';
+import {
+  OPERATION_RETRY_WINDOW_SECONDS,
+  TenancyModels,
+} from '../dist/modules/tenancy/tenancy.models.js';
 import { SessionService, actor } from '../dist/modules/identity/sessions/session.service.js';
 import { TenancyService } from '../dist/modules/tenancy/tenancy.service.js';
 import { OfficeAdmissionService } from '../dist/modules/office/office-admission.service.js';
 import { OfficeEpochRegistry } from '../dist/modules/office/office-epoch.registry.js';
 import { OfficeJoinTicketModels } from '../dist/modules/office/join-ticket.models.js';
 import { ConversationModels } from '../dist/modules/conversations/conversation.models.js';
-import { MediaWebhookModels } from '../dist/modules/media/media-webhook.models.js';
+import {
+  MEDIA_WEBHOOK_RETENTION_SECONDS,
+  MediaWebhookModels,
+} from '../dist/modules/media/media-webhook.models.js';
 import { OfficeRuntimeService } from '../dist/modules/office/runtime/office-runtime.service.js';
 import { trustedOfficeMap } from '../dist/modules/office/office-map-registry.js';
 import { MediaPolicyService } from '../dist/modules/media/media-policy.service.js';
@@ -88,8 +94,10 @@ import {
 import type { WorldSnapshot } from '@gather/contracts';
 import { OutboxService } from '../dist/modules/identity/delivery/outbox.service.js';
 import { AuditService } from '../dist/modules/audit/audit.service.js';
+import { AuditMirrorDispatcher } from '../dist/modules/audit/audit-mirror-dispatcher.js';
 import { PasswordService } from '../dist/modules/identity/security/password.service.js';
 import { deliverOutbox } from '../../worker/dist/processors/delivery.js';
+import { createMailSender, RESEND_RETRY_WINDOW_MS } from '../../worker/dist/providers/mail.js';
 import { dispatchOutbox } from '../../worker/dist/outbox/dispatcher.js';
 import type { Queue } from 'bullmq';
 import { AbuseService } from '../dist/modules/identity/security/abuse.service.js';
@@ -997,6 +1005,52 @@ describe('LiveKit webhook observations', () => {
       .send(body);
     status(wrongContentType, 415);
   });
+
+  it('keeps the room cursor through the newest distinct receipt and ignores observations past retention', async () => {
+    const models = app.get(MediaWebhookModels);
+    expect(await models.roomCursors.collection.indexes()).toContainEqual(
+      expect.objectContaining({
+        key: { updatedAt: 1 },
+        expireAfterSeconds: MEDIA_WEBHOOK_RETENTION_SECONDS,
+      }),
+    );
+    const roomName = randomUUID();
+    const occurredAt = Math.floor(Date.now() / 1000) - 5;
+    const bodyFor = (id: string, timestamp: number) =>
+      JSON.stringify({
+        id,
+        event: 'room_started',
+        createdAt: String(timestamp),
+        room: { name: roomName },
+      });
+    const send = async (body: string) =>
+      status(await postLiveKitWebhook(body, await liveKitWebhookAuthorization(body)), 204);
+    const originalId = randomUUID();
+    const original = bodyFor(originalId, occurredAt);
+    await send(original);
+    const previousUpdate = new Date(Date.now() - 60_000);
+    await models.roomCursors.updateOne({ _id: roomName }, { $set: { updatedAt: previousUpdate } });
+    await send(original);
+    expect((await models.roomCursors.findById(roomName).lean())?.updatedAt).toEqual(previousUpdate);
+
+    const lateId = randomUUID();
+    await send(bodyFor(lateId, occurredAt - 1));
+    const cursor = await models.roomCursors.findById(roomName).lean().orFail();
+    const lateEvent = await models.events.findById(lateId).lean().orFail();
+    expect(cursor.eventId).toBe(originalId);
+    expect(lateEvent.disposition).toBe('late');
+    expect(cursor.updatedAt).toEqual(lateEvent.receivedAt);
+    expect(lateEvent.expiresAt.getTime() - cursor.updatedAt.getTime()).toBe(
+      MEDIA_WEBHOOK_RETENTION_SECONDS * 1000,
+    );
+
+    const oldId = randomUUID();
+    await send(bodyFor(oldId, occurredAt - MEDIA_WEBHOOK_RETENTION_SECONDS));
+    expect(await models.events.exists({ _id: oldId })).toBeNull();
+    expect((await models.roomCursors.findById(roomName).lean())?.updatedAt).toEqual(
+      cursor.updatedAt,
+    );
+  });
 });
 
 describe('backend account authentication', () => {
@@ -1557,6 +1611,67 @@ describe('backend account authentication', () => {
 });
 
 describe('company roles and isolation', () => {
+  it('paginates past 100 active workspaces in stable order while respecting current membership', async () => {
+    const member = await account();
+    const unrelated = await account();
+    const createdAt = new Date();
+    const rows = Array.from({ length: 105 }, (_, index) => {
+      const id = randomUUID();
+      return {
+        _id: id,
+        name: `Workspace ${index}`,
+        slug: `workspace-${id}`,
+        ownerId: unrelated.id,
+        status: index === 103 ? ('suspended' as const) : ('active' as const),
+        policyVersion: 1,
+        memberCount: 2,
+        createdAt,
+      };
+    });
+    await tenancy.workspaces.insertMany(rows);
+    await tenancy.memberships.insertMany(
+      rows.map(({ _id }, index) => ({
+        _id: randomUUID(),
+        workspaceId: _id,
+        userId: member.id,
+        role: 'member' as const,
+        status: index === 104 ? ('revoked' as const) : ('active' as const),
+        policyVersion: 1,
+        joinedAt: createdAt,
+      })),
+    );
+    const orderedIds = rows
+      .slice(0, 103)
+      .map(({ _id }) => _id)
+      .sort();
+    const first = await member.client.get('/api/workspaces?after=first');
+    status(first, 200);
+    const page = workspacesResponseSchema.parse(first.body);
+    expect(page.workspaces.map(({ id }) => id)).toEqual(orderedIds.slice(0, 100));
+    expect(page.nextCursor).toBeDefined();
+    const legacy = await member.client.get('/api/workspaces');
+    status(legacy, 200);
+    expect(legacy.body).toEqual({ workspaces: page.workspaces });
+
+    const removed = orderedIds[101]!;
+    await tenancy.memberships.updateOne(
+      { userId: member.id, workspaceId: removed },
+      { $set: { status: 'revoked' } },
+    );
+    const nextPath = `/api/workspaces?after=${page.nextCursor}`;
+    const next = await member.client.get(nextPath);
+    status(next, 200);
+    expect(workspacesResponseSchema.parse(next.body).workspaces.map(({ id }) => id)).toEqual([
+      orderedIds[100],
+      orderedIds[102],
+    ]);
+    expect(next.body).not.toHaveProperty('nextCursor');
+    const isolated = await unrelated.client.get(nextPath);
+    status(isolated, 200);
+    expect(isolated.body).toEqual({ workspaces: [] });
+    status(await member.client.get('/api/workspaces?after=not-a-cursor'), 400);
+  });
+
   it('matches strict public contracts on real account, tenant, invitation and session responses', async () => {
     const owner = await account();
     const created = await owner.client.send('post', '/api/workspaces', {
@@ -2638,6 +2753,76 @@ describe('company roles and isolation', () => {
     );
     status(await member.client.send('post', '/api/invitations/accept', { token: next.token }), 400);
   });
+  it('revokes once across concurrent requests and later retries with different keys', async () => {
+    const owner = await account();
+    const member = await account();
+    const workspaceId = await workspace(owner);
+    const invitation = await invite(owner, workspaceId, member);
+    const path = `/api/workspaces/${workspaceId}/invitations/${invitation.id}`;
+    const responses = await Promise.all([
+      owner.client.send('delete', path),
+      owner.client.send('delete', path),
+    ]);
+    for (const response of responses) {
+      status(response, 200);
+      expect(response.body).toEqual({ message: 'Invitation revoked.' });
+    }
+    const revokedAt = (await tenancy.invitations.findById(invitation.id).lean())?.revokedAt;
+    expect(revokedAt).toBeInstanceOf(Date);
+    status(await owner.client.send('delete', path), 200);
+    expect((await tenancy.invitations.findById(invitation.id).lean())?.revokedAt).toEqual(
+      revokedAt,
+    );
+
+    const audit = app.get(AuditService);
+    const event = { action: 'invitation.revoked', targetId: invitation.id, workspaceId };
+    expect(await audit.model.countDocuments(event)).toBe(1);
+    expect(await audit.mirrorOutbox.countDocuments(event)).toBe(1);
+
+    const otherWorkspaceId = await workspace(owner);
+    status(await owner.client.send('delete', path.replace(workspaceId, otherWorkspaceId)), 404);
+    const accepted = await join(owner, workspaceId, member);
+    status(
+      await owner.client.send(
+        'delete',
+        `/api/workspaces/${workspaceId}/invitations/${accepted.id}`,
+      ),
+      404,
+    );
+  });
+  it('retains an idempotent response through the retry window and requires the operation TTL', async () => {
+    const owner = await account();
+    const key = randomUUID();
+    const path = '/api/workspaces';
+    const input = { name: 'Retry window workspace', slug: `retry-${randomUUID()}` };
+    const original = await owner.client.send('post', path, input, key);
+    status(original, 201);
+    const operationId = digest(`${owner.id}:workspace.create:${key}`);
+    const createdAt = new Date(Date.now() - (OPERATION_RETRY_WINDOW_SECONDS - 60) * 1000);
+    await tenancy.operations.updateOne({ _id: operationId }, { $set: { createdAt } });
+    const replay = await owner.client.send('post', path, input, key);
+    status(replay, 201);
+    expect(replay.body).toEqual(original.body);
+    expect((await tenancy.operations.findById(operationId).lean())?.createdAt).toEqual(createdAt);
+    status(await owner.client.send('post', path, { ...input, name: 'Changed intent' }, key), 409);
+
+    const config = app.get(ConfigService);
+    const previous = config.get('DB_AUTO_INDEX');
+    const indexes = app.get(IndexesService);
+    config.set('DB_AUTO_INDEX', 'false');
+    try {
+      await tenancy.operations.collection.dropIndex('createdAt_1');
+      await tenancy.operations.collection.createIndex(
+        { createdAt: 1 },
+        { expireAfterSeconds: OPERATION_RETRY_WINDOW_SECONDS + 1 },
+      );
+      await expect(indexes.onApplicationBootstrap()).rejects.toThrow('idempotency operation TTL');
+    } finally {
+      await tenancy.operations.collection.dropIndex('createdAt_1');
+      await tenancy.operations.createIndexes();
+      config.set('DB_AUTO_INDEX', previous);
+    }
+  });
   it('atomically transfers ownership, removes old owner privileges and prevents stale policy writes', async () => {
     const owner = await account(),
       member = await account();
@@ -3416,6 +3601,86 @@ describe('office socket admission', () => {
       await models.createIndexes();
       config.set('DB_AUTO_INDEX', previous);
     }
+  });
+
+  it('pages retained General, Social and DM history with stable ordering and current access', async () => {
+    const owner = await account();
+    const member = await account();
+    const bystander = await account();
+    const workspaceId = await workspace(owner);
+    await join(owner, workspaceId, member);
+    await join(owner, workspaceId, bystander);
+    const { office } = await issueTicket(owner, workspaceId);
+    const models = app.get(ConversationModels);
+    const base = `/api/workspaces/${workspaceId}/offices/${office._id}`;
+    const dm = (peer: string) => `${base}/direct-messages/${peer}/messages`;
+    const now = Date.now();
+    const rows = Array.from({ length: 201 }, (_, index) => ({
+      _id: randomUUID(),
+      workspaceId,
+      officeId: office._id,
+      senderId: owner.id,
+      senderName: 'History fixture',
+      clientMessageId: randomUUID(),
+      text: `History ${index}`,
+      createdAt: new Date(now - (index === 0 ? 2_000 : 1_000)),
+      expiresAt: new Date(now + 60_000),
+    })).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a._id.localeCompare(b._id));
+    await models.messages.insertMany(rows);
+    const dmKey = `dm:${[owner.id, member.id].sort().join(':')}`;
+    for (const conversationKey of ['channel:social', dmKey]) {
+      await models.scopedMessages.insertMany(
+        rows.map((row) => ({
+          ...row,
+          _id: randomUUID(),
+          conversationKey,
+        })),
+      );
+    }
+    const page = async (path: string, before: string) => {
+      const response = await member.client.get(`${path}?before=${before}`);
+      status(response, 200);
+      return spaceMessagesResponseSchema.parse(response.body);
+    };
+    const seenCursors: string[] = [];
+    for (const path of [
+      `${base}/channels/general/messages`,
+      `${base}/channels/social/messages`,
+      dm(owner.id),
+    ]) {
+      const legacyResponse = await member.client.get(path);
+      status(legacyResponse, 200);
+      expect(legacyResponse.body).not.toHaveProperty('nextCursor');
+      const latest = await page(path, 'latest');
+      expect(latest.messages).toEqual(legacyResponse.body.messages);
+      expect(latest.messages).toHaveLength(100);
+      expect(latest.nextCursor).toBeDefined();
+      const older = await page(path, latest.nextCursor!);
+      expect(older.messages).toHaveLength(100);
+      const oldest = await page(path, older.nextCursor!);
+      expect(oldest.messages).toHaveLength(1);
+      expect(oldest.nextCursor).toBeUndefined();
+      expect(oldest.messages[0]?.text).toBe('History 0');
+      const all = [...oldest.messages, ...older.messages, ...latest.messages];
+      expect(new Set(all.map(({ id }) => id)).size).toBe(201);
+      expect(all).toEqual(
+        [...all].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)),
+      );
+      seenCursors.push(latest.nextCursor!);
+    }
+    status(await member.client.get(`${dm(owner.id)}?before=not-a-cursor`), 400);
+    const bystanderPage = await bystander.client.get(`${dm(owner.id)}?before=${seenCursors[2]}`);
+    status(bystanderPage, 200);
+    expect(spaceMessagesResponseSchema.parse(bystanderPage.body).messages).toEqual([]);
+    status(
+      await owner.client.send('delete', `/api/workspaces/${workspaceId}/members/${member.id}`),
+      200,
+    );
+    status(
+      await member.client.get(`${base}/channels/general/messages?before=${seenCursors[0]}`),
+      403,
+    );
+    status(await member.client.get(`${dm(owner.id)}?before=${seenCursors[2]}`), 403);
   });
 
   it('isolates General, Social and private DMs, preserves legacy history and denies revoked members', async () => {
@@ -6515,6 +6780,84 @@ describe('credential concurrency and durable mail', () => {
       createHash('sha256').update(JSON.stringify(projection), 'utf8').digest('hex'),
     );
   });
+  it('retries audit delivery after an outage and lost acknowledgement without replacing evidence', async () => {
+    const db = app.get(DatabaseService);
+    const mirror = new AuditService(db.connection.useDb(`audit-test-${randomUUID()}`));
+    const archive = new Map<string, string>();
+    let receiveCount = 0;
+    const receiver = createServer(async (req, res) => {
+      receiveCount++;
+      if (receiveCount === 1) {
+        res.writeHead(503).end();
+        return;
+      }
+      expect(req.method).toBe('PUT');
+      expect(req.headers.authorization).toBe('Bearer test-mirror-token');
+      const chunks: Buffer[] = [];
+      for await (const chunk of req) chunks.push(Buffer.from(chunk));
+      const body = Buffer.concat(chunks).toString();
+      const { eventId, digest: eventDigest } = JSON.parse(body);
+      expect(req.url).toBe(`/events/${eventId}`);
+      const previous = archive.get(eventId);
+      if (previous && previous !== body) {
+        res.writeHead(409).end();
+        return;
+      }
+      archive.set(eventId, body);
+      if (receiveCount === 2) {
+        res.destroy();
+        return;
+      }
+      const returnedDigest = receiveCount === 3 ? '0'.repeat(64) : eventDigest;
+      res.writeHead(previous ? 200 : 201, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ eventId, digest: returnedDigest }));
+    });
+    try {
+      const port = await listenLoopback(receiver);
+      await mirror.model.createIndexes();
+      await mirror.mirrorOutbox.createIndexes();
+      await db.transaction((tx) => mirror.record(randomUUID(), 'test.committed', randomUUID(), tx));
+      const event = await mirror.mirrorOutbox.findOne().lean().orFail();
+      const send: typeof fetch = (url, init) => {
+        const destination = new URL(String(url));
+        expect(destination.origin).toBe('https://audit.example.test');
+        expect(init?.redirect).toBe('error');
+        return fetch(`http://127.0.0.1:${port}${destination.pathname}`, init);
+      };
+      const start = () =>
+        new AuditMirrorDispatcher(
+          mirror.mirrorOutbox,
+          'https://audit.example.test/events',
+          'test-mirror-token',
+          send,
+        );
+      for (const reason of [
+        'destination-rejected',
+        'transport-failure',
+        'invalid-acknowledgement',
+      ]) {
+        const dispatcher = start();
+        expect(await dispatcher.dispatch()).toEqual({ attempted: 1, acknowledged: 0 });
+        const pending = await mirror.mirrorOutbox.findById(event._id).lean().orFail();
+        expect(pending).toMatchObject({ state: 'pending', lastFailure: reason });
+        expect(pending.expiresAt).toBeUndefined();
+        expect(pending.nextAttemptAt!.getTime()).toBeGreaterThan(Date.now());
+        expect(await dispatcher.dispatch()).toEqual({ attempted: 0, acknowledged: 0 });
+        await mirror.mirrorOutbox.updateOne({ _id: event._id }, { nextAttemptAt: new Date(0) });
+      }
+      expect(await start().dispatch()).toEqual({ attempted: 1, acknowledged: 1 });
+      const delivered = await mirror.mirrorOutbox.findById(event._id).lean().orFail();
+      expect(delivered).toMatchObject({ state: 'acknowledged', attempts: 3, digest: event.digest });
+      expect(delivered.expiresAt!.getTime() - delivered.acknowledgedAt!.getTime()).toBe(
+        30 * 24 * 60 * 60 * 1000,
+      );
+      expect(archive.size).toBe(1);
+      expect(receiveCount).toBe(4);
+      expect(await start().dispatch()).toEqual({ attempted: 0, acknowledged: 0 });
+    } finally {
+      await closeHttpServer(receiver);
+    }
+  });
   it('rolls the security mutation and audit row back when mirror-outbox insertion fails', async () => {
     const browser = new Client();
     await browser.bootstrap();
@@ -6826,6 +7169,8 @@ describe('credential concurrency and durable mail', () => {
     expect(send).toHaveBeenCalledTimes(2);
     expect(delivered.map((message) => message.token)).toEqual([original.token, original.token]);
     expect(delivered.map((message) => message.recipient)).toEqual([email, email]);
+    expect(send).toHaveBeenNthCalledWith(1, original, record.expiresAt, record._id);
+    expect(send).toHaveBeenNthCalledWith(2, original, record.expiresAt, record._id);
     const deliveredRecord = await outbox.model.findById(record._id).select('+payload').lean();
     expect(deliveredRecord?.state).toBe('delivered');
     expect(deliveredRecord?.attempts).toBe(2);
@@ -6839,6 +7184,99 @@ describe('credential concurrency and durable mail', () => {
     expect(replay?.state).toBe('delivered');
     expect(replay?.attempts).toBe(2);
     expect(replay?.payload).toBeNull();
+  });
+
+  it('replays a provider-idempotent mail send after a delivery write failure and stops unsafe replays', async () => {
+    const browser = new Client();
+    await browser.bootstrap();
+    const email = `provider-idempotency-${randomUUID()}@example.com`;
+    status(
+      await browser.send('post', '/api/auth/register', {
+        email,
+        password,
+        displayName: 'Provider Idempotency Test',
+      }),
+      202,
+    );
+    const user = await identities.users.findOne({ normalizedEmail: email }).lean().orFail();
+    const row = await outbox.model
+      .findOne({ subjectId: user._id, kind: 'verify-email' })
+      .select('+payload')
+      .lean()
+      .orFail();
+    if (!row.payload) throw new Error('Outbox payload missing');
+    const recorded = new Map<string, string>();
+    let failedWrite: { mockRestore(): void } | undefined;
+    const transfer: typeof fetch = vi.fn(async (url, init) => {
+      expect(url).toBe('https://api.resend.com/emails');
+      expect(init?.redirect).toBe('error');
+      const providerKey = new Headers(init?.headers).get('Idempotency-Key')!;
+      expect(providerKey).toBe(`gather-mail/${row._id}`);
+      const body = String(init?.body);
+      expect(JSON.parse(body).to).toEqual([email]);
+      const previous = recorded.get(providerKey);
+      if (previous !== undefined) expect(body).toBe(previous);
+      else {
+        recorded.set(providerKey, body);
+        failedWrite = vi
+          .spyOn(outbox.model, 'updateOne')
+          .mockRejectedValueOnce(new Error('lost-delivery-write'));
+      }
+      return Response.json({ id: 'accepted-mail' });
+    });
+    const sender = () =>
+      createMailSender(
+        {
+          MAIL_PROVIDER: 'resend',
+          RESEND_FROM: 'worker@example.test',
+          RESEND_API_KEY: 'fixture_key',
+        },
+        transfer,
+      );
+    try {
+      await expect(
+        deliverOutbox(row._id, outbox.model, encryption, sender().send, 'resend'),
+      ).rejects.toThrow('mail_delivery_failed');
+    } finally {
+      failedWrite?.mockRestore();
+    }
+    const retryable = await outbox.model.findById(row._id).lean().orFail();
+    expect(retryable).toMatchObject({ state: 'pending', attempts: 1, deliveryProvider: 'resend' });
+    expect(retryable.deliveryStartedAt).toBeInstanceOf(Date);
+
+    const smtp = vi.fn(async () => {});
+    await expect(deliverOutbox(row._id, outbox.model, encryption, smtp)).rejects.toThrow(
+      'mail_delivery_failed',
+    );
+    expect(smtp).not.toHaveBeenCalled();
+    await deliverOutbox(row._id, outbox.model, encryption, sender().send, 'resend');
+    expect(transfer).toHaveBeenCalledTimes(2);
+    expect(recorded.size).toBe(1);
+    expect(await outbox.model.findById(row._id).select('+payload').lean()).toMatchObject({
+      state: 'delivered',
+      attempts: 2,
+      payload: null,
+      deliveryStartedAt: retryable.deliveryStartedAt,
+    });
+
+    await outbox.model.updateOne(
+      { _id: row._id },
+      {
+        $set: {
+          state: 'queued',
+          deliveredAt: null,
+          payload: row.payload,
+          deliveryStartedAt: new Date(Date.now() - RESEND_RETRY_WINDOW_MS - 60_000),
+        },
+      },
+    );
+    await deliverOutbox(row._id, outbox.model, encryption, sender().send, 'resend');
+    expect(transfer).toHaveBeenCalledTimes(2);
+    expect(await outbox.model.findById(row._id).select('+payload').lean()).toMatchObject({
+      state: 'failed',
+      attempts: 2,
+      payload: null,
+    });
   });
 });
 

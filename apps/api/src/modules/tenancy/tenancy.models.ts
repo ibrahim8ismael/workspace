@@ -6,6 +6,8 @@ import type { WorkspaceLayoutPlacementDto, WorkspaceLayoutPreset } from '@gather
 import { registerModel, schemaOptions } from '../../platform/database/models.js';
 import type { WorkspaceRole } from '@gather/contracts';
 
+export const OPERATION_RETRY_WINDOW_SECONDS = 30 * 24 * 60 * 60;
+
 export interface WorkspaceRecord {
   _id: string;
   name: string;
@@ -115,6 +117,7 @@ const operationSchema = new Schema<OperationRecord>(
   },
   schemaOptions,
 );
+operationSchema.index({ createdAt: 1 }, { expireAfterSeconds: OPERATION_RETRY_WINDOW_SECONDS });
 const layoutPlacementSchema = new Schema<WorkspaceLayoutPlacementDto>(
   {
     id: { type: String, required: true },

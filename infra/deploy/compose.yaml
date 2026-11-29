@@ -122,6 +122,8 @@ services:
     security_opt: [no-new-privileges:true]
 
   api:
+    # Office presence and admission have one in-process authority. Compose rejects scaling a named container.
+    container_name: ${COMPOSE_PROJECT_NAME:-gather-lite-pilot}-api
     image: ${GATHER_API_IMAGE:?set GATHER_API_IMAGE in infra/deploy/.env}
     build:
       context: ../..

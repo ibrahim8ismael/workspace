@@ -2,6 +2,7 @@ import { Injectable, Inject } from '@nestjs/common';
 import type { ClientSession } from 'mongoose';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
+import { z } from 'zod';
 import type {
   CreateWorkspaceInput,
   PublishWorkspaceLayoutInput,
@@ -12,7 +13,9 @@ import type {
   WorkspaceLayoutSnapshot,
 } from '@gather/contracts';
 import {
+  idSchema,
   officeWorkspaceDetailResponseSchema,
+  WORKSPACE_LIST_PAGE_SIZE,
   workspaceLayoutSnapshotSchema,
 } from '@gather/contracts';
 import {
@@ -39,6 +42,28 @@ import {
 
 const starterLayout = [...DEFAULT_WORKSPACE_LAYOUT];
 const starterMapVersion = workspaceLayoutOfficeMap(starterLayout).manifest.mapVersion;
+const workspaceListPositionSchema = z.tuple([z.iso.datetime({ precision: 3 }), idSchema]);
+
+function workspaceListPosition(after: string | undefined) {
+  if (after === undefined || after === 'first') return {};
+  const bytes = Buffer.from(after, 'base64url');
+  let value: unknown;
+  try {
+    value = JSON.parse(bytes.toString('utf8'));
+  } catch {
+    invariant(false, 400, 'validation_failed');
+  }
+  const position = workspaceListPositionSchema.safeParse(value);
+  invariant(position.success && bytes.toString('base64url') === after, 400, 'validation_failed');
+  const [timestamp, id] = position.data;
+  const createdAt = new Date(timestamp);
+  return {
+    $or: [
+      { 'workspace.createdAt': { $gt: createdAt } },
+      { 'workspace.createdAt': createdAt, 'workspace._id': { $gt: id } },
+    ],
+  };
+}
 
 function dto(workspace: WorkspaceRecord, role: MembershipRecord['role']): WorkspaceDto {
   return {
@@ -254,19 +279,38 @@ export class TenancyService {
       });
     });
   }
-  async list(context: ActorContext) {
-    const memberships = await this.models.memberships
-      .find({ userId: context.user._id, status: 'active' })
-      .limit(100)
-      .lean();
-    const records = await this.models.workspaces
-      .find({ _id: { $in: memberships.map((m) => m.workspaceId) }, status: 'active' })
-      .sort({ createdAt: 1 })
-      .lean();
+  async list(context: ActorContext, after?: string) {
+    const position = workspaceListPosition(after);
+    const records = await this.models.memberships.aggregate<{
+      workspace: WorkspaceRecord;
+      role: WorkspaceRole;
+    }>([
+      { $match: { userId: context.user._id, status: 'active' } },
+      {
+        $lookup: {
+          from: this.models.workspaces.collection.name,
+          localField: 'workspaceId',
+          foreignField: '_id',
+          as: 'workspace',
+        },
+      },
+      { $unwind: '$workspace' },
+      { $match: { 'workspace.status': 'active', ...position } },
+      { $sort: { 'workspace.createdAt': 1, 'workspace._id': 1 } },
+      { $limit: after === undefined ? WORKSPACE_LIST_PAGE_SIZE : WORKSPACE_LIST_PAGE_SIZE + 1 },
+      { $project: { _id: 0, workspace: 1, role: 1 } },
+    ]);
+    const page = records.slice(0, WORKSPACE_LIST_PAGE_SIZE);
+    const last = page.at(-1)?.workspace;
     return {
-      workspaces: records.map((w) =>
-        dto(w, memberships.find((m) => m.workspaceId === w._id)!.role),
-      ),
+      workspaces: page.map(({ workspace, role }) => dto(workspace, role)),
+      ...(last && records.length > WORKSPACE_LIST_PAGE_SIZE
+        ? {
+            nextCursor: Buffer.from(
+              JSON.stringify([last.createdAt.toISOString(), last._id]),
+            ).toString('base64url'),
+          }
+        : {}),
     };
   }
   async get(context: ActorContext, id: string) {
@@ -690,14 +734,21 @@ export class TenancyService {
         { invitationId },
         tx,
         async () => {
+          const scope = { _id: invitationId, workspaceId: id, consumedAt: null };
           const result = await this.models.invitations.updateOne(
-            { _id: invitationId, workspaceId: id, consumedAt: null },
+            { ...scope, revokedAt: null },
             { $set: { revokedAt: new Date() } },
             { session: tx },
           );
-          invariant(result.matchedCount, 404, 'not_found');
-          await this.outbox.expire(invitationId, 'invitation', tx);
-          await this.audit.record(context.user._id, 'invitation.revoked', invitationId, tx, id);
+          if (result.matchedCount) {
+            await this.outbox.expire(invitationId, 'invitation', tx);
+            await this.audit.record(context.user._id, 'invitation.revoked', invitationId, tx, id);
+          } else {
+            const revoked = await this.models.invitations
+              .exists({ ...scope, revokedAt: { $ne: null } })
+              .session(tx);
+            invariant(revoked, 404, 'not_found');
+          }
           return { message: 'Invitation revoked.' };
         },
       );

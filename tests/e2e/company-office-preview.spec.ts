@@ -116,10 +116,22 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     },
   ];
   let generalMessageHistoryRequests = 0;
+  let olderHistoryRequests = 0;
+  const historyCursor = 'b2xkZXI';
+  const olderOfficeMessages = Array.from({ length: 100 }, (_, index) => ({
+    ...officeHistory[0]!,
+    id: crypto.randomUUID(),
+    text: `Earlier team message ${index + 1}`,
+    createdAt: new Date(
+      Date.parse(officeHistory[0]!.createdAt) - (100 - index) * 1000,
+    ).toISOString(),
+    scope: { kind: 'channel', id: 'general' },
+  }));
   let finishDirectSend: (() => void) | undefined;
   const scopedHistory: Record<string, SpaceMessage[]> = {};
   let officeBootstrapRequests = 0;
   let officeTicketRequests = 0;
+  let holdReconnectTicket: Promise<void> | undefined;
   let officeConnections = 0;
   let officeServerSocket: import('@playwright/test').WebSocketRoute | undefined;
   let setOfficeStateVersion: ((version: number) => void) | undefined;
@@ -128,7 +140,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   let interruptOfficeConnection: (() => Promise<void>) | undefined;
   await page.route('**/api/**', async (route) => {
     const request = route.request();
-    const path = new URL(request.url()).pathname;
+    const url = new URL(request.url());
+    const path = url.pathname;
     const method = request.method();
     const json = (body: unknown, status = 200) =>
       route.fulfill({
@@ -248,12 +261,25 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
       method === 'GET' &&
       path === `/api/workspaces/${workspace.id}/offices/${officeId}/channels/general/messages`
     ) {
+      const before = url.searchParams.get('before');
+      if (before === historyCursor) {
+        olderHistoryRequests++;
+        if (olderHistoryRequests === 1) {
+          return json(
+            { error: { code: 'temporarily_unavailable', message: 'Unavailable', requestId } },
+            503,
+          );
+        }
+        return json({ messages: olderOfficeMessages });
+      }
+      expect(before).toBe('latest');
       generalMessageHistoryRequests += 1;
       return json({
         messages: officeHistory.map((message) => ({
           ...message,
           scope: { kind: 'channel', id: 'general' },
         })),
+        nextCursor: historyCursor,
       });
     }
     if (
@@ -367,6 +393,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
       path === `/api/workspaces/${workspace.id}/offices/${officeId}/join-ticket`
     ) {
       officeTicketRequests += 1;
+      await holdReconnectTicket;
       return json(
         { ticket: 'T'.repeat(43), expiresAt: new Date(Date.now() + 20_000).toISOString() },
         201,
@@ -1093,6 +1120,15 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page.getByRole('heading', { name: 'Welcome to #General' })).toBeVisible();
   await expect(page.getByText('Welcome to the team chat')).toBeVisible();
   await expect(page.getByText('Office Teammate').first()).toBeVisible();
+  const loadOlder = page.getByRole('button', { name: 'Load older messages' });
+  await loadOlder.click();
+  await expect(page.getByText('Could not load older messages. Try again.')).toBeVisible();
+  await loadOlder.click();
+  await expect(page.getByText('Earlier team message 1', { exact: true })).toBeVisible();
+  await expect(page.getByText('Welcome to the team chat')).toBeVisible();
+  await expect(page.locator('[data-chat-message]')).toHaveCount(101);
+  await expect(loadOlder).toHaveCount(0);
+  expect(olderHistoryRequests).toBe(2);
   const officeMessageBox = page.getByRole('textbox', { name: 'Message General' });
   await officeMessageBox.fill('A message that should survive a retry');
   await page.getByRole('button', { name: 'Send message' }).click();
@@ -1174,10 +1210,19 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     createdAt: '2026-11-10T17:02:00.000Z',
   });
   expect(interruptOfficeConnection).toBeDefined();
-  await interruptOfficeConnection!();
-  await expect(page.getByText('Reconnecting to live presence…')).toBeVisible();
-  await expect(page.locator('.office-scene .office-map')).toHaveCount(1);
-  await expect.poll(() => officeEvents.filter((event) => event === 'disconnect').length).toBe(1);
+  let releaseReconnectTicket!: () => void;
+  holdReconnectTicket = new Promise<void>((resolve) => {
+    releaseReconnectTicket = resolve;
+  });
+  try {
+    await interruptOfficeConnection!();
+    await expect(page.getByText('Reconnecting to live presence…')).toBeVisible();
+    await expect(page.locator('.office-scene .office-map')).toHaveCount(1);
+    await expect.poll(() => officeEvents.filter((event) => event === 'disconnect').length).toBe(1);
+  } finally {
+    holdReconnectTicket = undefined;
+    releaseReconnectTicket();
+  }
   await expect(page.getByText('1 person in the office')).toBeVisible();
   await expect.poll(() => officeConnections).toBe(2);
   await expect(page.locator('.office-scene .office-map')).toHaveCount(1);

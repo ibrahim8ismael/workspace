@@ -763,7 +763,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page.getByRole('heading', { name: 'Company details' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Employee invitations' })).toHaveCount(0);
   await expect(page.getByText('SIGN-IN STATUS', { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Welcome to E2E Company' })).toBeVisible();
+  await expect(page.getByText('Audio preview', { exact: true })).toBeVisible();
+  await expect(page.getByText('Joining as', { exact: true })).toHaveCount(0);
   await expect(page.getByText('Your camera is off')).toHaveCount(0);
   await expect(page.locator('.office-prejoin-camera')).toHaveCount(0);
   const entryMicrophone = page.getByRole('button', { name: 'Turn microphone on', exact: true });
@@ -782,7 +783,6 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     ),
   ).toBe(true);
   await page.screenshot({ path: test.info().outputPath('office-entry.png') });
-  await expect(page.getByRole('textbox', { name: 'Display name' })).toHaveValue('E2E Person');
   await expect(page.getByRole('button', { name: 'Join' })).toBeVisible();
   await expect(page.locator('.office-scene, .office-map-heading')).toHaveCount(0);
   expect(officeBootstrapRequests).toBe(0);
@@ -1255,7 +1255,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page.locator('.office-map-heading strong')).toHaveText('Live Vivo office');
 
   await page.getByRole('button', { name: 'Leave office' }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome to E2E Company' })).toBeVisible();
+  await expect(page.getByText('Audio preview', { exact: true })).toBeVisible();
   await expect(page.locator('.office-scene .office-map')).toHaveCount(0);
   await expect.poll(() => officeEvents.filter((event) => event === 'disconnect').length).toBe(3);
 

@@ -16,6 +16,7 @@ export class EntryMicrophone {
   ) {}
 
   getSnapshot = () => this.state;
+  getStream = () => this.stream;
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
     return () => {

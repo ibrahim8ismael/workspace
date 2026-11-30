@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
   Delete,
   Body,
   Param,
@@ -22,6 +23,7 @@ import {
   reauthenticateSchema,
   emptyBodySchema,
   idSchema,
+  updateProfileNameSchema,
 } from '@gather/contracts';
 import { ValidationPipe } from '../../platform/http/validation.pipe.js';
 import { invariant } from '../../platform/http/errors.js';
@@ -200,6 +202,13 @@ export class AuthController {
   }
   @Get('me') me(@Req() request: AuthRequest) {
     return { account: accountDto(actor(request.authContext).user) };
+  }
+  @Patch('profile')
+  async updateProfile(
+    @Body(new ValidationPipe(updateProfileNameSchema)) body: { displayName: string },
+    @Req() request: AuthRequest,
+  ) {
+    return { account: await this.auth.updateDisplayName(actor(request.authContext), body.displayName) };
   }
   @Get('sessions') list(@Req() request: AuthRequest) {
     return this.auth.listSessions(actor(request.authContext));

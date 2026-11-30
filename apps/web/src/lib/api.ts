@@ -34,6 +34,7 @@ import {
   renameWorkspaceResponseSchema,
   updateWorkspaceRoomCountResponseSchema,
   updateWorkspaceMemberRoleResponseSchema,
+  updateProfileNameSchema,
   resetPasswordSchema,
   sendOfficeMessageSchema,
   sessionDtoSchema,
@@ -221,6 +222,20 @@ export class ApiClient {
 
   async me(signal?: AbortSignal): Promise<AccountDto> {
     return (await this.get('/auth/me', accountResponseSchema, signal)).account;
+  }
+
+  async updateProfileName(displayName: string): Promise<AccountDto> {
+    return (
+      await this.mutate(
+        '/auth/profile',
+        { displayName },
+        updateProfileNameSchema,
+        accountResponseSchema,
+        undefined,
+        undefined,
+        'PATCH',
+      )
+    ).account;
   }
 
   async workspaces(signal?: AbortSignal): Promise<WorkspaceDto[]> {

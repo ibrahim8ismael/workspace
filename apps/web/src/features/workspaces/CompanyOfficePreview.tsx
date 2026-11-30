@@ -38,6 +38,11 @@ import { SpaceChatNavigation, SpaceChatView } from './space-chat';
 import { useSpaceChat } from './use-space-chat';
 import type { Participant } from '../../../types';
 import { EntryMicrophone } from '../office/entry-microphone';
+import { AudioLevelMeter } from '../office/AudioLevelMeter';
+import {
+  hasMicrophoneSetup,
+  rememberMicrophoneSetup,
+} from '../office/media-setup-preferences';
 import { MicrophonePermission } from '../office/microphone-permission';
 import { AppLink } from '../../routing/AppLink';
 import { companySettingsPath, officePath, type OfficePage } from '../../routing/routes';
@@ -62,7 +67,6 @@ import {
 import { effectsVolume } from '../../../footsteps';
 import { notifyReceivedWaves, WaveNotificationSound } from '../office/wave-notification';
 import { CompanyInvitationManager } from './CompanyInvitationManager';
-import { workspaceRoleLabel } from './workspace-role';
 import { WorkspacePeopleDirectory } from './WorkspacePeopleDirectory';
 import './office-preview.css';
 
@@ -134,12 +138,21 @@ export function CompanyOfficePreview({
   const seenWaveNotifications = useRef(new Set<string>());
   const connected = state.status === 'connected';
   const [entryMicrophone] = useState(() => new EntryMicrophone());
+  const [microphoneSetupComplete, setMicrophoneSetupComplete] = useState(() =>
+    hasMicrophoneSetup(account.id),
+  );
+  useEffect(() => {
+    setMicrophoneSetupComplete(hasMicrophoneSetup(account.id));
+  }, [account.id]);
   const [microphonePermission] = useState(() => new MicrophonePermission());
   const permissionState = useSyncExternalStore(
     microphonePermission.subscribe,
     microphonePermission.getSnapshot,
     microphonePermission.getSnapshot,
   );
+  useEffect(() => {
+    if (microphoneSetupComplete) void microphonePermission.restoreBrowserPermission();
+  }, [account.id, microphonePermission, microphoneSetupComplete]);
   const [permissionWaitLong, setPermissionWaitLong] = useState(false);
   const entryAudio = useSyncExternalStore(
     entryMicrophone.subscribe,
@@ -147,6 +160,9 @@ export function CompanyOfficePreview({
     entryMicrophone.getSnapshot,
   );
   const joinWithMicrophone = useRef(false);
+  const markMicrophoneSetupComplete = useCallback(() => {
+    if (rememberMicrophoneSetup(account.id)) setMicrophoneSetupComplete(true);
+  }, [account.id]);
   useEffect(
     () => () => {
       entryMicrophone.stop();
@@ -728,6 +744,7 @@ export function CompanyOfficePreview({
     setPermissionWaitLong(false);
     setProximityAudioError('');
     void microphonePermission.request().then((granted) => {
+      if (granted) markMicrophoneSetupComplete();
       const current = client.getSnapshot();
       if (
         !granted ||
@@ -778,90 +795,97 @@ export function CompanyOfficePreview({
           </div>
         </header>
 
-        <section className="office-prejoin-content" aria-label="Join the office">
-          <div className="office-prejoin-form-wrap">
-            <h1 id="company-office-preview-title" ref={titleRef} tabIndex={-1}>
-              Welcome to {detail.name}
-            </h1>
-            <p className="office-prejoin-summary">
-              {detail.memberCount} company {detail.memberCount === 1 ? 'member' : 'members'} ·{' '}
-              {workspaceRoleLabel(detail.role)}
-            </p>
-            <form
-              id="join-office-form"
-              className="office-prejoin-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                joiningFromEntry.current = true;
-                joinWithMicrophone.current = entryMicrophone.getSnapshot().status === 'on';
-                entryMicrophone.stop();
-                void client.connect();
-              }}
-            >
-              <label htmlFor="office-display-name">Joining as</label>
-              <input
-                id="office-display-name"
-                type="text"
-                value={account.displayName}
-                readOnly
-                aria-label="Display name"
-                aria-readonly="true"
-                autoComplete="name"
-              />
-              <div className="office-entry-audio">
-                <button
-                  type="button"
-                  className="office-entry-microphone"
-                  aria-pressed={entryAudio.status === 'on'}
-                  aria-label={
-                    entryAudio.status === 'on'
-                      ? 'Turn microphone off'
-                      : entryAudio.status === 'requesting'
-                        ? 'Cancel microphone access'
-                        : 'Turn microphone on'
-                  }
-                  disabled={state.status === 'connecting' || !proximityVoiceEnabled}
-                  onClick={() => void entryMicrophone.toggle()}
-                >
-                  {entryAudio.status === 'on' ? <Mic size={20} /> : <MicOff size={20} />}
-                  {entryAudio.status === 'on'
-                    ? 'Microphone on'
-                    : entryAudio.status === 'requesting'
-                      ? 'Requesting access…'
-                      : 'Microphone off'}
-                </button>
-                <p role="status" aria-live="polite">
-                  {!proximityVoiceEnabled
-                    ? 'Nearby voice is unavailable in this deployment.'
-                    : entryAudio.status === 'on'
-                      ? 'Ready for nearby voice. No audio is sent until you join a conversation.'
-                      : 'You can join with your microphone off and turn it on inside the office.'}
-                </p>
-                {entryAudio.message && (
-                  <p role="alert" className="office-prejoin-error">
-                    {entryAudio.message}
-                  </p>
-                )}
-              </div>
-              {state.message && state.status !== 'connecting' && (
-                <p className="office-prejoin-error" role="alert">
-                  {state.message}
-                </p>
-              )}
-              {state.status === 'connecting' && (
-                <p className="office-prejoin-connecting" role="status" aria-live="polite">
-                  Connecting to the office…
-                </p>
-              )}
-              <button
-                className="primary"
-                type="submit"
-                disabled={state.status === 'connecting' || entryAudio.status === 'requesting'}
+        <section
+          className="office-prejoin-content office-prejoin-content-audio-only"
+          aria-label="Join the office"
+        >
+          <form
+            id="join-office-form"
+            className="office-audio-preview"
+            aria-label="Join the office"
+            onSubmit={(event) => {
+              event.preventDefault();
+              joiningFromEntry.current = true;
+              joinWithMicrophone.current = entryMicrophone.getSnapshot().status === 'on';
+              entryMicrophone.stop();
+              void client.connect();
+            }}
+          >
+            <div className="office-audio-preview-heading">
+              <span>Audio preview</span>
+              <span
+                className={`office-audio-status ${entryAudio.status === 'on' ? 'is-on' : ''}`}
               >
-                {state.status === 'connecting' ? 'Joining…' : 'Join'}
-              </button>
-            </form>
-          </div>
+                <span aria-hidden="true" />
+                {entryAudio.status === 'on'
+                  ? 'Microphone on'
+                  : entryAudio.status === 'requesting'
+                    ? 'Connecting…'
+                    : 'Microphone off'}
+              </span>
+            </div>
+            <div className="office-audio-preview-display">
+              <AudioLevelMeter stream={entryMicrophone.getStream()} />
+              <span className="office-audio-preview-label">
+                {entryAudio.status === 'on' ? 'Speak to check your audio' : 'Your microphone is muted'}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="office-entry-microphone"
+              aria-pressed={entryAudio.status === 'on'}
+              aria-label={
+                entryAudio.status === 'on'
+                  ? 'Turn microphone off'
+                  : entryAudio.status === 'requesting'
+                    ? 'Cancel microphone access'
+                    : 'Turn microphone on'
+              }
+              disabled={state.status === 'connecting' || !proximityVoiceEnabled}
+              onClick={() =>
+                void entryMicrophone.toggle().then(() => {
+                  if (entryMicrophone.getSnapshot().status === 'on')
+                    markMicrophoneSetupComplete();
+                })
+              }
+            >
+              {entryAudio.status === 'on' ? <Mic size={19} /> : <MicOff size={19} />}
+              {entryAudio.status === 'on'
+                ? 'Turn microphone off'
+                : entryAudio.status === 'requesting'
+                  ? 'Cancel microphone access'
+                  : 'Turn microphone on'}
+            </button>
+            {state.message && state.status !== 'connecting' && (
+              <p className="office-prejoin-error" role="alert">
+                {state.message}
+              </p>
+            )}
+            {state.status === 'connecting' && (
+              <p className="office-prejoin-connecting" role="status" aria-live="polite">
+                Connecting to the office…
+              </p>
+            )}
+            <button
+              className="primary office-entry-join"
+              type="submit"
+              disabled={state.status === 'connecting' || entryAudio.status === 'requesting'}
+            >
+              {state.status === 'connecting' ? 'Joining…' : 'Join'}
+            </button>
+            <p role="status" aria-live="polite">
+              {!proximityVoiceEnabled
+                ? 'Nearby voice is unavailable in this deployment.'
+                : entryAudio.status === 'on'
+                  ? 'Your audio stays local until you join the office.'
+                  : 'Join with your microphone off, or turn it on before you join.'}
+            </p>
+            {entryAudio.message && (
+              <p role="alert" className="office-prejoin-error">
+                {entryAudio.message}
+              </p>
+            )}
+          </form>
         </section>
       </main>
     );

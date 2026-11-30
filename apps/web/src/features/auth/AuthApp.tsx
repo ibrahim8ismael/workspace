@@ -18,6 +18,7 @@ import { messageForApi } from './messages';
 import { WorkspaceHome } from '../workspaces/WorkspaceHome';
 import { CompanyOverview } from '../workspaces/CompanyOverview';
 import { AccountSecurity } from './AccountSecurity';
+import { AccountProfile } from './AccountProfile';
 import { useSessionGuard } from './use-session-guard';
 import { useSessionExpiry } from './use-session-expiry';
 import './account.css';
@@ -619,9 +620,11 @@ function RoutedApp() {
   const screen =
     route.kind === 'security'
       ? 'security'
-      : ['company', 'company-settings', 'office', 'office-alias'].includes(route.kind)
-        ? 'company'
-        : 'companies';
+      : route.kind === 'profile'
+        ? 'profile'
+        : ['company', 'company-settings', 'office', 'office-alias'].includes(route.kind)
+          ? 'company'
+          : 'companies';
   const selectedCompanyId = 'workspaceId' in route ? route.workspaceId : null;
   const api = useMemo(() => new ApiClient(), []);
   const generation = useRef(0);
@@ -634,7 +637,6 @@ function RoutedApp() {
   const [workspaceLoadError, setWorkspaceLoadError] = useState('');
   const [bootAttempt, setBootAttempt] = useState(0);
   const [canRetryBoot, setCanRetryBoot] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
   const [mutationPending, setMutationPending] = useState(false);
   const mutationLock = useRef(false);
   const mutationGeneration = useRef(0);
@@ -669,6 +671,7 @@ function RoutedApp() {
       '/forgot-password': 'Forgot password',
       '/reset-password': 'Reset password',
       '/account/security': 'Account security',
+      '/account/profile': 'Profile',
       '/companies': 'Companies',
       '/invitations/accept': 'Accept invitation',
     };
@@ -780,7 +783,6 @@ function RoutedApp() {
     setWorkspaceError('');
     setWorkspaceLoadError('');
     setCanRetryBoot(false);
-    setLoggingOut(false);
     setMutationPending(false);
     setState('signed-out');
   }
@@ -837,27 +839,6 @@ function RoutedApp() {
       )
         signedOut('Your session changed. Sign in again to continue.');
       throw caught;
-    }
-  }
-
-  async function logout() {
-    const current = generation.current;
-    setLoggingOut(true);
-    setStatus('');
-    try {
-      await runMutation(() => api.logout());
-      if (current === generation.current) signedOut('You have signed out.');
-    } catch (error) {
-      if (
-        current !== generation.current ||
-        (error instanceof ApiError && error.code === 'stale_response')
-      )
-        return;
-      if (error instanceof ApiError && (error.status === 401 || error.code === 'csrf_rejected'))
-        signedOut('Your session changed. Sign in again to continue.');
-      else setStatus(messageForApi(error));
-    } finally {
-      if (current === generation.current) setLoggingOut(false);
     }
   }
 
@@ -1017,13 +998,26 @@ function RoutedApp() {
       />
     );
 
+  if (screen === 'profile')
+    return (
+      <AccountProfile
+        account={account}
+        api={api}
+        mutationPending={mutationPending}
+        runMutation={runMutation}
+        onBack={backToCompanies}
+        onAccountUpdated={setAccount}
+        onSignedOut={signedOut}
+        onUnauthorized={() => signedOut('Your session changed. Sign in again to continue.')}
+      />
+    );
+
   return (
     <WorkspaceHome
       key={location.pathname + location.search}
       invitationRoute={route.kind === 'invitation'}
       invitationToken={new URLSearchParams(location.search).get('token') ?? ''}
       onCloseInvitation={backToCompanies}
-      account={account}
       api={api}
       workspaces={workspaces}
       loading={loadingWorkspaces}
@@ -1033,11 +1027,8 @@ function RoutedApp() {
       onStatus={setStatus}
       onError={setWorkspaceError}
       onWorkspaces={setWorkspaces}
-      onLogout={() => void logout()}
-      loggingOut={loggingOut}
       onRetryWorkspaces={() => void retryWorkspaces()}
       onUnauthorized={signedOut}
-      onOpenSecurity={openSecurity}
       onViewCompany={openCompany}
       mutationPending={mutationPending}
       runMutation={runMutation}

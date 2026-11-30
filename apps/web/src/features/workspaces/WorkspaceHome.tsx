@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, Building2, LayoutGrid, Plus, Search, Users, X } from 'lucide-react';
-import type { AccountDto, WorkspaceDto, WorkspaceLayoutPreset } from '@gather/contracts';
+import {
+  ArrowRight,
+  Building2,
+  CircleUserRound,
+  LayoutGrid,
+  Plus,
+  Search,
+  Users,
+  X,
+} from 'lucide-react';
+import type { WorkspaceDto, WorkspaceLayoutPreset } from '@gather/contracts';
 import {
   DEFAULT_WORKSPACE_LAYOUT,
   TILE_SIZE_PX,
@@ -13,7 +22,7 @@ import { ApiClient, ApiError } from '../../lib/api';
 import { SubmissionKey } from '../../lib/idempotency';
 import { messageForApi } from '../auth/messages';
 import { AppLink } from '../../routing/AppLink';
-import { companyPath, officeAliasPath } from '../../routing/routes';
+import { officeAliasPath } from '../../routing/routes';
 import { PRODUCT_NAME } from '../../brand';
 import { workspaceRoleLabel } from './workspace-role';
 
@@ -21,7 +30,6 @@ type Props = {
   invitationRoute?: boolean;
   invitationToken?: string;
   onCloseInvitation?: () => void;
-  account: AccountDto;
   api: ApiClient;
   workspaces: WorkspaceDto[];
   loading: boolean;
@@ -31,11 +39,8 @@ type Props = {
   onStatus: (message: string) => void;
   onError: (message: string) => void;
   onWorkspaces: (rows: WorkspaceDto[] | ((current: WorkspaceDto[]) => WorkspaceDto[])) => void;
-  onLogout: () => void;
-  loggingOut: boolean;
   onRetryWorkspaces: () => void;
   onUnauthorized: () => void;
-  onOpenSecurity: () => void;
   onViewCompany: (workspaceId: string) => void;
   mutationPending: boolean;
   runMutation: <T>(action: () => Promise<T>, refreshMetadata?: boolean) => Promise<T>;
@@ -59,7 +64,6 @@ export function WorkspaceHome({
   invitationRoute = false,
   invitationToken = '',
   onCloseInvitation,
-  account,
   api,
   workspaces,
   loading,
@@ -69,11 +73,8 @@ export function WorkspaceHome({
   onStatus,
   onError,
   onWorkspaces,
-  onLogout,
-  loggingOut,
   onRetryWorkspaces,
   onUnauthorized,
-  onOpenSecurity,
   onViewCompany,
   mutationPending,
   runMutation,
@@ -103,8 +104,8 @@ export function WorkspaceHome({
   const lifecycle = useRef(0);
   const controllers = useRef(new Set<AbortController>());
   const mutating =
-    creating || accepting || loading || loggingOut || mutationPending || Boolean(loadError);
-  const retryDisabled = creating || accepting || loggingOut || mutationPending;
+    creating || accepting || loading || mutationPending || Boolean(loadError);
+  const retryDisabled = creating || accepting || mutationPending;
 
   useEffect(
     () => () => {
@@ -277,23 +278,6 @@ export function WorkspaceHome({
           <strong>{PRODUCT_NAME}</strong>
         </AppLink>
         <div className="dashboard-account-actions">
-          <span className="dashboard-account-name">{account.displayName}</span>
-          <AppLink
-            to="/account/security"
-            className="dashboard-secondary"
-            disabled={mutating}
-            onNavigate={onOpenSecurity}
-          >
-            Account security
-          </AppLink>
-          <button
-            className="dashboard-secondary"
-            type="button"
-            disabled={creating || accepting || loggingOut || mutationPending}
-            onClick={onLogout}
-          >
-            {loggingOut ? 'Signing out…' : 'Sign out'}
-          </button>
           <button
             type="button"
             className="dashboard-create"
@@ -303,6 +287,14 @@ export function WorkspaceHome({
             <Plus size={17} />
             Create company
           </button>
+          <AppLink
+            to="/account/profile"
+            className="dashboard-profile-link"
+            aria-label="Open profile"
+            title="Profile"
+          >
+            <CircleUserRound size={19} aria-hidden="true" />
+          </AppLink>
         </div>
       </header>
 
@@ -388,16 +380,15 @@ export function WorkspaceHome({
                     </span>
                     <div>
                       <strong>{workspace.name}</strong>
-                      <span>{workspaceRoleLabel(workspace.role)}</span>
+                      <span className="dashboard-company-role">
+                        {workspaceRoleLabel(workspace.role)}
+                      </span>
                     </div>
                   </div>
                   <span className="dashboard-company-members">
                     <Users size={14} aria-hidden="true" />
                     {workspace.memberCount} {workspace.memberCount === 1 ? 'member' : 'members'}
                   </span>
-                  <AppLink className="dashboard-secondary" to={companyPath(workspace.id)}>
-                    Company details
-                  </AppLink>
                   <AppLink
                     className="dashboard-company-open"
                     disabled={mutationPending}

@@ -27,11 +27,11 @@ import {
 import type { Interaction, Meetings } from './types';
 import {
   blockedWith,
+  canStand,
   canStep,
   findTilePath,
   findReachableAdjacentPath,
   LOCAL_STEP_MS,
-  nearestFreeTile,
   RUN_STEP_MS,
   sameTile,
   STEP_MS,
@@ -160,6 +160,36 @@ const typing = (target: EventTarget | null) =>
 const facingFor = (dx: number, dy: number): Facing =>
   Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'east' : 'west') : dy > 0 ? 'south' : 'north';
 const footOf = (point: Point) => ({ x: point.x, y: point.y + TILE / 2 - 2 });
+
+function clickDestination(start: Tile, goal: Tile, blocked: Blocked) {
+  for (let radius = 0; radius <= 3; radius++) {
+    let best: { tile: Tile; path: Tile[]; distance: number } | null = null;
+    for (let dy = -radius; dy <= radius; dy++)
+      for (let dx = -radius; dx <= radius; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) continue;
+        const tile = { tx: goal.tx + dx, ty: goal.ty + dy };
+        if (
+          tile.tx < 0 ||
+          tile.ty < 0 ||
+          tile.tx >= WORLD.cols ||
+          tile.ty >= WORLD.rows ||
+          !canStand(tile, blocked)
+        )
+          continue;
+        const path = findTilePath(start, tile, blocked);
+        if (!path.length && !sameTile(start, tile)) continue;
+        const distance = dx * dx + dy * dy;
+        if (
+          !best ||
+          path.length < best.path.length ||
+          (path.length === best.path.length && distance < best.distance)
+        )
+          best = { tile, path, distance };
+      }
+    if (best) return best;
+  }
+  return null;
+}
 
 /** Objects placed on another object (mugs on tables, laptops on desks) draw just after their parent. */
 /** Wall bands sort like in the reference: a north face hides whoever stands on the row above it and shows whoever stands on its own row;
@@ -1088,10 +1118,13 @@ export default function VivoScene({
       requestStand();
       return;
     }
-    const target = nearestFreeTile(goal, currentBlocked.current) ?? goal;
-    const path = findTilePath(tile.current, target, currentBlocked.current);
+    const start = authoritativeMovement ? tileOf(currentSelf.current) : tile.current;
+    const destination = clickDestination(start, goal, currentBlocked.current);
+    // Keep the current valid route when a new click has no reachable floor nearby.
+    if (!destination) return;
+    cancelRoute();
     keys.current.clear();
-    route.current = path;
+    route.current = destination.path;
     routeAxisReached.current = [false, false];
     previousRoutePosition.current = currentSelf.current
       ? { x: currentSelf.current.x, y: currentSelf.current.y }
@@ -1099,10 +1132,11 @@ export default function VivoScene({
     routeProgress.current = previousRoutePosition.current
       ? { position: previousRoutePosition.current, at: performance.now() }
       : null;
-    pendingSeat.current = path.length || sameTile(tile.current, target) ? (seatId ?? null) : null;
-    setDestination(path.length ? target : null);
+    pendingSeat.current =
+      destination.path.length || sameTile(start, destination.tile) ? (seatId ?? null) : null;
+    setDestination(destination.path.length ? destination.tile : null);
     following.current = true;
-    if (!path.length && seatId && sameTile(tile.current, target)) {
+    if (!destination.path.length && seatId && sameTile(start, destination.tile)) {
       pendingSeat.current = null;
       seatActions.current.onSit(seatId);
     }
@@ -1167,8 +1201,9 @@ export default function VivoScene({
             return `${tile.tx}/${tile.ty}`;
           }),
       );
+      const start = tileOf(currentSelf.current);
       const path = findReachableAdjacentPath(
-        tile.current,
+        start,
         tileOf(target),
         currentBlocked.current,
         occupied,
@@ -1177,6 +1212,7 @@ export default function VivoScene({
         navigationResultCallback.current?.(navigationTarget.participantId, 'unavailable');
         return;
       }
+      cancelRoute();
       keys.current.clear();
       activeGoTo.current = path.length ? navigationTarget.participantId : null;
       route.current = path;
@@ -1239,8 +1275,11 @@ export default function VivoScene({
     };
     const down = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
+      const movementKey = KEY_DIRECTION[key] !== undefined;
+      const focusedAvatar =
+        event.target instanceof Element && event.target.closest('.scene-avatar') !== null;
       if (
-        typing(event.target) ||
+        (typing(event.target) && !(movementKey && focusedAvatar)) ||
         event.metaKey ||
         event.ctrlKey ||
         event.altKey ||
@@ -1319,7 +1358,9 @@ export default function VivoScene({
       if (document.visibilityState === 'hidden') blur();
     };
     const focus = (event: FocusEvent) => {
-      if (typing(event.target)) blur();
+      const focusedAvatar =
+        event.target instanceof Element && event.target.closest('.scene-avatar') !== null;
+      if (typing(event.target) && !focusedAvatar) blur();
     };
     const movementTimer = authoritativeMovement
       ? window.setInterval(() => {
@@ -1723,7 +1764,8 @@ export default function VivoScene({
         if (closed) {
           onFocusClosed?.(closed.id);
           navigateTo({ tx: closed.x + Math.floor(closed.w / 2), ty: closed.y + closed.h });
-        } else if (area && area.id !== selfRoomId) onAreaClick(area.id);
+        } else if (area && area.id !== selfRoomId && !authoritativeMovement)
+          onAreaClick(area.id);
         else navigateTo(target);
       }
     }

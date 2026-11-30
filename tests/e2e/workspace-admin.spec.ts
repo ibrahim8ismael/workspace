@@ -27,6 +27,7 @@ async function mockWorkspaceApi(page: Page) {
   let authenticated = false;
   let adminRole: 'admin' | 'member' = 'member';
   let memberActive = true;
+  let deletionId = '';
   let invitations: Array<{
     id: string;
     email: string;
@@ -82,6 +83,28 @@ async function mockWorkspaceApi(page: Page) {
           },
         ],
       });
+    if (pathname === '/api/workspaces/owned')
+      return json({
+        workspaces:
+          current.id === owner.id
+            ? [
+                {
+                  id: workspaceId,
+                  name: 'Gather Test Workspace',
+                  slug: 'gather-test-workspace',
+                  role: 'owner',
+                  memberCount: 3,
+                },
+              ]
+            : [],
+      });
+    if (pathname === '/api/workspaces/deletions') return json({ deletions: [] });
+    if (pathname === `/api/workspaces/${workspaceId}` && method === 'DELETE') {
+      deletionId = 'de7e7100-0c9a-4f05-8f54-763431e1d1e1';
+      return json({ deletionId, status: 'pending' }, 202);
+    }
+    if (pathname === `/api/workspaces/deletions/${deletionId}` && deletionId)
+      return json({ deletionId, workspaceId, status: 'complete' });
     if (pathname === `/api/workspaces/${workspaceId}`)
       return json({
         workspace: {
@@ -233,6 +256,10 @@ test('Owner promotes a Member, then the Admin manages invites and removes a Memb
   await page.getByLabel('Password', { exact: true }).fill('valid test password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL('/companies');
+  await page.getByRole('link', { name: 'Profile', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Your profile' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Delete workspace' })).toHaveCount(0);
+  await page.goto('/companies');
   await openSettings(page);
   await expect(page.getByText('Admin access', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Promote to Admin' })).toHaveCount(0);
@@ -250,4 +277,35 @@ test('Owner promotes a Member, then the Admin manages invites and removes a Memb
   );
   await expect(page.locator('.space-member-list').getByText('Workspace Member')).toHaveCount(0);
   await page.screenshot({ path: '/tmp/gather-admin-settings.png', fullPage: true });
+});
+
+test('Profile lists owned workspaces and confirms complete workspace deletion', async ({
+  page,
+}) => {
+  await mockWorkspaceApi(page);
+  await page.goto('/login');
+  await page.getByLabel('Email', { exact: true }).fill(owner.email);
+  await page.getByLabel('Password', { exact: true }).fill('valid test password');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL('/companies');
+  await page.getByRole('link', { name: 'Profile', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Your profile' })).toBeVisible();
+  await expect(page.getByText('Gather Test Workspace')).toBeVisible();
+
+  let deleteRequests = 0;
+  page.on('request', (request) => {
+    if (request.url().endsWith(`/api/workspaces/${workspaceId}`) && request.method() === 'DELETE')
+      deleteRequests += 1;
+  });
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await page.getByRole('button', { name: 'Delete workspace' }).click();
+  expect(deleteRequests).toBe(0);
+
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Delete workspace' }).click();
+  await expect(
+    page.getByText('Gather Test Workspace and its workspace data were deleted.'),
+  ).toBeVisible();
+  await expect(page.locator(`[data-workspace-id="${workspaceId}"]`)).toHaveCount(0);
+  expect(deleteRequests).toBe(1);
 });

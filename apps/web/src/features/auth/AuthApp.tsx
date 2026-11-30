@@ -948,6 +948,10 @@ function RoutedApp() {
     if (mutationLock.current) return;
     navigate('/account/security');
   }
+  function openProfile() {
+    if (mutationLock.current) return;
+    navigate('/account/profile');
+  }
 
   function retryBoot() {
     generation.current += 1;
@@ -1072,6 +1076,7 @@ function RoutedApp() {
     <WorkspaceHome
       key={location.pathname + location.search}
       invitationRoute={route.kind === 'invitation'}
+      profileRoute={route.kind === 'profile'}
       invitationToken={new URLSearchParams(location.search).get('token') ?? ''}
       onCloseInvitation={backToCompanies}
       account={account}
@@ -1093,6 +1098,7 @@ function RoutedApp() {
       onLoadMoreWorkspaces={() => void loadMoreWorkspaces()}
       onUnauthorized={signedOut}
       onOpenSecurity={openSecurity}
+      onOpenProfile={openProfile}
       onViewCompany={openCompany}
       mutationPending={mutationPending}
       runMutation={runMutation}

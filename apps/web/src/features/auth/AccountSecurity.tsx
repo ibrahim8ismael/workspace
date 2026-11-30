@@ -154,6 +154,9 @@ export function AccountSecurity({
         </AppLink>
         <div className="dashboard-account-actions">
           <span className="dashboard-account-name">{account.displayName}</span>
+          <AppLink to="/account/profile" className="dashboard-secondary">
+            Profile
+          </AppLink>
           <AppLink
             to="/companies"
             className="dashboard-secondary"

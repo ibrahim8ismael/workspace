@@ -43,6 +43,15 @@ export const workspacesResponseSchema = z
     nextCursor: workspaceListCursorSchema.optional(),
   })
   .strict();
+export const workspaceDeletionResponseSchema = z
+  .object({ deletionId: idSchema, status: z.enum(['pending', 'complete']) })
+  .strict();
+export const workspaceDeletionStatusResponseSchema = workspaceDeletionResponseSchema.extend({
+  workspaceId: idSchema,
+});
+export const workspaceDeletionsResponseSchema = z
+  .object({ deletions: z.array(workspaceDeletionStatusResponseSchema).max(20) })
+  .strict();
 export type WorkspacesPage = z.infer<typeof workspacesResponseSchema>;
 
 export const sessionDtoSchema = z

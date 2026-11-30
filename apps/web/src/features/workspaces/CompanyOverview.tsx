@@ -238,6 +238,9 @@ export function CompanyOverview({
         </AppLink>
         <div className="dashboard-account-actions">
           <span className="dashboard-account-name">{account.displayName}</span>
+          <AppLink to="/account/profile" className="dashboard-secondary">
+            Profile
+          </AppLink>
           <AppLink
             to="/account/security"
             className="dashboard-secondary"

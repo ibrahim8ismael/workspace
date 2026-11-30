@@ -13,7 +13,7 @@ export interface WorkspaceRecord {
   name: string;
   slug: string;
   ownerId: string;
-  status: 'active' | 'suspended';
+  status: 'active' | 'suspended' | 'deleting';
   policyVersion: number;
   revision?: number;
   memberCount: number;
@@ -58,13 +58,21 @@ export interface OfficeRecord {
   publishedLayout?: WorkspaceLayoutPlacementDto[];
   createdAt: Date;
 }
+export interface WorkspaceDeletionRecord {
+  _id: string;
+  workspaceId: string;
+  ownerId: string;
+  status: 'pending' | 'complete';
+  requestedAt: Date;
+  completedAt: Date | null;
+}
 const workspaceSchema = new Schema<WorkspaceRecord>(
   {
     _id: { type: String, required: true },
     name: { type: String, required: true },
     slug: { type: String, required: true },
     ownerId: { type: String, required: true },
-    status: { type: String, enum: ['active', 'suspended'], required: true },
+    status: { type: String, enum: ['active', 'suspended', 'deleting'], required: true },
     policyVersion: { type: Number, required: true },
     revision: { type: Number, required: false, default: 0 },
     memberCount: { type: Number, required: true },
@@ -179,6 +187,22 @@ const officeSchema = new Schema<OfficeRecord>(
   },
   schemaOptions,
 );
+const workspaceDeletionSchema = new Schema<WorkspaceDeletionRecord>(
+  {
+    _id: { type: String, required: true },
+    workspaceId: { type: String, required: true },
+    ownerId: { type: String, required: true },
+    status: { type: String, enum: ['pending', 'complete'], required: true },
+    requestedAt: { type: Date, required: true },
+    completedAt: { type: Date, default: null },
+  },
+  schemaOptions,
+);
+workspaceDeletionSchema.index({ ownerId: 1, requestedAt: -1 });
+workspaceDeletionSchema.index(
+  { completedAt: 1 },
+  { expireAfterSeconds: OPERATION_RETRY_WINDOW_SECONDS },
+);
 officeSchema.index({ workspaceId: 1 }, { unique: true });
 
 workspaceSchema.set('collection', 'workspaces');
@@ -186,6 +210,7 @@ membershipSchema.set('collection', 'memberships');
 invitationSchema.set('collection', 'invitations');
 operationSchema.set('collection', 'operations');
 officeSchema.set('collection', 'offices');
+workspaceDeletionSchema.set('collection', 'workspace_deletions');
 
 @Injectable()
 export class TenancyModels {
@@ -194,12 +219,14 @@ export class TenancyModels {
   readonly invitations: Model<InvitationRecord>;
   readonly operations: Model<OperationRecord>;
   readonly offices: Model<OfficeRecord>;
+  readonly deletions: Model<WorkspaceDeletionRecord>;
   constructor(@InjectConnection() connection: Connection) {
     this.workspaces = registerModel(connection, 'Workspace', workspaceSchema);
     this.memberships = registerModel(connection, 'Membership', membershipSchema);
     this.invitations = registerModel(connection, 'Invitation', invitationSchema);
     this.operations = registerModel(connection, 'Operation', operationSchema);
     this.offices = registerModel(connection, 'Office', officeSchema);
+    this.deletions = registerModel(connection, 'WorkspaceDeletion', workspaceDeletionSchema);
   }
   async createIndexes() {
     for (const model of [
@@ -208,6 +235,7 @@ export class TenancyModels {
       this.invitations,
       this.operations,
       this.offices,
+      this.deletions,
     ])
       await model.createIndexes();
   }

@@ -313,6 +313,122 @@ export class TenancyService {
         : {}),
     };
   }
+  async ownedWorkspaces(context: ActorContext) {
+    const records = await this.models.memberships.aggregate<{ workspace: WorkspaceRecord }>([
+      { $match: { userId: context.user._id, role: 'owner', status: 'active' } },
+      {
+        $lookup: {
+          from: this.models.workspaces.collection.name,
+          localField: 'workspaceId',
+          foreignField: '_id',
+          as: 'workspace',
+        },
+      },
+      { $unwind: '$workspace' },
+      { $match: { 'workspace.status': 'active', 'workspace.ownerId': context.user._id } },
+      { $sort: { 'workspace.createdAt': 1, 'workspace._id': 1 } },
+      { $project: { _id: 0, workspace: 1 } },
+    ]);
+    return { workspaces: records.map(({ workspace }) => dto(workspace, 'owner')) };
+  }
+  async requestWorkspaceDeletion(context: ActorContext, id: string) {
+    const prior = await this.models.deletions
+      .findOne({ ownerId: context.user._id, workspaceId: id, status: 'pending' })
+      .sort({ requestedAt: -1 })
+      .lean();
+    if (prior) {
+      const workspace = await this.models.workspaces
+        .findOne({ _id: id, ownerId: context.user._id, status: 'deleting' })
+        .read('primary')
+        .readConcern('linearizable')
+        .lean();
+      invariant(workspace, 403, 'workspace_unavailable');
+      return { deletionId: prior._id, status: prior.status };
+    }
+    return this.db.transaction(async (tx) => {
+      const existing = await this.models.deletions
+        .findOne({ ownerId: context.user._id, workspaceId: id, status: 'pending' })
+        .session(tx)
+        .lean();
+      if (existing) {
+        const workspace = await this.models.workspaces
+          .findOne({ _id: id, ownerId: context.user._id, status: 'deleting' })
+          .session(tx)
+          .lean();
+        invariant(workspace, 403, 'workspace_unavailable');
+        return { deletionId: existing._id, status: existing.status };
+      }
+      const { member } = await this.lockAccess(context, id, tx, ['owner']);
+      invariant(member.role === 'owner', 403, 'owner_required');
+      const now = new Date();
+      const updated = await this.models.workspaces
+        .findOneAndUpdate(
+          { _id: id, ownerId: context.user._id, status: 'active' },
+          { $set: { status: 'deleting' }, $inc: { policyVersion: 1 } },
+          { session: tx, returnDocument: 'after' },
+        )
+        .lean();
+      invariant(updated, 403, 'workspace_unavailable');
+      const deletionId = randomUUID();
+      await this.models.memberships.updateMany(
+        { workspaceId: id, status: 'active' },
+        { $set: { status: 'revoked' }, $inc: { policyVersion: 1 } },
+        { session: tx },
+      );
+      const invitations = await this.models.invitations
+        .find({ workspaceId: id, revokedAt: null })
+        .session(tx)
+        .lean();
+      for (const invitation of invitations) {
+        await this.models.invitations.updateOne(
+          { _id: invitation._id, revokedAt: null },
+          { $set: { revokedAt: now } },
+          { session: tx },
+        );
+        await this.outbox.expire(invitation._id, 'invitation', tx);
+      }
+      await this.models.operations.deleteMany({ 'result.workspace.id': id }, { session: tx });
+      await this.models.deletions.create(
+        [
+          {
+            _id: deletionId,
+            workspaceId: id,
+            ownerId: context.user._id,
+            status: 'pending',
+            requestedAt: now,
+            completedAt: null,
+          },
+        ],
+        { session: tx },
+      );
+      await this.audit.record(context.user._id, 'workspace.deletion_requested', id, tx, id);
+      return { deletionId, status: 'pending' as const };
+    });
+  }
+  async workspaceDeletionStatus(context: ActorContext, deletionId: string) {
+    const deletion = await this.models.deletions
+      .findOne({
+        _id: deletionId,
+        ownerId: context.user._id,
+      })
+      .lean();
+    invariant(deletion, 404, 'not_found');
+    return { deletionId: deletion._id, workspaceId: deletion.workspaceId, status: deletion.status };
+  }
+  async workspaceDeletions(context: ActorContext) {
+    const deletions = await this.models.deletions
+      .find({ ownerId: context.user._id, status: 'pending' })
+      .sort({ requestedAt: -1 })
+      .limit(20)
+      .lean();
+    return {
+      deletions: deletions.map(({ _id, workspaceId, status }) => ({
+        deletionId: _id,
+        workspaceId,
+        status,
+      })),
+    };
+  }
   async get(context: ActorContext, id: string) {
     return this.db.transaction(async (tx) => {
       const { workspace, member } = await this.lockAccess(context, id, tx);
@@ -757,6 +873,27 @@ export class TenancyService {
   async accept(context: ActorContext, token: string, key: string) {
     return this.db.transaction(async (tx) => {
       await this.sessions.lockActor(context, tx);
+      const invitation = await this.models.invitations
+        .findOne({
+          $or: [
+            { tokenDigest: digest(`${context.user.normalizedEmail}:${token}`) },
+            { tokenDigest: digest(token) },
+          ],
+          email: context.user.normalizedEmail,
+          revokedAt: null,
+          expiresAt: { $gt: new Date() },
+        })
+        .session(tx)
+        .lean();
+      invariant(invitation, 400, 'invalid_invitation');
+      const workspace = await this.models.workspaces
+        .findOneAndUpdate(
+          { _id: invitation.workspaceId, status: 'active' },
+          { $inc: { policyVersion: 1 } },
+          { session: tx, returnDocument: 'after' },
+        )
+        .lean();
+      invariant(workspace, 403, 'workspace_unavailable');
       return this.operation(
         context,
         'invitation.accept',

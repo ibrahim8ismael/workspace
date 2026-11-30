@@ -20,6 +20,7 @@ import { workspaceRoleLabel } from './workspace-role';
 type Props = {
   invitationRoute?: boolean;
   invitationToken?: string;
+  profileRoute?: boolean;
   onCloseInvitation?: () => void;
   account: AccountDto;
   api: ApiClient;
@@ -40,6 +41,7 @@ type Props = {
   onLoadMoreWorkspaces: () => void;
   onUnauthorized: () => void;
   onOpenSecurity: () => void;
+  onOpenProfile: () => void;
   onViewCompany: (workspaceId: string) => void;
   mutationPending: boolean;
   runMutation: <T>(action: () => Promise<T>, refreshMetadata?: boolean) => Promise<T>;
@@ -62,6 +64,7 @@ function displayError(error: unknown) {
 export function WorkspaceHome({
   invitationRoute = false,
   invitationToken = '',
+  profileRoute = false,
   onCloseInvitation,
   account,
   api,
@@ -82,6 +85,7 @@ export function WorkspaceHome({
   onLoadMoreWorkspaces,
   onUnauthorized,
   onOpenSecurity,
+  onOpenProfile,
   onViewCompany,
   mutationPending,
   runMutation,
@@ -105,6 +109,13 @@ export function WorkspaceHome({
   const [accepting, setAccepting] = useState(false);
   const [createUncertain, setCreateUncertain] = useState(false);
   const [acceptUncertain, setAcceptUncertain] = useState(false);
+  const [deletingWorkspaceId, setDeletingWorkspaceId] = useState<string | null>(null);
+  const [ownedWorkspaces, setOwnedWorkspaces] = useState<WorkspaceDto[]>([]);
+  const [profileLoading, setProfileLoading] = useState(profileRoute);
+  const profileCallbacks = useRef({ onStatus, onError, onWorkspaces, onUnauthorized });
+  useEffect(() => {
+    profileCallbacks.current = { onStatus, onError, onWorkspaces, onUnauthorized };
+  });
   const createKey = useRef(new SubmissionKey());
   const acceptKey = useRef(new SubmissionKey());
   const dialogElement = useRef<HTMLElement>(null);
@@ -122,6 +133,60 @@ export function WorkspaceHome({
     },
     [],
   );
+
+  useEffect(() => {
+    if (!profileRoute) return;
+    const controller = new AbortController();
+    const current = lifecycle.current;
+    controllers.current.add(controller);
+    void (async () => {
+      try {
+        const [{ workspaces: owned }, { deletions }] = await Promise.all([
+          api.ownedWorkspaces(controller.signal),
+          api.workspaceDeletions(controller.signal),
+        ]);
+        if (controller.signal.aborted) return;
+        setOwnedWorkspaces(owned);
+        setProfileLoading(false);
+        if (!deletions.length || controller.signal.aborted) return;
+        profileCallbacks.current.onStatus('Finishing workspace deletion…');
+        await Promise.all(
+          deletions.map(async ({ deletionId, workspaceId }) => {
+            while (!controller.signal.aborted && current === lifecycle.current) {
+              await new Promise((resolve) => window.setTimeout(resolve, 1000));
+              if (controller.signal.aborted) return;
+              try {
+                const state = await api.workspaceDeletion(deletionId, controller.signal);
+                if (state.status === 'complete') {
+                  profileCallbacks.current.onWorkspaces((rows) =>
+                    rows.filter((row) => row.id !== workspaceId),
+                  );
+                  setOwnedWorkspaces((rows) => rows.filter((row) => row.id !== workspaceId));
+                  profileCallbacks.current.onStatus(
+                    'Workspace and its associated data were deleted.',
+                  );
+                  return;
+                }
+              } catch (caught) {
+                if (caught instanceof ApiError && caught.status === 401) {
+                  profileCallbacks.current.onUnauthorized();
+                  return;
+                }
+              }
+            }
+          }),
+        );
+      } catch (caught) {
+        if (!controller.signal.aborted) {
+          setProfileLoading(false);
+          profileCallbacks.current.onError(displayError(caught));
+        }
+      } finally {
+        controllers.current.delete(controller);
+      }
+    })();
+    return () => controller.abort();
+  }, [api, profileRoute]);
 
   useEffect(() => {
     if (!dialog) return;
@@ -268,7 +333,55 @@ export function WorkspaceHome({
     }
   }
 
-  const visibleWorkspaces = workspaces.filter((workspace) =>
+  async function deleteWorkspace(workspace: WorkspaceDto) {
+    if (workspace.role !== 'owner' || deletingWorkspaceId || mutationPending) return;
+    const confirmed = window.confirm(
+      `Permanently delete “${workspace.name}” and its office, maps, invitations, messages, and all member access? This cannot be undone.`,
+    );
+    if (!confirmed) return;
+    const current = lifecycle.current;
+    const controller = new AbortController();
+    controllers.current.add(controller);
+    setDeletingWorkspaceId(workspace.id);
+    onError('');
+    onStatus('Starting workspace deletion…');
+    try {
+      let deletion = await runMutation(() => api.deleteWorkspace(workspace.id, controller.signal));
+      while (deletion.status !== 'complete') {
+        if (current !== lifecycle.current) return;
+        onStatus(`Deleting ${workspace.name} and revoking member access…`);
+        await new Promise((resolve) => window.setTimeout(resolve, 1000));
+        try {
+          deletion = await api.workspaceDeletion(deletion.deletionId, controller.signal);
+        } catch (caught) {
+          if (caught instanceof ApiError && caught.status === 401) {
+            onUnauthorized();
+            return;
+          }
+        }
+      }
+      if (current !== lifecycle.current) return;
+      onWorkspaces((rows) => rows.filter((row) => row.id !== workspace.id));
+      setOwnedWorkspaces((rows) => rows.filter((row) => row.id !== workspace.id));
+      onStatus(`${workspace.name} and its workspace data were deleted.`);
+    } catch (caught) {
+      if (current !== lifecycle.current) return;
+      if (
+        caught instanceof ApiError &&
+        (caught.status === 401 || caught.code === 'csrf_rejected')
+      ) {
+        onUnauthorized();
+      } else {
+        onStatus('');
+        onError(displayError(caught));
+      }
+    } finally {
+      controllers.current.delete(controller);
+      if (current === lifecycle.current) setDeletingWorkspaceId(null);
+    }
+  }
+
+  const visibleWorkspaces = (profileRoute ? ownedWorkspaces : workspaces).filter((workspace) =>
     workspace.name.toLocaleLowerCase().includes(companyQuery.trim().toLocaleLowerCase()),
   );
 
@@ -286,6 +399,14 @@ export function WorkspaceHome({
         </AppLink>
         <div className="dashboard-account-actions">
           <span className="dashboard-account-name">{account.displayName}</span>
+          <AppLink
+            to="/account/profile"
+            className="dashboard-secondary"
+            disabled={mutating}
+            onNavigate={onOpenProfile}
+          >
+            Profile
+          </AppLink>
           <AppLink
             to="/account/security"
             className="dashboard-secondary"
@@ -318,9 +439,17 @@ export function WorkspaceHome({
         <section className="dashboard-heading">
           <div>
             <h1 tabIndex={-1}>
-              {invitationRoute ? 'Accept a company invitation' : 'Your companies'}
+              {invitationRoute
+                ? 'Accept a company invitation'
+                : profileRoute
+                  ? 'Your profile'
+                  : 'Your companies'}
             </h1>
-            <p>Choose a company office or join a team with an invitation.</p>
+            <p>
+              {profileRoute
+                ? 'Manage the workspaces you own.'
+                : 'Choose a company office or join a team with an invitation.'}
+            </p>
           </div>
           <button
             type="button"
@@ -346,7 +475,8 @@ export function WorkspaceHome({
         <div className="dashboard-toolbar">
           <div className="dashboard-tabs">
             <span className="active">
-              All companies <span>{workspaces.length}</span>
+              {profileRoute ? 'Owned workspaces' : 'All companies'}{' '}
+              <span>{profileRoute ? ownedWorkspaces.length : workspaces.length}</span>
             </span>
           </div>
           <label className="dashboard-search">
@@ -361,7 +491,7 @@ export function WorkspaceHome({
           </label>
         </div>
 
-        {loading ? (
+        {loading || (profileRoute && profileLoading) ? (
           <div className="dashboard-empty" role="status">
             <p>Loading companies…</p>
           </div>
@@ -414,6 +544,18 @@ export function WorkspaceHome({
                   >
                     Open office <ArrowRight size={15} aria-hidden="true" />
                   </AppLink>
+                  {profileRoute && workspace.role === 'owner' && (
+                    <button
+                      className="dashboard-secondary"
+                      type="button"
+                      disabled={mutating || Boolean(deletingWorkspaceId)}
+                      onClick={() => void deleteWorkspace(workspace)}
+                    >
+                      {deletingWorkspaceId === workspace.id
+                        ? 'Deleting workspace…'
+                        : 'Delete workspace'}
+                    </button>
+                  )}
                 </div>
               </article>
             ))}
@@ -428,7 +570,9 @@ export function WorkspaceHome({
                 ? hasMoreWorkspaces
                   ? 'No matches in the companies loaded so far.'
                   : 'No companies match your search.'
-                : 'You have not joined a company yet.'}
+                : profileRoute
+                  ? 'You do not own a workspace yet.'
+                  : 'You have not joined a company yet.'}
             </p>
             {!companyQuery && (
               <div className="dashboard-empty-actions">
@@ -451,7 +595,7 @@ export function WorkspaceHome({
             )}
           </div>
         )}
-        {!loading && !loadError && hasMoreWorkspaces && (
+        {!profileRoute && !loading && !loadError && hasMoreWorkspaces && (
           <div className="dashboard-empty-actions">
             <button
               className="dashboard-secondary"

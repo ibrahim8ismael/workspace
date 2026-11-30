@@ -75,6 +75,7 @@ import { OfficeAdmissionService } from '../dist/modules/office/office-admission.
 import { OfficeEpochRegistry } from '../dist/modules/office/office-epoch.registry.js';
 import { OfficeJoinTicketModels } from '../dist/modules/office/join-ticket.models.js';
 import { ConversationModels } from '../dist/modules/conversations/conversation.models.js';
+import { processWorkspaceDeletion } from '../../worker/dist/processors/workspace-deletions.js';
 import {
   MEDIA_WEBHOOK_RETENTION_SECONDS,
   MediaWebhookModels,
@@ -1611,6 +1612,113 @@ describe('backend account authentication', () => {
 });
 
 describe('company roles and isolation', () => {
+  it('revokes and fully deletes an owned workspace while preserving members’ other workspaces', async () => {
+    const owner = await account();
+    const member = await account();
+    const otherOwner = await account();
+    const workspaceId = await workspace(owner);
+    const otherWorkspaceId = await workspace(otherOwner);
+    const invitation = await invite(owner, workspaceId, member);
+    await join(owner, workspaceId, member);
+    await join(otherOwner, otherWorkspaceId, member);
+    const { ticket } = await issueTicket(member, workspaceId);
+    const liveSocket = officeSocket({ ticket, protocolVersion: OFFICE_PROTOCOL_VERSION });
+    try {
+      const ready = nextSocketEvent<unknown>(liveSocket, 'office:ready');
+      await connectSocket(liveSocket);
+      await ready;
+      const accessEnded = nextSocketEvent<Record<string, unknown>>(
+        liveSocket,
+        'office:access-ended',
+      );
+      const office = await tenancy.offices.findOne({ workspaceId }).lean();
+      expect(office).toBeTruthy();
+      const now = new Date();
+      await app.get(ConversationModels).messages.create({
+        _id: randomUUID(),
+        workspaceId,
+        officeId: office!._id,
+        senderId: member.id,
+        senderName: 'Test Person',
+        clientMessageId: randomUUID(),
+        text: 'workspace scoped message',
+        createdAt: now,
+        expiresAt: new Date(now.getTime() + 60_000),
+      });
+
+      status(await member.client.send('delete', `/api/workspaces/${workspaceId}`), 403);
+      const key = randomUUID();
+      const started = await owner.client.send('delete', `/api/workspaces/${workspaceId}`, {}, key);
+      status(started, 202);
+      expect(started.body.status).toBe('pending');
+      const retry = await owner.client.send('delete', `/api/workspaces/${workspaceId}`, {}, key);
+      status(retry, 202);
+      expect(retry.body.deletionId).toBe(started.body.deletionId);
+      status(await member.client.get(`/api/workspaces/${workspaceId}`), 403);
+      await expect(accessEnded).resolves.toMatchObject({ reason: 'authorization_ended' });
+      status(
+        await member.client.send('post', '/api/invitations/accept', { token: invitation.token }),
+        400,
+      );
+      expect(
+        (await member.client.get('/api/workspaces')).body.workspaces.map(
+          (row: { id: string }) => row.id,
+        ),
+      ).toEqual([otherWorkspaceId]);
+
+      await tenancy.deletions.updateOne(
+        { _id: started.body.deletionId },
+        { $set: { requestedAt: new Date(Date.now() - 11_000) } },
+      );
+      const { connection } = app.get(DatabaseService);
+      await processWorkspaceDeletion(connection);
+
+      expect(await tenancy.workspaces.exists({ _id: workspaceId })).toBeNull();
+      expect(await tenancy.offices.countDocuments({ workspaceId })).toBe(0);
+      expect(await tenancy.memberships.countDocuments({ workspaceId })).toBe(0);
+      expect(await tenancy.invitations.countDocuments({ workspaceId })).toBe(0);
+      expect(await app.get(ConversationModels).messages.countDocuments({ workspaceId })).toBe(0);
+      expect(await app.get(ConversationModels).scopedMessages.countDocuments({ workspaceId })).toBe(
+        0,
+      );
+      expect((await identities.users.findById(owner.id).lean())?.ownedWorkspaceCount).toBe(0);
+      expect((await identities.users.findById(member.id).lean())?.status).toBe('active');
+      status(await owner.client.send('delete', `/api/workspaces/${workspaceId}`), 403);
+      expect((await owner.client.get('/api/workspaces/owned')).body.workspaces).toEqual([]);
+      expect(
+        (await owner.client.get(`/api/workspaces/deletions/${started.body.deletionId}`)).body
+          .status,
+      ).toBe('complete');
+      status(
+        await otherOwner.client.get(`/api/workspaces/deletions/${started.body.deletionId}`),
+        404,
+      );
+      expect(
+        await outbox.model.exists({
+          subjectId: invitation.id,
+          state: { $in: ['pending', 'queued'] },
+        }),
+      ).toBeNull();
+    } finally {
+      liveSocket.disconnect();
+    }
+  });
+
+  it('rejects deletion by a former owner after ownership changes', async () => {
+    const owner = await account();
+    const nextOwner = await account();
+    const workspaceId = await workspace(owner);
+    await join(owner, workspaceId, nextOwner);
+    status(
+      await owner.client.send('post', `/api/workspaces/${workspaceId}/transfer-ownership`, {
+        userId: nextOwner.id,
+      }),
+      200,
+    );
+    status(await owner.client.send('delete', `/api/workspaces/${workspaceId}`), 403);
+    status(await nextOwner.client.send('delete', `/api/workspaces/${workspaceId}`), 202);
+  });
+
   it('paginates past 100 active workspaces in stable order while respecting current membership', async () => {
     const member = await account();
     const unrelated = await account();

@@ -1,6 +1,6 @@
 # Workspaces
 
-Status: owner/member settings and configurable room-count maps implemented; archive/offboarding lifecycle remains separate · Updated: 2026-11-19 · Target: pilot
+Status: owner/member settings, configurable room-count maps, and owner-initiated full workspace deletion implemented · Updated: 2026-11-30 · Target: pilot
 
 
 Initial backend scope is now described by the [implemented auth/company API guide](../../contracts/AUTH_AND_ROLES_API.md). Existing plan fields below retain their draft status where not covered by that implementation; production/provider/recovery acceptance remains separate.
@@ -27,7 +27,7 @@ Source: [owning model](../../../apps/api/src/modules/tenancy/tenancy.models.ts).
 - `memberCount`
 - `createdAt`
 
-No updatedAt/closed/archive field or lifecycle endpoint exists. Three owned workspaces/user and thirty members/workspace are implemented starting quotas, not measured capacity or commercial entitlements. The office record stores its immutable `mapVersion`; generated workspace map versions encode the selected 1–100 room count and deterministic geometry hash. The detail API projects the current count without storing duplicate room-count state.
+The `deleting` status immediately closes tenant access. The worker then removes invitations, join tickets, memberships, office maps, channel and direct messages, and idempotency results before deleting the workspace and decrementing the owner's quota. Deletion jobs retain status for 30 days, and the audit event remains under the existing restricted audit retention policy. Workspace IDs are never reused. A deleted slug becomes available after cleanup finishes. Backups retain their configured retention, and restore reconciliation must reapply deletion events before access is reopened. Three owned workspaces/user and thirty members/workspace are implemented starting quotas, not measured capacity or commercial entitlements. The office record stores its immutable `mapVersion`; generated workspace map versions encode the selected 1–100 room count and deterministic geometry hash. The detail API projects the current count without storing duplicate room-count state.
 
 ## Relationships
 
@@ -47,17 +47,16 @@ No updatedAt/closed/archive field or lifecycle endpoint exists. Three owned work
 - Provisional limits: 30 members/workspace and 3 owned workspaces/user; conditional counters enforce concurrency.
 - Resource lookups include tenant scope; slug alone is never authorization.
 - Customer ownership is separate from platform operations privileges. A user may have independent memberships in several customer tenants.
+- Only the current owner can request full workspace deletion from `/account/profile`. The API checks ownership transactionally, revokes every active membership, and changes status to `deleting`; the worker performs retryable cleanup. Users keep their accounts and independent memberships in other workspaces.
+- Existing office sessions and media permits drain for up to ten seconds before physical cleanup. New workspace API requests and office admissions are denied immediately.
 - Capacity quotas are provisional engineering limits, not commercial subscription entitlements.
 
 ## Interface outline
 
 - POST /api/workspaces; GET /api/workspaces and /api/workspaces/:workspaceId; PATCH `/api/workspaces/:workspaceId` for revision-safe name updates.
+- GET `/api/workspaces/owned`; DELETE `/api/workspaces/:workspaceId` starts owner-only deletion and returns a job ID. GET `/api/workspaces/deletions` and `/api/workspaces/deletions/:deletionId` return the current owner's deletion jobs.
 - PATCH `/api/workspaces/:workspaceId/offices/:officeId/rooms` updates generated room count for the selected workspace only.
 - `/companies/:workspaceId/settings` is the member and owner settings surface; Account security remains separate.
-
-## Planning question
-
-Define archive/deletion lifecycle and slug reuse policy before adding destructive controls.
 
 ## Next work
 

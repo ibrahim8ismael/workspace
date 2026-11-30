@@ -12,6 +12,7 @@ export const authPaths: Record<AuthView, string> = {
 export type AppRoute =
   | { kind: 'home' | 'companies' | 'security' | 'invitation' | 'not-found' }
   | { kind: 'auth'; view: AuthView }
+  | { kind: 'profile' }
   | { kind: 'company'; workspaceId: string }
   | { kind: 'company-settings'; workspaceId: string }
   | { kind: 'office-alias'; workspaceId: string }
@@ -41,6 +42,7 @@ export function parseRoute(path: string): AppRoute {
   if (aliases[path]) return { kind: 'redirect', to: aliases[path] };
   if (path === '/companies') return { kind: 'companies' };
   if (path === '/account/security') return { kind: 'security' };
+  if (path === '/account/profile') return { kind: 'profile' };
   if (path === '/invitations/accept') return { kind: 'invitation' };
   const settings = path.match(new RegExp(`^/companies/(${id})/settings$`));
   if (settings) return { kind: 'company-settings', workspaceId: settings[1]! };
@@ -68,6 +70,7 @@ export function isProtected(route: AppRoute) {
     'office-alias',
     'office',
     'security',
+    'profile',
     'invitation',
   ].includes(route.kind);
 }

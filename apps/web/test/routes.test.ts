@@ -9,6 +9,10 @@ import {
 const workspaceId = '7b839c68-a211-48f2-a38f-d15e7558a4ea';
 const officeId = '0d6c9f3e-4a2f-46cc-a66a-5f10d61c72ea';
 describe('page routes', () => {
+  it('protects the signed-in profile route and allows it as a login return target', () => {
+    expect(parseRoute('/account/profile')).toEqual({ kind: 'profile' });
+    expect(safeReturnTo('/account/profile')).toBe('/account/profile');
+  });
   it('distinguishes auth pages and every office destination', () => {
     for (const [view, path] of Object.entries(authPaths))
       expect(parseRoute(path)).toEqual({ kind: 'auth', view });

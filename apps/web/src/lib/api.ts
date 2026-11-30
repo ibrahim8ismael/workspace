@@ -48,6 +48,9 @@ import {
   mediaTokenResponseSchema,
   workspaceResponseSchema,
   workspacesResponseSchema,
+  workspaceDeletionResponseSchema,
+  workspaceDeletionStatusResponseSchema,
+  workspaceDeletionsResponseSchema,
   type WorkspacesPage,
 } from '@gather/contracts';
 import type { AccountDto } from '@gather/contracts';
@@ -231,6 +234,34 @@ export class ApiClient {
       workspacesResponseSchema,
       signal,
     );
+  }
+  async deleteWorkspace(id: string, signal?: AbortSignal) {
+    const parsedId = idSchema.safeParse(id);
+    if (!parsedId.success) throw new ApiError('validation_failed', 400);
+    return this.mutate(
+      `/workspaces/${encodeURIComponent(parsedId.data)}`,
+      {},
+      emptyBodySchema,
+      workspaceDeletionResponseSchema,
+      `workspace-delete-${parsedId.data}`,
+      signal,
+      'DELETE',
+    );
+  }
+  async workspaceDeletion(deletionId: string, signal?: AbortSignal) {
+    const parsedId = idSchema.safeParse(deletionId);
+    if (!parsedId.success) throw new ApiError('validation_failed', 400);
+    return this.get(
+      `/workspaces/deletions/${encodeURIComponent(parsedId.data)}`,
+      workspaceDeletionStatusResponseSchema,
+      signal,
+    );
+  }
+  async workspaceDeletions(signal?: AbortSignal) {
+    return this.get('/workspaces/deletions', workspaceDeletionsResponseSchema, signal);
+  }
+  async ownedWorkspaces(signal?: AbortSignal) {
+    return this.get('/workspaces/owned', workspacesResponseSchema, signal);
   }
 
   async workspaceInvitations(

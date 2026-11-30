@@ -59,6 +59,29 @@ export class WorkspacesController {
   ) {
     return this.tenancy.list(actor(request.authContext), after);
   }
+  @Get('owned') owned(@Req() request: AuthRequest) {
+    return this.tenancy.ownedWorkspaces(actor(request.authContext));
+  }
+  @Delete(':workspaceId')
+  @HttpCode(202)
+  deleteWorkspace(
+    @Param('workspaceId', new ValidationPipe(idSchema)) id: string,
+    @Req() request: AuthRequest,
+  ) {
+    key(request);
+    return this.tenancy.requestWorkspaceDeletion(actor(request.authContext), id);
+  }
+  @Get('deletions/:deletionId')
+  deletionStatus(
+    @Param('deletionId', new ValidationPipe(idSchema)) id: string,
+    @Req() request: AuthRequest,
+  ) {
+    return this.tenancy.workspaceDeletionStatus(actor(request.authContext), id);
+  }
+  @Get('deletions')
+  deletions(@Req() request: AuthRequest) {
+    return this.tenancy.workspaceDeletions(actor(request.authContext));
+  }
 }
 @Controller('workspaces/:workspaceId')
 @UseGuards(WorkspaceGuard)

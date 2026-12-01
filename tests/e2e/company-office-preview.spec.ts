@@ -1243,7 +1243,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   });
   try {
     await interruptOfficeConnection!();
-    await expect(page.getByText('Reconnecting to live presence…')).toBeVisible();
+    await expect(page.locator('.sidebar-foot .connection')).toHaveText('Reconnecting…');
     await expect(page.locator('.office-scene .office-map')).toHaveCount(1);
     await expect.poll(() => officeEvents.filter((event) => event === 'disconnect').length).toBe(1);
   } finally {

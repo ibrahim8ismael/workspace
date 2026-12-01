@@ -64,4 +64,4 @@ Unknown transaction outcomes are reconciled using stable operation IDs and resul
 
 ## Deletion and recovery
 
-Account/workspace hard deletion is not yet specified; do not invent cascading deletion behavior during feature implementation. Retention must cover operational needs without retaining token secrets. On restore, invalidate restored sessions/tokens/media generations and suspend access until later security mutations have been reconciled against independent evidence. See [operations](../operations/README.md).
+Owner-initiated full workspace deletion revokes access before asynchronous cleanup. The [workspace lifecycle](../entities/workspaces/README.md) defines the purge and retention boundaries. Account hard deletion is a separate lifecycle. Retention must cover operational needs without retaining token secrets. On restore, invalidate restored sessions/tokens/media generations and suspend access until later security mutations have been reconciled against independent evidence. See [operations](../operations/README.md).

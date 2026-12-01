@@ -55,6 +55,7 @@ export class IndexesService implements OnApplicationBootstrap {
       { model: this.tenancy.workspaces, key: 'slug' },
       { model: this.tenancy.invitations, key: 'tokenDigest' },
       { model: this.tenancy.offices, key: 'workspaceId' },
+      { model: this.tenancy.deletions, key: 'workspaceId' },
     ];
     for (const { model, key } of required) {
       const indexes = await model.collection.indexes();
@@ -90,6 +91,13 @@ export class IndexesService implements OnApplicationBootstrap {
       this.tenancy.operations,
       'createdAt',
       'idempotency operation',
+      OPERATION_RETRY_WINDOW_SECONDS,
+    );
+
+    await this.requireExactTtlIndex(
+      this.tenancy.deletions,
+      'completedAt',
+      'workspace deletion receipt',
       OPERATION_RETRY_WINDOW_SECONDS,
     );
 

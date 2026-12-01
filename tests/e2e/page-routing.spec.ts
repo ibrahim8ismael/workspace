@@ -1,4 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+
+test.use({
+  launchOptions: {
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+  },
+});
+
 const workspaceId = '7b839c68-a211-48f2-a38f-d15e7558a4ea';
 const officeId = '0d6c9f3e-4a2f-46cc-a66a-5f10d61c72ea';
 const entryPath = `/companies/${workspaceId}/offices/${officeId}/entry`;
@@ -30,6 +37,10 @@ async function mockApi(page: Page, signedIn = false) {
             { error: { code: 'unauthorized', message: 'unauthorized', requestId: workspaceId } },
             401,
           );
+    if (pathname === '/api/auth/logout' && method === 'POST') {
+      authenticated = false;
+      return json({ message: 'Signed out.' });
+    }
     if (pathname === '/api/auth/login' && method === 'POST') {
       authenticated = true;
       return json({ account, csrfToken: 'B'.repeat(43) });
@@ -449,8 +460,7 @@ for (const dismissal of ['Close dialog', 'Cancel', 'Escape', 'backdrop']) {
     await page.goto('/invitations/accept?token=ABCDEFGH');
     await expect(page.getByRole('dialog')).toBeVisible();
     if (dismissal === 'Escape') await page.keyboard.press('Escape');
-    else if (dismissal === 'backdrop')
-      await page.locator('.dashboard-backdrop').click({ position: { x: 4, y: 4 } });
+    else if (dismissal === 'backdrop') await page.mouse.click(4, 4);
     else await page.getByRole('button', { name: dismissal, exact: true }).click();
     await expect(page).toHaveURL('/companies');
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -460,3 +470,176 @@ for (const dismissal of ['Close dialog', 'Cancel', 'Escape', 'backdrop']) {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 }
+
+test('branded dashboard and company details handle navigation, keyboard dialogs, and retry', async ({
+  page,
+}) => {
+  await mockApi(page);
+  let failList = true;
+  let emptyList = true;
+  let failDetail = true;
+  const unavailable = {
+    error: { code: 'service_unavailable', message: 'Unavailable', requestId: workspaceId },
+  };
+  await page.route(/\/api\/workspaces\?after=/, (route) =>
+    failList
+      ? route.fulfill({ status: 503, json: unavailable })
+      : route.fulfill({ json: { workspaces: emptyList ? [] : [company] } }),
+  );
+  await page.route(`**/api/workspaces/${workspaceId}`, (route) =>
+    failDetail
+      ? route.fulfill({ status: 503, json: unavailable })
+      : route.fulfill({ json: { workspace: { ...company, officeId, revision: 0, roomCount: 5 } } }),
+  );
+  await page.goto('/login');
+  await expect(page.locator('.auth-page')).toHaveCSS('background-color', 'rgb(255, 250, 240)');
+  await login(page);
+  await expect(page).toHaveURL('/companies');
+  const retry = page.getByRole('button', { name: 'Retry loading companies' });
+  await expect(retry).toBeVisible();
+  failList = false;
+  await retry.click();
+  await expect(page.getByText('You have not joined a company yet.')).toBeVisible();
+  const create = page.getByRole('button', { name: 'Create company', exact: true });
+  const invite = page.getByRole('button', { name: 'Join with invitation' });
+  await expect(create).toHaveCSS('background-color', 'rgb(10, 10, 10)');
+  await create.focus();
+  await page.keyboard.press('Enter');
+  const createDialog = page.getByRole('dialog', { name: 'Create a company' });
+  await expect(createDialog.getByRole('textbox', { name: 'Company name' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(createDialog.getByRole('combobox', { name: 'Office floor plan' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(create).toBeFocused();
+  await invite.click();
+  const invitation = page.getByRole('dialog', { name: 'Join a company' });
+  await expect(invitation.getByRole('textbox', { name: 'Invitation code' })).toBeFocused();
+  await invitation.getByRole('button', { name: 'Cancel' }).click();
+  await expect(invite).toBeFocused();
+
+  emptyList = false;
+  await page.reload();
+  await page.getByRole('link', { name: 'Company details' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  failDetail = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  const companyHeading = page.getByRole('heading', { name: company.name, exact: true });
+  const open = page.getByRole('link', { name: 'Open office', exact: true });
+  const settings = page.getByRole('link', { name: 'Space settings' });
+  await expect(companyHeading).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(open).toBeFocused();
+  await expect(open).toHaveCSS('outline-style', 'solid');
+  await expect(open).toHaveAttribute('href', entryPath);
+  await expect(settings).toHaveAttribute('href', `/companies/${workspaceId}/settings`);
+
+  await page.setViewportSize({ width: 375, height: 720 });
+  await expect(open).toBeVisible();
+  await expect(settings).toBeVisible();
+  expect(await page.locator('.dashboard').evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(
+    375,
+  );
+  await page.getByRole('link', { name: 'Back to companies' }).click();
+  await expect(page.getByRole('link', { name: 'Open office', exact: true })).toBeVisible();
+  await create.click();
+  await expect(createDialog.getByRole('textbox', { name: 'Company name' })).toBeFocused();
+  expect(
+    await createDialog.evaluate((node) => node.getBoundingClientRect().right),
+  ).toBeLessThanOrEqual(375);
+});
+
+test('remembers microphone setup across offices and sign-in without enabling capture', async ({
+  page,
+  context,
+}) => {
+  await mockApi(page, true);
+  await context.grantPermissions(['microphone']);
+  await page.addInitScript(() => {
+    const capture = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    const requests: MediaStreamConstraints[] = [];
+    Object.assign(window, { mediaSetupRequests: requests });
+    navigator.mediaDevices.getUserMedia = (constraints) => {
+      if (constraints) requests.push(constraints);
+      return capture(constraints);
+    };
+  });
+  const captureRequests = () =>
+    page.evaluate(
+      () =>
+        (window as Window & { mediaSetupRequests: MediaStreamConstraints[] }).mediaSetupRequests,
+    );
+  const secondId = '2b139c68-a211-48f2-a38f-d15e7558a4ea';
+  const secondOffice = '7d6c9f3e-4a2f-46cc-a66a-5f10d61c72ea';
+  await page.route(`**/api/workspaces/${secondId}`, (route) =>
+    route.fulfill({
+      json: {
+        workspace: {
+          ...company,
+          id: secondId,
+          name: 'Second Office',
+          officeId: secondOffice,
+          revision: 0,
+          roomCount: 5,
+        },
+      },
+    }),
+  );
+  await page.goto(entryPath);
+  const turnOn = page.getByRole('button', { name: 'Turn microphone on', exact: true });
+  const turnOff = page.getByRole('button', { name: 'Turn microphone off', exact: true });
+  await expect(turnOn).toBeVisible();
+  expect(await captureRequests()).toEqual([]);
+  expect(
+    await page.evaluate(
+      async () => (await navigator.permissions.query({ name: 'camera' as PermissionName })).state,
+    ),
+  ).toBe('denied');
+  await turnOn.click();
+  await expect(turnOff).toBeVisible();
+  await turnOff.click();
+  await expect(page.getByText('Your microphone setup is saved.')).toBeVisible();
+  expect(await captureRequests()).toEqual([{ audio: true, video: false }]);
+  await turnOn.click();
+  await expect(turnOff).toBeVisible();
+  await turnOff.click();
+  expect(await captureRequests()).toEqual(Array(2).fill({ audio: true, video: false }));
+
+  await page.goto(`/companies/${secondId}/offices/${secondOffice}/entry`);
+  await expect(page.getByText('Your microphone setup is saved.')).toBeVisible();
+  await expect(turnOn).toHaveAttribute('aria-pressed', 'false');
+  expect(await captureRequests()).toEqual([]);
+  await page.reload();
+  await expect(page.getByText('Your microphone setup is saved.')).toBeVisible();
+  expect(await captureRequests()).toEqual([]);
+
+  await page.goto('/companies');
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(page).toHaveURL(/\/login/);
+  await login(page);
+  await expect(page).toHaveURL('/companies');
+  await page.getByRole('link', { name: 'Open office', exact: true }).click();
+  await expect(page.getByText('Your microphone setup is saved.')).toBeVisible();
+  expect(await captureRequests()).toEqual([]);
+
+  const secondAccount = { ...account, id: 'acd1f021-46b8-45f2-b6c8-a60e88d648f8' };
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({ json: { account: secondAccount } }),
+  );
+  await page.reload();
+  await expect(turnOn).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByText('Your microphone setup is saved.')).toHaveCount(0);
+  expect(await captureRequests()).toEqual([]);
+  await page.unroute('**/api/auth/me');
+  await page.reload();
+  await expect(page.getByText('Your microphone setup is saved.')).toBeVisible();
+
+  await turnOn.click();
+  await expect(turnOff).toBeVisible();
+  await context.clearPermissions();
+  await expect(turnOn).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByText('Browser microphone access is needed again.')).toBeVisible();
+  await context.grantPermissions(['microphone']);
+  await turnOn.click();
+  await expect(turnOff).toBeVisible();
+});

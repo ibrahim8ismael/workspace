@@ -107,3 +107,23 @@ describe('proximity microphone permission probe', () => {
     expect(track.stop).toHaveBeenCalledOnce();
   });
 });
+
+describe('current browser access', () => {
+  it('skips the temporary probe when the browser reports an ongoing grant', async () => {
+    const capture = vi.fn();
+    const permission = new MicrophonePermission(capture, vi.fn());
+    await expect(permission.request('granted')).resolves.toBe(true);
+    permission.cancel();
+    await expect(permission.request('granted')).resolves.toBe(true);
+    expect(capture).not.toHaveBeenCalled();
+  });
+
+  it('uses the explicit capture action after the browser revokes a previously granted mic', async () => {
+    const capture = vi.fn().mockRejectedValue(new DOMException('Denied', 'NotAllowedError'));
+    const permission = new MicrophonePermission(capture, vi.fn());
+    permission.markGranted();
+    await expect(permission.request('denied')).resolves.toBe(false);
+    expect(permission.getSnapshot().message).toContain('denied');
+    expect(capture).toHaveBeenCalledOnce();
+  });
+});

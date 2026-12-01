@@ -48,6 +48,10 @@ an existing Docker or LAN route. If it does, change `GATHER_EDGE_SUBNET`, `CADDY
 Generate a single 32-byte outbox key and use the same canonical base64 value in both private env
 files. Keep the key stable while queued messages exist. `DB_AUTO_INDEX=false` is mandatory; the
 explicit one-shot `indexes` job provisions declared indexes after replica-set initialization.
+When rolling out the private camera preview, apply the checked-in Nginx `Permissions-Policy`
+header with `camera=(self)` as part of the approved host rollout. The browser still requires its own
+permission and camera video stays on the local device.
+
 Before updating an existing deployment, run this job with the new API image. The operation TTL
 index applies to existing records using their original `createdAt`. For a large backlog, inspect
 the count of operations older than 30 days and perform index provisioning in a maintenance window.

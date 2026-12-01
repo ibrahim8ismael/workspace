@@ -31,9 +31,12 @@ export class MicrophonePermission {
     return () => this.listeners.delete(listener);
   };
 
-  request = (): Promise<boolean> => {
+  request = (browserState?: PermissionState): Promise<boolean> => {
     if (this.pending) return this.pending;
-    if (this.state.status === 'granted') return Promise.resolve(true);
+    if (browserState === 'granted' || (!browserState && this.state.status === 'granted')) {
+      this.markGranted();
+      return Promise.resolve(true);
+    }
 
     const generation = ++this.generation;
     const startedAt = performance.now();

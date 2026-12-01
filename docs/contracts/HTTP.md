@@ -39,6 +39,10 @@ Paths are shown relative to `/api`. The linked reference supplies status codes, 
 | `POST /auth/session/extend` | Explicit idle extension within absolute expiry |
 | `POST /workspaces` | Verified active account creates a tenant, owner membership and office within quota |
 | `GET /workspaces` | Current tenant memberships and independent roles |
+| `GET /workspaces/owned` | Signed-in user lists all active workspaces they own |
+| `DELETE /workspaces/:workspaceId` | Current owner starts full workspace deletion with CSRF and idempotency key; returns 202 after revoking tenant access |
+| `GET /workspaces/deletions` | Signed-in owner resumes pending deletion jobs |
+| `GET /workspaces/deletions/:deletionId` | Original owner checks deletion status |
 | `GET /workspaces/:workspaceId` | Current member/owner reads selected company |
 | `PATCH /workspaces/:workspaceId` | Owner renames with `name` + `expectedRevision`; transaction-scoped idempotency; conflicts do not overwrite a newer name |
 | `GET /workspaces/:workspaceId/members` | Current member/owner reads safe directory |
@@ -71,7 +75,7 @@ The [office admission plan](../planning/OFFICE_ADMISSION_IMPLEMENTATION.md) give
 
 Settings mutations return `409 revision_conflict` for a stale expected revision. Room-count changes return `409 office_in_use` while any participant is connected; neither conflict mutates the workspace or office map.
 
-Company switching uses the existing workspace list and scoped requests, with the selected company explicit in the caller's context. D13 must define onboarding access, who can suspend/resume/close a company, export and retention before any operator or destructive endpoint is frozen. Account deletion and slug reuse also need a lifecycle decision. The customer owner role alone grants no operational access.
+Company switching uses the existing workspace list and scoped requests, with the selected company explicit in the caller's context. Owner initiated full workspace deletion is available from `/account/profile`; tenant access is revoked at request time, then the API background cleanup removes scoped records and releases the owner quota. Deletion jobs and audit evidence have defined retention. Workspace slugs become reusable only after cleanup completes. Suspension/resumption authority and export remain open lifecycle decisions. The customer owner role alone grants no operational access.
 
 ## Private interfaces and deferred surfaces
 

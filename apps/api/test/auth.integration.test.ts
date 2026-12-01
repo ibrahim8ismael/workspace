@@ -165,7 +165,9 @@ const runMediaCrossCompany = process.env['CP08_MEDIA_CROSS_COMPANY'] === '1';
 const runMeetingReadiness = process.env['CP08_MEETING_READINESS'] === '1';
 const configuredMediaEnd = process.env['CP08_MEDIA_END'] ?? 'leave';
 const mediaEndScenario = runLiveMediaFixture
-  ? ['opt-out', 'away', 'session-revoke', 'membership-revoke'].includes(configuredMediaEnd)
+  ? ['opt-out', 'away', 'session-revoke', 'membership-revoke', 'workspace-delete'].includes(
+      configuredMediaEnd,
+    )
     ? configuredMediaEnd
     : 'leave'
   : 'leave';
@@ -1611,6 +1613,220 @@ describe('backend account authentication', () => {
 });
 
 describe('company roles and isolation', () => {
+  it('revokes and fully deletes an owned workspace while preserving members’ other workspaces', async () => {
+    const owner = await account();
+    const member = await account();
+    const admin = await account();
+    const otherOwner = await account();
+    const workspaceId = await workspace(owner);
+    const otherWorkspaceId = await workspace(otherOwner);
+    const invitation = await invite(owner, workspaceId, member);
+    await join(owner, workspaceId, member);
+    await join(owner, workspaceId, admin);
+    await join(otherOwner, otherWorkspaceId, member);
+    status(await owner.client.send('post', '/api/auth/reauthenticate', { password }), 200);
+    status(
+      await owner.client.send('patch', `/api/workspaces/${workspaceId}/members/${admin.id}/role`, {
+        role: 'admin',
+      }),
+      200,
+    );
+    status(await admin.client.send('delete', `/api/workspaces/${workspaceId}`), 403);
+    status(await otherOwner.client.send('delete', `/api/workspaces/${workspaceId}`), 403);
+    expect((await admin.client.get('/api/workspaces/owned')).body.workspaces).toEqual([]);
+    const { ticket, office } = await issueTicket(member, workspaceId);
+    const staleTicket = (await issueTicket(admin, workspaceId)).ticket;
+    const layoutPath = `/api/workspaces/${workspaceId}/offices/${office._id}/layout`;
+    const draft = workspaceLayoutSnapshotSchema.parse((await owner.client.get(layoutPath)).body);
+    status(
+      await owner.client.send('patch', layoutPath, {
+        placements: draft.placements,
+        expectedRevision: draft.revision,
+      }),
+      200,
+    );
+    expect(
+      await tenancy.operations.countDocuments({
+        workspaceId,
+        'result.placements': { $exists: true },
+      }),
+    ).toBe(1);
+    const liveSocket = officeSocket({ ticket, protocolVersion: OFFICE_PROTOCOL_VERSION });
+    try {
+      const ready = nextSocketEvent<unknown>(liveSocket, 'office:ready');
+      await connectSocket(liveSocket);
+      await ready;
+      const accessEnded = nextSocketEvent<Record<string, unknown>>(
+        liveSocket,
+        'office:access-ended',
+      );
+      const officeRecord = await tenancy.offices.findOne({ workspaceId }).lean();
+      expect(officeRecord).toBeTruthy();
+      const now = new Date();
+      await app.get(ConversationModels).messages.create({
+        _id: randomUUID(),
+        workspaceId,
+        officeId: officeRecord!._id,
+        senderId: member.id,
+        senderName: 'Test Person',
+        clientMessageId: randomUUID(),
+        text: 'workspace scoped message',
+        createdAt: now,
+        expiresAt: new Date(now.getTime() + 60_000),
+      });
+
+      status(await member.client.send('delete', `/api/workspaces/${workspaceId}`), 403);
+      const key = randomUUID();
+      const started = await owner.client.send('delete', `/api/workspaces/${workspaceId}`, {}, key);
+      status(started, 202);
+      expect(started.body.status).toBe('pending');
+      const retry = await owner.client.send('delete', `/api/workspaces/${workspaceId}`, {}, key);
+      status(retry, 202);
+      expect(retry.body.deletionId).toBe(started.body.deletionId);
+      status(await member.client.get(`/api/workspaces/${workspaceId}`), 403);
+      await expect(accessEnded).resolves.toMatchObject({ reason: 'authorization_ended' });
+      status(await admin.client.get(`/api/workspaces/${workspaceId}/offices/${office._id}`), 403);
+      const rejected = officeSocket({
+        ticket: staleTicket,
+        protocolVersion: OFFICE_PROTOCOL_VERSION,
+      });
+      try {
+        await expect(connectSocket(rejected)).rejects.toThrow();
+      } finally {
+        rejected.disconnect();
+      }
+      status(
+        await member.client.send('post', '/api/invitations/accept', { token: invitation.token }),
+        400,
+      );
+      expect(
+        (await member.client.get('/api/workspaces')).body.workspaces.map(
+          (row: { id: string }) => row.id,
+        ),
+      ).toEqual([otherWorkspaceId]);
+
+      await tenancy.deletions.updateOne(
+        { _id: started.body.deletionId },
+        { $set: { requestedAt: new Date(Date.now() - 11_000) } },
+      );
+      await vi.waitFor(
+        async () => {
+          expect((await tenancy.deletions.findById(started.body.deletionId).lean())?.status).toBe(
+            'complete',
+          );
+        },
+        { timeout: 7500, interval: 100 },
+      );
+
+      expect(await tenancy.workspaces.exists({ _id: workspaceId })).toBeNull();
+      expect(await tenancy.operations.countDocuments({ workspaceId })).toBe(0);
+      expect(
+        await app
+          .get(AuditService)
+          .model.countDocuments({ workspaceId, action: 'workspace.deletion_requested' }),
+      ).toBe(1);
+      expect(await tenancy.offices.countDocuments({ workspaceId })).toBe(0);
+      expect(await tenancy.memberships.countDocuments({ workspaceId })).toBe(0);
+      expect(await tenancy.invitations.countDocuments({ workspaceId })).toBe(0);
+      expect(await app.get(ConversationModels).messages.countDocuments({ workspaceId })).toBe(0);
+      expect(await app.get(ConversationModels).scopedMessages.countDocuments({ workspaceId })).toBe(
+        0,
+      );
+      expect((await identities.users.findById(owner.id).lean())?.ownedWorkspaceCount).toBe(0);
+      expect((await identities.users.findById(member.id).lean())?.status).toBe('active');
+      const completedRetry = await owner.client.send('delete', `/api/workspaces/${workspaceId}`);
+      status(completedRetry, 202);
+      expect(completedRetry.body).toEqual({
+        deletionId: started.body.deletionId,
+        status: 'complete',
+      });
+      expect((await owner.client.get('/api/workspaces/owned')).body.workspaces).toEqual([]);
+      expect(
+        (await owner.client.get(`/api/workspaces/deletions/${started.body.deletionId}`)).body
+          .status,
+      ).toBe('complete');
+      status(
+        await otherOwner.client.get(`/api/workspaces/deletions/${started.body.deletionId}`),
+        404,
+      );
+      expect(
+        await outbox.model.exists({
+          subjectId: invitation.id,
+          state: { $in: ['pending', 'queued'] },
+        }),
+      ).toBeNull();
+    } finally {
+      liveSocket.disconnect();
+    }
+  });
+
+  it('rejects deletion by a former owner after ownership changes', async () => {
+    const owner = await account();
+    const nextOwner = await account();
+    const workspaceId = await workspace(owner);
+    await join(owner, workspaceId, nextOwner);
+    status(
+      await owner.client.send('post', `/api/workspaces/${workspaceId}/transfer-ownership`, {
+        userId: nextOwner.id,
+      }),
+      200,
+    );
+    status(await owner.client.send('delete', `/api/workspaces/${workspaceId}`), 403);
+    status(await nextOwner.client.send('delete', `/api/workspaces/${workspaceId}`), 202);
+  });
+
+  it('never purges an active workspace for an inconsistent cleanup job', async () => {
+    const owner = await account();
+    const workspaceId = await workspace(owner);
+    const jobId = randomUUID();
+    await tenancy.deletions.create({
+      _id: jobId,
+      workspaceId,
+      ownerId: owner.id,
+      status: 'pending',
+      requestedAt: new Date(Date.now() - 11_000),
+      completedAt: null,
+    });
+    try {
+      await vi.waitFor(
+        async () => {
+          expect((await tenancy.deletions.findById(jobId).lean())?.lastAttemptAt).toBeInstanceOf(
+            Date,
+          );
+        },
+        { timeout: 10_000, interval: 100 },
+      );
+      status(await owner.client.get(`/api/workspaces/${workspaceId}`), 200);
+      expect(await tenancy.offices.exists({ workspaceId })).not.toBeNull();
+      expect((await tenancy.deletions.findById(jobId).lean())?.status).toBe('pending');
+    } finally {
+      await tenancy.deletions.deleteOne({ _id: jobId });
+    }
+  });
+
+  it('serializes competing owner transfer and workspace deletion', async () => {
+    const owner = await account();
+    const nextOwner = await account();
+    const workspaceId = await workspace(owner);
+    await join(owner, workspaceId, nextOwner);
+    const workspacePath = `/api/workspaces/${workspaceId}`;
+    const [transfer, deletion] = await Promise.all([
+      owner.client.send('post', `${workspacePath}/transfer-ownership`, { userId: nextOwner.id }),
+      owner.client.send('delete', workspacePath),
+    ]);
+    const updated = await tenancy.workspaces.findById(workspaceId).lean();
+    if (transfer.status === 200) {
+      status(deletion, 403);
+      expect(updated).toMatchObject({ ownerId: nextOwner.id, status: 'active' });
+      expect(await tenancy.deletions.countDocuments({ workspaceId })).toBe(0);
+    } else {
+      status(transfer, 403);
+      status(deletion, 202);
+      expect(updated).toMatchObject({ ownerId: owner.id, status: 'deleting' });
+      expect(await tenancy.deletions.countDocuments({ workspaceId, ownerId: owner.id })).toBe(1);
+    }
+  });
+
   it('paginates past 100 active workspaces in stable order while respecting current membership', async () => {
     const member = await account();
     const unrelated = await account();
@@ -2732,6 +2948,23 @@ describe('company roles and isolation', () => {
         status: 'active',
       }),
     ).toBe(1);
+  });
+  it('replays committed invitation acceptance after expiry only for a current member', async () => {
+    const owner = await account();
+    const member = await account();
+    const id = await workspace(owner);
+    const invitation = await invite(owner, id, member);
+    const key = randomUUID();
+    const input = { token: invitation.token };
+    const accept = () => member.client.send('post', '/api/invitations/accept', input, key);
+    const initial = await accept();
+    status(initial, 200);
+    await tenancy.invitations.deleteOne({ _id: invitation.id });
+    const replay = await accept();
+    status(replay, 200);
+    expect(replay.body).toEqual(initial.body);
+    status(await owner.client.send('delete', `/api/workspaces/${id}/members/${member.id}`), 200);
+    status(await accept(), 400);
   });
   it('revokes pending invitations and rejects expired invitations explicitly', async () => {
     const owner = await account(),
@@ -5145,10 +5378,23 @@ describe('office socket admission', () => {
             .filter((message) => message.kind === 'ack')
             .map((message) => message.sequence ?? 0),
         );
-        const firstEndedEvent = nextSocketEvent<unknown>(firstSocket, 'conversation:update');
-        const secondEndedEvent = nextSocketEvent<unknown>(secondSocket, 'conversation:update');
+        const deletingWorkspace = mediaEndScenario === 'workspace-delete';
+        const firstEndedEvent = deletingWorkspace
+          ? undefined
+          : nextSocketEvent<unknown>(firstSocket, 'conversation:update');
+        const secondEndedEvent = deletingWorkspace
+          ? undefined
+          : nextSocketEvent<unknown>(secondSocket, 'conversation:update');
         const mediaRevocationStartedAt = Date.now();
-        if (mediaEndScenario === 'opt-out') {
+        if (deletingWorkspace) {
+          const accessEnded = [firstSocket, secondSocket, observerSocket].map((socket) =>
+            nextSocketEvent<Record<string, unknown>>(socket, 'office:access-ended'),
+          );
+          status(await owner.client.send('delete', `/api/workspaces/${workspaceId}`), 202);
+          for (const event of accessEnded) {
+            await expect(event).resolves.toMatchObject({ reason: 'authorization_ended' });
+          }
+        } else if (mediaEndScenario === 'opt-out') {
           const optOut = {
             eventId: randomUUID(),
             officeEpoch: firstReady.snapshot.officeEpoch,
@@ -5212,26 +5458,28 @@ describe('office socket admission', () => {
             ok: true,
           });
         }
-        const revokedSocket =
-          mediaEndScenario === 'session-revoke' || mediaEndScenario === 'membership-revoke';
-        const ended = conversationUpdateSchema.parse(
-          revokedSocket ? await secondEndedEvent : await firstEndedEvent,
-        );
-        if (!revokedSocket)
-          expect(conversationUpdateSchema.parse(await secondEndedEvent)).toMatchObject({
+        if (!deletingWorkspace) {
+          const revokedSocket =
+            mediaEndScenario === 'session-revoke' || mediaEndScenario === 'membership-revoke';
+          const ended = conversationUpdateSchema.parse(
+            revokedSocket ? await secondEndedEvent : await firstEndedEvent,
+          );
+          if (!revokedSocket)
+            expect(conversationUpdateSchema.parse(await secondEndedEvent)).toMatchObject({
+              conversationId: joining.conversationId,
+              state: 'ended',
+              version: active.version + 1,
+              mediaReady: false,
+              participants: [],
+            });
+          expect(ended).toMatchObject({
             conversationId: joining.conversationId,
             state: 'ended',
             version: active.version + 1,
             mediaReady: false,
             participants: [],
           });
-        expect(ended).toMatchObject({
-          conversationId: joining.conversationId,
-          state: 'ended',
-          version: active.version + 1,
-          mediaReady: false,
-          participants: [],
-        });
+        }
         const endPolicyAck = await waitForGuardMessage(
           applicationGuard,
           (message) => message.kind === 'ack' && message.sequence! > latestGuardSequence,

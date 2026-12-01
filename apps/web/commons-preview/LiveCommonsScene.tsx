@@ -4,6 +4,7 @@ import type {
   ConversationAreas,
   MeetingZones,
   OfficeBootstrapResponse,
+  OfficeDesk,
   WorldSnapshot,
 } from '@gather/contracts';
 import {
@@ -35,6 +36,7 @@ import {
   workspaceStudioAvatar,
   workspaceStudioLandscape,
 } from './workspace-layout-art';
+import { deskDisplay } from '../src/features/office/desk-claims';
 import { createCommonsSceneCleanup } from './scene-lifecycle';
 import './preview.css';
 
@@ -87,6 +89,7 @@ type MountedScene = {
   updateSnapshot: (snapshot: WorldSnapshot) => void;
   updateSpeakers: (ids: readonly string[]) => void;
   updateAreas: (areas: ConversationAreas['areas']) => void;
+  updateDesks: (desks: readonly OfficeDesk[]) => void;
   updateMeetingZones: (zones: MeetingZones['zones']) => void;
   updateCurrentMeetingZone: (zone: MeetingZones['zones'][number] | null) => void;
 };
@@ -143,6 +146,7 @@ function mountScene(
       updateSnapshot: () => undefined,
       updateSpeakers: () => undefined,
       updateAreas: () => undefined,
+      updateDesks: () => undefined,
       updateMeetingZones: () => undefined,
       updateCurrentMeetingZone: () => undefined,
     };
@@ -176,6 +180,7 @@ function mountScene(
   let applySnapshot: (snapshot: WorldSnapshot) => void = () => undefined;
   let applySpeakers: MountedScene['updateSpeakers'] = () => undefined;
   let applyAreas: (areas: ConversationAreas['areas']) => void = () => undefined;
+  let applyDesks: MountedScene['updateDesks'] = () => undefined;
   let applyMeetingZones: (zones: MeetingZones['zones']) => void = () => undefined;
   let applyCurrentMeetingZone: (zone: MeetingZones['zones'][number] | null) => void = () =>
     undefined;
@@ -678,6 +683,25 @@ function mountScene(
             ...geometry.objects.flatMap(({ blockedTiles }) => blockedTiles),
           ],
         });
+        const deskMarkers = this.add.group();
+        applyDesks = (desks) => {
+          deskMarkers.clear(true, true);
+          for (const { tile, status } of desks) {
+            const { text, color } = deskDisplay[status];
+            deskMarkers.add(
+              this.add
+                .text((tile.tx + 0.5) * tileSize, tile.ty * tileSize, text, {
+                  color: '#ffffff',
+                  backgroundColor: color,
+                  fontSize: '13px',
+                  padding: { x: 4, y: 2 },
+                })
+                .setOrigin(0.5)
+                .setDepth(3),
+            );
+          }
+          invalidate();
+        };
         const keyFor = ({ tx, ty }: TilePoint) => `${tx},${ty}`;
         const currentSelf = () =>
           latest.participants.find(
@@ -1293,6 +1317,7 @@ function mountScene(
     showOverview: () => applyOverview(),
     navigate: (target) => applyNavigation(target),
     updateSnapshot,
+    updateDesks: (desks) => applyDesks(desks),
     updateSpeakers: (ids) => applySpeakers(ids),
     updateAreas: (areas: ConversationAreas['areas']) => applyAreas(areas),
     updateMeetingZones: (zones: MeetingZones['zones']) => applyMeetingZones(zones),
@@ -1310,6 +1335,7 @@ type Props = {
   onMovement: Movement;
   conversationAreas: ConversationAreas['areas'];
   meetingZones: MeetingZones['zones'];
+  personalDesks?: readonly OfficeDesk[];
   currentMeetingZone: MeetingZones['zones'][number] | null;
 };
 
@@ -1321,6 +1347,7 @@ export function LiveCommonsScene({
   onMovement,
   conversationAreas,
   meetingZones,
+  personalDesks,
   currentMeetingZone,
   navigationTarget,
   actions,
@@ -1337,6 +1364,8 @@ export function LiveCommonsScene({
   const movement = useRef(onMovement);
   const latestAreas = useRef(conversationAreas);
   const firstAreas = useRef(conversationAreas);
+  const latestDesks = useRef(personalDesks);
+  latestDesks.current = personalDesks;
   const latestMeetingZones = useRef(meetingZones);
   const firstMeetingZones = useRef(meetingZones);
   const latestCurrentMeetingZone = useRef(currentMeetingZone);
@@ -1364,6 +1393,7 @@ export function LiveCommonsScene({
           renderer.current?.updateSpeakers(latestSpeakers.current);
           renderer.current?.updateAreas(latestAreas.current);
           renderer.current?.updateMeetingZones(latestMeetingZones.current);
+          renderer.current?.updateDesks(latestDesks.current ?? []);
           renderer.current?.updateCurrentMeetingZone(latestCurrentMeetingZone.current);
         },
         () => setStatus('error'),
@@ -1406,6 +1436,10 @@ export function LiveCommonsScene({
   useEffect(() => {
     renderer.current?.updateAreas(conversationAreas);
   }, [conversationAreas]);
+
+  useEffect(() => {
+    renderer.current?.updateDesks(personalDesks ?? []);
+  }, [personalDesks]);
 
   useEffect(() => {
     renderer.current?.updateMeetingZones(meetingZones);

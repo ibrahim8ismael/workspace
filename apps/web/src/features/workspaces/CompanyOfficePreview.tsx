@@ -56,6 +56,8 @@ import {
   type ProximityAudioStatus,
   type ProximityRemoteScreenShare,
 } from '../office/proximity-audio-session';
+import { DeskClaimControls } from '../office/DeskClaimControls';
+import { useDeskClaims } from '../office/desk-claims';
 import { MeetingScreenShareViewer } from '../office/meeting-screen-share-viewer';
 import { RemoteAudioPlayback } from '../office/remote-audio-playback';
 import {
@@ -310,6 +312,14 @@ export function CompanyOfficePreview({
   const workspaceMembersLoading = !memberDirectoryCurrent || memberDirectory.loading;
   const workspaceMembersError = memberDirectoryCurrent ? memberDirectory.error : '';
   const section = routePage && routePage !== 'entry' ? routePage : localSection;
+  const deskClaims = useDeskClaims(
+    api,
+    detail.id,
+    detail.officeId,
+    state.bootstrap?.mapVersion,
+    participationId,
+    section === 'office',
+  );
   const selectedMember = connected
     ? selectedMemberId
       ? (state.snapshot?.participants.find(
@@ -1829,6 +1839,12 @@ export function CompanyOfficePreview({
               <div className="office-map-heading">
                 <strong>{connected ? `Live ${mapName} office` : `${mapName} office`}</strong>
                 <span className="office-preview-badge">{connected ? 'Live' : 'Read only'}</span>
+                {deskClaims.desks.length > 0 && (
+                  <DeskClaimControls
+                    key={`${detail.officeId}:${bootstrap.mapVersion}`}
+                    {...deskClaims}
+                  />
+                )}
               </div>
               <div className="office-map-stage">
                 {mapId === 'vivo' ? (
@@ -1862,6 +1878,7 @@ export function CompanyOfficePreview({
                     currentMeetingZone={currentMeetingZone}
                     conversationAreas={state.conversationAreas?.areas ?? []}
                     areaNames={{}}
+                    personalDesks={deskClaims.desks}
                     onZoom={setZoom}
                     onAreaClick={() => {}}
                   />
@@ -1875,6 +1892,7 @@ export function CompanyOfficePreview({
                       onMovement={(dx, dy, waypoint) => client.move(dx, dy, waypoint)}
                       conversationAreas={state.conversationAreas?.areas ?? []}
                       meetingZones={state.meetingZones?.zones ?? []}
+                      personalDesks={deskClaims.desks}
                       currentMeetingZone={currentMeetingZone}
                       navigationTarget={navigateToSelection}
                       actions={{

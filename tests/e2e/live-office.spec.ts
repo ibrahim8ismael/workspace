@@ -3468,6 +3468,53 @@ test('generated office renders room doors and reloads the saved layout after rec
   }
 });
 
+test('personal desk claims refresh between two live browsers and survive reconnect', async ({
+  browser,
+}) => {
+  test.skip(!enabled, 'Set LIVE_OFFICE_E2E=1 to use the local Docker stack.');
+  test.setTimeout(90_000);
+  const { owner, member, workspaceId } = await getLiveMediaOfficeFixture();
+  const first = await companyPage(browser, owner.client, workspaceId);
+  const second = await companyPage(browser, member.client, workspaceId);
+  const picker = (page: Page) => page.getByRole('combobox', { name: 'Personal desks' });
+  const start = (page: Page) => page.getByRole('button', { name: 'Join', exact: true }).click();
+  try {
+    await Promise.all([start(first.page), start(second.page)]);
+    await expect(picker(first.page)).toBeVisible();
+    await expect(picker(second.page)).toBeVisible();
+    const seatId = await picker(first.page).inputValue();
+    const marker = (page: Page) => page.locator(`[data-desk-id="${seatId}"]`);
+    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'available');
+    const claim = first.page.getByRole('button', { name: 'Claim desk', exact: true });
+    await claim.focus();
+    await claim.press('Enter');
+    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'yours');
+    await expect(marker(second.page)).toHaveAttribute('data-desk-status', 'claimed', {
+      timeout: 8000,
+    });
+
+    await first.page.getByRole('button', { name: 'Leave office', exact: true }).click();
+    await start(first.page);
+    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'yours');
+    const release = first.page.getByRole('button', { name: 'Release desk', exact: true });
+    await release.focus();
+    await release.press('Enter');
+    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'available');
+    await expect(marker(second.page)).toHaveAttribute('data-desk-status', 'available', {
+      timeout: 8000,
+    });
+    await second.page.getByRole('button', { name: 'Claim desk', exact: true }).click();
+    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'claimed', {
+      timeout: 8000,
+    });
+    await expect(marker(second.page)).toHaveAttribute('data-desk-status', 'yours');
+    await second.page.getByRole('button', { name: 'Release desk', exact: true }).click();
+    await expect(marker(second.page)).toHaveAttribute('data-desk-status', 'available');
+  } finally {
+    await Promise.all([first.context.close(), second.context.close()]);
+  }
+});
+
 test('Vivo opens both Media room doors after the last person walks out', async ({ browser }) => {
   test.skip(!enabled, 'Set LIVE_OFFICE_E2E=1 to use the local Docker stack.');
   test.setTimeout(120_000);

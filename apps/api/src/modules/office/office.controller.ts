@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpException,
@@ -8,10 +9,16 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
 } from '@nestjs/common';
 import {
   idSchema,
+  seatIdSchema,
+  deskMapScopeSchema,
+  deskClaimSchema,
+  deskReleaseSchema,
+  officeDesksSchema,
   joinTicketRequestSchema,
   joinTicketResponseSchema,
   officeBootstrapResponseSchema,
@@ -152,6 +159,63 @@ export class OfficeController {
       }
       throw error;
     }
+  }
+
+  @Get('desks')
+  async desks(
+    @Param('workspaceId', new ValidationPipe(idSchema)) workspaceId: string,
+    @Param('officeId', new ValidationPipe(idSchema)) officeId: string,
+    @Query(new ValidationPipe(deskMapScopeSchema)) query: { mapVersion: string },
+    @Req() request: AuthRequest,
+  ) {
+    const desks = await this.tenancy.listOfficeDesks(
+      actor(request.authContext),
+      workspaceId,
+      officeId,
+      query.mapVersion,
+    );
+    return officeDesksSchema.parse(desks);
+  }
+
+  @Post('desks/:seatId/claim')
+  @HttpCode(200)
+  async claimDesk(
+    @Param('workspaceId', new ValidationPipe(idSchema)) workspaceId: string,
+    @Param('officeId', new ValidationPipe(idSchema)) officeId: string,
+    @Param('seatId', new ValidationPipe(seatIdSchema)) seatId: string,
+    @Body(new ValidationPipe(deskMapScopeSchema)) body: { mapVersion: string },
+    @Req() request: AuthRequest,
+  ) {
+    const claim = await this.tenancy.claimOfficeDesk(
+      actor(request.authContext),
+      workspaceId,
+      officeId,
+      body.mapVersion,
+      seatId,
+      idempotencyKey(request),
+    );
+    return deskClaimSchema.parse(claim);
+  }
+
+  @Delete('desks/:seatId/claims/:claimId')
+  async releaseDesk(
+    @Param('workspaceId', new ValidationPipe(idSchema)) workspaceId: string,
+    @Param('officeId', new ValidationPipe(idSchema)) officeId: string,
+    @Param('seatId', new ValidationPipe(seatIdSchema)) seatId: string,
+    @Param('claimId', new ValidationPipe(idSchema)) claimId: string,
+    @Body(new ValidationPipe(deskMapScopeSchema)) body: { mapVersion: string },
+    @Req() request: AuthRequest,
+  ) {
+    const result = await this.tenancy.releaseOfficeDesk(
+      actor(request.authContext),
+      workspaceId,
+      officeId,
+      body.mapVersion,
+      seatId,
+      claimId,
+      idempotencyKey(request),
+    );
+    return deskReleaseSchema.parse(result);
   }
 
   @Get()

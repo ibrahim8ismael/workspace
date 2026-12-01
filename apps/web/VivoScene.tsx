@@ -52,7 +52,8 @@ import {
   directionToWaypoint,
   updateWaypointArrival,
 } from './src/features/office/navigation-progress';
-import type { ConversationAreas, MeetingZones } from '@gather/contracts';
+import { deskDisplay } from './src/features/office/desk-claims';
+import type { ConversationAreas, MeetingZones, OfficeDesk } from '@gather/contracts';
 
 type Seat = ReturnType<typeof getOfficeSeats>[number];
 type Props = {
@@ -96,6 +97,7 @@ type Props = {
   onZoom?: (zoom: number) => void;
   /** Who each desk belongs to, shown when hovering a desk. */
   deskLabels?: Record<string, string>;
+  personalDesks?: readonly OfficeDesk[];
   /** Occupied focus offices; a closed one blocks everyone outside who was not let in. */
   focusRooms?: Record<string, FocusRoom>;
   /** Clicking a closed focus office from outside. */
@@ -785,6 +787,7 @@ export default function VivoScene({
   currentMeetingZone = null,
   onZoom,
   deskLabels = {},
+  personalDesks,
   focusRooms = {},
   onFocusClosed,
   freePlacement = false,
@@ -2193,6 +2196,22 @@ export default function VivoScene({
             <g key={layer.key}>{layer.node}</g>
           ))}
         </g>
+        {personalDesks?.map(({ seatId, tile, label, status }) => (
+          <g
+            key={seatId}
+            pointerEvents="none"
+            role="img"
+            aria-label={`${label}: ${deskDisplay[status].text}`}
+            data-desk-id={seatId}
+            data-desk-status={status}
+            transform={`translate(${(tile.tx + 0.5) * TILE} ${tile.ty * TILE})`}
+          >
+            <rect x="-20" y="-8" width="40" height="13" rx="3" fill={deskDisplay[status].color} />
+            <text textAnchor="middle" y="1" fill="#ffffff" fontSize="8" fontWeight="600">
+              {deskDisplay[status].text}
+            </text>
+          </g>
+        ))}
         {room && (
           <g
             className="room-lighting"

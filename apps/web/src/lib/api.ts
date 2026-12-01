@@ -14,6 +14,11 @@ import {
   createInvitationSchema,
   csrfResponseSchema,
   emptyBodySchema,
+  deskMapScopeSchema,
+  deskClaimSchema,
+  deskReleaseSchema,
+  officeDesksSchema,
+  seatIdSchema,
   emailRequestSchema,
   extendSessionResponseSchema,
   idSchema,
@@ -564,6 +569,57 @@ export class ApiClient {
     if (!parsedWorkspaceId.success || !parsedOfficeId.success)
       throw new ApiError('validation_failed', 400);
     return `/workspaces/${encodeURIComponent(parsedWorkspaceId.data)}/offices/${encodeURIComponent(parsedOfficeId.data)}/messages`;
+  }
+
+  async officeDesks(
+    workspaceId: string,
+    officeId: string,
+    mapVersion: string,
+    signal?: AbortSignal,
+  ) {
+    const query = new URLSearchParams(deskMapScopeSchema.parse({ mapVersion }));
+    return this.get(
+      `${this.officeDesksPath(workspaceId, officeId)}?${query}`,
+      officeDesksSchema,
+      signal,
+    );
+  }
+
+  claimOfficeDesk(
+    workspaceId: string,
+    officeId: string,
+    mapVersion: string,
+    seatId: string,
+    key: string,
+    signal?: AbortSignal,
+  ) {
+    const path = `${this.officeDesksPath(workspaceId, officeId)}/${encodeURIComponent(seatIdSchema.parse(seatId))}/claim`;
+    return this.mutate(path, { mapVersion }, deskMapScopeSchema, deskClaimSchema, key, signal);
+  }
+
+  releaseOfficeDesk(
+    workspaceId: string,
+    officeId: string,
+    mapVersion: string,
+    seatId: string,
+    claimId: string,
+    key: string,
+    signal?: AbortSignal,
+  ) {
+    const path = `${this.officeDesksPath(workspaceId, officeId)}/${encodeURIComponent(seatIdSchema.parse(seatId))}/claims/${idSchema.parse(claimId)}`;
+    return this.mutate(
+      path,
+      { mapVersion },
+      deskMapScopeSchema,
+      deskReleaseSchema,
+      key,
+      signal,
+      'DELETE',
+    );
+  }
+
+  private officeDesksPath(workspaceId: string, officeId: string) {
+    return `/workspaces/${idSchema.parse(workspaceId)}/offices/${idSchema.parse(officeId)}/desks`;
   }
 
   async officeBootstrap(workspaceId: string, officeId: string, signal?: AbortSignal) {

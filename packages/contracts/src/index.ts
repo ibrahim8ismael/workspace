@@ -6,6 +6,7 @@ export * from './errors.js';
 export * from './versions.js';
 export * from './limits.js';
 export * from './http/office.js';
+export * from './http/desks.js';
 export * from './realtime/office.js';
 export * from './http/profile.js';
 export * from './http/chat.js';

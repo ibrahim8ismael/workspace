@@ -278,6 +278,11 @@ if ! compose pull "${deploy_services[@]}"; then
   rollback
   exit 1
 fi
+if ! compose --profile setup run --rm --no-deps --pull never indexes; then
+  echo 'Index provisioning failed before the updated API was started.' >&2
+  rollback
+  exit 1
+fi
 if ! compose up -d --no-build --pull never "${deploy_services[@]}"; then
   rollback
   exit 1

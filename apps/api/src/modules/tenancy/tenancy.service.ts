@@ -8,6 +8,7 @@ import type {
   PublishWorkspaceLayoutInput,
   SaveWorkspaceLayoutInput,
   WorkspaceDto,
+  OfficeDesk,
   WorkspaceMemberRole,
   WorkspaceRole,
   WorkspaceLayoutSnapshot,
@@ -35,6 +36,7 @@ import { digest, newInvitationCode } from '../identity/security/secrets.js';
 import { invariant } from '../../platform/http/errors.js';
 import {
   APPROVED_OFFICE_MAP_VERSION,
+  claimableDesks,
   trustedOfficeMap,
   workspaceOfficeMapVersion,
   workspaceLayoutOfficeMap,
@@ -523,6 +525,9 @@ export class TenancyService {
             { session: tx },
           );
           invariant(updatedOffice.modifiedCount === 1, 409, 'revision_conflict');
+          const nextMap = trustedOfficeMap(mapVersion);
+          invariant(nextMap, 409, 'office_not_ready');
+          await this.removeRetiredDeskClaims(id, officeId, claimableDesks(nextMap), tx);
         }
         await this.audit.record(context.user._id, 'workspace.rooms_changed', id, tx, id);
         return {
@@ -646,6 +651,7 @@ export class TenancyService {
             )
             .lean();
           invariant(updated, 409, 'revision_conflict');
+          await this.removeRetiredDeskClaims(workspaceId, officeId, claimableDesks(nextMap), tx);
           await this.audit.record(
             context.user._id,
             'workspace.layout_published',
@@ -698,6 +704,140 @@ export class TenancyService {
       .lean();
     invariant(office, 404, 'not_found');
     return office;
+  }
+
+  private async removeRetiredDeskClaims(
+    workspaceId: string,
+    officeId: string,
+    desks: readonly { seatId: string }[],
+    tx: ClientSession,
+  ) {
+    await this.models.deskClaims.deleteMany(
+      { workspaceId, officeId, seatId: { $nin: desks.map(({ seatId }) => seatId) } },
+      { session: tx },
+    );
+  }
+
+  private async officeDesksForVersion(
+    workspaceId: string,
+    officeId: string,
+    mapVersion: string,
+    tx: ClientSession,
+  ) {
+    const office = await this.findOfficeForLayout(workspaceId, officeId, tx);
+    invariant(office.mapVersion === mapVersion, 409, 'map_version_mismatch');
+    const map = trustedOfficeMap(mapVersion, office.publishedLayout, office.publishedPreset);
+    invariant(map, 409, 'office_not_ready');
+    return claimableDesks(map);
+  }
+
+  async listOfficeDesks(
+    context: ActorContext,
+    workspaceId: string,
+    officeId: string,
+    mapVersion: string,
+  ) {
+    await this.access(context, workspaceId);
+    return this.db.transaction(async (tx) => {
+      const seats = await this.officeDesksForVersion(workspaceId, officeId, mapVersion, tx);
+      const claims = await this.models.deskClaims
+        .find({ workspaceId, officeId })
+        .session(tx)
+        .lean();
+      const bySeat = new Map(claims.map((claim) => [claim.seatId, claim]));
+      const desks = seats.map(({ seatId, tile, label }): OfficeDesk => {
+        const claim = bySeat.get(seatId);
+        const desk = { seatId, tile, label };
+        if (!claim) return { ...desk, status: 'available' };
+        if (claim.userId === context.user._id)
+          return { ...desk, status: 'yours', claimId: claim._id };
+        return { ...desk, status: 'claimed' };
+      });
+      return { workspaceId, officeId, mapVersion, desks };
+    });
+  }
+
+  async claimOfficeDesk(
+    context: ActorContext,
+    workspaceId: string,
+    officeId: string,
+    mapVersion: string,
+    seatId: string,
+    key: string,
+  ) {
+    return this.db.transaction(async (tx) => {
+      await this.lockAccess(context, workspaceId, tx);
+      const seats = await this.officeDesksForVersion(workspaceId, officeId, mapVersion, tx);
+      invariant(
+        seats.some((seat) => seat.seatId === seatId),
+        409,
+        'desk_unavailable',
+      );
+      return this.operation(
+        context,
+        ['desk.claim', workspaceId, officeId],
+        key,
+        { seatId, mapVersion },
+        tx,
+        async () => {
+          const userId = context.user._id;
+          const scope = { workspaceId, officeId };
+          const current = await this.models.deskClaims
+            .findOne({ ...scope, userId })
+            .session(tx)
+            .lean();
+          if (current?.seatId === seatId) return { seatId, claimId: current._id };
+          invariant(!current, 409, 'desk_already_claimed');
+          const taken = await this.models.deskClaims.exists({ ...scope, seatId }).session(tx);
+          invariant(!taken, 409, 'desk_claimed');
+          const claimId = randomUUID();
+          await this.models.deskClaims.create([{ ...scope, _id: claimId, seatId, userId }], {
+            session: tx,
+          });
+          return { seatId, claimId };
+        },
+      );
+    });
+  }
+
+  async releaseOfficeDesk(
+    context: ActorContext,
+    workspaceId: string,
+    officeId: string,
+    mapVersion: string,
+    seatId: string,
+    claimId: string,
+    key: string,
+  ) {
+    return this.db.transaction(async (tx) => {
+      await this.lockAccess(context, workspaceId, tx);
+      const seats = await this.officeDesksForVersion(workspaceId, officeId, mapVersion, tx);
+      invariant(
+        seats.some((seat) => seat.seatId === seatId),
+        409,
+        'desk_unavailable',
+      );
+      return this.operation(
+        context,
+        ['desk.release', workspaceId, officeId],
+        key,
+        { seatId, claimId, mapVersion },
+        tx,
+        async () => {
+          const result = await this.models.deskClaims.deleteOne(
+            {
+              _id: claimId,
+              workspaceId,
+              officeId,
+              seatId,
+              userId: context.user._id,
+            },
+            { session: tx },
+          );
+          return { released: result.deletedCount === 1 };
+        },
+      );
+    });
   }
 
   async getOffice(context: ActorContext, workspaceId: string, officeId: string) {
@@ -1018,6 +1158,7 @@ export class TenancyService {
             { $set: { status: 'revoked' }, $inc: { policyVersion: 1 } },
             { session: tx },
           );
+          await this.models.deskClaims.deleteMany({ workspaceId: id, userId }, { session: tx });
           const quota = await this.models.workspaces.updateOne(
             { _id: id, memberCount: { $gt: 1 } },
             { $inc: { memberCount: -1 } },

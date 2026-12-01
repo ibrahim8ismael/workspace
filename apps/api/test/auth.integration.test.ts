@@ -6729,7 +6729,7 @@ describe('office socket admission', () => {
     const workspaceId = await workspace(owner);
     const { office, ticket } = await issueTicket(owner, workspaceId);
     const path = `/api/workspaces/${workspaceId}/offices/${office._id}/join-ticket`;
-    for (const protocolVersion of [5, 7]) {
+    for (const protocolVersion of [5, 7, OFFICE_PROTOCOL_VERSION - 1]) {
       status(
         await owner.client.send('post', path, { mapVersion: office.mapVersion, protocolVersion }),
         400,
@@ -8468,23 +8468,24 @@ describe('fixed meeting media room continuity', () => {
           ok: false,
           error: { code: 'unauthorized' },
         });
+        const lockedMeetingProjection = {
+          zones: expect.arrayContaining([
+            expect.objectContaining({
+              zoneId: room.zoneId,
+              meeting: expect.objectContaining({
+                locked: true,
+                lockVersion: 1,
+                hostParticipationId: ready[0]!.participationId,
+              }),
+            }),
+          ]),
+        };
         const lockEvents = sockets
           .slice(0, 2)
           .map((socket) => nextSocketEvent(socket, 'meeting:zones'));
         expect(await lock(0, true, 0)).toMatchObject({ ok: true });
         for (const event of lockEvents) {
-          expect(await event).toMatchObject({
-            zones: expect.arrayContaining([
-              expect.objectContaining({
-                zoneId: room.zoneId,
-                meeting: expect.objectContaining({
-                  locked: true,
-                  lockVersion: 1,
-                  hostParticipationId: ready[0]!.participationId,
-                }),
-              }),
-            ]),
-          });
+          expect(await event).toMatchObject(lockedMeetingProjection);
         }
         expect(await lock(0, false, 0)).toMatchObject({
           ok: false,
@@ -8503,6 +8504,32 @@ describe('fixed meeting media room continuity', () => {
           },
         );
         expect(outsiderGrant.status).toBeGreaterThanOrEqual(400);
+        const resynced = nextSocketEvent(sockets[2]!, 'meeting:zones');
+        expect(
+          await command(2, 'world:resync', {
+            stateVersion: ready[2]!.snapshot.stateVersion,
+          }),
+        ).toMatchObject({ ok: true });
+        expect(await resynced).toMatchObject(lockedMeetingProjection);
+
+        const reconnectingMember = await account();
+        await join(users[0]!, workspaceId, reconnectingMember);
+        const connectObserver = async () => {
+          const { ticket } = await issueTicket(reconnectingMember, workspaceId);
+          const observer = officeSocket({ ticket, protocolVersion: OFFICE_PROTOCOL_VERSION });
+          try {
+            const projection = nextSocketEvent(observer, 'meeting:zones');
+            await connectSocket(observer);
+            expect(await projection).toMatchObject(lockedMeetingProjection);
+          } finally {
+            observer.disconnect();
+          }
+        };
+        await connectObserver();
+        await vi.waitFor(() => {
+          expect(office.participants.size).toBe(3);
+        });
+        await connectObserver();
         await waitForInstalledPermits(
           initialActive.generation,
           2,

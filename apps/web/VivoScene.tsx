@@ -54,6 +54,9 @@ import {
 } from './src/features/office/navigation-progress';
 import type { ConversationAreas, MeetingZones } from '@gather/contracts';
 
+const tileInsideArea = ({ tx, ty }: Tile, { x, y, w, h }: MeetingArea) =>
+  tx >= x && tx < x + w && ty >= y && ty < y + h;
+
 type Seat = ReturnType<typeof getOfficeSeats>[number];
 type Props = {
   participants: Participant[];
@@ -1089,6 +1092,11 @@ export default function VivoScene({
   };
   const navigateTo = (goal: Tile, seatId?: string) => {
     if (!currentSelf.current || currentSelf.current.status === 'away' || editing.current) return;
+    if (lockedMeetingRooms.current.some((area) => tileInsideArea(goal, area))) {
+      cancelRoute();
+      meetingLocked.current?.();
+      return;
+    }
     if (currentSelf.current.seatId) {
       pendingNavigation.current = { tile: goal, seatId };
       requestStand();
@@ -1352,13 +1360,7 @@ export default function VivoScene({
           ) {
             if (
               route.current.some((tile) =>
-                lockedMeetingRooms.current.some(
-                  (area) =>
-                    tile.tx >= area.x &&
-                    tile.tx < area.x + area.w &&
-                    tile.ty >= area.y &&
-                    tile.ty < area.y + area.h,
-                ),
+                lockedMeetingRooms.current.some((area) => tileInsideArea(tile, area)),
               )
             ) {
               cancelRoute();

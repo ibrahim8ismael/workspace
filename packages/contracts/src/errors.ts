@@ -57,8 +57,12 @@ export const officeErrorCodeSchema = z.enum([
   'room_full',
   'participation_conflict',
   'seat_unavailable',
+  'desk_unavailable',
+  'desk_claimed',
+  'desk_already_claimed',
   'seat_exit_blocked',
   'zone_unavailable',
+  'meeting_locked',
   'media_unavailable',
 ]);
 export const apiErrorCodeSchema = z.enum([

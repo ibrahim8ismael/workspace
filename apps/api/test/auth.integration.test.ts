@@ -42,6 +42,8 @@ import {
   workspaceLayoutSnapshotSchema,
   joinTicketResponseSchema,
   officeReadySchema,
+  officeDesksSchema,
+  deskClaimSchema,
   officeCommandAckSchema,
   officeWaveSchema,
   meetingInvitationSchema,
@@ -1609,6 +1611,192 @@ describe('backend account authentication', () => {
       }),
       429,
     );
+  });
+});
+
+describe('personal desk claims', () => {
+  const desksFor = async (user: Awaited<ReturnType<typeof account>>, workspaceId: string) => {
+    const office = (await tenancy.offices.findOne({ workspaceId }).lean())!;
+    const path = `/api/workspaces/${workspaceId}/offices/${office._id}`;
+    const list = (viewer = user) =>
+      viewer.client.get(`${path}/desks?mapVersion=${office.mapVersion}`);
+    const projection = officeDesksSchema.parse((await list()).body);
+    const claim = (
+      actor: typeof user,
+      seatId: string,
+      key = randomUUID(),
+      mapVersion = office.mapVersion,
+    ) =>
+      actor.client.send(
+        'post',
+        `${path}/desks/${encodeURIComponent(seatId)}/claim`,
+        { mapVersion },
+        key,
+      );
+    const release = (actor: typeof user, seatId: string, claimId: string, key = randomUUID()) =>
+      actor.client.send(
+        'delete',
+        `${path}/desks/${encodeURIComponent(seatId)}/claims/${claimId}`,
+        {
+          mapVersion: office.mapVersion,
+        },
+        key,
+      );
+    return { office, path, projection, list, claim, release };
+  };
+
+  it('resolves both uniqueness races, retries claims, and protects newer claims from old releases', async () => {
+    const owner = await account();
+    const member = await account();
+    const workspaceId = await workspace(owner);
+    await join(owner, workspaceId, member);
+    const first = await desksFor(owner, workspaceId);
+    expect(first.projection.desks.length).toBeGreaterThan(2);
+    expect(first.projection.desks.every(({ label }) => /^Desk \d+$/.test(label))).toBe(true);
+    const [desk, second, third] = first.projection.desks.map(({ seatId }) => seatId) as [
+      string,
+      string,
+      string,
+    ];
+    const keys = [randomUUID(), randomUUID()];
+    const people = [owner, member];
+    const race = await Promise.all(
+      people.map((actor, index) => first.claim(actor, desk, keys[index]!)),
+    );
+    expect(race.map(({ status }) => status).sort()).toEqual([200, 409]);
+    const winner = race.findIndex(({ status }) => status === 200);
+    const claimant = people[winner]!;
+    const observer = people[1 - winner]!;
+    expect(race[1 - winner]!.body.error.code).toBe('desk_claimed');
+    const original = deskClaimSchema.parse(race[winner]!.body);
+    expect((await first.claim(claimant, desk, keys[winner]!)).body).toEqual(original);
+
+    const otherView = officeDesksSchema.parse((await first.list(observer)).body);
+    expect(otherView.desks.find(({ seatId }) => seatId === desk)).toEqual({
+      ...first.projection.desks[0],
+      status: 'claimed',
+    });
+    expect((await first.release(observer, desk, original.claimId)).body).toEqual({
+      released: false,
+    });
+
+    const sameMemberRace = await Promise.all(
+      [second, third].map((seatId) => first.claim(observer, seatId)),
+    );
+    expect(sameMemberRace.map(({ status }) => status).sort()).toEqual([200, 409]);
+    expect(sameMemberRace.find(({ status }) => status === 409)!.body.error.code).toBe(
+      'desk_already_claimed',
+    );
+
+    const releaseKey = randomUUID();
+    expect((await first.release(claimant, desk, original.claimId, releaseKey)).body).toEqual({
+      released: true,
+    });
+    const newClaim = deskClaimSchema.parse((await first.claim(claimant, desk)).body);
+    expect(newClaim.claimId).not.toBe(original.claimId);
+    expect((await first.release(claimant, desk, original.claimId, releaseKey)).body).toEqual({
+      released: true,
+    });
+    expect((await first.release(claimant, desk, original.claimId)).body).toEqual({
+      released: false,
+    });
+    expect((await first.claim(claimant, desk)).body).toEqual(newClaim);
+
+    status(await claimant.client.send('post', '/api/auth/logout', {}), 200);
+    status(await first.list(claimant), 401);
+    await claimant.client.bootstrap();
+    status(
+      await claimant.client.send('post', '/api/auth/login', { email: claimant.email, password }),
+      200,
+    );
+    expect(officeDesksSchema.parse((await first.list(claimant)).body).desks).toContainEqual(
+      expect.objectContaining({ seatId: desk, status: 'yours', claimId: newClaim.claimId }),
+    );
+
+    const otherWorkspaceId = await workspace(owner);
+    const other = await desksFor(owner, otherWorkspaceId);
+    expect(other.projection.desks.every(({ status }) => status === 'available')).toBe(true);
+    status(await other.list(member), 403);
+    status(
+      await owner.client.get(
+        `/api/workspaces/${otherWorkspaceId}/offices/${first.office._id}/desks?mapVersion=${first.office.mapVersion}`,
+      ),
+      404,
+    );
+    status(await first.claim(owner, desk, randomUUID(), commonsManifest.mapVersion), 409);
+    expect((await first.claim(owner, 'not-a-desk')).body.error.code).toBe('desk_unavailable');
+
+    status(
+      await owner.client.send('delete', `/api/workspaces/${workspaceId}/members/${member.id}`),
+      200,
+    );
+    status(await first.list(member), 403);
+    expect(await tenancy.deskClaims.countDocuments({ workspaceId, userId: member.id })).toBe(0);
+    expect(await tenancy.deskClaims.countDocuments({ workspaceId, userId: owner.id })).toBe(1);
+  });
+
+  it('keeps retained seat IDs and clears retired desks only when a new layout is published', async () => {
+    const owner = await account();
+    const member = await account();
+    const legacy = await desksFor(owner, await workspace(owner, 2));
+    expect(legacy.projection.desks).toEqual([]);
+
+    const created = await owner.client.send('post', '/api/workspaces', {
+      name: 'Desk layout lifecycle',
+      slug: `desk-layout-${randomUUID()}`,
+      officeTemplate: 'svg',
+    });
+    status(created, 201);
+    const workspaceId = String(created.body.workspace.id);
+    await join(owner, workspaceId, member);
+    const initial = await desksFor(owner, workspaceId);
+    const layout = workspaceLayoutSnapshotSchema.parse(
+      (await owner.client.get(`${initial.path}/layout`)).body,
+    );
+    const template = layout.placements.find(({ templateId }) => templateId === 'desks')!;
+    const added = {
+      ...template,
+      id: 'desks-2',
+      origin: { tx: 30, ty: template.origin.ty },
+    };
+    const save = (placements: typeof layout.placements, expectedRevision: number) =>
+      owner.client.send('patch', `${initial.path}/layout`, {
+        placements,
+        expectedRevision,
+        confirmReplacement: true,
+      });
+    const publish = (expectedRevision: number) =>
+      owner.client.send('post', `${initial.path}/layout/publish`, { expectedRevision });
+
+    let saved = await save([...layout.placements, added], layout.revision);
+    status(saved, 200);
+    status(await publish(Number(saved.body.revision)), 200);
+    const expanded = await desksFor(owner, workspaceId);
+    const kept = expanded.projection.desks.find(({ seatId }) =>
+      seatId.startsWith('desks-furniture'),
+    )!;
+    const removed = expanded.projection.desks.find(({ seatId }) =>
+      seatId.startsWith('desks-2-furniture'),
+    )!;
+    const ownerClaim = deskClaimSchema.parse((await expanded.claim(owner, kept.seatId)).body);
+    status(await expanded.claim(member, removed.seatId), 200);
+
+    const expandedLayout = workspaceLayoutSnapshotSchema.parse(
+      (await owner.client.get(`${initial.path}/layout`)).body,
+    );
+    saved = await save(layout.placements, expandedLayout.revision);
+    status(saved, 200);
+    expect(await tenancy.deskClaims.countDocuments({ workspaceId })).toBe(2);
+    status(await publish(Number(saved.body.revision)), 200);
+    const retired = await desksFor(owner, workspaceId);
+    expect(retired.projection.desks).toContainEqual({
+      ...kept,
+      status: 'yours',
+      claimId: ownerClaim.claimId,
+    });
+    expect(retired.projection.desks.map(({ seatId }) => seatId)).not.toContain(removed.seatId);
+    expect(await tenancy.deskClaims.countDocuments({ workspaceId })).toBe(1);
+    status(await expanded.list(owner), 409);
   });
 });
 
@@ -6729,7 +6917,7 @@ describe('office socket admission', () => {
     const workspaceId = await workspace(owner);
     const { office, ticket } = await issueTicket(owner, workspaceId);
     const path = `/api/workspaces/${workspaceId}/offices/${office._id}/join-ticket`;
-    for (const protocolVersion of [5, 7]) {
+    for (const protocolVersion of [5, 7, OFFICE_PROTOCOL_VERSION - 1]) {
       status(
         await owner.client.send('post', path, { mapVersion: office.mapVersion, protocolVersion }),
         400,
@@ -6745,7 +6933,7 @@ describe('office socket admission', () => {
     try {
       const ready = nextSocketEvent(current, 'office:ready');
       await connectSocket(current);
-      expect(officeReadySchema.parse(await ready).protocolVersion).toBe(8);
+      expect(officeReadySchema.parse(await ready).protocolVersion).toBe(OFFICE_PROTOCOL_VERSION);
     } finally {
       current.disconnect();
     }
@@ -8456,6 +8644,87 @@ describe('fixed meeting media room continuity', () => {
 
         const firstClient = await startClient(0, initialActive);
         const secondClient = await startClient(1, initialActive);
+        await Promise.all([expectAudioAdvancing(firstClient), expectAudioAdvancing(secondClient)]);
+
+        const lock = (index: number, locked: boolean, expectedLockVersion: number) =>
+          command(index, 'meeting:lock:set', {
+            conversationId: initialActive.conversationId,
+            locked,
+            expectedLockVersion,
+          });
+        expect(await lock(1, true, 0)).toMatchObject({
+          ok: false,
+          error: { code: 'unauthorized' },
+        });
+        const lockedMeetingProjection = {
+          zones: expect.arrayContaining([
+            expect.objectContaining({
+              zoneId: room.zoneId,
+              meeting: expect.objectContaining({
+                locked: true,
+                lockVersion: 1,
+                hostParticipationId: ready[0]!.participationId,
+              }),
+            }),
+          ]),
+        };
+        const lockEvents = sockets
+          .slice(0, 2)
+          .map((socket) => nextSocketEvent(socket, 'meeting:zones'));
+        expect(await lock(0, true, 0)).toMatchObject({ ok: true });
+        for (const event of lockEvents) {
+          expect(await event).toMatchObject(lockedMeetingProjection);
+        }
+        expect(await lock(0, false, 0)).toMatchObject({
+          ok: false,
+          error: { code: 'stale_version' },
+        });
+        expect(await command(2, 'meeting:join', { zoneId: room.zoneId })).toMatchObject({
+          ok: false,
+          error: { code: 'meeting_locked' },
+        });
+        const outsiderGrant = await users[2]!.client.send(
+          'post',
+          '/api/conversations/' + initialActive.conversationId + '/media-token',
+          {
+            participationId: ready[2]!.participationId,
+            conversationVersion: initialActive.version,
+          },
+        );
+        expect(outsiderGrant.status).toBeGreaterThanOrEqual(400);
+        const resynced = nextSocketEvent(sockets[2]!, 'meeting:zones');
+        expect(
+          await command(2, 'world:resync', {
+            stateVersion: ready[2]!.snapshot.stateVersion,
+          }),
+        ).toMatchObject({ ok: true });
+        expect(await resynced).toMatchObject(lockedMeetingProjection);
+
+        const reconnectingMember = await account();
+        await join(users[0]!, workspaceId, reconnectingMember);
+        const connectObserver = async () => {
+          const { ticket } = await issueTicket(reconnectingMember, workspaceId);
+          const observer = officeSocket({ ticket, protocolVersion: OFFICE_PROTOCOL_VERSION });
+          try {
+            const projection = nextSocketEvent(observer, 'meeting:zones');
+            await connectSocket(observer);
+            expect(await projection).toMatchObject(lockedMeetingProjection);
+          } finally {
+            observer.disconnect();
+          }
+        };
+        await connectObserver();
+        await vi.waitFor(() => {
+          expect(office.participants.size).toBe(3);
+        });
+        await connectObserver();
+        await waitForInstalledPermits(
+          initialActive.generation,
+          2,
+          'lock leaves the admitted roster installed',
+        );
+        await Promise.all([expectAudioAdvancing(firstClient), expectAudioAdvancing(secondClient)]);
+        expect(await lock(0, false, 1)).toMatchObject({ ok: true });
         await Promise.all([expectAudioAdvancing(firstClient), expectAudioAdvancing(secondClient)]);
 
         const thirdJoiningEvent = waitForUpdate(

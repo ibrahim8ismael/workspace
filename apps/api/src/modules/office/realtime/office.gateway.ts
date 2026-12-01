@@ -22,6 +22,7 @@ import {
   worldSnapshotSchema,
   conversationLeaveEventSchema,
   meetingJoinEventSchema,
+  meetingLockSetEventSchema,
   meetingLeaveEventSchema,
   proximityOptInEventSchema,
   waveEventSchema,
@@ -714,6 +715,42 @@ export class OfficeGateway
         this.reply(acknowledge, parsed.data.eventId, 'unauthorized');
       });
     });
+    socket.on('meeting:lock:set', (raw: unknown, acknowledge?: unknown) => {
+      if (!this.allowOfficeCommand(socket)) {
+        this.reply(acknowledge, this.eventId(raw), 'rate_limited');
+        return;
+      }
+      const parsed = meetingLockSetEventSchema.safeParse(raw);
+      if (!parsed.success) {
+        this.reply(acknowledge, this.eventId(raw), 'validation_failed');
+        return;
+      }
+      const ticket = socket.data.officeAdmission;
+      const reservation = socket.data.officeReservation;
+      if (!ticket || !reservation) return;
+      void this.admission
+        .isSocketAuthorized(ticket)
+        .then((authorized) => {
+          if (!socket.connected || socket.data.officeAdmission !== ticket) return;
+          if (!authorized) {
+            this.reply(acknowledge, parsed.data.eventId, 'unauthorized');
+            this.endAccess(socket, 'authorization_ended');
+            return;
+          }
+          const error = this.runtime.setMeetingLock(
+            ticket.officeId,
+            ticket.workspaceId,
+            ticket.userId,
+            socket.id,
+            reservation.participationId,
+            parsed.data.officeEpoch,
+            parsed.data.payload,
+          );
+          this.publishConversationState(ticket.workspaceId, ticket.officeId);
+          this.reply(acknowledge, parsed.data.eventId, error);
+        })
+        .catch(() => this.reply(acknowledge, parsed.data.eventId, 'service_unavailable'));
+    });
     socket.on('meeting:join', (raw: unknown, acknowledge?: unknown) => {
       if (!this.allowOfficeCommand(socket)) {
         this.reply(acknowledge, this.eventId(raw), 'rate_limited');
@@ -1162,6 +1199,7 @@ export class OfficeGateway
       | 'seat_unavailable'
       | 'seat_exit_blocked'
       | 'room_full'
+      | 'meeting_locked'
       | 'zone_unavailable'
       | 'media_unavailable'
       | 'conflict'

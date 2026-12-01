@@ -52,7 +52,11 @@ import {
   directionToWaypoint,
   updateWaypointArrival,
 } from './src/features/office/navigation-progress';
-import type { ConversationAreas, MeetingZones } from '@gather/contracts';
+import { deskDisplay } from './src/features/office/desk-claims';
+import type { ConversationAreas, MeetingZones, OfficeDesk } from '@gather/contracts';
+
+const tileInsideArea = ({ tx, ty }: Tile, { x, y, w, h }: MeetingArea) =>
+  tx >= x && tx < x + w && ty >= y && ty < y + h;
 
 type Seat = ReturnType<typeof getOfficeSeats>[number];
 type Props = {
@@ -83,6 +87,7 @@ type Props = {
   onMoveObject: (id: string, x: number, y: number, free?: boolean) => void;
   onRemove: (id: string) => void;
   meetings: Meetings;
+  onMeetingLocked?: () => void;
   conversationAreas?: ConversationAreas['areas'];
   currentMeetingZone?: MeetingZones['zones'][number] | null;
   areaNames: Record<string, string>;
@@ -96,6 +101,7 @@ type Props = {
   onZoom?: (zoom: number) => void;
   /** Who each desk belongs to, shown when hovering a desk. */
   deskLabels?: Record<string, string>;
+  personalDesks?: readonly OfficeDesk[];
   /** Occupied focus offices; a closed one blocks everyone outside who was not let in. */
   focusRooms?: Record<string, FocusRoom>;
   /** Clicking a closed focus office from outside. */
@@ -811,10 +817,12 @@ export default function VivoScene({
   onSit,
   onStand,
   meetings = {},
+  onMeetingLocked,
   conversationAreas = [],
   currentMeetingZone = null,
   onZoom,
   deskLabels = {},
+  personalDesks,
   focusRooms = {},
   onFocusClosed,
   freePlacement = false,
@@ -894,6 +902,10 @@ export default function VivoScene({
     ],
     [meetings, selfRoomId, closedFocus],
   );
+  const lockedMeetingRooms = useRef(lockedRooms);
+  const meetingLocked = useRef(onMeetingLocked);
+  lockedMeetingRooms.current = lockedRooms.filter((area) => meetings[area.id]?.locked);
+  meetingLocked.current = onMeetingLocked;
   const blocked = useMemo<Blocked>(() => {
     const base = blockedWith(objects, overrides);
     if (!lockedRooms.length) return base;
@@ -1113,6 +1125,11 @@ export default function VivoScene({
   };
   const navigateTo = (goal: Tile, seatId?: string) => {
     if (!currentSelf.current || currentSelf.current.status === 'away' || editing.current) return;
+    if (lockedMeetingRooms.current.some((area) => tileInsideArea(goal, area))) {
+      cancelRoute();
+      meetingLocked.current?.();
+      return;
+    }
     if (currentSelf.current.seatId) {
       pendingNavigation.current = { tile: goal, seatId };
       requestStand();
@@ -1385,6 +1402,14 @@ export default function VivoScene({
             !editing.current &&
             route.current.length
           ) {
+            if (
+              route.current.some((tile) =>
+                lockedMeetingRooms.current.some((area) => tileInsideArea(tile, area)),
+              )
+            ) {
+              cancelRoute();
+              meetingLocked.current?.();
+            }
             const previous = previousRoutePosition.current ?? {
               x: participant.x,
               y: participant.y,
@@ -1929,8 +1954,9 @@ export default function VivoScene({
         node: (
           <g
             role="img"
-            aria-label={`${area?.name ?? door.area} door ${closed ? 'closed' : 'open'}`}
+            aria-label={`${area?.name ?? door.area} door ${closed ? 'closed' : 'open'}${isMeeting && meetings[door.area]?.locked ? ', meeting locked' : ''}`}
             data-room-id={isMeeting ? `vivo-${door.area}` : undefined}
+            data-meeting-locked={isMeeting ? !!meetings[door.area]?.locked : undefined}
             data-room-state={isMeeting ? (closed ? 'closed' : 'open') : undefined}
             transform={`translate(${door.side === 'e' ? (door.tx + 1) * TILE : door.tx * TILE} ${door.side === 's' ? (door.ty + 1) * TILE : door.ty * TILE})`}
           >
@@ -2234,6 +2260,22 @@ export default function VivoScene({
             <g key={layer.key}>{layer.node}</g>
           ))}
         </g>
+        {personalDesks?.map(({ seatId, tile, label, status }) => (
+          <g
+            key={seatId}
+            pointerEvents="none"
+            role="img"
+            aria-label={`${label}: ${deskDisplay[status].text}`}
+            data-desk-id={seatId}
+            data-desk-status={status}
+            transform={`translate(${(tile.tx + 0.5) * TILE} ${tile.ty * TILE})`}
+          >
+            <rect x="-20" y="-8" width="40" height="13" rx="3" fill={deskDisplay[status].color} />
+            <text textAnchor="middle" y="1" fill="#ffffff" fontSize="8" fontWeight="600">
+              {deskDisplay[status].text}
+            </text>
+          </g>
+        ))}
         {room && (
           <g
             className="room-lighting"

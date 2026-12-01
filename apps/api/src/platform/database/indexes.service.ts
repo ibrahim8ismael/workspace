@@ -87,6 +87,24 @@ export class IndexesService implements OnApplicationBootstrap {
     )
       throw new Error('Missing unique membership index. Run db:indexes.');
 
+    const deskIndexes = await this.tenancy.deskClaims.collection.indexes().catch(() => []);
+    for (const field of ['seatId', 'userId']) {
+      if (
+        !deskIndexes.some(
+          ({ key, unique, sparse, partialFilterExpression, collation }) =>
+            unique === true &&
+            !sparse &&
+            !partialFilterExpression &&
+            (!collation || collation.locale === 'simple') &&
+            Object.keys(key).length === 3 &&
+            key['workspaceId'] === 1 &&
+            key['officeId'] === 1 &&
+            key[field] === 1,
+        )
+      )
+        throw new Error(`Missing unique desk claim index for ${field}. Run db:indexes.`);
+    }
+
     await this.requireExactTtlIndex(
       this.tenancy.operations,
       'createdAt',

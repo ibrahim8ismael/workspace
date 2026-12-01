@@ -415,6 +415,18 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
       });
     }
     if (
+      method === 'GET' &&
+      path === `/api/workspaces/${fixtureWorkspaceId}/offices/${fixtureOfficeId}/desks`
+    ) {
+      expect(url.searchParams.get('mapVersion')).toBe(mapVersion);
+      return json({
+        workspaceId: fixtureWorkspaceId,
+        officeId: fixtureOfficeId,
+        mapVersion,
+        desks: [],
+      });
+    }
+    if (
       method === 'POST' &&
       path === `/api/workspaces/${fixtureWorkspaceId}/offices/${fixtureOfficeId}/join-ticket`
     ) {

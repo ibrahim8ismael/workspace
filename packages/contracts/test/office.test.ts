@@ -73,13 +73,26 @@ const snapshot = {
 const command = { eventId: id, officeEpoch: other, payload: { sequence: 1, dx: 1, dy: 0 } };
 
 describe('office protocol contracts (fixtures do not approve a map or grant access)', () => {
+  it('versions meeting locks and validates actor-free lock commands', () => {
+    expect(OFFICE_PROTOCOL_VERSION).toBe(9);
+    const schema = officeClientEventSchemas['meeting:lock:set'];
+    const payload = { conversationId: id, locked: true, expectedLockVersion: 0 };
+    const envelope = { eventId: other, officeEpoch: other };
+    expect(schema.safeParse({ ...envelope, payload }).success).toBe(true);
+    expect(
+      schema.safeParse({ ...envelope, payload: { ...payload, hostParticipationId: id } }).success,
+    ).toBe(false);
+    expect(
+      schema.safeParse({ ...envelope, payload: { ...payload, expectedLockVersion: -1 } }).success,
+    ).toBe(false);
+  });
+
   it('versions strict meeting screen-share commands and private presentation updates', () => {
     const start = {
       eventId: id,
       officeEpoch: other,
       payload: { conversationId: id, conversationVersion: 3, shareId: other },
     };
-    expect(OFFICE_PROTOCOL_VERSION).toBe(8);
     expect(meetingScreenShareStartEventSchema.safeParse(start).success).toBe(true);
     expect(
       meetingScreenShareStartEventSchema.safeParse({

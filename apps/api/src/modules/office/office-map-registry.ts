@@ -16,6 +16,8 @@ import type {
 import {
   COMMONS_GEOMETRY,
   VIVO_GEOMETRY,
+  VIVO_DESK_SEATS,
+  workspaceLayoutPlacementLabel,
   generateWorkspaceOfficeGeometry,
   compileWorkspaceLayout,
   validateOfficeGeometry,
@@ -23,6 +25,20 @@ import {
 import commonsManifestJson from '@gather/assets/manifests/commons-map.json' with { type: 'json' };
 import vivoManifestJson from '@gather/assets/manifests/vivo-map.json' with { type: 'json' };
 import type { OfficeGeometry, OfficeSeatDefinition, ValidatedOfficeGeometry } from '@gather/world';
+
+export function claimableDesks(map: TrustedOfficeMap) {
+  if (map.manifest.mapId === 'vivo') return VIVO_DESK_SEATS;
+  const objects = new Map(map.geometry.objects.map((object) => [object.objectId, object]));
+  return (map.layout ?? []).flatMap((placement) => {
+    if (placement.templateId !== 'desks' && placement.templateId !== 'private-office') return [];
+    const seats = objects.get(`${placement.id}-furniture`)?.seats ?? [];
+    const label = workspaceLayoutPlacementLabel(placement);
+    return seats.map((seat, index) => ({
+      ...seat,
+      label: seats.length === 1 ? label : `${label} · Desk ${index + 1}`,
+    }));
+  });
+}
 
 export interface TrustedOfficeMap {
   readonly layoutPreset?: WorkspaceLayoutPreset;

@@ -16,6 +16,7 @@ import {
   meetingInvitationCancelEventSchema,
   meetingInvitationSchema,
   meetingJoinEventSchema,
+  meetingLockSetEventSchema,
   meetingLeaveEventSchema,
   meetingScreenShareStartEventSchema,
   meetingScreenShareConfirmEventSchema,
@@ -530,6 +531,14 @@ export class OfficeClient {
 
   joinMeeting(zoneId: string) {
     return this.sendCommand('meeting:join', meetingJoinEventSchema, { zoneId });
+  }
+
+  setMeetingLock(conversationId: string, locked: boolean, expectedLockVersion: number) {
+    return this.sendCommand('meeting:lock:set', meetingLockSetEventSchema, {
+      conversationId,
+      locked,
+      expectedLockVersion,
+    });
   }
 
   leaveMeeting(conversationId: string, conversationVersion: number) {

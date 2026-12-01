@@ -3553,6 +3553,30 @@ test('Vivo opens both Media room doors after the last person walks out', async (
       await expect(doors(page, 'closed')).toHaveCount(2);
     }
 
+    if (mediaEnabled) {
+      await ownerPage.getByRole('button', { name: 'Join meeting', exact: true }).click();
+      const lock = ownerPage.getByRole('button', { name: 'Lock meeting room', exact: true });
+      const unlock = ownerPage.getByRole('button', { name: 'Unlock meeting room', exact: true });
+      await lock.click();
+      await expect(unlock).toBeVisible();
+      for (const page of [ownerPage, memberPage]) {
+        await expect(
+          doors(page, 'closed').and(map(page).locator('[data-meeting-locked="true"]')),
+        ).toHaveCount(2);
+      }
+      await expect(memberPage.getByRole('button', { name: 'Unlock meeting room' })).toHaveCount(0);
+      await walk(memberPage, 944, 1200);
+      await expect(
+        memberPage.getByRole('status').filter({ hasText: 'Meeting room is locked' }),
+      ).toBeVisible();
+      await unlock.click();
+      for (const page of [ownerPage, memberPage]) {
+        await expect(
+          doors(page, 'closed').and(map(page).locator('[data-meeting-locked="false"]')),
+        ).toHaveCount(2);
+      }
+    }
+
     await enter(memberPage, member.account.displayName);
     await expect(lighting(memberPage)).toHaveCount(1);
     await walk(ownerPage, 880, 1200);

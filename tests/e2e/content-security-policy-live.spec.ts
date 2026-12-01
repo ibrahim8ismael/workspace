@@ -52,6 +52,19 @@ test('boots the app and loads its same-origin assets without CSP violations', as
   const assetFailures: string[] = [];
   let loadedScripts = 0;
 
+  await page.exposeFunction('recordPolicyViolation', (directive: string, blocked: string) => {
+    policyViolations.push(`${directive}: ${blocked}`);
+  });
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (event) => {
+      void (
+        window as Window & {
+          recordPolicyViolation: (directive: string, blocked: string) => Promise<void>;
+        }
+      ).recordPolicyViolation(event.violatedDirective, event.blockedURI);
+    });
+  });
+
   page.on('console', (message) => {
     if (message.type() === 'error' && /content security policy/i.test(message.text())) {
       policyViolations.push(message.text());
@@ -76,11 +89,13 @@ test('boots the app and loads its same-origin assets without CSP violations', as
   });
 
   try {
-    const response = await page.goto(appOrigin, { waitUntil: 'load' });
+    const response = await page.goto(`${appOrigin}/login`, { waitUntil: 'load' });
     expect(response?.status()).toBe(200);
-    await expect
-      .poll(() => page.locator('#root').evaluate((root) => root.childElementCount))
-      .toBeGreaterThan(0);
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toHaveCSS(
+      'touch-action',
+      /^(manipulation|pan-x pan-y pinch-zoom)$/,
+    );
     expect(loadedScripts).toBeGreaterThan(0);
     expect(assetFailures).toEqual([]);
     expect(policyViolations).toEqual([]);

@@ -202,10 +202,10 @@ test('approved login design renders on direct navigation and survives refresh', 
   await expect(page.getByText('Private team workspace')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await expect(page.getByText('Sign in to open your team’s shared workspace.')).toBeVisible();
-  await expect(page.locator('.auth-progress')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
   await expect
     .poll(() =>
-      page.locator('.auth-layout').evaluate((node) => getComputedStyle(node).borderRadius),
+      page.locator('.auth-flow-card').evaluate((node) => getComputedStyle(node).borderRadius),
     )
     .not.toBe('0px');
   await page.screenshot({ path: '/tmp/gather-login-ui.png', fullPage: true });

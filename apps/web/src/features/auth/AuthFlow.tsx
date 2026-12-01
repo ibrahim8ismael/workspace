@@ -1,3 +1,5 @@
+import { PRODUCT_NAME } from '../../brand';
+import { LayoutGrid } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Alert, Button, Form } from '@heroui/react';
@@ -326,86 +328,131 @@ export default function AuthFlow({
   return (
     <AuthShell>
       <div className="auth-stage">
-        <section
-          id="main-content"
-          className="auth-flow-card"
-          data-auth-view={view}
-          tabIndex={-1}
-          aria-labelledby="auth-title"
-        >
-          {'step' in page && <p className="auth-step">{page.step}</p>}
-          <h1 id="auth-title" ref={titleRef} tabIndex={-1}>
-            {page.title}
-          </h1>
-          <p className="auth-subtitle">{page.description}</p>
-          {error && (
-            <div id="auth-feedback" ref={feedbackRef} tabIndex={-1}>
-              <Alert status="danger" role="alert">
-                <Alert.Content>
-                  <Alert.Description>{error}</Alert.Description>
-                </Alert.Content>
-              </Alert>
+        <section className="auth-layout" aria-label="Gather Lite account access">
+          <aside className="auth-story" aria-label="A shared office for your team">
+            <div className="auth-story-topline">
+              <span className="auth-story-spark" aria-hidden="true" />A calmer way to work together
             </div>
-          )}
-          {!error && notice && (
-            <Alert
-              id="auth-feedback"
-              status={view === 'login' && routeNotice ? 'success' : 'accent'}
-              role="status"
-            >
-              <Alert.Content>
-                <Alert.Description>{notice}</Alert.Description>
-              </Alert.Content>
-            </Alert>
-          )}
-          {missingRegistration ? (
-            <p className="auth-recovery-guidance">
-              Open the verification link from your email in the browser where you registered, or
-              start registration again.
-            </p>
-          ) : (
-            <Form
-              className="auth-form"
-              aria-labelledby="auth-title"
-              aria-describedby={error || notice ? 'auth-feedback' : undefined}
-              aria-busy={busy}
-              validationBehavior="aria"
-              onSubmit={(event) => void submit(event)}
-            >
-              {page.fields.map((field) => (
-                <AuthField
-                  key={field.name}
-                  {...field}
-                  error={fieldErrors[field.name]}
-                  defaultValue={
-                    field.name === 'email'
-                      ? address
-                      : field.name === 'token'
-                        ? (query.get('token') ?? query.get('code') ?? '')
-                        : undefined
-                  }
-                  onChange={(value) => {
-                    if (field.name === 'email') setAddress(value);
-                    if (fieldErrors[field.name])
-                      setFieldErrors((previous) => ({ ...previous, [field.name]: undefined }));
-                  }}
-                />
-              ))}
-              <AuthSubmit busy={busy} label={page.action} pendingLabel={page.pending} />
-            </Form>
-          )}
-          <nav className="auth-related-links" aria-label="Related account steps">
-            {links.map(([next, label]) => (
-              <AppLink key={next} className="link" to={pathFor(next)}>
-                {label}
-              </AppLink>
-            ))}
-          </nav>
-          {initialRetry && view === 'login' && (
-            <Button className="auth-retry" variant="secondary" isDisabled={busy} onPress={onRetry}>
-              Retry connection
-            </Button>
-          )}
+            <div className="auth-story-copy">
+              <h2>
+                Make room for
+                <br />
+                <em>good work.</em>
+              </h2>
+              <p>Bring your people into one shared office, wherever the day takes them.</p>
+            </div>
+            <div className="auth-room-illustration" aria-hidden="true">
+              <div className="auth-room-orbit auth-room-orbit-one" />
+              <div className="auth-room-orbit auth-room-orbit-two" />
+              <div className="auth-room-grid" />
+              <span className="auth-room-avatar auth-room-avatar-one">AM</span>
+              <span className="auth-room-avatar auth-room-avatar-two">JL</span>
+              <span className="auth-room-avatar auth-room-avatar-three">SK</span>
+              <div className="auth-room-note">
+                <span className="auth-room-note-icon">
+                  <LayoutGrid size={16} />
+                </span>
+                <span>
+                  <strong>Your team, together</strong>
+                  <small>One shared place to connect</small>
+                </span>
+                <span className="auth-room-note-dot" />
+              </div>
+            </div>
+            <div className="auth-story-footer">
+              <span>{PRODUCT_NAME.toUpperCase()}</span>
+              <span>Work feels better together.</span>
+            </div>
+          </aside>
+
+          <section
+            id="main-content"
+            className="auth-flow-card auth-form-panel"
+            data-auth-view={view}
+            tabIndex={-1}
+            aria-labelledby="auth-title"
+          >
+            <div className="auth-form-panel-inner">
+              {'step' in page && <p className="auth-step">{page.step}</p>}
+              <h1 id="auth-title" ref={titleRef} tabIndex={-1}>
+                {page.title}
+              </h1>
+              <p className="auth-subtitle">{page.description}</p>
+              {error && (
+                <div id="auth-feedback" ref={feedbackRef} tabIndex={-1}>
+                  <Alert status="danger" role="alert">
+                    <Alert.Content>
+                      <Alert.Description>{error}</Alert.Description>
+                    </Alert.Content>
+                  </Alert>
+                </div>
+              )}
+              {!error && notice && (
+                <Alert
+                  id="auth-feedback"
+                  status={view === 'login' && routeNotice ? 'success' : 'accent'}
+                  role="status"
+                >
+                  <Alert.Content>
+                    <Alert.Description>{notice}</Alert.Description>
+                  </Alert.Content>
+                </Alert>
+              )}
+              {missingRegistration ? (
+                <p className="auth-recovery-guidance">
+                  Open the verification link from your email in the browser where you registered, or
+                  start registration again.
+                </p>
+              ) : (
+                <Form
+                  className="auth-form"
+                  aria-labelledby="auth-title"
+                  aria-describedby={error || notice ? 'auth-feedback' : undefined}
+                  aria-busy={busy}
+                  validationBehavior="aria"
+                  onSubmit={(event) => void submit(event)}
+                >
+                  {page.fields.map((field) => (
+                    <AuthField
+                      key={field.name}
+                      {...field}
+                      error={fieldErrors[field.name]}
+                      defaultValue={
+                        field.name === 'email'
+                          ? address
+                          : field.name === 'token'
+                            ? (query.get('token') ?? query.get('code') ?? '')
+                            : undefined
+                      }
+                      onChange={(value) => {
+                        if (field.name === 'email') setAddress(value);
+                        if (fieldErrors[field.name])
+                          setFieldErrors((previous) => ({ ...previous, [field.name]: undefined }));
+                      }}
+                    />
+                  ))}
+                  <AuthSubmit busy={busy} label={page.action} pendingLabel={page.pending} />
+                </Form>
+              )}
+              <nav className="auth-related-links" aria-label="Related account steps">
+                {links.map(([next, label]) => (
+                  <AppLink key={next} className="link" to={pathFor(next)}>
+                    {label}
+                  </AppLink>
+                ))}
+              </nav>
+              {initialRetry && view === 'login' && (
+                <Button
+                  className="auth-retry"
+                  variant="secondary"
+                  isDisabled={busy}
+                  onPress={onRetry}
+                >
+                  Retry connection
+                </Button>
+              )}
+            </div>
+          </section>
         </section>
       </div>
     </AuthShell>

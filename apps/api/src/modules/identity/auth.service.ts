@@ -406,6 +406,22 @@ export class AuthService {
     });
     return { message: 'Password changed. Sign in again.' };
   }
+  async updateDisplayName(context: ActorContext, displayName: string): Promise<AccountDto> {
+    return this.db.transaction(async (tx) => {
+      const user = await this.sessions.lockActor(context, tx);
+      if (user.displayName === displayName) return accountDto(user);
+      const changed = await this.models.users.updateOne(
+        { _id: user._id },
+        { $set: { displayName } },
+        { session: tx },
+      );
+      invariant(changed.modifiedCount === 1, 409, 'conflict');
+      const updated = await this.models.users.findOne({ _id: user._id }).session(tx).lean();
+      invariant(updated, 401, 'unauthorized');
+      await this.audit.record(user._id, 'account.profile_updated', user._id, tx);
+      return accountDto(updated);
+    });
+  }
   async reauthenticate(context: ActorContext, password: string) {
     const credential = await this.credentialProof(context.user._id, password);
     return this.db.transaction(async (tx) => {

@@ -330,12 +330,10 @@ test('protected links return to the intended company, survive refresh, and suppo
   await expect(page).toHaveURL(new RegExp('/login\\?returnTo='));
   await login(page);
   await expect(page).toHaveURL(entryPath);
-  await expect(page.getByRole('heading', { name: 'Welcome to Routing Company' })).toBeVisible();
+  await expect(page.getByText('Audio preview', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page).toHaveURL(entryPath);
-  await expect(page.getByRole('textbox', { name: 'Display name' })).toHaveValue(
-    account.displayName,
-  );
+  await expect(page.getByText('Audio preview', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Back to companies', exact: true }).click();
   await expect(page).toHaveURL('/companies');
   await page.getByRole('link', { name: 'Company details' }).click();
@@ -353,7 +351,7 @@ test('protected links return to the intended company, survive refresh, and suppo
   await expect(
     page.getByRole('heading', { name: 'Office not found or access denied' }),
   ).toBeVisible();
-  await expect(page.getByText('Welcome to Routing Company')).toHaveCount(0);
+  await expect(page.getByText('Audio preview', { exact: true })).toHaveCount(0);
   await page.goto('/companies/11111111-1111-4111-8111-111111111111');
   await expect(page.getByRole('alert')).toContainText('Company not found or access denied.');
 });
@@ -660,6 +658,7 @@ test('remembers microphone setup across offices and sign-in without enabling cap
   expect(await captureRequests()).toEqual([]);
 
   await page.goto('/companies');
+  await page.getByRole('link', { name: 'Profile', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page).toHaveURL(/\/login/);
   await login(page);

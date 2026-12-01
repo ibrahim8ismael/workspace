@@ -5,8 +5,8 @@
   overflow: auto;
   color: var(--text);
   background:
-    radial-gradient(ellipse at 12% 0%, #dbe6fa 0, transparent 42%),
-    radial-gradient(ellipse at 100% 96%, #f1dfd6 0, transparent 36%), var(--shell);
+    radial-gradient(ellipse at 12% 0%, var(--brand-mint) 0, transparent 42%),
+    radial-gradient(ellipse at 100% 96%, var(--brand-peach) 0, transparent 36%), var(--shell);
 }
 .account-frame {
   display: grid;
@@ -32,7 +32,7 @@
   place-items: center;
   border-radius: 11px;
   color: #fff;
-  background: #263b60;
+  background: var(--brand-teal);
   font-size: 17px;
   font-weight: 750;
   letter-spacing: -0.06em;
@@ -48,7 +48,7 @@
 }
 .account-eyebrow {
   margin-bottom: 10px;
-  color: #64748b;
+  color: var(--brand-muted);
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.13em;
@@ -95,7 +95,7 @@
   font-weight: 450;
 }
 .account-field input::placeholder {
-  color: #98a0ac;
+  color: var(--brand-muted-soft);
 }
 .account-primary,
 .account-secondary {
@@ -104,37 +104,37 @@
   align-items: center;
   justify-content: center;
   padding: 0 17px;
-  border: 1px solid #263b60;
+  border: 1px solid var(--brand-ink);
   border-radius: 9px;
   color: #fff;
-  background: #263b60;
+  background: var(--brand-ink);
   font-size: 14px;
   font-weight: 680;
 }
 .account-primary:hover:not(:disabled) {
-  background: #1e2f4d;
+  background: var(--brand-ink-hover);
 }
 .account-secondary {
-  color: #263b60;
+  color: var(--brand-ink);
   background: transparent;
 }
 .account-secondary:hover:not(:disabled) {
-  background: #263b600c;
+  background: #0a0a0a0a;
 }
 .account-message {
   margin: 0 0 17px;
   padding: 11px 13px;
-  border: 1px solid #9bc8ac;
+  border: 1px solid var(--brand-mint);
   border-radius: 9px;
-  color: #245d3a;
-  background: #edf7f0;
+  color: var(--feedback-success);
+  background: #a4d4c533;
   font-size: 13px;
   line-height: 1.45;
 }
 .account-message.is-error {
-  border-color: #e0aaaa;
-  color: #8a2525;
-  background: #fff1f0;
+  border-color: #ff6b5a66;
+  color: var(--feedback-error);
+  background: #ff6b5a14;
 }
 .account-links {
   display: flex;
@@ -147,13 +147,13 @@
 }
 .account-links button {
   padding: 4px 0;
-  color: #465d7f;
+  color: var(--brand-teal);
   background: transparent;
   font-size: 12px;
   font-weight: 600;
 }
 .account-links button:hover:not(:disabled) {
-  color: #152b4f;
+  color: var(--brand-ink-hover);
   text-decoration: underline;
 }
 .workspace-shell {

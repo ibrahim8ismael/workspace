@@ -79,6 +79,10 @@ export function SpaceChatView({ chat, selfId }: { chat: SpaceChat; selfId: strin
         (chat.messages.length === 0 ? 'No messages yet. Start the conversation.' : '')
       }
       onRetryLoad={chat.status && !chat.status.startsWith('Loading') ? chat.retry : undefined}
+      onLoadOlder={chat.loadOlder}
+      hasOlderMessages={chat.hasOlderMessages}
+      loadingOlder={chat.loadingOlder}
+      historyError={chat.historyError}
       clearDraftOnSend={false}
     />
   );

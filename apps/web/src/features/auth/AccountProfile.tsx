@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowLeft, CircleUserRound, LogOut, Shield } from 'lucide-react';
 import type { AccountDto } from '@gather/contracts';
 import { AppLink } from '../../routing/AppLink';
@@ -8,6 +8,7 @@ import { messageForApi } from './messages';
 
 type Props = {
   account: AccountDto;
+  children: ReactNode;
   api: ApiClient;
   mutationPending: boolean;
   runMutation: <T>(action: () => Promise<T>) => Promise<T>;
@@ -23,6 +24,7 @@ function formatVerifiedDate(value: string) {
 
 export function AccountProfile({
   account,
+  children,
   api,
   mutationPending,
   runMutation,
@@ -35,8 +37,6 @@ export function AccountProfile({
   const [editingName, setEditingName] = useState(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
-
-  useEffect(() => setDisplayName(account.displayName), [account.displayName]);
 
   async function saveName(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -101,13 +101,21 @@ export function AccountProfile({
       <div id="main-content" className="dashboard-body account-profile-body" tabIndex={-1}>
         <section className="dashboard-heading">
           <div>
-            <h1>Profile</h1>
+            <h1>Your profile</h1>
             <p>Your account details.</p>
           </div>
         </section>
 
-        {error && <p className="account-message is-error" role="alert">{error}</p>}
-        {status && <p className="account-message" role="status">{status}</p>}
+        {error && (
+          <p className="account-message is-error" role="alert">
+            {error}
+          </p>
+        )}
+        {status && (
+          <p className="account-message" role="status">
+            {status}
+          </p>
+        )}
 
         <section className="account-profile-card" aria-label="Profile details">
           <div className="account-profile-summary">
@@ -124,7 +132,10 @@ export function AccountProfile({
               <dt>Name</dt>
               <dd>
                 {editingName ? (
-                  <form className="account-profile-name-form" onSubmit={(event) => void saveName(event)}>
+                  <form
+                    className="account-profile-name-form"
+                    onSubmit={(event) => void saveName(event)}
+                  >
                     <label htmlFor="profile-display-name">Display name</label>
                     <input
                       id="profile-display-name"
@@ -139,7 +150,11 @@ export function AccountProfile({
                       onChange={(event) => setDisplayName(event.currentTarget.value)}
                     />
                     <span className="account-profile-name-actions">
-                      <button className="primary" type="submit" disabled={mutationPending || displayName.trim() === account.displayName}>
+                      <button
+                        className="primary"
+                        type="submit"
+                        disabled={mutationPending || displayName.trim() === account.displayName}
+                      >
                         {mutationPending ? 'Saving…' : 'Save'}
                       </button>
                       <button
@@ -201,6 +216,7 @@ export function AccountProfile({
           </div>
         </section>
       </div>
+      {children}
     </main>
   );
 }

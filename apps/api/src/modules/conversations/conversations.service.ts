@@ -2,9 +2,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { ClientSession } from 'mongoose';
 import { IdentityModels } from '../identity/identity.models.js';
 import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
 import {
   OFFICE_CHAT_PAGE_SIZE,
   OFFICE_CHAT_RETENTION_DAYS,
+  idSchema,
   officeMessageSchema,
   officeMessagesResponseSchema,
   sendOfficeMessageSchema,
@@ -18,7 +20,40 @@ import { DatabaseService } from '../../platform/database/database.service.js';
 import { invariant } from '../../platform/http/errors.js';
 import { OfficeRoomEventPublisher } from '../office/office-room-event-publisher.js';
 import { TenancyService } from '../tenancy/tenancy.service.js';
-import { ConversationModels } from './conversation.models.js';
+import { ConversationModels, type OfficeMessageRecord } from './conversation.models.js';
+
+const historyPositionSchema = z.tuple([z.iso.datetime({ precision: 3 }), idSchema]);
+
+function historyPosition(before: string | undefined) {
+  if (before === undefined || before === 'latest') return {};
+  const decoded = Buffer.from(before, 'base64url');
+  let position: unknown;
+  try {
+    position = JSON.parse(decoded.toString('utf8'));
+  } catch {
+    invariant(false, 400, 'validation_failed');
+  }
+  const parsed = historyPositionSchema.safeParse(position);
+  invariant(parsed.success && decoded.toString('base64url') === before, 400, 'validation_failed');
+  const [timestamp, id] = parsed.data;
+  const createdAt = new Date(timestamp);
+  return { $or: [{ createdAt: { $lt: createdAt } }, { createdAt, _id: { $lt: id } }] };
+}
+
+function historyPage(records: OfficeMessageRecord[]) {
+  const page = records.slice(0, OFFICE_CHAT_PAGE_SIZE);
+  const oldest = page.at(-1);
+  return {
+    records: page.reverse(),
+    ...(oldest && records.length > OFFICE_CHAT_PAGE_SIZE
+      ? {
+          nextCursor: Buffer.from(
+            JSON.stringify([oldest.createdAt.toISOString(), oldest._id]),
+          ).toString('base64url'),
+        }
+      : {}),
+  };
+}
 
 @Injectable()
 export class ConversationsService {
@@ -31,17 +66,26 @@ export class ConversationsService {
   ) {}
 
   async list(context: ActorContext, workspaceId: string, officeId: string) {
+    return officeMessagesResponseSchema.parse(
+      await this.listGeneral(context, workspaceId, officeId),
+    );
+  }
+
+  private async listGeneral(
+    context: ActorContext,
+    workspaceId: string,
+    officeId: string,
+    before?: string,
+  ) {
     await this.tenancy.getOffice(context, workspaceId, officeId);
-    const now = new Date();
     const records = await this.conversations.messages
-      .find({ workspaceId, officeId, expiresAt: { $gt: now } })
+      .find({ workspaceId, officeId, expiresAt: { $gt: new Date() }, ...historyPosition(before) })
       .sort({ createdAt: -1, _id: -1 })
-      .limit(OFFICE_CHAT_PAGE_SIZE)
+      .limit(before === undefined ? OFFICE_CHAT_PAGE_SIZE : OFFICE_CHAT_PAGE_SIZE + 1)
       .read('primary')
       .lean();
-    return officeMessagesResponseSchema.parse({
-      messages: records.reverse().map((record) => this.toDto(record)),
-    });
+    const { records: page, ...pagination } = historyPage(records);
+    return { messages: page.map((record) => this.toDto(record)), ...pagination };
   }
 
   async send(context: ActorContext, workspaceId: string, officeId: string, input: unknown) {
@@ -135,10 +179,19 @@ export class ConversationsService {
     workspaceId: string,
     officeId: string,
     conversation: SpaceConversation,
+    before?: string,
   ) {
     if (conversation.kind === 'channel' && conversation.id === 'general') {
-      const result = await this.list(context, workspaceId, officeId);
-      return { messages: result.messages.map((message) => ({ ...message, scope: conversation })) };
+      const { messages, ...pagination } = await this.listGeneral(
+        context,
+        workspaceId,
+        officeId,
+        before,
+      );
+      return spaceMessagesResponseSchema.parse({
+        messages: messages.map((message) => ({ ...message, scope: conversation })),
+        ...pagination,
+      });
     }
     return this.db.transaction(async (tx) => {
       const { key, scope } = await this.authorizeScope(
@@ -149,13 +202,21 @@ export class ConversationsService {
         tx,
       );
       const records = await this.conversations.scopedMessages
-        .find({ workspaceId, officeId, conversationKey: key, expiresAt: { $gt: new Date() } })
+        .find({
+          workspaceId,
+          officeId,
+          conversationKey: key,
+          expiresAt: { $gt: new Date() },
+          ...historyPosition(before),
+        })
         .session(tx)
         .sort({ createdAt: -1, _id: -1 })
-        .limit(OFFICE_CHAT_PAGE_SIZE)
+        .limit(before === undefined ? OFFICE_CHAT_PAGE_SIZE : OFFICE_CHAT_PAGE_SIZE + 1)
         .lean();
+      const { records: page, ...pagination } = historyPage(records);
       return spaceMessagesResponseSchema.parse({
-        messages: records.reverse().map((record) => ({ ...this.toDto(record), scope })),
+        messages: page.map((record) => ({ ...this.toDto(record), scope })),
+        ...pagination,
       });
     });
   }

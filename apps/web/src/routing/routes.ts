@@ -12,6 +12,7 @@ export const authPaths: Record<AuthView, string> = {
 export type AppRoute =
   | { kind: 'home' | 'companies' | 'security' | 'profile' | 'invitation' | 'not-found' }
   | { kind: 'auth'; view: AuthView }
+  | { kind: 'profile' }
   | { kind: 'company'; workspaceId: string }
   | { kind: 'company-settings'; workspaceId: string }
   | { kind: 'office-alias'; workspaceId: string }

@@ -6,12 +6,13 @@ export function AudioLevelMeter({ stream }: { stream: MediaStream | null }) {
   const [level, setLevel] = useState(0);
 
   useEffect(() => {
-    if (!stream) {
-      setLevel(0);
+    if (!stream || !window.AudioContext) return;
+    let context: AudioContext;
+    try {
+      context = new window.AudioContext();
+    } catch {
       return;
     }
-
-    const context = new window.AudioContext();
     const analyser = context.createAnalyser();
     analyser.fftSize = 256;
     const source = context.createMediaStreamSource(stream);
@@ -47,7 +48,10 @@ export function AudioLevelMeter({ stream }: { stream: MediaStream | null }) {
   return (
     <div className="office-audio-level" aria-hidden="true">
       {barScales.map((scale, index) => (
-        <span key={index} style={{ height: `${Math.max(5, 72 * level * scale)}px` }} />
+        <span
+          key={index}
+          style={{ height: `${Math.max(5, 72 * (stream ? level : 0) * scale)}px` }}
+        />
       ))}
     </div>
   );

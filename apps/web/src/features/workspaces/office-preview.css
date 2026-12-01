@@ -1650,7 +1650,8 @@
   gap: 12px;
 }
 
-.office-controlbar .office-microphone-help {
+.office-controlbar .office-microphone-help,
+.office-entry-title {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1695,4 +1696,38 @@
 .office-people-search kbd {
   background: var(--brand-card);
   color: var(--brand-muted);
+}
+
+.office-camera-control {
+  position: relative;
+  flex: 0 0 auto;
+}
+.office-camera-control small {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: none;
+  width: max-content;
+  max-width: min(230px, 54vw);
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #171717;
+  color: #fff;
+  z-index: 2;
+}
+.office-camera-control:focus-within small,
+.office-camera-control:hover small,
+.office-camera-control small[data-camera-error='true'] {
+  display: block;
+}
+.office-camera-preview {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 54px);
+  z-index: 2;
+  width: min(180px, 48vw);
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  background: #171717;
+  object-fit: cover;
 }

@@ -208,7 +208,9 @@ export class AuthController {
     @Body(new ValidationPipe(updateProfileNameSchema)) body: { displayName: string },
     @Req() request: AuthRequest,
   ) {
-    return { account: await this.auth.updateDisplayName(actor(request.authContext), body.displayName) };
+    return {
+      account: await this.auth.updateDisplayName(actor(request.authContext), body.displayName),
+    };
   }
   @Get('sessions') list(@Req() request: AuthRequest) {
     return this.auth.listSessions(actor(request.authContext));

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { EntryMicrophone } from '../src/features/office/entry-microphone';
+import { LocalMediaPreview } from '../src/features/office/local-media-preview';
 
 function microphone() {
   const track = new EventTarget() as EventTarget & {
@@ -21,7 +21,7 @@ describe('office entry microphone capture', () => {
   it('starts off, captures only after a click and releases all tracks when switched off', async () => {
     const { track, stream } = microphone();
     const capture = vi.fn(async () => stream);
-    const mic = new EntryMicrophone(capture);
+    const mic = new LocalMediaPreview('microphone', capture);
     expect(mic.getSnapshot().status).toBe('off');
     expect(capture).not.toHaveBeenCalled();
     await mic.toggle();
@@ -34,7 +34,8 @@ describe('office entry microphone capture', () => {
   it('stops a late permission grant after cancellation or navigating away', async () => {
     const { track, stream } = microphone();
     let grant!: (stream: MediaStream) => void;
-    const mic = new EntryMicrophone(
+    const mic = new LocalMediaPreview(
+      'microphone',
       () =>
         new Promise((resolve) => {
           grant = resolve;
@@ -55,7 +56,7 @@ describe('office entry microphone capture', () => {
       .fn()
       .mockRejectedValueOnce(new DOMException('Denied', 'NotAllowedError'))
       .mockResolvedValueOnce(stream);
-    const mic = new EntryMicrophone(capture);
+    const mic = new LocalMediaPreview('microphone', capture);
     await mic.toggle();
     expect(mic.getSnapshot().status).toBe('error');
     expect(mic.getSnapshot().message).toContain('denied');
@@ -66,7 +67,7 @@ describe('office entry microphone capture', () => {
 
   it('clears capture when a device disconnects', async () => {
     const { stream, track } = microphone();
-    const mic = new EntryMicrophone(async () => stream);
+    const mic = new LocalMediaPreview('microphone', async () => stream);
     await mic.toggle();
     track.dispatchEvent(new Event('ended'));
     expect(mic.getSnapshot().status).toBe('error');

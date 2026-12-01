@@ -15,7 +15,7 @@ interface AuditRecord {
   createdAt: Date;
   expiresAt: Date;
 }
-interface AuditMirrorOutboxRecord {
+export interface AuditMirrorOutboxRecord {
   _id: string;
   schemaVersion: number;
   eventId: string;
@@ -25,8 +25,34 @@ interface AuditMirrorOutboxRecord {
   action: string;
   targetId: string;
   digest: string;
-  state: 'pending';
+  state: 'pending' | 'acknowledged';
   createdAt: Date;
+  attempts?: number;
+  nextAttemptAt?: Date;
+  lastFailure?: string;
+  acknowledgedAt?: Date;
+  expiresAt?: Date;
+}
+
+export function auditMirrorProjection(
+  event: Pick<
+    AuditMirrorOutboxRecord,
+    'schemaVersion' | 'eventId' | 'occurredAt' | 'actorId' | 'workspaceId' | 'action' | 'targetId'
+  >,
+) {
+  return {
+    schemaVersion: event.schemaVersion,
+    eventId: event.eventId,
+    occurredAt: event.occurredAt.toISOString(),
+    actorId: event.actorId,
+    workspaceId: event.workspaceId,
+    action: event.action,
+    targetId: event.targetId,
+  };
+}
+
+export function auditMirrorDigest(projection: ReturnType<typeof auditMirrorProjection>) {
+  return createHash('sha256').update(JSON.stringify(projection), 'utf8').digest('hex');
 }
 const schema = new Schema<AuditRecord>(
   {
@@ -53,12 +79,19 @@ const mirrorOutboxSchema = new Schema<AuditMirrorOutboxRecord>(
     action: { type: String, required: true },
     targetId: { type: String, required: true },
     digest: { type: String, required: true },
-    state: { type: String, enum: ['pending'], required: true },
+    state: { type: String, enum: ['pending', 'acknowledged'], required: true },
     createdAt: { type: Date, required: true },
+    attempts: { type: Number },
+    nextAttemptAt: { type: Date },
+    lastFailure: { type: String },
+    acknowledgedAt: { type: Date },
+    expiresAt: { type: Date },
   },
   schemaOptions,
 );
 mirrorOutboxSchema.index({ state: 1, createdAt: 1 });
+mirrorOutboxSchema.index({ state: 1, nextAttemptAt: 1, createdAt: 1 });
+mirrorOutboxSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 mirrorOutboxSchema.set('collection', 'audit_mirror_outbox');
 @Injectable()
 export class AuditService {
@@ -77,17 +110,16 @@ export class AuditService {
   ) {
     const now = new Date();
     const eventId = randomUUID();
-    const occurredAt = now.toISOString();
-    const projection = {
+    const event = {
       schemaVersion: 1,
       eventId,
-      occurredAt,
+      occurredAt: now,
       actorId,
       workspaceId,
       action,
       targetId,
     };
-    const digest = createHash('sha256').update(JSON.stringify(projection), 'utf8').digest('hex');
+    const digest = auditMirrorDigest(auditMirrorProjection(event));
     await this.model.create(
       [
         {
@@ -106,11 +138,11 @@ export class AuditService {
       [
         {
           _id: eventId,
-          ...projection,
-          occurredAt: now,
+          ...event,
           digest,
           state: 'pending',
           createdAt: now,
+          nextAttemptAt: now,
         },
       ],
       { session },

@@ -36,7 +36,7 @@ const worker = new Worker(
   'gather-mail',
   async (job) => {
     const payload = deliveryJobReferenceSchema.parse(job.data);
-    await deliverOutbox(payload.outboxEventId, model, key, sender.send);
+    await deliverOutbox(payload.outboxEventId, model, key, sender.send, sender.provider);
   },
   { connection: redis, concurrency: 2 },
 );

@@ -1,0 +1,20 @@
+services:
+  audit-mirror:
+    image: ${GATHER_API_IMAGE:?set GATHER_API_IMAGE in infra/deploy/.env}
+    profiles: [audit-mirror]
+    env_file: [./.env.audit-mirror]
+    command: [node, apps/api/dist/modules/audit/run-audit-mirror.js]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks: [data, egress]
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M

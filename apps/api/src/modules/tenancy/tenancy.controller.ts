@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   Req,
   Inject,
   UseGuards,
@@ -20,6 +21,7 @@ import {
   emptyBodySchema,
   renameWorkspaceSchema,
   updateWorkspaceMemberRoleSchema,
+  workspaceListAfterSchema,
 } from '@gather/contracts';
 import type { CreateWorkspaceInput } from '@gather/contracts';
 import type { AuthRequest } from '../identity/security/guards.js';
@@ -51,8 +53,34 @@ export class WorkspacesController {
     await this.abuse.consume('workspace-create', context.user._id, 10, 15 * 60_000);
     return this.tenancy.create(context, body, key(request));
   }
-  @Get() list(@Req() request: AuthRequest) {
-    return this.tenancy.list(actor(request.authContext));
+  @Get() list(
+    @Query('after', new ValidationPipe(workspaceListAfterSchema)) after: string | undefined,
+    @Req() request: AuthRequest,
+  ) {
+    return this.tenancy.list(actor(request.authContext), after);
+  }
+  @Get('owned') owned(@Req() request: AuthRequest) {
+    return this.tenancy.ownedWorkspaces(actor(request.authContext));
+  }
+  @Delete(':workspaceId')
+  @HttpCode(202)
+  deleteWorkspace(
+    @Param('workspaceId', new ValidationPipe(idSchema)) id: string,
+    @Req() request: AuthRequest,
+  ) {
+    key(request);
+    return this.tenancy.requestWorkspaceDeletion(actor(request.authContext), id);
+  }
+  @Get('deletions/:deletionId')
+  deletionStatus(
+    @Param('deletionId', new ValidationPipe(idSchema)) id: string,
+    @Req() request: AuthRequest,
+  ) {
+    return this.tenancy.workspaceDeletionStatus(actor(request.authContext), id);
+  }
+  @Get('deletions')
+  deletions(@Req() request: AuthRequest) {
+    return this.tenancy.workspaceDeletions(actor(request.authContext));
   }
 }
 @Controller('workspaces/:workspaceId')

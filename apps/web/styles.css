@@ -850,116 +850,6 @@ kbd {
   border-radius: 18px;
   box-shadow: 0 24px 70px #17142326;
 }
-.auth-flow-card {
-  text-align: left;
-}
-.auth-flow-card .welcome-art {
-  height: 54px;
-  justify-content: start;
-  margin: 0 0 12px;
-  padding: 0;
-}
-.auth-flow-card .eyebrow {
-  display: block;
-  margin-bottom: 10px;
-  color: var(--accent);
-  font-size: 10px;
-  font-weight: 750;
-}
-.auth-progress {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  margin: 17px 0 22px;
-  padding: 0;
-  list-style: none;
-}
-.auth-progress li {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.25;
-}
-.auth-progress li span {
-  display: grid;
-  width: 23px;
-  height: 23px;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  font-weight: 700;
-}
-.auth-progress li.is-current {
-  color: var(--text);
-  font-weight: 700;
-}
-.auth-progress li.is-current span,
-.auth-progress li.is-complete span {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: white;
-}
-.auth-flow-card h1 {
-  margin-top: 0;
-  font-size: clamp(25px, 6vw, 30px);
-}
-.auth-flow-card > p:not(.form-error):not(.auth-signed) {
-  max-width: none;
-  margin: 0 0 20px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.auth-flow-card form {
-  display: grid;
-  gap: 14px;
-}
-.auth-flow-card form label {
-  display: block;
-  text-align: left;
-  font-size: 12px;
-  font-weight: 650;
-}
-.auth-flow-card form label span {
-  display: block;
-}
-.auth-flow-card form label input {
-  min-height: 46px;
-  margin-top: 6px;
-  border-color: var(--border);
-  background: var(--panel);
-  color: var(--text);
-  font-size: 15px;
-}
-.auth-flow-card form .enter-button {
-  width: 100%;
-  min-height: 48px;
-  margin-top: 3px;
-}
-.auth-related-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 14px;
-  margin-top: 18px;
-  padding-top: 15px;
-  border-top: 1px solid var(--border);
-  font-size: 12px;
-}
-.auth-related-links > span + span::before {
-  content: none;
-}
-.auth-flow-card .form-error,
-.auth-flow-card .auth-signed {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: 9px;
-  text-align: left;
-  line-height: 1.5;
-}
 .welcome-art {
   height: 76px;
   display: grid;
@@ -2499,6 +2389,11 @@ button .avatar {
   flex-direction: column;
   padding: 0 12px 8px;
 }
+.chat-history-controls {
+  align-self: center;
+  text-align: center;
+  margin-bottom: 12px;
+}
 .chat-intro {
   margin-top: auto;
   padding: 24px 0 16px;
@@ -3877,9 +3772,6 @@ button .avatar {
 .welcome-modal label + label {
   margin-top: 12px;
 }
-.auth-flow-card label + label {
-  margin-top: 0;
-}
 
 /* Interactive objects: hint and window. */
 .interact-hint {
@@ -4334,6 +4226,7 @@ button .avatar {
 }
 /* Workspace dashboard, laid out like the reference: light page, top bar, tabs, search and map cards. */
 .dashboard {
+  --focus-ring: var(--brand-teal);
   height: 100dvh;
   min-height: 100vh;
   overflow-y: auto;
@@ -4572,30 +4465,29 @@ button .avatar {
   justify-items: center;
   gap: 14px;
 }
-.dashboard-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: #0000004d;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-}
 .dashboard-dialog {
-  position: relative;
-  width: min(620px, 100%);
-  max-height: calc(100vh - 32px);
+  position: fixed;
+  width: min(620px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
   overflow: auto;
-  padding: 26px;
+  padding: clamp(16px, 4vw, 26px);
+  border: 1px solid var(--brand-line);
   border-radius: 16px;
   background: var(--brand-raised);
   color: var(--brand-text);
   box-shadow: 0 24px 60px #0000003d;
+}
+.dashboard-dialog[open] {
   display: grid;
   gap: 14px;
 }
+.dashboard-dialog::backdrop {
+  background: #00000060;
+}
 .dashboard-dialog h2 {
   margin: 0;
+  padding-inline-end: 32px;
   font-size: 20px;
 }
 .dashboard-dialog-lead {
@@ -4627,7 +4519,8 @@ button .avatar {
   font-weight: 600;
   color: var(--brand-body);
 }
-.dashboard-label input {
+.dashboard-label input,
+.dashboard-label select {
   height: 40px;
   padding: 0 12px;
   border-radius: 9px;
@@ -4957,7 +4850,12 @@ button .avatar {
   height: 156px;
   place-items: center;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--brand-lavender) 0%, var(--brand-lavender) 52%, var(--brand-mint) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--brand-lavender) 0%,
+    var(--brand-lavender) 52%,
+    var(--brand-mint) 100%
+  );
   color: var(--brand-teal);
 }
 .dashboard-company-art::before,
@@ -5046,10 +4944,8 @@ button .avatar {
   gap: 6px;
   margin: 0;
 }
-.dashboard-company-open {
-  display: inline-flex;
-  min-height: 34px;
-  align-items: center;
+.dashboard .dashboard-company-open,
+.dashboard .dashboard-company-meta .dashboard-secondary {
   justify-content: center;
   gap: 7px;
   border: 1px solid var(--brand-line);
@@ -5131,8 +5027,14 @@ button .avatar {
     align-items: flex-start;
     flex-direction: column;
   }
-  .dashboard-heading .dashboard-secondary {
+  .dashboard-heading-actions,
+  .company-overview-actions {
     width: 100%;
+  }
+  .dashboard-heading-actions > *,
+  .company-overview-actions > * {
+    flex: 1 0 auto;
+    justify-content: center;
   }
 }
 @media (max-width: 480px) {
@@ -5416,4 +5318,10 @@ button .avatar {
 .app-route-link:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
+}
+
+.company-overview-panel {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
 }

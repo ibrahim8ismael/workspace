@@ -39,6 +39,10 @@ Paths are shown relative to `/api`. The linked reference supplies status codes, 
 | `POST /auth/session/extend` | Explicit idle extension within absolute expiry |
 | `POST /workspaces` | Verified active account creates a tenant, owner membership and office within quota |
 | `GET /workspaces` | Current tenant memberships and independent roles |
+| `GET /workspaces/owned` | Signed-in user lists all active workspaces they own |
+| `DELETE /workspaces/:workspaceId` | Current owner starts full workspace deletion with CSRF and idempotency key; returns 202 after revoking tenant access |
+| `GET /workspaces/deletions` | Signed-in owner resumes pending deletion jobs |
+| `GET /workspaces/deletions/:deletionId` | Original owner checks deletion status |
 | `GET /workspaces/:workspaceId` | Current member/owner reads selected company |
 | `PATCH /workspaces/:workspaceId` | Owner renames with `name` + `expectedRevision`; transaction-scoped idempotency; conflicts do not overwrite a newer name |
 | `GET /workspaces/:workspaceId/members` | Current member/owner reads safe directory |
@@ -71,7 +75,7 @@ The [office admission plan](../planning/OFFICE_ADMISSION_IMPLEMENTATION.md) give
 
 Settings mutations return `409 revision_conflict` for a stale expected revision. Room-count changes return `409 office_in_use` while any participant is connected; neither conflict mutates the workspace or office map.
 
-Company switching uses the existing workspace list and scoped requests, with the selected company explicit in the caller's context. D13 must define onboarding access, who can suspend/resume/close a company, export and retention before any operator or destructive endpoint is frozen. Account deletion and slug reuse also need a lifecycle decision. The customer owner role alone grants no operational access.
+Company switching uses the existing workspace list and scoped requests, with the selected company explicit in the caller's context. Owner initiated full workspace deletion is available from `/account/profile`; tenant access is revoked at request time, then the API background cleanup removes scoped records and releases the owner quota. Deletion jobs and audit evidence have defined retention. Workspace slugs become reusable only after cleanup completes. Suspension/resumption authority and export remain open lifecycle decisions. The customer owner role alone grants no operational access.
 
 ## Private interfaces and deferred surfaces
 
@@ -89,6 +93,8 @@ Before shipping a route, record owner, request/response schema, error and retry 
 
 Under `/api/workspaces/:workspaceId/offices/:officeId`, `GET/POST /channels/:channelId/messages` supports `general` and `social`, and `GET/POST /direct-messages/:recipientId/messages` addresses a private conversation with another current space member. The server derives the DM pair from the authenticated actor and validated peer; it does not accept conversation IDs or participant arrays from the caller.
 
-POST uses strict `{ clientMessageId, text }`, CSRF protection and a shared actor/workspace budget of 60 attempts/minute across legacy and scoped routes. Text is trimmed, 1–4000 characters. Retries with the same sender/workspace/office/conversation/key return the original row; changed text returns `409 idempotency_conflict`. History returns at most 100 unexpired messages with a 90-day TTL. New projections include `scope` (channel ID or the canonical DM pair), and are defined in `packages/contracts/src/http/chat.ts`.
+POST uses strict `{ clientMessageId, text }`, CSRF protection and a shared actor/workspace budget of 60 attempts/minute across legacy and scoped routes. Text is trimmed, 1–4000 characters. Retries with the same sender/workspace/office/conversation/key return the original row; changed text returns `409 idempotency_conflict`. History returns at most 100 unexpired messages with a 90-day TTL. Scoped message responses include `scope` (channel ID or the canonical DM pair), and are defined in `packages/contracts/src/http/chat.ts`.
 
-General reuses the legacy `/messages` storage/history; the old routes and projections remain compatible. Social/DM indexes are provisioned by `pnpm db:indexes` in the new `space_messages` collection. Invalid channels/self-DMs fail validation; recipients outside active space membership return `404 not_found`; actors lacking membership receive `403 membership_required`. See [message authorization and storage](../entities/chat-messages/README.md).
+For either scoped GET endpoint, request `?before=latest` for the first page. If `nextCursor` is present, pass it as `?before=<nextCursor>` on the same endpoint to read the next older page. A missing cursor means there are no older unexpired messages at the time of the query. Pages are ordered oldest to newest by timestamp and message ID. The cursor is an opaque position, and the server rechecks workspace and conversation access on each page. An invalid cursor returns `400`. Requests without `before` retain the existing response shape and return the latest page only.
+
+General reuses the legacy `/messages` storage/history; the old routes and projections remain compatible. Run `pnpm db:indexes` to provision the General and Social/DM history indexes before starting the updated API. Invalid channels/self-DMs fail validation; recipients outside active space membership return `404 not_found`; actors lacking membership receive `403 membership_required`. See [message authorization and storage](../entities/chat-messages/README.md).

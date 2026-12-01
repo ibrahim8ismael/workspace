@@ -37,12 +37,10 @@ import type { Overrides } from '../../../../shared/office-objects.js';
 import { SpaceChatNavigation, SpaceChatView } from './space-chat';
 import { useSpaceChat } from './use-space-chat';
 import type { Participant } from '../../../types';
-import { EntryMicrophone } from '../office/entry-microphone';
+import { LocalMediaPreview } from '../office/local-media-preview';
 import { AudioLevelMeter } from '../office/AudioLevelMeter';
-import {
-  hasMicrophoneSetup,
-  rememberMicrophoneSetup,
-} from '../office/media-setup-preferences';
+import { LocalCameraControl } from '../office/LocalCameraControl';
+import { currentMediaPermission, useMediaSetup } from '../office/media-setup-preferences';
 import { MicrophonePermission } from '../office/microphone-permission';
 import { AppLink } from '../../routing/AppLink';
 import { companySettingsPath, officePath, type OfficePage } from '../../routing/routes';
@@ -137,22 +135,13 @@ export function CompanyOfficePreview({
   const [waveSound] = useState(() => new WaveNotificationSound());
   const seenWaveNotifications = useRef(new Set<string>());
   const connected = state.status === 'connected';
-  const [entryMicrophone] = useState(() => new EntryMicrophone());
-  const [microphoneSetupComplete, setMicrophoneSetupComplete] = useState(() =>
-    hasMicrophoneSetup(account.id),
-  );
-  useEffect(() => {
-    setMicrophoneSetupComplete(hasMicrophoneSetup(account.id));
-  }, [account.id]);
+  const [entryMicrophone] = useState(() => new LocalMediaPreview('microphone'));
   const [microphonePermission] = useState(() => new MicrophonePermission());
   const permissionState = useSyncExternalStore(
     microphonePermission.subscribe,
     microphonePermission.getSnapshot,
     microphonePermission.getSnapshot,
   );
-  useEffect(() => {
-    if (microphoneSetupComplete) void microphonePermission.restoreBrowserPermission();
-  }, [account.id, microphonePermission, microphoneSetupComplete]);
   const [permissionWaitLong, setPermissionWaitLong] = useState(false);
   const entryAudio = useSyncExternalStore(
     entryMicrophone.subscribe,
@@ -160,9 +149,6 @@ export function CompanyOfficePreview({
     entryMicrophone.getSnapshot,
   );
   const joinWithMicrophone = useRef(false);
-  const markMicrophoneSetupComplete = useCallback(() => {
-    if (rememberMicrophoneSetup(account.id)) setMicrophoneSetupComplete(true);
-  }, [account.id]);
   useEffect(
     () => () => {
       entryMicrophone.stop();
@@ -287,6 +273,13 @@ export function CompanyOfficePreview({
   const microphoneMembershipKey = useRef(voiceMembershipKey);
   const audioParticipation = useRef(participationId);
   const proximityAudio = useRef<ProximityAudioSession | null>(null);
+  const handleMicrophonePermissionLost = useCallback(() => {
+    if (entryMicrophone.getSnapshot().status === 'on') entryMicrophone.stop();
+    microphonePermission.cancel();
+    setMicrophoneIntent(null);
+    void proximityAudio.current?.setMicrophoneEnabled(false);
+  }, [entryMicrophone, microphonePermission]);
+  const microphoneSetup = useMediaSetup(account.id, 'microphone', handleMicrophonePermissionLost);
   const [remoteScreenShares, setRemoteScreenShares] = useState<ProximityRemoteScreenShare[]>([]);
   const [proximityAudioStage, setProximityAudioStage] = useState('authorizing');
   const [meetingScreenShare] = useState(() => new MeetingScreenShareController());
@@ -713,7 +706,7 @@ export function CompanyOfficePreview({
     [activeMeetingConversation, client],
   );
 
-  function toggleConversationMicrophone() {
+  async function toggleConversationMicrophone() {
     const session = proximityAudio.current;
     if (!session || !participationId) return;
     if (permissionState.status === 'requesting') {
@@ -728,11 +721,6 @@ export function CompanyOfficePreview({
       void session.setMicrophoneEnabled(false);
       return;
     }
-    if (proximityAudioStatus === 'muted' && permissionState.status === 'granted') {
-      setMicrophoneIntent(participationId);
-      void session.setMicrophoneEnabled(true);
-      return;
-    }
     if (microphoneIntent === participationId && proximityAudioStatus !== 'error') {
       microphonePermission.cancel();
       setPermissionWaitLong(false);
@@ -743,19 +731,21 @@ export function CompanyOfficePreview({
     }
     setPermissionWaitLong(false);
     setProximityAudioError('');
-    void microphonePermission.request().then((granted) => {
-      if (granted) markMicrophoneSetupComplete();
-      const current = client.getSnapshot();
-      if (
-        !granted ||
-        current.status !== 'connected' ||
-        current.ready?.participationId !== participationId
-      )
-        return;
-      setPermissionWaitLong(false);
-      setMicrophoneIntent(participationId);
-      if (!proximityOptedIn && !activeMeetingConversation) void changeProximityOptIn();
-    });
+    const browserState = await currentMediaPermission('microphone');
+    const current = client.getSnapshot();
+    if (current.status !== 'connected' || current.ready?.participationId !== participationId)
+      return;
+    if (!(await microphonePermission.request(browserState))) return;
+    const latest = client.getSnapshot();
+    if (latest.status !== 'connected' || latest.ready?.participationId !== participationId) return;
+    microphoneSetup.remember();
+    setPermissionWaitLong(false);
+    setMicrophoneIntent(participationId);
+    if (proximityAudioStatus === 'muted') {
+      void session.setMicrophoneEnabled(true);
+      return;
+    }
+    if (!proximityOptedIn && !activeMeetingConversation) void changeProximityOptIn();
   }
 
   const keepOfficeShell = Boolean(
@@ -811,11 +801,12 @@ export function CompanyOfficePreview({
               void client.connect();
             }}
           >
+            <h1 className="office-entry-title" ref={titleRef} tabIndex={-1}>
+              {detail.name}
+            </h1>
             <div className="office-audio-preview-heading">
               <span>Audio preview</span>
-              <span
-                className={`office-audio-status ${entryAudio.status === 'on' ? 'is-on' : ''}`}
-              >
+              <span className={`office-audio-status ${entryAudio.status === 'on' ? 'is-on' : ''}`}>
                 <span aria-hidden="true" />
                 {entryAudio.status === 'on'
                   ? 'Microphone on'
@@ -827,7 +818,9 @@ export function CompanyOfficePreview({
             <div className="office-audio-preview-display">
               <AudioLevelMeter stream={entryMicrophone.getStream()} />
               <span className="office-audio-preview-label">
-                {entryAudio.status === 'on' ? 'Speak to check your audio' : 'Your microphone is muted'}
+                {entryAudio.status === 'on'
+                  ? 'Speak to check your audio'
+                  : 'Your microphone is muted'}
               </span>
             </div>
             <button
@@ -844,8 +837,7 @@ export function CompanyOfficePreview({
               disabled={state.status === 'connecting' || !proximityVoiceEnabled}
               onClick={() =>
                 void entryMicrophone.toggle().then(() => {
-                  if (entryMicrophone.getSnapshot().status === 'on')
-                    markMicrophoneSetupComplete();
+                  if (entryMicrophone.getSnapshot().status === 'on') microphoneSetup.remember();
                 })
               }
             >
@@ -878,7 +870,8 @@ export function CompanyOfficePreview({
                 ? 'Nearby voice is unavailable in this deployment.'
                 : entryAudio.status === 'on'
                   ? 'Your audio stays local until you join the office.'
-                  : 'Join with your microphone off, or turn it on before you join.'}
+                  : microphoneSetup.message ||
+                    'Join with your microphone off, or turn it on before you join.'}
             </p>
             {entryAudio.message && (
               <p role="alert" className="office-prejoin-error">
@@ -986,12 +979,13 @@ export function CompanyOfficePreview({
                   : proximityAudioStatus === 'muted'
                     ? activeVoiceConversation
                       ? 'Connected and listening. Your microphone is off; click to unmute.'
-                      : 'Your microphone is muted. Click to unmute.'
+                      : microphoneSetup.message || 'Your microphone is muted. Click to unmute.'
                     : activeProximityConversation
                       ? 'Ready to talk. Click the microphone and allow browser access.'
                       : proximityOptedIn
                         ? 'Voice enabled; waiting for a nearby coworker. Your permission check is complete and no microphone audio is being captured.'
-                        : 'Turn on your microphone to enable nearby voice. Coworkers must enable voice and move nearby.';
+                        : microphoneSetup.message ||
+                          'Turn on your microphone to enable nearby voice. Coworkers must enable voice and move nearby.';
   const self = snapshot.participants.find(
     (participant) => participant.participationId === ready.participationId,
   );
@@ -1959,10 +1953,11 @@ export function CompanyOfficePreview({
                       aria-describedby="office-microphone-help"
                       aria-pressed={microphoneEnabled}
                       disabled={!proximityVoiceEnabled || proximityPending}
-                      onClick={toggleConversationMicrophone}
+                      onClick={() => void toggleConversationMicrophone()}
                     >
                       {microphoneEnabled ? <Mic size={19} /> : <MicOff size={19} />}
                     </button>
+                    <LocalCameraControl key={account.id} accountId={account.id} />
                     <button
                       className="icon-button leave-meeting"
                       type="button"

@@ -32,9 +32,27 @@ export const authenticatedResponseSchema = z
   .strict();
 export const messageResponseSchema = z.object({ message: z.string().min(1).max(256) }).strict();
 export const workspaceResponseSchema = z.object({ workspace: workspaceDtoSchema }).strict();
+export const WORKSPACE_LIST_PAGE_SIZE = 100;
+export const workspaceListCursorSchema = z.base64url().min(1).max(256);
+export const workspaceListAfterSchema = z
+  .union([z.literal('first'), workspaceListCursorSchema])
+  .optional();
 export const workspacesResponseSchema = z
-  .object({ workspaces: z.array(workspaceDtoSchema).max(100) })
+  .object({
+    workspaces: z.array(workspaceDtoSchema).max(WORKSPACE_LIST_PAGE_SIZE),
+    nextCursor: workspaceListCursorSchema.optional(),
+  })
   .strict();
+export const workspaceDeletionResponseSchema = z
+  .object({ deletionId: idSchema, status: z.enum(['pending', 'complete']) })
+  .strict();
+export const workspaceDeletionStatusResponseSchema = workspaceDeletionResponseSchema.extend({
+  workspaceId: idSchema,
+});
+export const workspaceDeletionsResponseSchema = z
+  .object({ deletions: z.array(workspaceDeletionStatusResponseSchema).max(20) })
+  .strict();
+export type WorkspacesPage = z.infer<typeof workspacesResponseSchema>;
 
 export const sessionDtoSchema = z
   .object({

@@ -9,7 +9,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import type { AccountDto, WorkspaceDto, WorkspaceLayoutPreset } from '@gather/contracts';
+import type { WorkspaceDto, WorkspaceLayoutPreset } from '@gather/contracts';
 import {
   DEFAULT_WORKSPACE_LAYOUT,
   TILE_SIZE_PX,
@@ -31,7 +31,6 @@ type Props = {
   invitationToken?: string;
   profileRoute?: boolean;
   onCloseInvitation?: () => void;
-  account: AccountDto;
   api: ApiClient;
   workspaces: WorkspaceDto[];
   loading: boolean;
@@ -41,16 +40,12 @@ type Props = {
   onStatus: (message: string) => void;
   onError: (message: string) => void;
   onWorkspaces: (rows: WorkspaceDto[] | ((current: WorkspaceDto[]) => WorkspaceDto[])) => void;
-  onLogout: () => void;
-  loggingOut: boolean;
   onRetryWorkspaces: () => void;
   hasMoreWorkspaces: boolean;
   loadingMoreWorkspaces: boolean;
   moreWorkspacesError: string;
   onLoadMoreWorkspaces: () => void;
   onUnauthorized: () => void;
-  onOpenSecurity: () => void;
-  onOpenProfile: () => void;
   onViewCompany: (workspaceId: string) => void;
   mutationPending: boolean;
   runMutation: <T>(action: () => Promise<T>, refreshMetadata?: boolean) => Promise<T>;
@@ -75,7 +70,6 @@ export function WorkspaceHome({
   invitationToken = '',
   profileRoute = false,
   onCloseInvitation,
-  account,
   api,
   workspaces,
   loading,
@@ -85,16 +79,12 @@ export function WorkspaceHome({
   onStatus,
   onError,
   onWorkspaces,
-  onLogout,
-  loggingOut,
   onRetryWorkspaces,
   hasMoreWorkspaces,
   loadingMoreWorkspaces,
   moreWorkspacesError,
   onLoadMoreWorkspaces,
   onUnauthorized,
-  onOpenSecurity,
-  onOpenProfile,
   onViewCompany,
   mutationPending,
   runMutation,
@@ -136,10 +126,9 @@ export function WorkspaceHome({
   const dialogElement = useRef<HTMLDialogElement>(null);
   const lifecycle = useRef(0);
   const controllers = useRef(new Set<AbortController>());
-  const mutating =
-    creating || accepting || loading || loggingOut || mutationPending || Boolean(loadError);
+  const mutating = creating || accepting || loading || mutationPending || Boolean(loadError);
   const dialogBusy = creating || accepting || mutationPending;
-  const retryDisabled = dialogBusy || loggingOut;
+  const retryDisabled = dialogBusy;
 
   useEffect(
     () => () => {
@@ -405,75 +394,58 @@ export function WorkspaceHome({
     workspace.name.toLocaleLowerCase().includes(companyQuery.trim().toLocaleLowerCase()),
   );
 
+  const Dashboard = profileRoute ? 'section' : 'main';
   return (
-    <main className="dashboard">
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
-      <header className="dashboard-bar">
-        <AppLink className="dashboard-brand" to="/companies" aria-label={`${PRODUCT_NAME} home`}>
-          <span className="workspace-logo" aria-hidden="true">
-            <LayoutGrid size={18} />
-          </span>
-          <strong>{PRODUCT_NAME}</strong>
-        </AppLink>
-        <div className="dashboard-account-actions">
-          <span className="dashboard-account-name">{account.displayName}</span>
-          <AppLink
-            to="/account/profile"
-            className="dashboard-secondary"
-            disabled={mutating}
-            onNavigate={onOpenProfile}
-          >
-            <CircleUserRound size={17} aria-hidden="true" />
-            Profile
-          </AppLink>
-          <AppLink
-            to="/account/security"
-            className="dashboard-secondary"
-            disabled={mutating}
-            onNavigate={onOpenSecurity}
-          >
-            Account security
-          </AppLink>
-          <button
-            className="dashboard-secondary"
-            type="button"
-            disabled={creating || accepting || loggingOut || mutationPending}
-            onClick={onLogout}
-          >
-            {loggingOut ? 'Signing out…' : 'Sign out'}
-          </button>
-        </div>
-      </header>
-
-      <div id="main-content" className="dashboard-body" tabIndex={-1}>
-        <section className="dashboard-heading">
-          <div>
-            <h1 tabIndex={-1}>
-              {invitationRoute
-                ? 'Accept a company invitation'
-                : profileRoute
-                  ? 'Your profile'
-                  : 'Your companies'}
-            </h1>
-            <p>
-              {profileRoute
-                ? 'Manage the workspaces you own.'
-                : 'Choose a company office or join a team with an invitation.'}
-            </p>
-          </div>
-          <div className="dashboard-heading-actions">
-            <button
-              type="button"
-              className="dashboard-create"
-              disabled={mutating}
-              onClick={() => setDialog('create')}
+    <Dashboard className={profileRoute ? undefined : 'dashboard'}>
+      {!profileRoute && (
+        <>
+          <a className="skip-link" href="#main-content">
+            Skip to main content
+          </a>
+          <header className="dashboard-bar">
+            <AppLink
+              className="dashboard-brand"
+              to="/companies"
+              aria-label={`${PRODUCT_NAME} home`}
             >
-              <Plus size={17} aria-hidden="true" />
-              Create company
-            </button>
-            {!profileRoute && (
+              <span className="workspace-logo" aria-hidden="true">
+                <LayoutGrid size={18} />
+              </span>
+              <strong>{PRODUCT_NAME}</strong>
+            </AppLink>
+            <div className="dashboard-account-actions">
+              <button
+                type="button"
+                className="dashboard-create"
+                disabled={mutating}
+                onClick={() => setDialog('create')}
+              >
+                <Plus size={17} />
+                Create company
+              </button>
+              <AppLink
+                to="/account/profile"
+                className="dashboard-profile-link"
+                aria-label="Profile"
+                title="Profile"
+              >
+                <CircleUserRound size={19} aria-hidden="true" />
+              </AppLink>
+            </div>
+          </header>
+        </>
+      )}
+
+      <div id={profileRoute ? undefined : 'main-content'} className="dashboard-body" tabIndex={-1}>
+        {!profileRoute && (
+          <section className="dashboard-heading">
+            <div>
+              <h1 tabIndex={-1}>
+                {invitationRoute ? 'Accept a company invitation' : 'Your companies'}
+              </h1>
+              <p>Choose a company office or join a team with an invitation.</p>
+            </div>
+            <div className="dashboard-heading-actions">
               <button
                 type="button"
                 className="dashboard-secondary"
@@ -482,9 +454,9 @@ export function WorkspaceHome({
               >
                 Join with invitation
               </button>
-            )}
-          </div>
-        </section>
+            </div>
+          </section>
+        )}
 
         {status && (
           <p className="account-message" role="status">
@@ -625,7 +597,7 @@ export function WorkspaceHome({
             <button
               className="dashboard-secondary"
               type="button"
-              disabled={loadingMoreWorkspaces || loggingOut || mutationPending}
+              disabled={loadingMoreWorkspaces || mutationPending}
               onClick={onLoadMoreWorkspaces}
             >
               {loadingMoreWorkspaces ? 'Loading more companies…' : 'Load more companies'}
@@ -858,6 +830,6 @@ export function WorkspaceHome({
           ) : null}
         </dialog>
       )}
-    </main>
+    </Dashboard>
   );
 }

@@ -203,11 +203,9 @@ test('approved login design renders on direct navigation and survives refresh', 
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await expect(page.getByText('Sign in to open your team’s shared workspace.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
-  await expect
-    .poll(() =>
-      page.locator('.auth-flow-card').evaluate((node) => getComputedStyle(node).borderRadius),
-    )
-    .not.toBe('0px');
+  await expect(
+    page.getByRole('complementary', { name: 'A shared office for your team' }),
+  ).toBeVisible();
   await page.screenshot({ path: '/tmp/gather-login-ui.png', fullPage: true });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
@@ -250,6 +248,7 @@ test('Owner promotes a Member, then the Admin manages invites and removes a Memb
   await expect(page.getByText('Admin of this space')).toBeVisible();
 
   await page.goto('/companies');
+  await page.getByRole('link', { name: 'Profile', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login(?:\?.*)?$/);
   await page.getByLabel('Email', { exact: true }).fill(admin.email);

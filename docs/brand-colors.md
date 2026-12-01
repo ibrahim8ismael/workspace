@@ -15,7 +15,7 @@ The shared color tokens for the web platform live in `apps/web/styles.css`. Feat
 | `--brand-text` | `#0A0A0A` | Primary text |
 | `--brand-body` | `#3A3A3A` | Supporting body text |
 | `--brand-muted` | `#6A6A6A` | Secondary text |
-| `--brand-muted-soft` | `#6A6A6A` | Tertiary text and hints |
+| `--brand-muted-soft` | `#9A9A9A` | Tertiary text and hints |
 | `--brand-line` | `#E5E5E5` | Control and card borders |
 | `--brand-line-soft` | `#F0F0F0` | Quiet dividers |
 | `--brand-teal` | `#1A3A3A` | Brand surface and secondary emphasis |
@@ -34,4 +34,4 @@ The primary button uses ink with white text. The secondary button uses the raise
 
 ## Theme behavior
 
-The light theme uses the cream canvas, white raised panels, ink text, and hairline borders. The dashboard and authentication use the light palette. Other areas keep their own theme. Feature-specific CSS should reference the shared tokens for page canvas, surfaces, text, borders, and actions.
+The light theme uses the cream canvas, white raised panels, ink text, and hairline borders. The dark theme keeps its dark surfaces and light text, while using lavender for the primary accent and visible focus ring. Feature-specific CSS should reference the shared tokens for page canvas, surfaces, text, borders, and actions.

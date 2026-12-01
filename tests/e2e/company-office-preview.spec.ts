@@ -242,7 +242,9 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     }
     if (method === 'GET' && path === '/api/auth/sessions')
       return authenticated ? json({ sessions: [session] }) : json({}, 401);
-    if (method === 'GET' && path === '/api/workspaces')
+    if (method === 'GET' && path === '/api/workspaces/deletions')
+      return authenticated ? json({ deletions: [] }) : json({}, 401);
+    if (method === 'GET' && (path === '/api/workspaces' || path === '/api/workspaces/owned'))
       return authenticated
         ? json({ workspaces: [{ ...workspace, id: fixtureWorkspaceId, name: workspaceName }] })
         : json({}, 401);
@@ -803,6 +805,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
 
   await expect(page.getByText('E2E Company', { exact: true })).toBeVisible();
   await expect(page.getByText('SIGN-IN STATUS', { exact: true })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Profile', exact: true }).click();
   await page.getByRole('link', { name: 'Account security' }).click();
   await expect(page.getByRole('heading', { name: 'Account security' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Signed-in sessions' })).toBeVisible();
@@ -814,7 +817,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page.getByRole('heading', { name: 'Company details' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Employee invitations' })).toHaveCount(0);
   await expect(page.getByText('SIGN-IN STATUS', { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Welcome to E2E Company' })).toBeVisible();
+  await expect(page.getByText('Audio preview', { exact: true })).toBeVisible();
+  await expect(page.getByText('Joining as', { exact: true })).toHaveCount(0);
   await expect(page.getByText('Your camera is off')).toHaveCount(0);
   await expect(page.locator('.office-prejoin-camera')).toHaveCount(0);
   const entryMicrophone = page.getByRole('button', { name: 'Turn microphone on', exact: true });
@@ -833,7 +837,6 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     ),
   ).toBe(true);
   await page.screenshot({ path: test.info().outputPath('office-entry.png') });
-  await expect(page.getByRole('textbox', { name: 'Display name' })).toHaveValue('E2E Person');
   await expect(page.getByRole('button', { name: 'Join' })).toBeVisible();
   await expect(page.locator('.office-scene, .office-map-heading')).toHaveCount(0);
   expect(officeBootstrapRequests).toBe(0);
@@ -1240,7 +1243,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   });
   try {
     await interruptOfficeConnection!();
-    await expect(page.getByText('Reconnecting to live presence…')).toBeVisible();
+    await expect(page.locator('.sidebar-foot .connection')).toHaveText('Reconnecting…');
     await expect(page.locator('.office-scene .office-map')).toHaveCount(1);
     await expect.poll(() => officeEvents.filter((event) => event === 'disconnect').length).toBe(1);
   } finally {
@@ -1324,7 +1327,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page.locator('.office-map-heading strong')).toHaveText('Live Vivo office');
 
   await page.getByRole('button', { name: 'Leave office' }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome to E2E Company' })).toBeVisible();
+  await expect(page.getByText('Audio preview', { exact: true })).toBeVisible();
   await expect(page.locator('.office-scene .office-map')).toHaveCount(0);
   await expect.poll(() => officeEvents.filter((event) => event === 'disconnect').length).toBe(3);
 
@@ -1582,6 +1585,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   };
   const signOutAndBackIn = async () => {
     await page.goto('/companies');
+    await page.getByRole('link', { name: 'Profile', exact: true }).click();
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await page.getByLabel('Email', { exact: true }).fill(signedInAccount.email);
     await page.getByLabel('Password', { exact: true }).fill('an accepted browser-test password');

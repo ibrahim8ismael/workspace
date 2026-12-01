@@ -57,6 +57,7 @@ function RoutedApp() {
   const api = useMemo(() => new ApiClient(), []);
   const generation = useRef(0);
   const [state, setState] = useState<AccountState>('loading');
+  const [explicitSignOut, setExplicitSignOut] = useState(false);
   const [account, setAccount] = useState<AccountDto | null>(null);
   const [workspaces, setWorkspaces] = useState<WorkspaceDto[]>([]);
   const [workspaceCursor, setWorkspaceCursor] = useState<string>();
@@ -182,6 +183,7 @@ function RoutedApp() {
 
   async function signedIn(found: AccountDto) {
     const current = ++generation.current;
+    setExplicitSignOut(false);
     setAccount(found);
     setWorkspaces([]);
     setWorkspaceCursor(undefined);
@@ -386,7 +388,11 @@ function RoutedApp() {
     return (
       <Navigate
         replace
-        to={`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
+        to={
+          explicitSignOut
+            ? '/login'
+            : `/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`
+        }
       />
     );
   if (
@@ -509,8 +515,8 @@ function RoutedApp() {
       onBack={backToCompanies}
       onAccountUpdated={setAccount}
       onSignedOut={(notice) => {
+        setExplicitSignOut(true);
         signedOut(notice);
-        navigate('/login', { replace: true });
       }}
       onUnauthorized={() => signedOut('Your session changed. Sign in again to continue.')}
     >

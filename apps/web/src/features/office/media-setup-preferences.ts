@@ -72,5 +72,5 @@ export function useMediaSetup(accountId: string, input: MediaInput, onPermission
           ? `Your ${input} setup is saved. Turn it on when you’re ready.`
           : '';
 
-  return { remember, message };
+  return { remember, remembered, message };
 }

@@ -10,7 +10,7 @@ export const authPaths: Record<AuthView, string> = {
   reset: '/reset-password',
 };
 export type AppRoute =
-  | { kind: 'home' | 'companies' | 'security' | 'profile' | 'invitation' | 'not-found' }
+  | { kind: 'home' | 'companies' | 'security' | 'invitation' | 'not-found' }
   | { kind: 'auth'; view: AuthView }
   | { kind: 'profile' }
   | { kind: 'company'; workspaceId: string }

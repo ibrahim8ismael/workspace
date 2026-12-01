@@ -280,6 +280,9 @@ export function CompanyOfficePreview({
     void proximityAudio.current?.setMicrophoneEnabled(false);
   }, [entryMicrophone, microphonePermission]);
   const microphoneSetup = useMediaSetup(account.id, 'microphone', handleMicrophonePermissionLost);
+  useEffect(() => {
+    if (microphoneSetup.remembered) void microphonePermission.restoreBrowserPermission();
+  }, [microphonePermission, microphoneSetup.remembered]);
   const [remoteScreenShares, setRemoteScreenShares] = useState<ProximityRemoteScreenShare[]>([]);
   const [proximityAudioStage, setProximityAudioStage] = useState('authorizing');
   const [meetingScreenShare] = useState(() => new MeetingScreenShareController());

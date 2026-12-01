@@ -59,6 +59,13 @@ export interface OfficeRecord {
   publishedLayout?: WorkspaceLayoutPlacementDto[];
   createdAt: Date;
 }
+export interface DeskClaimRecord {
+  _id: string;
+  workspaceId: string;
+  officeId: string;
+  seatId: string;
+  userId: string;
+}
 export interface WorkspaceDeletionRecord {
   _id: string;
   workspaceId: string;
@@ -192,6 +199,18 @@ const officeSchema = new Schema<OfficeRecord>(
   },
   schemaOptions,
 );
+const deskClaimSchema = new Schema<DeskClaimRecord>(
+  {
+    _id: { type: String, required: true },
+    workspaceId: { type: String, required: true },
+    officeId: { type: String, required: true },
+    seatId: { type: String, required: true },
+    userId: { type: String, required: true },
+  },
+  { ...schemaOptions, collection: 'desk_claims' },
+);
+deskClaimSchema.index({ workspaceId: 1, officeId: 1, seatId: 1 }, { unique: true });
+deskClaimSchema.index({ workspaceId: 1, officeId: 1, userId: 1 }, { unique: true });
 const workspaceDeletionSchema = new Schema<WorkspaceDeletionRecord>(
   {
     _id: { type: String, required: true },
@@ -227,6 +246,7 @@ export class TenancyModels {
   readonly invitations: Model<InvitationRecord>;
   readonly operations: Model<OperationRecord>;
   readonly offices: Model<OfficeRecord>;
+  readonly deskClaims: Model<DeskClaimRecord>;
   readonly deletions: Model<WorkspaceDeletionRecord>;
   constructor(@InjectConnection() connection: Connection) {
     this.workspaces = registerModel(connection, 'Workspace', workspaceSchema);
@@ -234,6 +254,7 @@ export class TenancyModels {
     this.invitations = registerModel(connection, 'Invitation', invitationSchema);
     this.operations = registerModel(connection, 'Operation', operationSchema);
     this.offices = registerModel(connection, 'Office', officeSchema);
+    this.deskClaims = registerModel(connection, 'DeskClaim', deskClaimSchema);
     this.deletions = registerModel(connection, 'WorkspaceDeletion', workspaceDeletionSchema);
   }
   async createIndexes() {
@@ -243,6 +264,7 @@ export class TenancyModels {
       this.invitations,
       this.operations,
       this.offices,
+      this.deskClaims,
       this.deletions,
     ])
       await model.createIndexes();

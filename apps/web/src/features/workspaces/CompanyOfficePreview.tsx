@@ -56,6 +56,8 @@ import {
   type ProximityAudioStatus,
   type ProximityRemoteScreenShare,
 } from '../office/proximity-audio-session';
+import { DeskClaimControls } from '../office/DeskClaimControls';
+import { useDeskClaims } from '../office/desk-claims';
 import { MeetingScreenShareViewer } from '../office/meeting-screen-share-viewer';
 import { RemoteAudioPlayback } from '../office/remote-audio-playback';
 import {
@@ -202,6 +204,7 @@ export function CompanyOfficePreview({
   const [officeActionError, setOfficeActionError] = useState('');
   const [officeActionPending, setOfficeActionPending] = useState(false);
   const [wavePending, setWavePending] = useState(false);
+  const [meetingRouteMessage, setMeetingRouteMessage] = useState('');
   const [meetingActionPending, setMeetingActionPending] = useState(false);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [selectedOfflineMemberId, setSelectedOfflineMemberId] = useState<string | null>(null);
@@ -312,6 +315,14 @@ export function CompanyOfficePreview({
   const workspaceMembersLoading = !memberDirectoryCurrent || memberDirectory.loading;
   const workspaceMembersError = memberDirectoryCurrent ? memberDirectory.error : '';
   const section = routePage && routePage !== 'entry' ? routePage : localSection;
+  const deskClaims = useDeskClaims(
+    api,
+    detail.id,
+    detail.officeId,
+    state.bootstrap?.mapVersion,
+    participationId,
+    section === 'office',
+  );
   const selectedMember = connected
     ? selectedMemberId
       ? (state.snapshot?.participants.find(
@@ -593,9 +604,11 @@ export function CompanyOfficePreview({
       await action();
     } catch (error) {
       setOfficeActionError(
-        error instanceof Error
-          ? `Office action failed (${error.message}).`
-          : 'Office action failed.',
+        error instanceof Error && error.message === 'meeting_locked'
+          ? 'Meeting room is locked'
+          : error instanceof Error
+            ? `Office action failed (${error.message}).`
+            : 'Office action failed.',
       );
     } finally {
       setOfficeActionPending(false);
@@ -660,13 +673,15 @@ export function CompanyOfficePreview({
     } catch (error) {
       const code = error instanceof Error ? error.message : '';
       setOfficeActionError(
-        code === 'room_full'
-          ? 'This meeting room is full.'
-          : code === 'zone_unavailable'
-            ? 'Move fully inside the meeting room and try again.'
-            : code === 'participation_conflict'
-              ? 'Leave your current voice conversation before joining this meeting.'
-              : 'Could not join the meeting. Check your connection and try again.',
+        code === 'meeting_locked'
+          ? 'Meeting room is locked'
+          : code === 'room_full'
+            ? 'This meeting room is full.'
+            : code === 'zone_unavailable'
+              ? 'Move fully inside the meeting room and try again.'
+              : code === 'participation_conflict'
+                ? 'Leave your current voice conversation before joining this meeting.'
+                : 'Could not join the meeting. Check your connection and try again.',
       );
     } finally {
       setOfficeActionPending(false);
@@ -1002,11 +1017,14 @@ export function CompanyOfficePreview({
         zone.zoneId.slice('vivo-'.length),
         {
           active: zone.occupancy.length > 0,
-          locked: false,
+          locked: zone.meeting?.locked ?? false,
           participants: zone.admittedMembers.length,
         },
       ]),
   );
+  const activeMeeting = state.meetingZones?.zones.find(
+    (zone) => zone.zoneId === activeMeetingConversation?.zoneId,
+  )?.meeting;
   const meetingMembers = activeMeetingConversation?.participants ?? [];
   const meetingMemberNames = meetingMembers.map((participant) =>
     participant.participationId === ready.participationId
@@ -1100,6 +1118,14 @@ export function CompanyOfficePreview({
           {waveNotice.senderName} waved to you.
         </div>
       )}
+      {meetingRouteMessage && (
+        <div className="office-wave-toast" role="status">
+          {meetingRouteMessage}{' '}
+          <button type="button" onClick={() => setMeetingRouteMessage('')}>
+            Dismiss
+          </button>
+        </div>
+      )}
       {recipientMeetingNotice && (
         <div className="office-wave-toast" role="status" aria-live="polite">
           {recipientMeetingNotice.status === 'pending'
@@ -1108,17 +1134,19 @@ export function CompanyOfficePreview({
               ? `Walking to ${recipientMeetingNotice.zoneLabel}…`
               : recipientMeetingNotice.status === 'joined'
                 ? `You arrived at ${recipientMeetingNotice.zoneLabel}.`
-                : recipientMeetingNotice.reason === 'obstructed'
-                  ? 'The meeting route was interrupted.'
-                  : recipientMeetingNotice.reason === 'destination_full'
-                    ? 'The meeting room is full.'
-                    : recipientMeetingNotice.reason === 'destination_unavailable'
-                      ? 'The meeting room is unavailable.'
-                      : recipientMeetingNotice.status === 'expired'
-                        ? 'The meeting invitation expired.'
-                        : recipientMeetingNotice.status === 'declined'
-                          ? 'The meeting invitation was declined.'
-                          : 'The meeting invitation ended.'}
+                : recipientMeetingNotice.reason === 'meeting_locked'
+                  ? 'Meeting room is locked'
+                  : recipientMeetingNotice.reason === 'obstructed'
+                    ? 'The meeting route was interrupted.'
+                    : recipientMeetingNotice.reason === 'destination_full'
+                      ? 'The meeting room is full.'
+                      : recipientMeetingNotice.reason === 'destination_unavailable'
+                        ? 'The meeting room is unavailable.'
+                        : recipientMeetingNotice.status === 'expired'
+                          ? 'The meeting invitation expired.'
+                          : recipientMeetingNotice.status === 'declined'
+                            ? 'The meeting invitation was declined.'
+                            : 'The meeting invitation ended.'}
           {recipientMeetingNotice.status === 'pending' && (
             <span className="meeting-invitation-actions">
               <button
@@ -1430,6 +1458,26 @@ export function CompanyOfficePreview({
                     <p className="office-voice-members" aria-label="Meeting participants">
                       {meetingMemberNames.join(', ')}
                     </p>
+                    {activeMeeting?.locked && <p role="status">Meeting room is locked</p>}
+                    {activeMeeting?.hostActive &&
+                      activeMeeting.hostParticipationId === ready.participationId && (
+                        <button
+                          className="dashboard-secondary"
+                          type="button"
+                          disabled={officeActionPending}
+                          onClick={() =>
+                            void runOfficeAction(() =>
+                              client.setMeetingLock(
+                                activeMeeting.conversationId,
+                                !activeMeeting.locked,
+                                activeMeeting.lockVersion,
+                              ),
+                            )
+                          }
+                        >
+                          {activeMeeting.locked ? 'Unlock meeting room' : 'Lock meeting room'}
+                        </button>
+                      )}
                     {activeMeetingPresentation && (
                       <MeetingScreenShareViewer
                         presentation={activeMeetingPresentation}
@@ -1498,6 +1546,8 @@ export function CompanyOfficePreview({
                   <p className="office-voice-help" role="status">
                     Preparing secured meeting audio…
                   </p>
+                ) : currentMeetingZone?.meeting?.locked ? (
+                  <p role="status">Meeting room is locked</p>
                 ) : currentMeetingZone ? (
                   <>
                     <p className="office-voice-help">
@@ -1527,6 +1577,9 @@ export function CompanyOfficePreview({
                   <p className="office-action-error" role="alert">
                     {officeActionError}
                   </p>
+                )}
+                {senderMeetingNotice?.reason === 'meeting_locked' && (
+                  <p role="status">Invitation cancelled. Meeting room is locked</p>
                 )}
                 {senderMeetingNotice &&
                   ['pending', 'arriving'].includes(senderMeetingNotice.status) && (
@@ -1683,7 +1736,9 @@ export function CompanyOfficePreview({
                     <button
                       type="button"
                       className="dashboard-secondary"
-                      disabled={!selectedMemberIsLive || meetingActionPending}
+                      disabled={
+                        !selectedMemberIsLive || meetingActionPending || activeMeeting?.locked
+                      }
                       onClick={() => {
                         setMeetingActionPending(true);
                         setMemberActionMessage('');
@@ -1699,9 +1754,11 @@ export function CompanyOfficePreview({
                           )
                           .catch((error: unknown) =>
                             setMemberActionMessage(
-                              error instanceof Error
-                                ? `Could not invite ${selectedMember.displayName} (${error.message}).`
-                                : 'Could not send meeting invitation.',
+                              error instanceof Error && error.message === 'meeting_locked'
+                                ? 'Meeting room is locked'
+                                : error instanceof Error
+                                  ? `Could not invite ${selectedMember.displayName} (${error.message}).`
+                                  : 'Could not send meeting invitation.',
                             ),
                           )
                           .finally(() => setMeetingActionPending(false));
@@ -1837,6 +1894,12 @@ export function CompanyOfficePreview({
               <div className="office-map-heading">
                 <strong>{connected ? `Live ${mapName} office` : `${mapName} office`}</strong>
                 <span className="office-preview-badge">{connected ? 'Live' : 'Read only'}</span>
+                {deskClaims.desks.length > 0 && (
+                  <DeskClaimControls
+                    key={`${detail.officeId}:${bootstrap.mapVersion}`}
+                    {...deskClaims}
+                  />
+                )}
               </div>
               <div className="office-map-stage">
                 {mapId === 'vivo' ? (
@@ -1867,9 +1930,11 @@ export function CompanyOfficePreview({
                     onSit={(seatId) => void runOfficeAction(() => client.sit(seatId))}
                     onStand={() => void runOfficeAction(() => client.stand())}
                     meetings={sceneMeetings}
+                    onMeetingLocked={() => setMeetingRouteMessage('Meeting room is locked')}
                     currentMeetingZone={currentMeetingZone}
                     conversationAreas={state.conversationAreas?.areas ?? []}
                     areaNames={{}}
+                    personalDesks={deskClaims.desks}
                     onZoom={setZoom}
                     onAreaClick={() => {}}
                   />
@@ -1883,10 +1948,12 @@ export function CompanyOfficePreview({
                       onMovement={(dx, dy, waypoint) => client.move(dx, dy, waypoint)}
                       conversationAreas={state.conversationAreas?.areas ?? []}
                       meetingZones={state.meetingZones?.zones ?? []}
+                      personalDesks={deskClaims.desks}
                       currentMeetingZone={currentMeetingZone}
                       navigationTarget={navigateToSelection}
                       actions={{
                         onSelect: selectMapMember,
+                        onMeetingLocked: () => setMeetingRouteMessage('Meeting room is locked'),
                         onNavigationResult: recordNavigationResult,
                         onSit: (seatId) => void runOfficeAction(() => client.sit(seatId)),
                         onStand: () => void runOfficeAction(() => client.stand()),

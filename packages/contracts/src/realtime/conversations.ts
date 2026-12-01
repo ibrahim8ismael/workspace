@@ -122,6 +122,10 @@ export const meetingZonesSchema = z
                 conversationId: idSchema,
                 version: stateVersionSchema,
                 state: z.enum(['joining', 'active']),
+                hostParticipationId: idSchema,
+                hostActive: z.boolean(),
+                locked: z.boolean(),
+                lockVersion: stateVersionSchema,
               })
               .strict()
               .nullable(),
@@ -178,6 +182,15 @@ export const conversationLeaveEventSchema = officeCommandSchema(
 );
 export const meetingJoinEventSchema = officeCommandSchema(
   z.object({ zoneId: staticIdSchema }).strict(),
+);
+export const meetingLockSetEventSchema = officeCommandSchema(
+  z
+    .object({
+      conversationId: idSchema,
+      locked: z.boolean(),
+      expectedLockVersion: stateVersionSchema,
+    })
+    .strict(),
 );
 export const meetingLeaveEventSchema = conversationLeaveEventSchema;
 
@@ -251,7 +264,13 @@ export const meetingInvitationSchema = z
     ]),
     expiresAt: z.number().int().min(0),
     reason: z
-      .enum(['destination_unavailable', 'destination_full', 'obstructed', 'disconnected'])
+      .enum([
+        'destination_unavailable',
+        'destination_full',
+        'obstructed',
+        'disconnected',
+        'meeting_locked',
+      ])
       .optional(),
   })
   .strict();

@@ -1146,6 +1146,8 @@
   top: 14px;
   left: 16px;
   display: flex;
+  max-width: calc(100% - 32px);
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 7px 10px;
@@ -1155,6 +1157,23 @@
   color: var(--brand-text);
   font-size: 12px;
   box-shadow: 0 2px 8px #17252218;
+}
+
+.office-desk-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.office-desk-controls select {
+  max-width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: var(--surface, #fff);
+  color: var(--text);
 }
 
 .office-map-stage {

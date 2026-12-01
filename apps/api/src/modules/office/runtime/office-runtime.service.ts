@@ -13,6 +13,7 @@ import {
   worldSnapshotSchema,
 } from '@gather/contracts';
 import type {
+  MeetingInvitation,
   MeetingScreenSharePresentation,
   MeetingScreenShareUpdate,
   WorkspaceLayoutPlacementDto,
@@ -70,6 +71,7 @@ interface MeetingInvitationState {
   readonly expiresAt: number;
   deadlineMonotonic: number;
   status: 'pending' | 'arriving' | 'joined' | 'declined' | 'expired' | 'cancelled';
+  reason?: MeetingInvitation['reason'];
 }
 interface MeetingGroupState {
   zoneId: string;
@@ -83,6 +85,9 @@ interface MeetingGroupState {
     mediaVersion: number;
   }[];
   pendingMemberIds: Set<string>;
+  hostParticipationId: string;
+  locked: boolean;
+  lockVersion: number;
   active: boolean;
   presentationVersion: number;
   presentation:
@@ -122,6 +127,20 @@ interface OfficeRuntime {
   readonly meetingScreenShareNotices: MeetingScreenShareNotice[];
   readonly meetingGroups: Map<string, MeetingGroupState>;
   readonly meetingInvitationNotices: MeetingInvitationNotice[];
+}
+
+type Tile = { tx: number; ty: number };
+
+function containsTile(
+  bounds: { tx: number; ty: number; width: number; height: number },
+  tile: Tile,
+) {
+  return (
+    tile.tx >= bounds.tx &&
+    tile.tx < bounds.tx + bounds.width &&
+    tile.ty >= bounds.ty &&
+    tile.ty < bounds.ty + bounds.height
+  );
 }
 
 type MeetingRoomDefinition = {
@@ -471,6 +490,7 @@ export class OfficeRuntimeService {
     });
     const roomId = this.roomId(ticket.workspaceId, ticket.officeId);
     if (retiringParticipant && ticket.takeoverParticipationId) {
+      this.removeMeetingMember(office, ticket.takeoverParticipationId);
       office.participants.delete(ticket.takeoverParticipationId);
       office.participationByActor.delete(actorKey);
       office.dirtyParticipants.delete(ticket.takeoverParticipationId);
@@ -558,7 +578,14 @@ export class OfficeRuntimeService {
     participationId: string,
     input: MovementIntent,
     now = performance.now(),
-  ): 'stale_epoch' | 'stale_version' | 'rate_limited' | 'unauthorized' | 'conflict' | null {
+  ):
+    | 'stale_epoch'
+    | 'stale_version'
+    | 'rate_limited'
+    | 'unauthorized'
+    | 'conflict'
+    | 'meeting_locked'
+    | null {
     const office = this.offices.get(officeId);
     const participant = office?.participants.get(participationId);
     if (!office || office.workspaceId !== workspaceId || office.officeEpoch !== input.officeEpoch)
@@ -569,6 +596,7 @@ export class OfficeRuntimeService {
     if (input.waypoint) {
       const from = pixelToTile(participant.publicState.position);
       const to = input.waypoint;
+      if (this.lockedMeetingEntry(office, to, from)) return 'meeting_locked';
       if (
         (from.tx !== to.tx || from.ty !== to.ty) &&
         !canStep(from, to, office.map.validated.bounds, office.map.validated.collision)
@@ -662,6 +690,8 @@ export class OfficeRuntimeService {
     )
       return 'conflict' as const;
     this.reconcileMeetingState(office, performance.now());
+    const group = office.meetingGroups.get(zoneId);
+    if (group?.locked) return 'meeting_locked' as const;
     if (
       commandEventId &&
       [...office.meetingInvitations.values()].some(
@@ -678,7 +708,6 @@ export class OfficeRuntimeService {
     );
     if (activeForRecipient || recipient.meetingInvitationId || recipient.publicState.seatId)
       return 'conflict' as const;
-    const group = office.meetingGroups.get(zoneId);
     if (
       !group ||
       group.members.some((member) => member.participationId === recipientParticipationId)
@@ -732,14 +761,11 @@ export class OfficeRuntimeService {
     const zone = office.map.geometry.zones.find(
       (item) => item.zoneId === zoneId && item.kind === 'meeting',
     );
-    const tile = pixelToTile(participant.publicState.position);
-    if (
-      !zone ||
-      tile.tx < zone.bounds.tx ||
-      tile.tx >= zone.bounds.tx + zone.bounds.width ||
-      tile.ty < zone.bounds.ty ||
-      tile.ty >= zone.bounds.ty + zone.bounds.height
-    )
+    const existing = office.meetingGroups.get(zoneId);
+    if (existing?.members.some((member) => member.participationId === participationId))
+      return { notices: [] as PrivateConversationNotice[] };
+    if (existing?.locked) return 'meeting_locked' as const;
+    if (!zone || !containsTile(zone.bounds, pixelToTile(participant.publicState.position)))
       return 'zone_unavailable' as const;
     if (
       participant.publicState.availability !== 'available' ||
@@ -747,9 +773,6 @@ export class OfficeRuntimeService {
       participant.meetingInvitationId
     )
       return 'conflict' as const;
-    const existing = office.meetingGroups.get(zoneId);
-    if (existing?.members.some((member) => member.participationId === participationId))
-      return { notices: [] as PrivateConversationNotice[] };
     const prior = [...office.meetingGroups.values()].find((group) =>
       group.members.some((member) => member.participationId === participationId),
     );
@@ -766,6 +789,9 @@ export class OfficeRuntimeService {
       version: 0,
       members: [],
       pendingMemberIds: new Set<string>(),
+      hostParticipationId: participationId,
+      locked: false,
+      lockVersion: 0,
       active: false,
       presentationVersion: 0,
       presentation: null,
@@ -780,6 +806,62 @@ export class OfficeRuntimeService {
     });
     const notices = office.proximity.reconcile(this.proximityCandidates(office));
     return { notices };
+  }
+
+  setMeetingLock(
+    officeId: string,
+    workspaceId: string,
+    userId: string,
+    socketId: string,
+    participationId: string,
+    officeEpoch: string,
+    command: { conversationId: string; locked: boolean; expectedLockVersion: number },
+  ) {
+    const office = this.offices.get(officeId);
+    const participant = office?.participants.get(participationId);
+    if (!office || office.workspaceId !== workspaceId || office.officeEpoch !== officeEpoch)
+      return 'stale_epoch' as const;
+    if (!participant || participant.userId !== userId || participant.socketId !== socketId)
+      return 'unauthorized' as const;
+    this.reconcileMeetingState(office, performance.now());
+    const group = [...office.meetingGroups.values()].find(
+      ({ conversationId }) => conversationId === command.conversationId,
+    );
+    if (!group || group.hostParticipationId !== participationId) return 'unauthorized' as const;
+    if (!group.active || group.pendingMemberIds.has(participationId)) return 'conflict' as const;
+    if (group.lockVersion !== command.expectedLockVersion) return 'stale_version' as const;
+    if (group.locked === command.locked) return null;
+
+    group.locked = command.locked;
+    group.lockVersion += 1;
+    if (!group.locked) return null;
+
+    for (const invite of office.meetingInvitations.values()) {
+      if (invite.status !== 'pending' && invite.status !== 'arriving') continue;
+      const recipient = office.participants.get(invite.recipientParticipationId);
+      const route = recipient?.meetingRoute;
+      if (
+        invite.zoneId === group.zoneId ||
+        (recipient &&
+          route?.some((tile, index) =>
+            this.lockedMeetingEntry(
+              office,
+              tile,
+              route[index - 1] ?? pixelToTile(recipient.publicState.position),
+            ),
+          ))
+      )
+        this.finishMeetingInvitation(office, invite, 'cancelled', 'meeting_locked');
+    }
+    for (const person of office.participants.values()) {
+      const waypoint = person.inputIntent.waypoint;
+      if (
+        waypoint &&
+        this.lockedMeetingEntry(office, waypoint, pixelToTile(person.publicState.position))
+      )
+        person.inputIntent = { dx: 0, dy: 0, expiresAt: 0 };
+    }
+    return null;
   }
 
   respondMeetingInvitation(
@@ -799,12 +881,10 @@ export class OfficeRuntimeService {
     if (!recipient || recipient.userId !== userId || recipient.socketId !== socketId)
       return 'unauthorized' as const;
     const invite = office.meetingInvitations.get(invitationId);
-    if (
-      !invite ||
-      invite.recipientParticipationId !== recipientParticipationId ||
-      invite.status !== 'pending'
-    )
+    if (!invite || invite.recipientParticipationId !== recipientParticipationId)
       return 'conflict' as const;
+    if (invite.reason === 'meeting_locked') return 'meeting_locked' as const;
+    if (invite.status !== 'pending') return 'conflict' as const;
     const sender = office.participants.get(invite.senderParticipationId);
     if (invite.deadlineMonotonic <= performance.now()) {
       invite.status = 'expired';
@@ -833,6 +913,10 @@ export class OfficeRuntimeService {
       senderTile.ty < zone.bounds.ty + zone.bounds.height,
     );
     const group = office.meetingGroups.get(invite.zoneId);
+    if (group?.locked) {
+      this.finishMeetingInvitation(office, invite, 'cancelled', 'meeting_locked');
+      return 'meeting_locked' as const;
+    }
     if (
       !senderInZone ||
       !group ||
@@ -926,6 +1010,7 @@ export class OfficeRuntimeService {
         const key = `${next.tx}:${next.ty}`;
         if (
           parent.has(key) ||
+          this.lockedMeetingEntry(office, next, tile) ||
           !canStep(tile, next, office.map.validated.bounds, office.map.validated.collision)
         )
           continue;
@@ -1451,6 +1536,10 @@ export class OfficeRuntimeService {
                 conversationId: group.conversationId,
                 version: group.version,
                 state: group.active ? ('active' as const) : ('joining' as const),
+                hostParticipationId: group.hostParticipationId,
+                hostActive: group.active && !group.pendingMemberIds.has(group.hostParticipationId),
+                locked: group.locked,
+                lockVersion: group.lockVersion,
               }
             : null,
           entrances: entrances.map((entrance) => ({
@@ -1556,7 +1645,7 @@ export class OfficeRuntimeService {
     officeId: string,
     invitationId: string,
     status: 'pending' | 'accepted' | 'declined' | 'expired' | 'cancelled' | 'arriving' | 'joined',
-    reason?: 'destination_unavailable' | 'destination_full' | 'obstructed' | 'disconnected',
+    reason?: MeetingInvitation['reason'],
   ) {
     const office = this.offices.get(officeId);
     const invite = office?.meetingInvitations.get(invitationId);
@@ -1584,7 +1673,7 @@ export class OfficeRuntimeService {
     invitationId: string,
     status: 'pending' | 'accepted' | 'declined' | 'expired' | 'cancelled' | 'arriving' | 'joined',
     socketId: string,
-    reason?: 'destination_unavailable' | 'destination_full' | 'obstructed' | 'disconnected',
+    reason?: MeetingInvitation['reason'],
   ) {
     const invitation = this.meetingInvitationProjection(
       office.officeId,
@@ -1660,6 +1749,7 @@ export class OfficeRuntimeService {
     | 'stale_epoch'
     | 'unauthorized'
     | 'seat_unavailable'
+    | 'meeting_locked'
     | 'conflict' {
     const office = this.offices.get(officeId);
     const participant = office?.participants.get(participationId);
@@ -1677,6 +1767,7 @@ export class OfficeRuntimeService {
     )
       return 'conflict';
     const positionTile = pixelToTile(participant.publicState.position);
+    if (this.lockedMeetingEntry(office, seat.tile, positionTile)) return 'meeting_locked';
     const onSeatTile = positionTile.tx === seat.tile.tx && positionTile.ty === seat.tile.ty;
     if (
       !onSeatTile &&
@@ -1731,6 +1822,7 @@ export class OfficeRuntimeService {
     if (!seat) return 'seat_unavailable';
     const exit = seat.exits.find((candidate) => {
       if (
+        this.lockedMeetingEntry(office, candidate, seat.tile) ||
         !canStep(seat.tile, candidate, office.map.validated.bounds, office.map.validated.collision)
       )
         return false;
@@ -1866,6 +1958,7 @@ export class OfficeRuntimeService {
           invite &&
           invite.status === 'arriving' &&
           group &&
+          !group.locked &&
           group.members.length < OFFICE_LIMITS.maxMeetingParticipants &&
           sender &&
           this.isInMeetingZone(office, invite.zoneId, sender) &&
@@ -1891,9 +1984,11 @@ export class OfficeRuntimeService {
             office,
             invite,
             'cancelled',
-            group && group.members.length >= OFFICE_LIMITS.maxMeetingParticipants
-              ? 'destination_full'
-              : 'destination_unavailable',
+            group?.locked
+              ? 'meeting_locked'
+              : group && group.members.length >= OFFICE_LIMITS.maxMeetingParticipants
+                ? 'destination_full'
+                : 'destination_unavailable',
           );
         delete participant.meetingRoute;
         delete participant.meetingInvitationId;
@@ -2012,9 +2107,10 @@ export class OfficeRuntimeService {
     office: OfficeRuntime,
     invite: MeetingInvitationState,
     status: 'cancelled' | 'expired' | 'declined' | 'joined',
-    reason?: 'destination_unavailable' | 'destination_full' | 'obstructed' | 'disconnected',
+    reason?: MeetingInvitation['reason'],
   ) {
     invite.status = status;
+    invite.reason = reason;
     const recipient = office.participants.get(invite.recipientParticipationId);
     if (recipient?.meetingInvitationId === invite.invitationId) {
       delete recipient.meetingRoute;
@@ -2043,6 +2139,14 @@ export class OfficeRuntimeService {
       const retained = group.members.filter((member) => member.participationId !== participationId);
       group.members = retained;
       group.pendingMemberIds.delete(participationId);
+      if (group.hostParticipationId === participationId && retained.length) {
+        const nextHost = retained.reduce((earliest, member) =>
+          member.mediaVersion < earliest.mediaVersion ? member : earliest,
+        );
+        group.hostParticipationId = nextHost.participationId;
+        group.locked = false;
+        group.lockVersion += 1;
+      }
       if (group.presentation?.presenterParticipationId === participationId)
         this.clearMeetingScreenShare(office, group);
       group.version += 1;
@@ -2221,6 +2325,15 @@ export class OfficeRuntimeService {
       office.meetingInvitations.delete(invite.invitationId);
   }
 
+  private lockedMeetingEntry(office: OfficeRuntime, to: Tile, from?: Tile) {
+    return meetingRoomsFor(office.map).some(
+      ({ zone }) =>
+        office.meetingGroups.get(zone.zoneId)?.locked &&
+        containsTile(zone.bounds, to) &&
+        (!from || !containsTile(zone.bounds, from)),
+    );
+  }
+
   private canMoveBetween(
     office: OfficeRuntime,
     participationId: string,
@@ -2230,6 +2343,7 @@ export class OfficeRuntimeService {
     const fromTile = pixelToTile(from);
     const toTile = pixelToTile(to);
     if (fromTile.tx === toTile.tx && fromTile.ty === toTile.ty) return true;
+    if (this.lockedMeetingEntry(office, toTile, fromTile)) return false;
     const occupiedSeat = office.map.seats.find(
       (seat) =>
         seat.tile.tx === toTile.tx &&
@@ -2379,7 +2493,9 @@ export class OfficeRuntimeService {
     for (let ty = 0; ty < geometry.heightTiles; ty += 1) {
       for (let tx = 0; tx < geometry.widthTiles; tx += 1) {
         const isSeatTile = seats.some((seat) => seat.tile.tx === tx && seat.tile.ty === ty);
-        if (validated.isReachable({ tx, ty }) && !isSeatTile) candidates.push({ tx, ty });
+        const tile = { tx, ty };
+        if (validated.isReachable(tile) && !isSeatTile && !this.lockedMeetingEntry(office, tile))
+          candidates.push(tile);
       }
     }
     candidates.sort(

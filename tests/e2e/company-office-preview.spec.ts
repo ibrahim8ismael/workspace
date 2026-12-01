@@ -415,6 +415,18 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
       });
     }
     if (
+      method === 'GET' &&
+      path === `/api/workspaces/${fixtureWorkspaceId}/offices/${fixtureOfficeId}/desks`
+    ) {
+      expect(url.searchParams.get('mapVersion')).toBe(mapVersion);
+      return json({
+        workspaceId: fixtureWorkspaceId,
+        officeId: fixtureOfficeId,
+        mapVersion,
+        desks: [],
+      });
+    }
+    if (
       method === 'POST' &&
       path === `/api/workspaces/${fixtureWorkspaceId}/offices/${fixtureOfficeId}/join-ticket`
     ) {
@@ -472,7 +484,15 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
               occupancy: inside ? [participationId] : [],
               admittedMembers: meetingActive ? [participationId] : [],
               meeting: meetingActive
-                ? { conversationId: meetingConversationId, version: 2, state: 'active' }
+                ? {
+                    conversationId: meetingConversationId,
+                    version: 2,
+                    state: 'active',
+                    hostParticipationId: participationId,
+                    hostActive: true,
+                    locked: false,
+                    lockVersion: 0,
+                  }
                 : null,
               entrances: [{ side: 'north', at: 21, state: inside ? 'occupied' : 'open' }],
             },

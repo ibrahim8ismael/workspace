@@ -80,6 +80,7 @@ export class WorkspaceDeletionCleanup implements OnModuleInit, OnModuleDestroy {
     }
 
     for (const collectionName of [
+      this.tenancy.deskClaims.collection.name,
       'office_join_tickets',
       'office_messages',
       'space_messages',

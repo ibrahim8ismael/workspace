@@ -72,4 +72,14 @@ export const VIVO_GEOMETRY: OfficeGeometry = freeze({
   })),
 });
 
+const vivoSeats = VIVO_GEOMETRY.objects.flatMap(({ seats }) => seats);
+export const VIVO_DESK_SEATS = AREAS.filter(({ type }) => type === 'Desk').flatMap(
+  ({ x, y, w, h }, index) => {
+    const seats = vivoSeats.filter(
+      ({ tile }) => tile.tx >= x && tile.tx < x + w && tile.ty >= y && tile.ty < y + h,
+    );
+    return seats.length === 1 ? [{ ...seats[0]!, label: `Desk ${index + 1}` }] : [];
+  },
+);
+
 export const VIVO_BLOCKED_TILES = VIVO_GEOMETRY.blockedTiles!;

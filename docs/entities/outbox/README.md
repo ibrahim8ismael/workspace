@@ -21,6 +21,7 @@ Source: [server-only outbox model](../../../packages/delivery/src/outbox.ts) and
 - `payload`: nullable encrypted object with `iv`, `tag`, `ciphertext`, `keyVersion`
 - `state (pending, queued, delivered, expired, failed)`, `attempts`
 - `expiresAt`, `cleanupAt`, `createdAt`, `deliveredAt`
+- `deliveryProvider`, `deliveryStartedAt` pin a mail transport and its first send attempt across worker restarts.
 
 There is no operationId/availableAt/direct workspaceId field. Durable command fingerprints/results live in operations. subjectId identifies the owning user or invitation; any future tenant-facing status path must validate the owning invitation/workspace relationship. Key rotation/store choice and actual provider/queue fault evidence remain CP04/CP10 work. Metadata cleanup TTL is seven days after expiry; delivery/expiry purges encrypted secrets earlier.
 
@@ -36,7 +37,9 @@ There is no operationId/availableAt/direct workspaceId field. Durable command fi
 - Business mutation and outbox insert share one transaction.
 - Dispatcher uses stable job IDs; unknown commit outcomes reconcile by operation/event ID.
 - Queue contains IDs only; email secrets are encrypted with restricted keys and purged on delivery/expiry.
-- Duplicate external email is possible after ambiguous delivery; token redemption remains single-use.
+- Standard SMTP retries use a stable `Message-ID` for the same outbox record. SMTP delivery is at least once: a lost acknowledgement or failed database update can cause a duplicate with the same single-use code. Standard SMTP has no guaranteed server-side idempotency.
+- The optional Resend API transport uses the outbox ID as the idempotency key and preserves the request body for retries with the same sender configuration. Automatic retries stop before the provider's 24-hour window expires. A record outside that window fails and its payload is cleared. Reconcile against provider records before issuing a replacement through the supported resend or invitation flow. [Resend idempotency contract](https://resend.com/docs/dashboard/emails/idempotency-keys)
+- Keep the provider account and sender configuration stable until its pending sends have drained. Existing attempted rows from before provider pinning belong to SMTP. A retry with a different provider fails without sending.
 - Urgent revocation and world movement never wait on outbox.
 
 ## Interface outline

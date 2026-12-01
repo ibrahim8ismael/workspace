@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Inject, Param, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Post, Query, Req } from '@nestjs/common';
 import {
   idSchema,
+  officeChatHistoryBeforeSchema,
   officeMessageResponseSchema,
   sendOfficeMessageSchema,
   spaceChannelIdSchema,
@@ -56,12 +57,16 @@ export class ScopedConversationsController {
     @Param('workspaceId', new ValidationPipe(idSchema)) workspaceId: string,
     @Param('officeId', new ValidationPipe(idSchema)) officeId: string,
     @Param('channelId', new ValidationPipe(spaceChannelIdSchema)) channelId: 'general' | 'social',
+    @Query('before', new ValidationPipe(officeChatHistoryBeforeSchema)) before: string | undefined,
     @Req() request: AuthRequest,
   ) {
-    return this.conversations.listScoped(actor(request.authContext), workspaceId, officeId, {
-      kind: 'channel',
-      id: channelId,
-    });
+    return this.conversations.listScoped(
+      actor(request.authContext),
+      workspaceId,
+      officeId,
+      { kind: 'channel', id: channelId },
+      before,
+    );
   }
 
   @Post('channels/:channelId/messages')
@@ -80,12 +85,16 @@ export class ScopedConversationsController {
     @Param('workspaceId', new ValidationPipe(idSchema)) workspaceId: string,
     @Param('officeId', new ValidationPipe(idSchema)) officeId: string,
     @Param('recipientId', new ValidationPipe(idSchema)) recipientId: string,
+    @Query('before', new ValidationPipe(officeChatHistoryBeforeSchema)) before: string | undefined,
     @Req() request: AuthRequest,
   ) {
-    return this.conversations.listScoped(actor(request.authContext), workspaceId, officeId, {
-      kind: 'dm',
-      userId: recipientId,
-    });
+    return this.conversations.listScoped(
+      actor(request.authContext),
+      workspaceId,
+      officeId,
+      { kind: 'dm', userId: recipientId },
+      before,
+    );
   }
 
   @Post('direct-messages/:recipientId/messages')

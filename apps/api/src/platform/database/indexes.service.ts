@@ -4,12 +4,18 @@ import { ConfigService } from '@nestjs/config';
 import type { Model } from 'mongoose';
 import { DatabaseService } from './database.service.js';
 import { IdentityModels } from '../../modules/identity/identity.models.js';
-import { TenancyModels } from '../../modules/tenancy/tenancy.models.js';
+import {
+  OPERATION_RETRY_WINDOW_SECONDS,
+  TenancyModels,
+} from '../../modules/tenancy/tenancy.models.js';
 import { AuditService } from '../../modules/audit/audit.service.js';
 import { OutboxService } from '../../modules/identity/delivery/outbox.service.js';
 import { OfficeJoinTicketModels } from '../../modules/office/join-ticket.models.js';
 import { ConversationModels } from '../../modules/conversations/conversation.models.js';
-import { MediaWebhookModels } from '../../modules/media/media-webhook.models.js';
+import {
+  MEDIA_WEBHOOK_RETENTION_SECONDS,
+  MediaWebhookModels,
+} from '../../modules/media/media-webhook.models.js';
 import type { ApiEnvironment } from '../config/environment.js';
 
 @Injectable()
@@ -49,6 +55,7 @@ export class IndexesService implements OnApplicationBootstrap {
       { model: this.tenancy.workspaces, key: 'slug' },
       { model: this.tenancy.invitations, key: 'tokenDigest' },
       { model: this.tenancy.offices, key: 'workspaceId' },
+      { model: this.tenancy.deletions, key: 'workspaceId' },
     ];
     for (const { model, key } of required) {
       const indexes = await model.collection.indexes();
@@ -79,6 +86,20 @@ export class IndexesService implements OnApplicationBootstrap {
       )
     )
       throw new Error('Missing unique membership index. Run db:indexes.');
+
+    await this.requireExactTtlIndex(
+      this.tenancy.operations,
+      'createdAt',
+      'idempotency operation',
+      OPERATION_RETRY_WINDOW_SECONDS,
+    );
+
+    await this.requireExactTtlIndex(
+      this.tenancy.deletions,
+      'completedAt',
+      'workspace deletion receipt',
+      OPERATION_RETRY_WINDOW_SECONDS,
+    );
 
     const ticketIndexes = await this.officeTickets.tickets.collection.indexes();
     const exactSimpleIndex = (index: (typeof ticketIndexes)[number], field: string) =>
@@ -124,7 +145,7 @@ export class IndexesService implements OnApplicationBootstrap {
       )
     )
       throw new Error('Missing exact unique office message idempotency index. Run db:indexes.');
-    if (!exactIndex({ workspaceId: 1, officeId: 1, createdAt: -1 }))
+    if (!exactIndex({ workspaceId: 1, officeId: 1, createdAt: -1, _id: -1 }))
       throw new Error('Missing exact office message history index. Run db:indexes.');
     if (!exactIndex({ expiresAt: 1 }, (index) => index.expireAfterSeconds === 0))
       throw new Error('Missing exact office message TTL index. Run db:indexes.');
@@ -160,14 +181,26 @@ export class IndexesService implements OnApplicationBootstrap {
       throw new Error('Missing exact space message TTL index. Run db:indexes.');
 
     await this.requireExactTtlIndex(this.mediaWebhooks.events, 'expiresAt', 'media webhook dedupe');
+    await this.requireExactTtlIndex(
+      this.mediaWebhooks.roomCursors,
+      'updatedAt',
+      'media webhook room cursor',
+      MEDIA_WEBHOOK_RETENTION_SECONDS,
+    );
+    await this.requireExactTtlIndex(this.audit.mirrorOutbox, 'expiresAt', 'audit mirror receipt');
   }
 
-  private async requireExactTtlIndex<T>(model: Model<T>, field: string, label: string) {
+  private async requireExactTtlIndex<T>(
+    model: Model<T>,
+    field: string,
+    label: string,
+    expireAfterSeconds = 0,
+  ) {
     const indexes = await model.collection.indexes();
     if (
       !indexes.some(
         (index) =>
-          index.expireAfterSeconds === 0 &&
+          index.expireAfterSeconds === expireAfterSeconds &&
           !index.sparse &&
           !index.partialFilterExpression &&
           (!index.collation || index.collation.locale === 'simple') &&

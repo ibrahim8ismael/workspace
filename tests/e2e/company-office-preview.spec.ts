@@ -49,6 +49,10 @@ const session = {
 };
 const requestId = 'dbe6efea-048d-4b34-9111-d43880daf189';
 
+test.use({
+  launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
+});
+
 test('mocked-API UI E2E: sign in, open the company preview, and return cleanly', async ({
   page,
 }) => {
@@ -65,7 +69,14 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
       release: () => resolveCapture?.(),
     };
     Object.assign(window, { __microphoneTest: microphoneTest });
-    navigator.mediaDevices.getUserMedia = async () => {
+    const nativeCapture = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (constraints) => {
+      if (constraints?.video) {
+        if (constraints.audio) throw new Error('Camera setup must request video only');
+        const stream = await nativeCapture(constraints);
+        captures.push(stream);
+        return stream;
+      }
       microphoneTest.requests += 1;
       if (microphoneTest.denyNext) {
         microphoneTest.denyNext = false;
@@ -84,6 +95,9 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     };
   });
   let authenticated = false;
+  let fixtureWorkspaceId = workspace.id;
+  let fixtureOfficeId = officeId;
+  let signedInAccount = account;
   let workspaceName = workspace.name;
   let workspaceRevision = 0;
   let conflictNextRename = false;
@@ -116,10 +130,22 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     },
   ];
   let generalMessageHistoryRequests = 0;
+  let olderHistoryRequests = 0;
+  const historyCursor = 'b2xkZXI';
+  const olderOfficeMessages = Array.from({ length: 100 }, (_, index) => ({
+    ...officeHistory[0]!,
+    id: crypto.randomUUID(),
+    text: `Earlier team message ${index + 1}`,
+    createdAt: new Date(
+      Date.parse(officeHistory[0]!.createdAt) - (100 - index) * 1000,
+    ).toISOString(),
+    scope: { kind: 'channel', id: 'general' },
+  }));
   let finishDirectSend: (() => void) | undefined;
   const scopedHistory: Record<string, SpaceMessage[]> = {};
   let officeBootstrapRequests = 0;
   let officeTicketRequests = 0;
+  let holdReconnectTicket: Promise<void> | undefined;
   let officeConnections = 0;
   let officeServerSocket: import('@playwright/test').WebSocketRoute | undefined;
   let setOfficeStateVersion: ((version: number) => void) | undefined;
@@ -128,7 +154,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   let interruptOfficeConnection: (() => Promise<void>) | undefined;
   await page.route('**/api/**', async (route) => {
     const request = route.request();
-    const path = new URL(request.url()).pathname;
+    const url = new URL(request.url());
+    const path = url.pathname;
     const method = request.method();
     const json = (body: unknown, status = 200) =>
       route.fulfill({
@@ -137,7 +164,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
         body: JSON.stringify(body),
       });
 
-    if (path === `/api/workspaces/${workspace.id}/invitations`) {
+    if (path === `/api/workspaces/${fixtureWorkspaceId}/invitations`) {
       if (method === 'GET')
         return json({
           invitations: invitationStatus ? [{ ...invitation, status: invitationStatus }] : [],
@@ -151,13 +178,13 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     }
     if (
       method === 'DELETE' &&
-      path === `/api/workspaces/${workspace.id}/invitations/${invitation.id}`
+      path === `/api/workspaces/${fixtureWorkspaceId}/invitations/${invitation.id}`
     ) {
       expect(request.headers()['idempotency-key']).toBeTruthy();
       invitationStatus = 'revoked';
       return json({ message: 'Invitation revoked.' });
     }
-    if (method === 'PATCH' && path === `/api/workspaces/${workspace.id}`) {
+    if (method === 'PATCH' && path === `/api/workspaces/${fixtureWorkspaceId}`) {
       expect(request.headers()['idempotency-key']).toBeTruthy();
       const body = request.postDataJSON() as { name: string; expectedRevision: number };
       expect(body.expectedRevision).toBe(workspaceRevision);
@@ -186,7 +213,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     }
     if (
       method === 'PATCH' &&
-      path === `/api/workspaces/${workspace.id}/offices/${officeId}/rooms`
+      path === `/api/workspaces/${fixtureWorkspaceId}/offices/${fixtureOfficeId}/rooms`
     ) {
       expect(request.headers()['idempotency-key']).toBeTruthy();
       const body = request.postDataJSON() as { roomCount: number; expectedRevision: number };
@@ -203,36 +230,41 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     if (method === 'GET' && path === '/api/auth/csrf') return json({ csrfToken: 'A'.repeat(43) });
     if (method === 'GET' && path === '/api/auth/me')
       return authenticated
-        ? json({ account })
+        ? json({ account: signedInAccount })
         : json({ error: { code: 'unauthorized', message: 'unauthorized', requestId } }, 401);
     if (method === 'POST' && path === '/api/auth/login') {
       authenticated = true;
-      return json({ account, csrfToken: 'B'.repeat(43) });
+      return json({ account: signedInAccount, csrfToken: 'B'.repeat(43) });
+    }
+    if (method === 'POST' && path === '/api/auth/logout') {
+      authenticated = false;
+      return json({ message: 'Signed out.' });
     }
     if (method === 'GET' && path === '/api/auth/sessions')
       return authenticated ? json({ sessions: [session] }) : json({}, 401);
     if (method === 'GET' && path === '/api/workspaces')
       return authenticated
-        ? json({ workspaces: [{ ...workspace, name: workspaceName }] })
+        ? json({ workspaces: [{ ...workspace, id: fixtureWorkspaceId, name: workspaceName }] })
         : json({}, 401);
-    if (method === 'GET' && path === `/api/workspaces/${workspace.id}`)
+    if (method === 'GET' && path === `/api/workspaces/${fixtureWorkspaceId}`)
       return authenticated
         ? json({
             workspace: {
               ...workspace,
+              id: fixtureWorkspaceId,
               name: workspaceName,
-              officeId,
+              officeId: fixtureOfficeId,
               revision: workspaceRevision,
               roomCount: workspaceRoomCount,
             },
           })
         : json({}, 401);
-    if (method === 'GET' && path === `/api/workspaces/${workspace.id}/members`)
+    if (method === 'GET' && path === `/api/workspaces/${fixtureWorkspaceId}/members`)
       return json({
         members: [
           {
-            userId: account.id,
-            displayName: account.displayName,
+            userId: signedInAccount.id,
+            displayName: signedInAccount.displayName,
             role: 'owner',
             joinedAt: '2026-11-09T00:00:00.000Z',
           },
@@ -246,19 +278,34 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
       });
     if (
       method === 'GET' &&
-      path === `/api/workspaces/${workspace.id}/offices/${officeId}/channels/general/messages`
+      path ===
+        `/api/workspaces/${fixtureWorkspaceId}/offices/${fixtureOfficeId}/channels/general/messages`
     ) {
+      const before = url.searchParams.get('before');
+      if (before === historyCursor) {
+        olderHistoryRequests++;
+        if (olderHistoryRequests === 1) {
+          return json(
+            { error: { code: 'temporarily_unavailable', message: 'Unavailable', requestId } },
+            503,
+          );
+        }
+        return json({ messages: olderOfficeMessages });
+      }
+      expect(before).toBe('latest');
       generalMessageHistoryRequests += 1;
       return json({
         messages: officeHistory.map((message) => ({
           ...message,
           scope: { kind: 'channel', id: 'general' },
         })),
+        nextCursor: historyCursor,
       });
     }
     if (
       method === 'POST' &&
-      path === `/api/workspaces/${workspace.id}/offices/${officeId}/channels/general/messages`
+      path ===
+        `/api/workspaces/${fixtureWorkspaceId}/offices/${fixtureOfficeId}/channels/general/messages`
     ) {
       const body = request.postDataJSON() as { clientMessageId: string; text: string };
       sentOfficeMessages.push(body);
@@ -278,8 +325,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
       return json({
         message: {
           id: 'd43b20e4-940d-4f56-bd60-b18d6f9fa3dd',
-          senderId: account.id,
-          senderName: account.displayName,
+          senderId: signedInAccount.id,
+          senderName: signedInAccount.displayName,
           text: body.text,
           scope: { kind: 'channel', id: 'general' },
           createdAt: '2026-11-10T17:01:00.000Z',
@@ -295,14 +342,14 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
         });
       const message: SpaceMessage = {
         id: crypto.randomUUID(),
-        senderId: account.id,
-        senderName: account.displayName,
+        senderId: signedInAccount.id,
+        senderName: signedInAccount.displayName,
         text: body.text,
         createdAt: new Date().toISOString(),
         scope: path.includes('/direct-messages/')
           ? {
               kind: 'dm',
-              userIds: [account.id, '41bbf5d6-37d7-4468-9892-9776ff19e008'].sort() as [
+              userIds: [signedInAccount.id, '41bbf5d6-37d7-4468-9892-9776ff19e008'].sort() as [
                 string,
                 string,
               ],
@@ -332,7 +379,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
         JSON.stringify({
           iss: 'e2e-test',
           sub: participationId,
-          name: account.displayName,
+          name: signedInAccount.displayName,
           exp: Math.floor(Date.now() / 1000) + 60,
           video: {
             room: isMeeting ? meetingGeneration : proximityGeneration,
@@ -352,11 +399,14 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
         generation: isMeeting ? meetingGeneration : proximityGeneration,
       });
     }
-    if (method === 'GET' && path === `/api/workspaces/${workspace.id}/offices/${officeId}`) {
+    if (
+      method === 'GET' &&
+      path === `/api/workspaces/${fixtureWorkspaceId}/offices/${fixtureOfficeId}`
+    ) {
       officeBootstrapRequests += 1;
       return json({
-        officeId,
-        workspaceId: workspace.id,
+        officeId: fixtureOfficeId,
+        workspaceId: fixtureWorkspaceId,
         mapVersion,
         protocolVersion: OFFICE_PROTOCOL_VERSION,
         manifest: officeManifest,
@@ -364,9 +414,10 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     }
     if (
       method === 'POST' &&
-      path === `/api/workspaces/${workspace.id}/offices/${officeId}/join-ticket`
+      path === `/api/workspaces/${fixtureWorkspaceId}/offices/${fixtureOfficeId}/join-ticket`
     ) {
       officeTicketRequests += 1;
+      await holdReconnectTicket;
       return json(
         { ticket: 'T'.repeat(43), expiresAt: new Date(Date.now() + 20_000).toISOString() },
         201,
@@ -404,8 +455,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
         position.x >= 640 && position.x < 768 && position.y >= 1248 && position.y < 1312;
       socket.send(
         `42/office,["meeting:zones",${JSON.stringify({
-          workspaceId: workspace.id,
-          officeId,
+          workspaceId: fixtureWorkspaceId,
+          officeId: fixtureOfficeId,
           officeEpoch,
           mapVersion,
           zones: [
@@ -438,8 +489,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
           participants: [
             {
               participationId,
-              userId: account.id,
-              displayName: account.displayName,
+              userId: signedInAccount.id,
+              displayName: signedInAccount.displayName,
               appearance: { bodyId: 'commons-worker', paletteId: 'teal' },
               position: firstSeat ? { x: 624, y: 1168 } : position,
               facing: 'south',
@@ -465,8 +516,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
         socket.send(
           `42/office,["office:ready",${JSON.stringify({
             participationId,
-            workspaceId: workspace.id,
-            officeId,
+            workspaceId: fixtureWorkspaceId,
+            officeId: fixtureOfficeId,
             mapVersion,
             protocolVersion: OFFICE_PROTOCOL_VERSION,
             features: { screenSharing: false },
@@ -477,8 +528,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
               participants: [
                 {
                   participationId,
-                  userId: account.id,
-                  displayName: account.displayName,
+                  userId: signedInAccount.id,
+                  displayName: signedInAccount.displayName,
                   appearance: { bodyId: 'commons-worker', paletteId: 'teal' },
                   position: officeManifest.spawn,
                   facing: 'south',
@@ -572,7 +623,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
               })}]`,
             );
             const participants = [
-              { participationId, displayName: account.displayName },
+              { participationId, displayName: signedInAccount.displayName },
               { participationId: teammateParticipationId, displayName: 'Office Teammate' },
             ];
             socket.send(
@@ -653,7 +704,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
           } else if (packet[0] === 'meeting:join' && packet[1].payload?.zoneId) {
             meetingActive = true;
             emitMeetingZones();
-            const participants = [{ participationId, displayName: account.displayName }];
+            const participants = [{ participationId, displayName: signedInAccount.displayName }];
             for (const [state, version, mediaReady] of [
               ['joining', 1, false],
               ['active', 2, true],
@@ -699,7 +750,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
               senderParticipationId: teammateParticipationId,
               senderDisplayName: 'Office Teammate',
               recipientParticipationId: participationId,
-              recipientDisplayName: account.displayName,
+              recipientDisplayName: signedInAccount.displayName,
               zoneId: meetingZoneId,
               zoneLabel: 'E2E meeting room',
               status,
@@ -1093,6 +1144,15 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page.getByRole('heading', { name: 'Welcome to #General' })).toBeVisible();
   await expect(page.getByText('Welcome to the team chat')).toBeVisible();
   await expect(page.getByText('Office Teammate').first()).toBeVisible();
+  const loadOlder = page.getByRole('button', { name: 'Load older messages' });
+  await loadOlder.click();
+  await expect(page.getByText('Could not load older messages. Try again.')).toBeVisible();
+  await loadOlder.click();
+  await expect(page.getByText('Earlier team message 1', { exact: true })).toBeVisible();
+  await expect(page.getByText('Welcome to the team chat')).toBeVisible();
+  await expect(page.locator('[data-chat-message]')).toHaveCount(101);
+  await expect(loadOlder).toHaveCount(0);
+  expect(olderHistoryRequests).toBe(2);
   const officeMessageBox = page.getByRole('textbox', { name: 'Message General' });
   await officeMessageBox.fill('A message that should survive a retry');
   await page.getByRole('button', { name: 'Send message' }).click();
@@ -1174,10 +1234,19 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     createdAt: '2026-11-10T17:02:00.000Z',
   });
   expect(interruptOfficeConnection).toBeDefined();
-  await interruptOfficeConnection!();
-  await expect(page.getByText('Reconnecting to live presence…')).toBeVisible();
-  await expect(page.locator('.office-scene .office-map')).toHaveCount(1);
-  await expect.poll(() => officeEvents.filter((event) => event === 'disconnect').length).toBe(1);
+  let releaseReconnectTicket!: () => void;
+  holdReconnectTicket = new Promise<void>((resolve) => {
+    releaseReconnectTicket = resolve;
+  });
+  try {
+    await interruptOfficeConnection!();
+    await expect(page.getByText('Reconnecting to live presence…')).toBeVisible();
+    await expect(page.locator('.office-scene .office-map')).toHaveCount(1);
+    await expect.poll(() => officeEvents.filter((event) => event === 'disconnect').length).toBe(1);
+  } finally {
+    holdReconnectTicket = undefined;
+    releaseReconnectTicket();
+  }
   await expect(page.getByText('1 person in the office')).toBeVisible();
   await expect.poll(() => officeConnections).toBe(2);
   await expect(page.locator('.office-scene .office-map')).toHaveCount(1);
@@ -1424,6 +1493,43 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await page.locator('#office-map').click({ position: { x: 10, y: 10 } });
   sendWave('f3e6c7c8-49f2-49ef-92b6-609ddca1c115');
   await expect.poll(noteCount).toBe(4);
+
+  const camera = page.getByRole('button', { name: 'Turn camera preview on' });
+  await page.context().grantPermissions(['camera']);
+  const micCalls = await page.evaluate(
+    () => (window as Window & { __microphoneTest: { requests: number } }).__microphoneTest.requests,
+  );
+  await camera.click();
+  const privatePreview = page.getByLabel('Private camera preview');
+  await expect(privatePreview).toBeVisible();
+  await expect
+    .poll(() => privatePreview.evaluate((element: HTMLVideoElement) => element.videoWidth))
+    .toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Turn camera preview off' }).click();
+  await expect(privatePreview).toHaveCount(0);
+  await camera.hover();
+  await expect(page.locator('#office-camera-help')).toContainText('setup is saved');
+  await camera.click();
+  await expect(privatePreview).toBeVisible();
+  await page.context().clearPermissions();
+  await expect(privatePreview).toHaveCount(0);
+  await expect(camera).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#office-camera-help')).toContainText(
+    /access is needed again|disconnected/,
+  );
+  expect(
+    await page.evaluate(
+      () =>
+        (window as Window & { __microphoneTest: { requests: number } }).__microphoneTest.requests,
+    ),
+  ).toBe(micCalls);
+  await page.context().grantPermissions(['camera']);
+  await page.reload();
+  await camera.hover();
+  await expect(page.locator('#office-camera-help')).toContainText('setup is saved');
+  await expect(camera).toHaveAttribute('aria-pressed', 'false');
+  await expect(privatePreview).toHaveCount(0);
+
   await page.getByRole('button', { name: 'Leave office', exact: true }).click();
   // Leaving the entry screen also releases a microphone that was explicitly opened there.
   await page.getByRole('button', { name: 'Turn microphone on', exact: true }).click();
@@ -1463,6 +1569,46 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(
     page.getByRole('status').filter({ hasText: 'Office layout saved with 20 rooms.' }),
   ).toBeVisible();
+  const cameraHelp = page.locator('#office-camera-help');
+  const enterFixtureOffice = async () => {
+    await page.goto(`/companies/${fixtureWorkspaceId}/offices/${fixtureOfficeId}/entry`);
+    await expect(
+      page.getByRole('button', { name: 'Turn microphone on', exact: true }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
+    await camera.hover();
+    await expect(camera).toHaveAttribute('aria-pressed', 'false');
+    await expect(privatePreview).toHaveCount(0);
+  };
+  const signOutAndBackIn = async () => {
+    await page.goto('/companies');
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await page.getByLabel('Email', { exact: true }).fill(signedInAccount.email);
+    await page.getByLabel('Password', { exact: true }).fill('an accepted browser-test password');
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page).toHaveURL('/companies');
+  };
+
+  await enterFixtureOffice();
+  await expect(cameraHelp).toContainText('setup is saved');
+  fixtureWorkspaceId = '8b839c68-a211-48f2-a38f-d15e7558a4ea';
+  fixtureOfficeId = 'cf92b3ad-d3e9-430d-82f5-6e91cbe9dfe2';
+  await enterFixtureOffice();
+  await expect(cameraHelp).toContainText('setup is saved');
+  await signOutAndBackIn();
+  await enterFixtureOffice();
+  await expect(cameraHelp).toContainText('setup is saved');
+  signedInAccount = {
+    ...account,
+    id: '4d6c9f3e-4a2f-46cc-a66a-5f10d61c72ea',
+    email: 'another-account@example.test',
+  };
+  await signOutAndBackIn();
+  await enterFixtureOffice();
+  await expect(cameraHelp).toContainText('Camera preview is off.');
+  await camera.click();
+  await expect(privatePreview).toBeVisible();
+
   expect(unexpectedApiCalls).toEqual([]);
   expect(officeEvents).toContain('connect');
   expect(officeEvents).toContain('presence:update');

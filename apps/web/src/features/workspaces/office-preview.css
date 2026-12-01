@@ -1589,3 +1589,49 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.office-audio-level {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 76px;
+}
+.office-audio-level span {
+  width: 5px;
+  border-radius: 999px;
+  background: var(--brand-teal);
+}
+.office-camera-control {
+  position: relative;
+  flex: 0 0 auto;
+}
+.office-camera-control small {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: none;
+  width: max-content;
+  max-width: min(230px, 54vw);
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #171717;
+  color: #fff;
+  z-index: 2;
+}
+.office-camera-control:focus-within small,
+.office-camera-control:hover small,
+.office-camera-control small[data-camera-error='true'] {
+  display: block;
+}
+.office-camera-preview {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 54px);
+  z-index: 2;
+  width: min(180px, 48vw);
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  background: #171717;
+  object-fit: cover;
+}

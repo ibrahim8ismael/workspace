@@ -1,4 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+
+test.use({
+  launchOptions: {
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+  },
+});
+
 const workspaceId = '7b839c68-a211-48f2-a38f-d15e7558a4ea';
 const officeId = '0d6c9f3e-4a2f-46cc-a66a-5f10d61c72ea';
 const entryPath = `/companies/${workspaceId}/offices/${officeId}/entry`;
@@ -30,6 +37,10 @@ async function mockApi(page: Page, signedIn = false) {
             { error: { code: 'unauthorized', message: 'unauthorized', requestId: workspaceId } },
             401,
           );
+    if (pathname === '/api/auth/logout' && method === 'POST') {
+      authenticated = false;
+      return json({ message: 'Signed out.' });
+    }
     if (pathname === '/api/auth/login' && method === 'POST') {
       authenticated = true;
       return json({ account, csrfToken: 'B'.repeat(43) });
@@ -58,7 +69,9 @@ async function mockApi(page: Page, signedIn = false) {
       expect(route.request().postDataJSON()).toMatchObject({
         email: account.email,
       });
-      expect((route.request().postDataJSON() as { token: string }).token).toMatch(/^\d{6}$/);
+      expect((route.request().postDataJSON() as { token: string }).token).toMatch(
+        /^(?:\d{6}|[A-Za-z0-9_-]{43})$/,
+      );
       authenticated = false;
       return json({ message: 'Password changed. Sign in again.' });
     }
@@ -94,6 +107,49 @@ async function login(page: Page) {
   await page.getByLabel('Password', { exact: true }).fill('a long routing password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
+
+test('loads more companies without losing the current list after a page failure', async ({
+  page,
+}) => {
+  await mockApi(page, true);
+  const cursor = 'cGFnZS10d28';
+  const laterCompany = {
+    ...company,
+    id: crypto.randomUUID(),
+    name: 'Later Company',
+    slug: 'later-company',
+  };
+  let retries = 0;
+  await page.route(/\/api\/workspaces\?after=/, async (route) => {
+    const after = new URL(route.request().url()).searchParams.get('after');
+    if (after === 'first') {
+      await route.fulfill({ json: { workspaces: [company], nextCursor: cursor } });
+      return;
+    }
+    expect(after).toBe(cursor);
+    if (++retries === 1) {
+      await route.fulfill({
+        status: 503,
+        json: {
+          error: { code: 'service_unavailable', message: 'Unavailable', requestId: workspaceId },
+        },
+      });
+      return;
+    }
+    await route.fulfill({ json: { workspaces: [company, laterCompany] } });
+  });
+  await page.goto('/companies');
+  await expect(page.getByText(company.name, { exact: true })).toBeVisible();
+  const more = page.getByRole('button', { name: 'Load more companies' });
+  await more.click();
+  await expect(page.getByRole('alert')).toContainText('Try again', { ignoreCase: true });
+  await expect(page.getByText(company.name, { exact: true })).toBeVisible();
+  await more.click();
+  const laterCard = page.locator(`[data-workspace-id="${laterCompany.id}"]`);
+  await expect(laterCard.getByRole('link', { name: 'Open office' })).toBeVisible();
+  await expect(page.getByText(company.name, { exact: true })).toHaveCount(1);
+  await expect(more).toHaveCount(0);
+});
 test('auth destinations have distinct URLs, support history and preserve token links', async ({
   page,
 }) => {
@@ -137,7 +193,12 @@ test('auth destinations have distinct URLs, support history and preserve token l
   await expect(page.getByLabel('Email', { exact: true })).toHaveCount(0);
   await page.getByLabel('Verification code', { exact: true }).fill('000123');
   await page.getByRole('button', { name: 'Verify email', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('invalid, expired, or has already been used');
+  const invalidCode = page.getByLabel('Verification code');
+  await expect(invalidCode).toBeFocused();
+  await expect(invalidCode).toHaveAttribute('aria-invalid', 'true');
+  await expect(invalidCode).toHaveAccessibleDescription(
+    /invalid, expired, or has already been used/,
+  );
   await page.getByRole('link', { name: 'Request a new verification code' }).click();
   const resendQuery = new URLSearchParams({ returnTo: entryPath, email: account.email });
   await expect(page).toHaveURL(`/resend-verification?${resendQuery}`);
@@ -162,6 +223,25 @@ test('auth destinations have distinct URLs, support history and preserve token l
   await expect(page).toHaveURL(`/login?email=${encodeURIComponent(account.email)}`);
 });
 
+test('legacy reset links preserve the token through alias navigation and submission', async ({
+  page,
+}) => {
+  await mockApi(page);
+  const token = 'A'.repeat(43);
+  const query = new URLSearchParams({ email: account.email, token });
+  await page.goto(`/auth/reset-password?${query}`);
+  await expect(page).toHaveURL(`/reset-password?${query}`);
+  await expect(page.getByLabel('Reset code', { exact: true })).toHaveValue(token);
+  const submitted = page.waitForRequest(
+    (request) => request.method() === 'POST' && request.url().endsWith('/api/auth/reset-password'),
+  );
+  await page.getByLabel('New password', { exact: true }).fill('a new sufficiently long password');
+  await page.getByRole('button', { name: 'Reset password', exact: true }).click();
+  expect((await submitted).postDataJSON()).toMatchObject({ email: account.email, token });
+  await expect(page).toHaveURL(`/login?email=${encodeURIComponent(account.email)}`);
+  await expect(page.getByRole('status')).toContainText('Your password has been reset.');
+});
+
 test('auth screens keep a responsive step hierarchy, keyboard order, and actionable errors', async ({
   page,
 }) => {
@@ -171,22 +251,37 @@ test('auth screens keep a responsive step hierarchy, keyboard order, and actiona
     { width: 375, height: 720 },
   ]) {
     await page.setViewportSize(viewport);
-    for (const [path, stage, action] of [
-      ['/login', 'Account', 'Sign in'],
-      ['/register', 'Account', 'Create account'],
-      ['/verify-email?email=routing%40example.test', 'Verify email', 'Verify email'],
-      ['/resend-verification', 'Account', 'Resend code'],
-      ['/forgot-password', 'Verify email', 'Send reset code'],
-      ['/reset-password', 'Secure account', 'Reset password'],
+    for (const [path, stage, action, firstLabel, autocomplete] of [
+      ['/login', null, 'Sign in', 'Email', 'email'],
+      ['/register', 'Account setup · Step 1 of 2', 'Create account', 'Name', 'name'],
+      [
+        '/verify-email?email=routing%40example.test',
+        'Account setup · Step 2 of 2',
+        'Verify email',
+        'Verification code',
+        'one-time-code',
+      ],
+      ['/resend-verification', null, 'Resend code', 'Email', 'email'],
+      ['/forgot-password', 'Password recovery · Step 1 of 2', 'Send reset code', 'Email', 'email'],
+      ['/reset-password', 'Password recovery · Step 2 of 2', 'Reset password', 'Email', 'email'],
     ]) {
       await page.goto(path!);
       const card = page.locator('.auth-flow-card');
       await expect(card).toBeVisible();
-      await expect(page.locator('.auth-progress li.is-current')).toContainText(stage!);
-      await expect(card.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(card.getByRole('button', { name: action!, exact: true })).toBeVisible();
+      if (stage) await expect(card.getByText(stage, { exact: true })).toBeVisible();
+      else await expect(card.getByText(/Step [12] of 2/)).toHaveCount(0);
+      await expect(card.getByRole('heading', { level: 1 })).toBeFocused();
+      const primary = card.getByRole('button', { name: action!, exact: true });
+      await expect(primary).toBeVisible();
+      await expect(primary).toHaveCSS('color', 'rgb(255, 255, 255)');
       await expect(card.locator('form')).toHaveAttribute('aria-labelledby', 'auth-title');
-      await expect(card.locator('form input:required').first()).toBeVisible();
+      await page.keyboard.press('Tab');
+      const firstField = card.getByLabel(firstLabel!, { exact: true });
+      await expect(firstField).toBeFocused();
+      await expect(firstField).toHaveAttribute('aria-required', 'true');
+      await expect(firstField).toHaveAttribute('autocomplete', autocomplete!);
+      await expect(firstField).toHaveCSS('outline-style', 'solid');
+      await expect(firstField).toHaveCSS('border-top-style', 'solid');
       const bounds = await card.boundingBox();
       expect(bounds).not.toBeNull();
       expect(bounds!.x).toBeGreaterThanOrEqual(0);
@@ -212,7 +307,7 @@ test('auth screens keep a responsive step hierarchy, keyboard order, and actiona
       body: JSON.stringify({
         error: {
           code: 'invalid_credentials',
-          message: 'Invalid credentials',
+          message: 'invalid_credentials',
           requestId: workspaceId,
         },
       }),
@@ -221,7 +316,7 @@ test('auth screens keep a responsive step hierarchy, keyboard order, and actiona
   await page.getByLabel('Email', { exact: true }).fill(account.email);
   await page.getByLabel('Password', { exact: true }).fill('a sufficiently long routing password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('That email and password do not match.');
   await expect(page.locator('.auth-flow-card form')).toHaveAttribute(
     'aria-describedby',
     'auth-feedback',
@@ -324,11 +419,16 @@ test('Back during an auth request does not let a stale response change the desti
   await page.getByLabel('Email').fill(account.email);
   await page.getByRole('button', { name: 'Send reset code' }).click();
   await requestArrived;
+  const cancelled = page.waitForEvent('requestfailed', (request) =>
+    request.url().endsWith('/api/auth/forgot-password'),
+  );
   await page.goBack();
   await expect(page).toHaveURL('/login');
-  const response = page.waitForResponse('**/api/auth/forgot-password');
-  release();
-  await response;
+  try {
+    await cancelled;
+  } finally {
+    release();
+  }
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await expect(page).toHaveURL('/login');
 });
@@ -406,8 +506,7 @@ for (const dismissal of ['Close dialog', 'Cancel', 'Escape', 'backdrop']) {
     await page.goto('/invitations/accept?token=ABCDEFGH');
     await expect(page.getByRole('dialog')).toBeVisible();
     if (dismissal === 'Escape') await page.keyboard.press('Escape');
-    else if (dismissal === 'backdrop')
-      await page.locator('.dashboard-backdrop').click({ position: { x: 4, y: 4 } });
+    else if (dismissal === 'backdrop') await page.mouse.click(4, 4);
     else await page.getByRole('button', { name: dismissal, exact: true }).click();
     await expect(page).toHaveURL('/companies');
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -417,3 +516,237 @@ for (const dismissal of ['Close dialog', 'Cancel', 'Escape', 'backdrop']) {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 }
+
+test('branded dashboard and company details handle navigation, keyboard dialogs, and retry', async ({
+  page,
+}) => {
+  await mockApi(page);
+  let failList = true;
+  let emptyList = true;
+  let failDetail = true;
+  const unavailable = {
+    error: { code: 'service_unavailable', message: 'Unavailable', requestId: workspaceId },
+  };
+  await page.route(/\/api\/workspaces\?after=/, (route) =>
+    failList
+      ? route.fulfill({ status: 503, json: unavailable })
+      : route.fulfill({ json: { workspaces: emptyList ? [] : [company] } }),
+  );
+  await page.route(`**/api/workspaces/${workspaceId}`, (route) =>
+    failDetail
+      ? route.fulfill({ status: 503, json: unavailable })
+      : route.fulfill({ json: { workspace: { ...company, officeId, revision: 0, roomCount: 5 } } }),
+  );
+  await page.goto('/login');
+  await expect(page.locator('.auth-page')).toHaveCSS('background-color', 'rgb(255, 250, 240)');
+  await login(page);
+  await expect(page).toHaveURL('/companies');
+  const retry = page.getByRole('button', { name: 'Retry loading companies' });
+  await expect(retry).toBeVisible();
+  failList = false;
+  await retry.click();
+  await expect(page.getByText('You have not joined a company yet.')).toBeVisible();
+  const create = page.getByRole('button', { name: 'Create company', exact: true });
+  const invite = page.getByRole('button', { name: 'Join with invitation' });
+  await expect(create).toHaveCSS('background-color', 'rgb(10, 10, 10)');
+  await create.focus();
+  await page.keyboard.press('Enter');
+  const createDialog = page.getByRole('dialog', { name: 'Create a company' });
+  await expect(createDialog.getByRole('textbox', { name: 'Company name' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(createDialog.getByRole('combobox', { name: 'Office floor plan' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(create).toBeFocused();
+  await invite.click();
+  const invitation = page.getByRole('dialog', { name: 'Join a company' });
+  await expect(invitation.getByRole('textbox', { name: 'Invitation code' })).toBeFocused();
+  await invitation.getByRole('button', { name: 'Cancel' }).click();
+  await expect(invite).toBeFocused();
+
+  emptyList = false;
+  await page.reload();
+  await page.getByRole('link', { name: 'Company details' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  failDetail = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  const companyHeading = page.getByRole('heading', { name: company.name, exact: true });
+  const open = page.getByRole('link', { name: 'Open office', exact: true });
+  const settings = page.getByRole('link', { name: 'Space settings' });
+  await expect(companyHeading).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(open).toBeFocused();
+  await expect(open).toHaveCSS('outline-style', 'solid');
+  await expect(open).toHaveAttribute('href', entryPath);
+  await expect(settings).toHaveAttribute('href', `/companies/${workspaceId}/settings`);
+
+  await page.setViewportSize({ width: 375, height: 720 });
+  await expect(open).toBeVisible();
+  await expect(settings).toBeVisible();
+  expect(await page.locator('.dashboard').evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(
+    375,
+  );
+  await page.getByRole('link', { name: 'Back to companies' }).click();
+  await expect(page.getByRole('link', { name: 'Open office', exact: true })).toBeVisible();
+  await create.click();
+  await expect(createDialog.getByRole('textbox', { name: 'Company name' })).toBeFocused();
+  expect(
+    await createDialog.evaluate((node) => node.getBoundingClientRect().right),
+  ).toBeLessThanOrEqual(375);
+});
+
+test('remembers microphone setup across offices and sign-in without enabling capture', async ({
+  page,
+  context,
+}) => {
+  await mockApi(page, true);
+  await context.grantPermissions(['microphone']);
+  await page.addInitScript(() => {
+    const capture = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    const requests: MediaStreamConstraints[] = [];
+    Object.assign(window, { mediaSetupRequests: requests });
+    navigator.mediaDevices.getUserMedia = (constraints) => {
+      if (constraints) requests.push(constraints);
+      return capture(constraints);
+    };
+  });
+  const captureRequests = () =>
+    page.evaluate(
+      () =>
+        (window as Window & { mediaSetupRequests: MediaStreamConstraints[] }).mediaSetupRequests,
+    );
+  const secondId = '2b139c68-a211-48f2-a38f-d15e7558a4ea';
+  const secondOffice = '7d6c9f3e-4a2f-46cc-a66a-5f10d61c72ea';
+  await page.route(`**/api/workspaces/${secondId}`, (route) =>
+    route.fulfill({
+      json: {
+        workspace: {
+          ...company,
+          id: secondId,
+          name: 'Second Office',
+          officeId: secondOffice,
+          revision: 0,
+          roomCount: 5,
+        },
+      },
+    }),
+  );
+  await page.goto(entryPath);
+  const turnOn = page.getByRole('button', { name: 'Turn microphone on', exact: true });
+  const turnOff = page.getByRole('button', { name: 'Turn microphone off', exact: true });
+  await expect(turnOn).toBeVisible();
+  expect(await captureRequests()).toEqual([]);
+  expect(
+    await page.evaluate(
+      async () => (await navigator.permissions.query({ name: 'camera' as PermissionName })).state,
+    ),
+  ).toBe('denied');
+  await turnOn.click();
+  await expect(turnOff).toBeVisible();
+  await turnOff.click();
+  await expect(page.getByText('Your microphone setup is saved.')).toBeVisible();
+  expect(await captureRequests()).toEqual([{ audio: true, video: false }]);
+  await turnOn.click();
+  await expect(turnOff).toBeVisible();
+  await turnOff.click();
+  expect(await captureRequests()).toEqual(Array(2).fill({ audio: true, video: false }));
+
+  await page.goto(`/companies/${secondId}/offices/${secondOffice}/entry`);
+  await expect(page.getByText('Your microphone setup is saved.')).toBeVisible();
+  await expect(turnOn).toHaveAttribute('aria-pressed', 'false');
+  expect(await captureRequests()).toEqual([]);
+  await page.reload();
+  await expect(page.getByText('Your microphone setup is saved.')).toBeVisible();
+  expect(await captureRequests()).toEqual([]);
+
+  await page.goto('/companies');
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(page).toHaveURL(/\/login/);
+  await login(page);
+  await expect(page).toHaveURL('/companies');
+  await page.getByRole('link', { name: 'Open office', exact: true }).click();
+  await expect(page.getByText('Your microphone setup is saved.')).toBeVisible();
+  expect(await captureRequests()).toEqual([]);
+
+  const secondAccount = { ...account, id: 'acd1f021-46b8-45f2-b6c8-a60e88d648f8' };
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({ json: { account: secondAccount } }),
+  );
+  await page.reload();
+  await expect(turnOn).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByText('Your microphone setup is saved.')).toHaveCount(0);
+  expect(await captureRequests()).toEqual([]);
+  await page.unroute('**/api/auth/me');
+  await page.reload();
+  await expect(page.getByText('Your microphone setup is saved.')).toBeVisible();
+
+  await turnOn.click();
+  await expect(turnOff).toBeVisible();
+  await context.clearPermissions();
+  await expect(turnOn).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByText('Browser microphone access is needed again.')).toBeVisible();
+  await context.grantPermissions(['microphone']);
+  await turnOn.click();
+  await expect(turnOff).toBeVisible();
+});
+
+test('auth recovery associates field errors, prevents repeated submissions, and offers safe retries', async ({
+  page,
+}) => {
+  await mockApi(page);
+  let requests = 0;
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/auth/resend-verification', async (route) => {
+    requests += 1;
+    if (requests === 1) {
+      await gate;
+      return route.fulfill({
+        status: 429,
+        json: {
+          error: { code: 'rate_limited', message: 'rate_limited', requestId: workspaceId },
+        },
+      });
+    }
+    if (requests === 2) return route.abort('failed');
+    return route.fulfill({
+      status: 202,
+      json: { message: 'If the request is eligible, instructions will be sent.' },
+    });
+  });
+  await page.goto('/verify-email');
+  await expect(page.getByRole('link', { name: 'Create an account' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Verify email' })).toHaveCount(0);
+  await page.goto('/resend-verification?returnTo=https%3A%2F%2Fexample.invalid%2Fprivate');
+  await expect(page.getByText(/wait at least one minute/i)).toBeVisible();
+  const submit = page.getByRole('button', { name: 'Resend code' });
+  const emailField = page.getByLabel('Email', { exact: true });
+  const form = page.getByRole('form', { name: 'Resend verification' });
+  await submit.click();
+  await expect(emailField).toBeFocused();
+  await expect(emailField).toHaveAccessibleDescription('Enter a valid email address.');
+  expect(requests).toBe(0);
+  await emailField.fill(account.email);
+  await expect(emailField).not.toHaveAttribute('aria-invalid', 'true');
+  await emailField.press('Enter');
+  try {
+    await expect(form).toHaveAttribute('aria-busy', 'true');
+    await expect(page.getByRole('button', { name: 'Requesting code…' })).toBeDisabled();
+    await form.evaluate((element) => (element as HTMLFormElement).requestSubmit());
+    await expect.poll(() => requests).toBe(1);
+  } finally {
+    release();
+  }
+  await expect(page.getByRole('alert')).toContainText('Too many attempts');
+  await expect(emailField).toHaveValue(account.email);
+  await submit.click();
+  await expect(page.getByRole('alert')).toContainText('try this submission');
+  await submit.click();
+  await expect(page).toHaveURL(
+    `/verify-email?returnTo=%2Fcompanies&email=${encodeURIComponent(account.email)}`,
+  );
+  await expect(page.getByRole('status')).toContainText('If the address can be verified');
+  expect(requests).toBe(3);
+});

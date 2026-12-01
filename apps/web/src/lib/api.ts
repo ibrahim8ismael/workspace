@@ -29,6 +29,7 @@ import {
   spaceChannelIdSchema,
   type SpaceConversation,
   type SpaceMessage,
+  type SpaceMessagesPage,
   registerSchema,
   reauthenticateSchema,
   renameWorkspaceResponseSchema,
@@ -47,8 +48,12 @@ import {
   mediaTokenResponseSchema,
   workspaceResponseSchema,
   workspacesResponseSchema,
+  workspaceDeletionResponseSchema,
+  workspaceDeletionStatusResponseSchema,
+  workspaceDeletionsResponseSchema,
+  type WorkspacesPage,
 } from '@gather/contracts';
-import type { AccountDto, WorkspaceDto } from '@gather/contracts';
+import type { AccountDto } from '@gather/contracts';
 import type {
   MediaTokenRequest,
   MediaTokenResponse,
@@ -223,8 +228,40 @@ export class ApiClient {
     return (await this.get('/auth/me', accountResponseSchema, signal)).account;
   }
 
-  async workspaces(signal?: AbortSignal): Promise<WorkspaceDto[]> {
-    return (await this.get('/workspaces', workspacesResponseSchema, signal)).workspaces;
+  async workspaces(signal?: AbortSignal, after = 'first'): Promise<WorkspacesPage> {
+    return this.get(
+      `/workspaces?${new URLSearchParams({ after })}`,
+      workspacesResponseSchema,
+      signal,
+    );
+  }
+  async deleteWorkspace(id: string, signal?: AbortSignal) {
+    const parsedId = idSchema.safeParse(id);
+    if (!parsedId.success) throw new ApiError('validation_failed', 400);
+    return this.mutate(
+      `/workspaces/${encodeURIComponent(parsedId.data)}`,
+      {},
+      emptyBodySchema,
+      workspaceDeletionResponseSchema,
+      `workspace-delete-${parsedId.data}`,
+      signal,
+      'DELETE',
+    );
+  }
+  async workspaceDeletion(deletionId: string, signal?: AbortSignal) {
+    const parsedId = idSchema.safeParse(deletionId);
+    if (!parsedId.success) throw new ApiError('validation_failed', 400);
+    return this.get(
+      `/workspaces/deletions/${encodeURIComponent(parsedId.data)}`,
+      workspaceDeletionStatusResponseSchema,
+      signal,
+    );
+  }
+  async workspaceDeletions(signal?: AbortSignal) {
+    return this.get('/workspaces/deletions', workspaceDeletionsResponseSchema, signal);
+  }
+  async ownedWorkspaces(signal?: AbortSignal) {
+    return this.get('/workspaces/owned', workspacesResponseSchema, signal);
   }
 
   async workspaceInvitations(
@@ -480,14 +517,14 @@ export class ApiClient {
     officeId: string,
     conversation: SpaceConversation,
     signal?: AbortSignal,
-  ): Promise<SpaceMessage[]> {
-    return (
-      await this.get(
-        this.spaceMessagesPath(workspaceId, officeId, conversation),
-        spaceMessagesResponseSchema,
-        signal,
-      )
-    ).messages;
+    before = 'latest',
+  ): Promise<SpaceMessagesPage> {
+    const query = new URLSearchParams({ before });
+    return this.get(
+      `${this.spaceMessagesPath(workspaceId, officeId, conversation)}?${query}`,
+      spaceMessagesResponseSchema,
+      signal,
+    );
   }
 
   async sendSpaceMessage(

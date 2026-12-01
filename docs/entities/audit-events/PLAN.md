@@ -24,7 +24,7 @@ These are full acceptance checks. Local backend subsets are recorded in [auth ev
 ## Dependencies and completion
 
 - Follow the relationships and invariants in the [entity specification](README.md).
-- The [CP04.5b–c audit mirror design and local outbox](../../planning/CP04_AUDIT_MIRROR_DESIGN.md) records the implemented same-transaction projection and the storage, retention, delivery, and outage decisions still required. The local outbox is not independent evidence and has no cleanup/dispatcher.
+- The [audit mirror runbook](../../planning/CP04_AUDIT_MIRROR_DESIGN.md) describes the transactional projection, HTTPS dispatcher, receipt retention and archive verification required before enabling independent recovery.
 - Resolve: Choose independent audit storage, retention and mutation failure policy during M0/M1.
 - Before starting, freeze relevant runtime DTOs and error behavior in [HTTP](../../contracts/HTTP.md) / [realtime](../../contracts/REALTIME.md) contracts.
 - Completion requires code references, relevant check results and unresolved limitations in the [acceptance register](../../planning/ACCEPTANCE.md). No milestone is complete from documentation alone.

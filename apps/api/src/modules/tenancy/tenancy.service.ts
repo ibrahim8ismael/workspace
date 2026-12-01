@@ -2,6 +2,7 @@ import { Injectable, Inject } from '@nestjs/common';
 import type { ClientSession } from 'mongoose';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
+import { z } from 'zod';
 import type {
   CreateWorkspaceInput,
   PublishWorkspaceLayoutInput,
@@ -12,7 +13,9 @@ import type {
   WorkspaceLayoutSnapshot,
 } from '@gather/contracts';
 import {
+  idSchema,
   officeWorkspaceDetailResponseSchema,
+  WORKSPACE_LIST_PAGE_SIZE,
   workspaceLayoutSnapshotSchema,
 } from '@gather/contracts';
 import {
@@ -39,6 +42,28 @@ import {
 
 const starterLayout = [...DEFAULT_WORKSPACE_LAYOUT];
 const starterMapVersion = workspaceLayoutOfficeMap(starterLayout).manifest.mapVersion;
+const workspaceListPositionSchema = z.tuple([z.iso.datetime({ precision: 3 }), idSchema]);
+
+function workspaceListPosition(after: string | undefined) {
+  if (after === undefined || after === 'first') return {};
+  const bytes = Buffer.from(after, 'base64url');
+  let value: unknown;
+  try {
+    value = JSON.parse(bytes.toString('utf8'));
+  } catch {
+    invariant(false, 400, 'validation_failed');
+  }
+  const position = workspaceListPositionSchema.safeParse(value);
+  invariant(position.success && bytes.toString('base64url') === after, 400, 'validation_failed');
+  const [timestamp, id] = position.data;
+  const createdAt = new Date(timestamp);
+  return {
+    $or: [
+      { 'workspace.createdAt': { $gt: createdAt } },
+      { 'workspace.createdAt': createdAt, 'workspace._id': { $gt: id } },
+    ],
+  };
+}
 
 function dto(workspace: WorkspaceRecord, role: MembershipRecord['role']): WorkspaceDto {
   return {
@@ -167,23 +192,44 @@ export class TenancyService {
   }
   private async operation<T>(
     context: ActorContext,
-    scope: string,
+    scope: string | [action: string, workspaceId: string, ...parts: string[]],
     key: string,
     input: unknown,
     tx: ClientSession,
     work: () => Promise<T>,
+    authorizeReplay?: (result: T) => Promise<void>,
   ): Promise<T> {
-    const id = digest(`${context.user._id}:${scope}:${key}`);
+    const scopeName = typeof scope === 'string' ? scope : scope.join(':');
+    const workspaceId = typeof scope === 'string' ? undefined : scope[1];
+    const id = digest(`${context.user._id}:${scopeName}:${key}`);
     const fingerprint = digest(JSON.stringify(input));
     const existing = await this.models.operations.findById(id).session(tx).lean();
     if (existing) {
       invariant(existing.fingerprint === fingerprint, 409, 'idempotency_conflict');
-      return existing.result as T;
+      if (workspaceId && !existing.workspaceId) {
+        await this.models.operations.updateOne(
+          { _id: id },
+          { $set: { workspaceId } },
+          { session: tx },
+        );
+      }
+      const result = existing.result as T;
+      await authorizeReplay?.(result);
+      return result;
     }
     const result = await work();
-    await this.models.operations.create([{ _id: id, fingerprint, result, createdAt: new Date() }], {
-      session: tx,
-    });
+    await this.models.operations.create(
+      [
+        {
+          _id: id,
+          fingerprint,
+          result,
+          ...(workspaceId && { workspaceId }),
+          createdAt: new Date(),
+        },
+      ],
+      { session: tx },
+    );
     return result;
   }
   async create(context: ActorContext, input: CreateWorkspaceInput, key: string) {
@@ -254,19 +300,135 @@ export class TenancyService {
       });
     });
   }
-  async list(context: ActorContext) {
-    const memberships = await this.models.memberships
-      .find({ userId: context.user._id, status: 'active' })
-      .limit(100)
+  async list(context: ActorContext, after?: string) {
+    const position = workspaceListPosition(after);
+    const records = await this.models.memberships.aggregate<{
+      workspace: WorkspaceRecord;
+      role: WorkspaceRole;
+    }>([
+      { $match: { userId: context.user._id, status: 'active' } },
+      {
+        $lookup: {
+          from: this.models.workspaces.collection.name,
+          localField: 'workspaceId',
+          foreignField: '_id',
+          as: 'workspace',
+        },
+      },
+      { $unwind: '$workspace' },
+      { $match: { 'workspace.status': 'active', ...position } },
+      { $sort: { 'workspace.createdAt': 1, 'workspace._id': 1 } },
+      { $limit: after === undefined ? WORKSPACE_LIST_PAGE_SIZE : WORKSPACE_LIST_PAGE_SIZE + 1 },
+      { $project: { _id: 0, workspace: 1, role: 1 } },
+    ]);
+    const page = records.slice(0, WORKSPACE_LIST_PAGE_SIZE);
+    const last = page.at(-1)?.workspace;
+    return {
+      workspaces: page.map(({ workspace, role }) => dto(workspace, role)),
+      ...(last && records.length > WORKSPACE_LIST_PAGE_SIZE
+        ? {
+            nextCursor: Buffer.from(
+              JSON.stringify([last.createdAt.toISOString(), last._id]),
+            ).toString('base64url'),
+          }
+        : {}),
+    };
+  }
+  async ownedWorkspaces(context: ActorContext) {
+    const records = await this.models.memberships.aggregate<{ workspace: WorkspaceRecord }>([
+      { $match: { userId: context.user._id, role: 'owner', status: 'active' } },
+      {
+        $lookup: {
+          from: this.models.workspaces.collection.name,
+          localField: 'workspaceId',
+          foreignField: '_id',
+          as: 'workspace',
+        },
+      },
+      { $unwind: '$workspace' },
+      { $match: { 'workspace.status': 'active', 'workspace.ownerId': context.user._id } },
+      { $sort: { 'workspace.createdAt': 1, 'workspace._id': 1 } },
+      { $project: { _id: 0, workspace: 1 } },
+    ]);
+    return { workspaces: records.map(({ workspace }) => dto(workspace, 'owner')) };
+  }
+  async requestWorkspaceDeletion(context: ActorContext, id: string) {
+    return this.db.transaction(async (tx) => {
+      const existing = await this.models.deletions
+        .findOne({ ownerId: context.user._id, workspaceId: id })
+        .session(tx)
+        .lean();
+      if (existing) {
+        await this.sessions.lockActor(context, tx);
+        return { deletionId: existing._id, status: existing.status };
+      }
+      await this.lockAccess(context, id, tx, ['owner']);
+      const now = new Date();
+      const updated = await this.models.workspaces
+        .findOneAndUpdate(
+          { _id: id, ownerId: context.user._id, status: 'active' },
+          { $set: { status: 'deleting' }, $inc: { policyVersion: 1 } },
+          { session: tx, returnDocument: 'after' },
+        )
+        .lean();
+      invariant(updated, 403, 'workspace_unavailable');
+      const deletionId = randomUUID();
+      await this.models.memberships.updateMany(
+        { workspaceId: id, status: 'active' },
+        { $set: { status: 'revoked' }, $inc: { policyVersion: 1 } },
+        { session: tx },
+      );
+      const invitations = await this.models.invitations
+        .find({ workspaceId: id, revokedAt: null })
+        .session(tx)
+        .lean();
+      for (const invitation of invitations) {
+        await this.models.invitations.updateOne(
+          { _id: invitation._id, revokedAt: null },
+          { $set: { revokedAt: now } },
+          { session: tx },
+        );
+        await this.outbox.expire(invitation._id, 'invitation', tx);
+      }
+      await this.models.deletions.create(
+        [
+          {
+            _id: deletionId,
+            workspaceId: id,
+            ownerId: context.user._id,
+            status: 'pending',
+            requestedAt: now,
+            completedAt: null,
+          },
+        ],
+        { session: tx },
+      );
+      await this.audit.record(context.user._id, 'workspace.deletion_requested', id, tx, id);
+      return { deletionId, status: 'pending' as const };
+    });
+  }
+  async workspaceDeletionStatus(context: ActorContext, deletionId: string) {
+    const deletion = await this.models.deletions
+      .findOne({
+        _id: deletionId,
+        ownerId: context.user._id,
+      })
       .lean();
-    const records = await this.models.workspaces
-      .find({ _id: { $in: memberships.map((m) => m.workspaceId) }, status: 'active' })
-      .sort({ createdAt: 1 })
+    invariant(deletion, 404, 'not_found');
+    return { deletionId: deletion._id, workspaceId: deletion.workspaceId, status: deletion.status };
+  }
+  async workspaceDeletions(context: ActorContext) {
+    const deletions = await this.models.deletions
+      .find({ ownerId: context.user._id, status: 'pending' })
+      .sort({ requestedAt: -1 })
+      .limit(20)
       .lean();
     return {
-      workspaces: records.map((w) =>
-        dto(w, memberships.find((m) => m.workspaceId === w._id)!.role),
-      ),
+      deletions: deletions.map(({ _id, workspaceId, status }) => ({
+        deletionId: _id,
+        workspaceId,
+        status,
+      })),
     };
   }
   async get(context: ActorContext, id: string) {
@@ -302,7 +464,7 @@ export class TenancyService {
   ) {
     return this.db.transaction(async (tx) => {
       const { workspace } = await this.lockAccess(context, id, tx, ['owner']);
-      return this.operation(context, `workspace.rename:${id}`, key, input, tx, async () => {
+      return this.operation(context, ['workspace.rename', id], key, input, tx, async () => {
         const revision = workspace.revision ?? 0;
         invariant(revision === input.expectedRevision, 409, 'revision_conflict');
         const updated = await this.models.workspaces
@@ -333,7 +495,7 @@ export class TenancyService {
   ) {
     return this.db.transaction(async (tx) => {
       const { workspace } = await this.lockAccess(context, id, tx, ['owner']);
-      return this.operation(context, `workspace.rooms:${id}`, key, input, tx, async () => {
+      return this.operation(context, ['workspace.rooms', id], key, input, tx, async () => {
         const revision = workspace.revision ?? 0;
         invariant(revision === input.expectedRevision, 409, 'revision_conflict');
         const office = await this.models.offices
@@ -389,7 +551,7 @@ export class TenancyService {
       await this.lockAccess(context, workspaceId, tx, ['owner']);
       return this.operation(
         context,
-        `workspace.layout.save:${workspaceId}:${officeId}`,
+        ['workspace.layout.save', workspaceId, officeId],
         key,
         input,
         tx,
@@ -458,7 +620,7 @@ export class TenancyService {
       let mapChanged = false;
       const snapshot = await this.operation(
         context,
-        `workspace.layout.publish:${workspaceId}:${officeId}`,
+        ['workspace.layout.publish', workspaceId, officeId],
         key,
         input,
         tx,
@@ -518,6 +680,13 @@ export class TenancyService {
         409,
         'idempotency_conflict',
       );
+      if (!existing.workspaceId) {
+        await this.models.operations.updateOne(
+          { _id: id },
+          { $set: { workspaceId } },
+          { session: tx },
+        );
+      }
       return workspaceLayoutSnapshotSchema.parse(existing.result);
     });
   }
@@ -581,7 +750,7 @@ export class TenancyService {
   private async inviteOnce(context: ActorContext, id: string, email: string, key: string) {
     return this.db.transaction(async (tx) => {
       await this.lockAccess(context, id, tx, ['owner', 'admin']);
-      return this.operation(context, `invitation.create:${id}`, key, { email }, tx, async () => {
+      return this.operation(context, ['invitation.create', id], key, { email }, tx, async () => {
         const user = await this.identities.users
           .findOne({ normalizedEmail: email })
           .session(tx)
@@ -685,19 +854,26 @@ export class TenancyService {
       await this.lockAccess(context, id, tx, ['owner', 'admin']);
       return this.operation(
         context,
-        `invitation.revoke:${id}`,
+        ['invitation.revoke', id],
         key,
         { invitationId },
         tx,
         async () => {
+          const scope = { _id: invitationId, workspaceId: id, consumedAt: null };
           const result = await this.models.invitations.updateOne(
-            { _id: invitationId, workspaceId: id, consumedAt: null },
+            { ...scope, revokedAt: null },
             { $set: { revokedAt: new Date() } },
             { session: tx },
           );
-          invariant(result.matchedCount, 404, 'not_found');
-          await this.outbox.expire(invitationId, 'invitation', tx);
-          await this.audit.record(context.user._id, 'invitation.revoked', invitationId, tx, id);
+          if (result.matchedCount) {
+            await this.outbox.expire(invitationId, 'invitation', tx);
+            await this.audit.record(context.user._id, 'invitation.revoked', invitationId, tx, id);
+          } else {
+            const revoked = await this.models.invitations
+              .exists({ ...scope, revokedAt: { $ne: null } })
+              .session(tx);
+            invariant(revoked, 404, 'not_found');
+          }
           return { message: 'Invitation revoked.' };
         },
       );
@@ -798,6 +974,15 @@ export class TenancyService {
             workspace: dto(workspace, existing?.status === 'active' ? existing.role : 'member'),
           };
         },
+        async ({ workspace }) => {
+          const available = await this.models.workspaces
+            .exists({ _id: workspace.id, status: 'active' })
+            .session(tx);
+          const currentMembership = await this.models.memberships
+            .exists({ workspaceId: workspace.id, userId: context.user._id, status: 'active' })
+            .session(tx);
+          invariant(available && currentMembership, 400, 'invalid_invitation');
+        },
       );
     });
   }
@@ -811,7 +996,7 @@ export class TenancyService {
       );
       return this.operation(
         context,
-        `membership.remove:${id}`,
+        ['membership.remove', id],
         key,
         { userId, leave },
         tx,
@@ -871,7 +1056,7 @@ export class TenancyService {
     return this.db.transaction(async (tx) => {
       this.sessions.recent(context);
       await this.lockAccess(context, id, tx, ['owner']);
-      return this.operation(context, `ownership.transfer:${id}`, key, { userId }, tx, async () => {
+      return this.operation(context, ['ownership.transfer', id], key, { userId }, tx, async () => {
         const member = await this.models.memberships
           .findOne({
             workspaceId: id,
@@ -938,7 +1123,7 @@ export class TenancyService {
       await this.lockAccess(context, id, tx, ['owner']);
       return this.operation(
         context,
-        `membership.role:${id}`,
+        ['membership.role', id],
         key,
         { userId, role },
         tx,

@@ -10,9 +10,13 @@ are publicly published. Mailpit's web UI, when enabled, is loopback-only on `802
 
 The default profile includes MongoDB replica-set storage, persistent queue Redis, the NestJS API,
 and Caddy/static frontend. The `media-pilot` overlay routes LiveKit signaling over the existing
-`gather.imtelak.com` HTTPS origin. The production `mail` profile is enabled only after a TLS-required
-SMTP provider has been configured in `worker.env`. The optional `compose.mailpit.yaml` overlay is a
-separate, internal-only capture mode for pilot testing; it is not real email delivery.
+`gather.imtelak.com` HTTPS origin. Enable the production `mail` profile after configuring TLS SMTP
+or the Resend API in `worker.env`. The optional `compose.mailpit.yaml` overlay captures mail
+internally for pilot testing.
+
+Run exactly one API container per deployment. The API has a project-scoped container name so
+Compose rejects attempts to scale it beyond one. Office presence, capacity, and admission epochs
+are process-local. Each independent deployment must use its own database and media configuration.
 
 ## Prepare protected settings
 
@@ -26,8 +30,8 @@ For private loopback evaluation, pass the origin including the Caddy loopback po
 `node infra/deploy/init-env.mjs localhost https://localhost:18443`. The helper refuses to overwrite
 existing files, writes all three with mode `0600`, tags images with the current commit, and never
 prints secret values. `.env` contains only Compose routing and image labels. `api.env` contains the
-stable outbox encryption key. The same key is written to `worker.env`; configure the selected SMTP
-values there. Never commit these files or print them to logs.
+stable outbox encryption key. The same key is written to `worker.env`, where you configure the
+selected mail transport. Never commit these files or print them to logs.
 
 `APP_DOMAIN` must be the approved hostname and resolve to this server before certificate issuance.
 Set `APP_ORIGIN` to its exact HTTPS origin. Nginx uses the public Let's Encrypt certificate. Caddy
@@ -44,6 +48,13 @@ an existing Docker or LAN route. If it does, change `GATHER_EDGE_SUBNET`, `CADDY
 Generate a single 32-byte outbox key and use the same canonical base64 value in both private env
 files. Keep the key stable while queued messages exist. `DB_AUTO_INDEX=false` is mandatory; the
 explicit one-shot `indexes` job provisions declared indexes after replica-set initialization.
+When rolling out the private camera preview, apply the checked-in Nginx `Permissions-Policy`
+header with `camera=(self)` as part of the approved host rollout. The browser still requires its own
+permission and camera video stays on the local device.
+
+Before updating an existing deployment, run this job with the new API image. The operation TTL
+index applies to existing records using their original `createdAt`. For a large backlog, inspect
+the count of operations older than 30 days and perform index provisioning in a maintenance window.
 
 ## Automatic deployment from `main`
 
@@ -112,11 +123,32 @@ Start the core profile:
 docker compose --env-file infra/deploy/.env -f infra/deploy/compose.yaml up -d
 ```
 
-After TLS SMTP credentials are configured, start the mail worker:
+After configuring the mail transport, start the worker:
 
 ```sh
 docker compose --env-file infra/deploy/.env -f infra/deploy/compose.yaml --profile mail up -d worker
 ```
+
+SMTP is the default (`MAIL_PROVIDER=smtp`). To use provider-side idempotency, configure
+`MAIL_PROVIDER=resend`, `RESEND_FROM` (a verified sender), and `RESEND_API_KEY` in the protected
+`worker.env`. Use one transport per worker deployment and drain pending sends on the old
+transport before switching. Review the [outbox retry policy](../../docs/entities/outbox/README.md#invariants-and-lifecycle)
+for ambiguous SMTP outcomes and expired API retry windows.
+
+### Independent audit mirror
+
+Provision the new indexes before enabling delivery. Copy `.env.audit-mirror.example` to
+`.env.audit-mirror` with mode `0600` and supply the credentials and HTTPS URL of the separately
+administered immutable archive. The dispatcher has no inbound port and does not use SMTP.
+
+```sh
+docker compose --env-file infra/deploy/.env \
+  -f infra/deploy/compose.yaml -f infra/deploy/compose.audit-mirror.yaml \
+  --profile audit-mirror up -d audit-mirror
+```
+
+See [the audit mirror runbook](../../docs/planning/CP04_AUDIT_MIRROR_DESIGN.md) for the receiver
+contract, retention, monitoring and restore gates.
 
 ## Mail capture for pilot testing
 

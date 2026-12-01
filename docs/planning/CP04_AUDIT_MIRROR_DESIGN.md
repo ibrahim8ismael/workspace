@@ -1,22 +1,22 @@
 # CP04.5b–c — Independent audit mirror design and local outbox
 
-Status: local transactional projection/outbox implemented; remote delivery and recovery acceptance remain open · Updated: 2026-11-09
+Status: transactional outbox and HTTPS dispatcher implemented. Independent archive configuration and recovery acceptance are pending.
 
-This work follows the existing [audit entity boundary](../entities/audit-events/README.md), [recovery runbook](../operations/README.md#safe-backup-restore-procedure), and owner decision that external SMTP is deferred. Audit mirroring is a separate recovery control; it does not use or depend on the mail provider. CP04.5c now writes a provider-neutral row in `audit_mirror_outbox`; it does not configure an external destination or claim independent recovery evidence.
+This work follows the [audit entity boundary](../entities/audit-events/README.md) and [recovery runbook](../operations/README.md#safe-backup-restore-procedure). Audit mirroring is independent of mail delivery. Enable it using the [audit mirror Compose profile](../../infra/deploy/README.md#independent-audit-mirror) after an archive operator has provisioned and verified the destination.
 
 ## Current boundary
 
-`AuditService.record` stores successful security mutations in MongoDB `audit_events` and now adds an `audit_mirror_outbox` row in the same transaction. Both use the same stable UUID event ID. The projection stores schema version 1, occurrence time, actor/workspace IDs, action, target ID, a SHA-256 digest over canonical ordered JSON fields, and `pending` state. The audit record retains its thirty-day TTL; outbox rows currently have no dispatcher, acknowledgement, or cleanup policy and will accumulate. Do not enable this incomplete capture path for production until a delivery/retention policy is accepted. The API assigns a safe request ID, but it is not passed into the audit record. The taxonomy is limited to committed mutations; denied requests and general access events are not a complete audit trail. Both collections belong to the same database and backup domain, so neither is an independent recovery source.
+`AuditService.record` stores successful security mutations in MongoDB `audit_events` and adds an `audit_mirror_outbox` row in the same transaction. Both use the same stable UUID event ID. The outbox stores the versioned projection and its digest. The audit record retains its thirty-day TTL. The API request ID is outside the projection, which covers committed mutations. Both MongoDB collections belong to the application backup domain. Independent recovery uses the external archive.
 
-## Recommended delivery shape
+## Receiver contract
 
-Keep the Mongo audit write in the business transaction. In that same transaction, add a durable mirror-outbox row whose immutable event ID is the existing audit `_id`. A dispatcher delivers rows at least once to an append-only store controlled outside the application database's backup and administrator boundary. Do not call the remote store while a Mongo transaction is open.
+The dispatcher sends `PUT <AUDIT_MIRROR_URL>/<eventId>` with `Authorization: Bearer <credential>` and a JSON body containing the ordered projection below and `digest`. The archive must enforce TLS, authenticate the credential, verify the schema, event ID and digest, and durably create an immutable item keyed by the event ID. A valid acknowledgement is HTTP `201` for a new item or `200` for an identical retry, with the JSON body `{ "eventId": "<uuid>", "digest": "<sha256-hex>" }`. Return `409` for an existing ID with different bytes and preserve the original record. Limit application credentials to this write endpoint and give recovery operators separate read access.
 
-The receiving boundary should validate an explicit schema version and digest, accept create-only writes keyed by event ID, and acknowledge only after durable storage. A repeated event ID with the same digest is an idempotent success; the same ID with different content is an integrity alert and must not overwrite the first record. Keep the outbox item until verified acknowledgement, then remove only its delivery payload/state according to the approved cleanup policy. Retry transient failures with bounded backoff; persist safe error codes only, never payloads, credentials or provider response bodies in logs.
+The dispatcher verifies the local digest before sending, disallows redirects, and checks the acknowledgement against the original ID and digest. It runs outside the business transaction. Delivery is at least once and the receiver must deduplicate by event ID. Keep audit payloads, credentials and provider response bodies out of logs.
 
-This is an at-least-once design. It avoids a remote call inside a database transaction and makes ambiguous acknowledgements recoverable, but does not claim atomic cross-provider writes or exactly-once storage. The append-only target plus stable IDs and digest checks provide duplicate handling and tamper evidence for each event; they do not provide a hash chain across events.
+Stable IDs and digest checks provide tamper evidence at the individual event level. The projection is ordered as `schemaVersion`, `eventId`, `occurredAt`, `actorId`, `workspaceId`, `action`, `targetId`. The digest is the lowercase hex SHA-256 of the UTF-8 compact JSON for these fields with those keys in order. `occurredAt` uses ISO UTC with milliseconds.
 
-## Proposed event projection
+## Event projection
 
 The first mirror version should preserve the current meaning and avoid turning this into general activity tracking:
 
@@ -29,20 +29,17 @@ The first mirror version should preserve the current meaning and avoid turning t
 | `workspaceId` | Current nullable opaque workspace UUID |
 | `action` | Current allowlisted mutation action |
 | `targetId` | Current opaque target ID |
-| `targetType` | Proposed typed target discriminator; add only with a reviewed action-to-target mapping |
-| `requestId` | Optional proposed link to the existing response request ID; no URL, headers or request body |
 | `digest` | SHA-256 of canonical versioned event bytes, excluding the digest field |
 
 Never mirror passwords, password hashes, session or CSRF secrets, invitation/reset/verification tokens, message content, raw request bodies, or email addresses. The mirror records successful transactional changes, not denied login attempts. If abuse investigations later need denied-event evidence, scope it as a separate event taxonomy with explicit data-minimization and retention review.
 
 ## Delivery and recovery behavior
 
-1. Implemented: the existing mutation transaction inserts the local audit record and one mirror-outbox record. Transaction rollback removes both. See [`AuditService`](../../apps/api/src/modules/audit/audit.service.ts) and its Mongo integration tests.
-2. The dispatcher selects pending rows, computes/carries the canonical digest and sends the versioned event using its stable event ID.
-3. The mirror validates schema and digest, performs an immutable create, and returns a durable acknowledgement.
-4. The dispatcher records acknowledgement and applies the approved local outbox cleanup. A lost acknowledgement causes a retry with the same event ID and bytes.
-5. Monitor oldest pending age, pending count, last successful acknowledgement, digest conflict, and delivery failures. Alert thresholds and recipients are owner/deployment choices; do not invent them in code.
-6. During restore, keep restored identities and tenant access suspended. Compare the backup timestamp with the independent mirror, reconcile post-backup password/session/membership/suspension mutations, invalidate restored credentials/tokens and reopen only reconciled access. Missing intervals require manual review, not automatic reactivation.
+1. The security mutation transaction inserts the local audit record and its mirror-outbox row. Transaction rollback removes both.
+2. The dispatcher retries pending rows, including rows created before the dispatcher was introduced. Errors schedule persisted exponential retries from five seconds up to one hour. Pending rows have no TTL, so an outage preserves all unsent evidence. Investigate repeated integrity alerts with the archive operator.
+3. A matching durable acknowledgement sets `acknowledgedAt` and a thirty-day local receipt TTL. A lost acknowledgement causes a replay with the same event ID and bytes.
+4. Monitor dispatcher status logs for pending count, oldest pending age, delivery attempts and acknowledgements. Alert on an integrity conflict or on a sustained backlog above the operator's lag budget. Configure separate archive retention to cover at least the oldest restorable backup plus reconciliation time.
+5. During restore, keep restored identities and tenant access suspended. Compare the backup timestamp with the independent archive, reconcile post-backup password/session/membership/suspension mutations, invalidate restored credentials and reopen only reconciled access. Keep access suspended for missing intervals pending manual review. Follow the [recovery runbook](../operations/README.md#safe-backup-restore-procedure).
 
 Recommended outage posture: retain local transactional evidence in the outbox and retry; do not silently discard or mark an event delivered. A mirror outage does not itself prove Mongo's committed record was lost. However, a restore or recovery must not proceed as complete while required mirror intervals are missing. The owner must set the maximum tolerable mirror lag, alert path, and whether selected high-risk mutations should be blocked after that limit. This design does not silently choose a fail-open duration.
 
@@ -56,9 +53,9 @@ Recommended outage posture: retain local transactional evidence in the outbox an
 | Event schema | Versioned allowlist, stable ID, target type, optional request ID and digest | Confirm whether request IDs are needed and which action/target mappings must be included |
 | Access and key ownership | Application can create but cannot list/delete immutable history; recovery operators have separately audited read access | Name the operational owner and define encryption-key rotation and break-glass procedure |
 
-Do not create provider resources or change security-mutation behavior until the destination, retention, and failure policy are accepted. The local projection/digest and same-transaction outbox are implemented; next implement a bounded dispatcher only after selecting destination, retention, ownership, and outage behavior, then run provider failure/recovery integration tests.
+Before enabling the profile, assign an archive owner, confirm independent retention/immutability and credential rotation, configure alerts, and run the restore drill with the selected provider. The dispatcher preserves current security-mutation availability during destination outages.
 
-## Acceptance tests for the future implementation
+## Acceptance tests
 
 - Business mutation, audit row, and mirror outbox commit or roll back together.
 - Retry after timeout, duplicate acknowledgement, dispatcher restart and duplicate delivery produce one immutable event ID with matching bytes.
@@ -68,4 +65,4 @@ Do not create provider resources or change security-mutation behavior until the 
 - Backup restore with post-snapshot password reset, session revocation, membership removal, and a missing mirror interval keeps affected identities suspended until reconciled.
 - Retention and key rotation are exercised in the selected provider's staging environment.
 
-None of these provider/recovery acceptance tests are claimed complete by this design note.
+Local integration tests cover transaction rollback, dispatch after an outage, lost and invalid acknowledgements, idempotent retries and receipt retention. Independent provider access controls, retention, key rotation and backup restore require acceptance in the selected archive environment.

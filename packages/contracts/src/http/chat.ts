@@ -3,6 +3,10 @@ import { displayNameSchema, idSchema } from './auth.js';
 
 export const OFFICE_CHAT_RETENTION_DAYS = 90;
 export const OFFICE_CHAT_PAGE_SIZE = 100;
+export const officeChatHistoryCursorSchema = z.base64url().min(1).max(256);
+export const officeChatHistoryBeforeSchema = z
+  .union([z.literal('latest'), officeChatHistoryCursorSchema])
+  .optional();
 
 export const sendOfficeMessageSchema = z
   .object({
@@ -40,8 +44,12 @@ export const spaceMessageScopeSchema = z.discriminatedUnion('kind', [
 ]);
 export const spaceMessageSchema = officeMessageSchema.extend({ scope: spaceMessageScopeSchema });
 export const spaceMessagesResponseSchema = z
-  .object({ messages: z.array(spaceMessageSchema).max(OFFICE_CHAT_PAGE_SIZE) })
+  .object({
+    messages: z.array(spaceMessageSchema).max(OFFICE_CHAT_PAGE_SIZE),
+    nextCursor: officeChatHistoryCursorSchema.optional(),
+  })
   .strict();
+export type SpaceMessagesPage = z.infer<typeof spaceMessagesResponseSchema>;
 export const spaceMessageResponseSchema = z.object({ message: spaceMessageSchema }).strict();
 export type SpaceMessageScope = z.infer<typeof spaceMessageScopeSchema>;
 export type SpaceMessage = z.infer<typeof spaceMessageSchema>;

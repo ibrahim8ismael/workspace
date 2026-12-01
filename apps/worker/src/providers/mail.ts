@@ -1,6 +1,19 @@
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
-import type { MailPayload } from '@gather/delivery';
+import type { MailPayload, MailProvider } from '@gather/delivery';
+
+export type SendMail = (payload: MailPayload, expiresAt: Date, outboxId: string) => Promise<void>;
+type MailSender = { provider: MailProvider; send: SendMail; close: () => void };
+export const RESEND_RETRY_WINDOW_MS = 24 * 60 * 60 * 1000 - 60_000;
+
+const mailProviderEnvironment = z.object({
+  MAIL_PROVIDER: z.enum(['smtp', 'resend']).default('smtp'),
+});
+const resendEnvironment = z.object({
+  RESEND_FROM: z.email(),
+  RESEND_API_KEY: z.string().regex(/^[A-Za-z0-9_-]+$/),
+});
+const resendReceiptSchema = z.object({ id: z.string().min(1) });
 
 export const smtpEnvironment = z
   .object({
@@ -49,7 +62,37 @@ export function mailContent(payload: MailPayload, expiresAt: Date) {
       .join('\n\n'),
   };
 }
-export function createMailSender(value: unknown) {
+export function createMailSender(value: unknown, request: typeof fetch = fetch): MailSender {
+  const { MAIL_PROVIDER: provider } = mailProviderEnvironment.parse(value);
+  if (provider === 'resend') {
+    const env = resendEnvironment.parse(value);
+    return {
+      provider,
+      async send(payload, expiresAt, outboxId) {
+        const response = await request('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${env.RESEND_API_KEY}`,
+            'Content-Type': 'application/json',
+            'Idempotency-Key': `gather-mail/${outboxId}`,
+          },
+          body: JSON.stringify({
+            from: env.RESEND_FROM,
+            to: [payload.recipient],
+            ...mailContent(payload, expiresAt),
+          }),
+          redirect: 'error',
+          signal: AbortSignal.timeout(15_000),
+        });
+        if (!response.ok) {
+          await response.body?.cancel().catch(() => {});
+          throw new Error('mail_provider_rejected');
+        }
+        resendReceiptSchema.parse(await response.json());
+      },
+      close: () => {},
+    };
+  }
   const env = smtpEnvironment.parse(value);
   const transport = nodemailer.createTransport({
     host: env.SMTP_HOST,
@@ -63,10 +106,12 @@ export function createMailSender(value: unknown) {
     debug: false,
   });
   return {
-    async send(payload: MailPayload, expiresAt: Date) {
+    provider,
+    async send(payload, expiresAt, outboxId) {
       await transport.sendMail({
         from: env.SMTP_FROM,
         to: payload.recipient,
+        messageId: `<gather.${outboxId}@${env.SMTP_FROM.split('@').at(-1)}>`,
         ...mailContent(payload, expiresAt),
       });
     },

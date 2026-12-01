@@ -27,6 +27,7 @@ export const mailPayloadSchema = z
       });
   });
 export type MailPayload = z.infer<typeof mailPayloadSchema>;
+export type MailProvider = 'smtp' | 'resend';
 export interface EncryptedPayload {
   iv: string;
   tag: string;
@@ -44,6 +45,8 @@ export interface OutboxRecord {
   cleanupAt: Date;
   createdAt: Date;
   deliveredAt: Date | null;
+  deliveryProvider?: MailProvider;
+  deliveryStartedAt?: Date;
 }
 const encryptedSchema = new Schema<EncryptedPayload>(
   {
@@ -70,6 +73,8 @@ export const outboxSchema = new Schema<OutboxRecord>(
     cleanupAt: { type: Date, required: true },
     createdAt: { type: Date, required: true },
     deliveredAt: { type: Date, default: null },
+    deliveryProvider: { type: String, enum: ['smtp', 'resend'] },
+    deliveryStartedAt: { type: Date },
   },
   { versionKey: false, strict: 'throw', autoIndex: false },
 );

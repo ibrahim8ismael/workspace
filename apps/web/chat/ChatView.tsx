@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   AtSign,
   Bold,
@@ -81,6 +81,10 @@ type Props = {
   showChannelTools?: boolean;
   statusMessage?: string;
   onRetryLoad?: (() => void) | undefined;
+  onLoadOlder?: () => void | Promise<void>;
+  hasOlderMessages?: boolean;
+  loadingOlder?: boolean;
+  historyError?: string;
   /** Let the owning feature clear the exact conversation draft after an async send. */
   clearDraftOnSend?: boolean;
 };
@@ -103,12 +107,19 @@ export default function ChatView({
   showChannelTools = true,
   statusMessage = '',
   onRetryLoad,
+  onLoadOlder,
+  hasOlderMessages = false,
+  loadingOlder = false,
+  historyError = '',
   clearDraftOnSend = true,
 }: Props) {
   const t = englishOnly ? tEnglish : appTranslate;
   const formatLocale = englishOnly ? 'en' : locale();
   const box = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
+  const scroll = useRef<HTMLDivElement>(null);
+  const olderAnchor = useRef<{ id: string; offset: number } | null>(null);
+  const bottomPinned = useRef(true);
   const [sending, setSending] = useState(false);
   const sendingRef = useRef(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -142,14 +153,40 @@ export default function ChatView({
     participants.find((person) => person.id === message.participantId)?.color ??
     '#7968e6';
 
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' });
-  }, [messages.length, conversation]);
+  const firstMessage = messages[0]?.id;
+  const lastMessage = messages.at(-1)?.id;
+  const canPaginate = Boolean(onLoadOlder);
+  useLayoutEffect(() => {
+    const container = scroll.current;
+    const anchor = olderAnchor.current;
+    if (container && anchor && firstMessage !== anchor.id) {
+      olderAnchor.current = null;
+      const row = container.querySelector(`[data-chat-message="${CSS.escape(anchor.id)}"]`);
+      if (row) {
+        const offset = row.getBoundingClientRect().top + container.scrollTop;
+        container.scrollTop += offset - anchor.offset;
+        return;
+      }
+    }
+    if (!canPaginate || bottomPinned.current) end.current?.scrollIntoView({ block: 'end' });
+  }, [firstMessage, lastMessage, messages.length, conversation, canPaginate]);
   useEffect(() => {
     box.current?.focus();
     setEditingTopic(false);
     setMenuOpen(false);
   }, [conversation]);
+
+  const loadOlder = () => {
+    const container = scroll.current;
+    const row = container?.querySelector<HTMLElement>('[data-chat-message]');
+    if (container && row?.dataset.chatMessage) {
+      olderAnchor.current = {
+        id: row.dataset.chatMessage,
+        offset: row.getBoundingClientRect().top + container.scrollTop,
+      };
+    }
+    void onLoadOlder?.();
+  };
 
   const send = async () => {
     if (!draft.trim() || !online || sendingRef.current) return;
@@ -324,7 +361,15 @@ export default function ChatView({
           )}
         </p>
       )}
-      <div className="chat-scroll">
+      <div
+        className="chat-scroll"
+        ref={scroll}
+        style={canPaginate ? { overflowAnchor: 'none' } : undefined}
+        onScroll={(event) => {
+          const { scrollHeight, clientHeight, scrollTop } = event.currentTarget;
+          bottomPinned.current = scrollHeight - clientHeight - scrollTop < 32;
+        }}
+      >
         <div className="chat-intro">
           {conversation.kind === 'channel' && (
             <>
@@ -389,6 +434,19 @@ export default function ChatView({
             </>
           )}
         </div>
+        {hasOlderMessages && (
+          <div className="chat-history-controls">
+            <button
+              className="dashboard-secondary"
+              type="button"
+              onClick={loadOlder}
+              disabled={loadingOlder}
+            >
+              {loadingOlder ? 'Loading older messages…' : 'Load older messages'}
+            </button>
+            {historyError && <p role="status">{historyError}</p>}
+          </div>
+        )}
         {messages.map((message, index) => {
           const previous = messages[index - 1];
           const newDay =
@@ -408,6 +466,7 @@ export default function ChatView({
                 </div>
               )}
               <article
+                data-chat-message={message.id}
                 className={`chat-message${grouped ? ' is-grouped' : ''}${message.userId === selfUserId ? ' is-own' : ''}`}
               >
                 {grouped ? (

@@ -30,7 +30,7 @@ export function messageBelongsTo(
 export function mergeSpaceMessages(current: SpaceMessage[], incoming: SpaceMessage[]) {
   const messages = new Map(current.map((message) => [message.id, message]));
   for (const message of incoming) messages.set(message.id, message);
-  return [...messages.values()]
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
-    .slice(-100);
+  return [...messages.values()].sort(
+    (a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
+  );
 }

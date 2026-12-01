@@ -138,6 +138,149 @@ function fixture(recipientInside = false, nearbyBeforeJoin = false) {
 }
 
 describe('meeting invitation review regressions', () => {
+  it.each([false, true])(
+    'resolves a lock against roster admission (arrived before lock: %s)',
+    (arrived) => {
+      const f = fixture(true);
+      const invite = f.invite();
+      if (typeof invite === 'string') throw new Error(invite);
+      const meeting = () =>
+        f.runtime.meetingZones(officeId)!.zones.find(({ zoneId }) => zoneId === zone.zoneId)!
+          .meeting;
+      const setLock = (locked: boolean, expectedLockVersion: number) =>
+        f.runtime.setMeetingLock(
+          officeId,
+          workspaceId,
+          f.sender.ticket.userId,
+          f.sender.socketId,
+          f.sender.id,
+          officeEpoch,
+          { conversationId: f.meetingActive.conversationId, locked, expectedLockVersion },
+        );
+      expect(meeting()).toMatchObject({
+        locked: false,
+        hostActive: true,
+        hostParticipationId: f.sender.id,
+      });
+      expect(f.respond(invite.invitationId, 'accept')).toMatchObject({ status: 'arriving' });
+      if (arrived) f.tick();
+      expect(setLock(true, 0)).toBeNull();
+      expect(setLock(false, 0)).toBe('stale_version');
+      expect(f.state(f.recipient.id).meetingRoute).toBeUndefined();
+      f.tick();
+      expect(
+        f.runtime.proximityMediaPermits().some((permit) => permit.identity === f.recipient.id),
+      ).toBe(arrived);
+      expect(f.runtime.drainMeetingInvitationNotices().map(({ invitation }) => invitation)).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining(
+            arrived ? { status: 'joined' } : { status: 'cancelled', reason: 'meeting_locked' },
+          ),
+        ]),
+      );
+      expect(f.invite()).toBe('meeting_locked');
+      f.runtime.release(
+        officeId,
+        workspaceId,
+        f.sender.ticket.userId,
+        f.sender.socketId,
+        f.sender.id,
+      );
+      if (arrived) {
+        expect(meeting()).toMatchObject({
+          conversationId: f.meetingActive.conversationId,
+          locked: false,
+          lockVersion: 2,
+          hostParticipationId: f.recipient.id,
+        });
+        f.runtime.release(
+          officeId,
+          workspaceId,
+          f.recipient.ticket.userId,
+          f.recipient.socketId,
+          f.recipient.id,
+        );
+      }
+      expect(meeting()).toBeNull();
+      expect(
+        f.runtime.joinMeetingZone(
+          officeId,
+          workspaceId,
+          f.other.ticket.userId,
+          f.other.socketId,
+          f.other.id,
+          officeEpoch,
+          zone.zoneId,
+        ),
+      ).toBe('zone_unavailable');
+      f.state(f.other.id).publicState.position = pixel(roomTiles[0]!);
+      expect(
+        f.runtime.joinMeetingZone(
+          officeId,
+          workspaceId,
+          f.other.ticket.userId,
+          f.other.socketId,
+          f.other.id,
+          officeEpoch,
+          zone.zoneId,
+        ),
+      ).toMatchObject({});
+      expect(meeting()).toMatchObject({ locked: false, lockVersion: 0 });
+      expect(meeting()!.conversationId).not.toBe(f.meetingActive.conversationId);
+    },
+  );
+
+  it('blocks keyboard and waypoint entry to a locked room while allowing exit', () => {
+    const f = fixture(true);
+    const edge = roomTiles
+      .flatMap((to) =>
+        [
+          { tx: to.tx + 1, ty: to.ty },
+          { tx: to.tx - 1, ty: to.ty },
+          { tx: to.tx, ty: to.ty + 1 },
+          { tx: to.tx, ty: to.ty - 1 },
+        ].map((from) => ({ from, to })),
+      )
+      .find(
+        ({ from, to }) =>
+          !inside(from.tx, from.ty) &&
+          canStep(from, to, map.validated.bounds, map.validated.collision),
+      )!;
+    f.state(f.recipient.id).publicState.position = pixel(edge.from);
+    expect(
+      f.runtime.setMeetingLock(
+        officeId,
+        workspaceId,
+        f.sender.ticket.userId,
+        f.sender.socketId,
+        f.sender.id,
+        officeEpoch,
+        { conversationId: f.meetingActive.conversationId, locked: true, expectedLockVersion: 0 },
+      ),
+    ).toBeNull();
+    const move = (sequence: number, dx: -1 | 0 | 1, dy: -1 | 0 | 1, waypoint?: typeof edge.to) =>
+      f.runtime.setMovementIntent(
+        officeId,
+        workspaceId,
+        f.recipient.ticket.userId,
+        f.recipient.socketId,
+        f.recipient.id,
+        { eventId: randomUUID(), officeEpoch, sequence, dx, dy, ...(waypoint && { waypoint }) },
+      );
+    expect(move(1, 0, 0, edge.to)).toBe('meeting_locked');
+    const dx = (edge.to.tx - edge.from.tx) as -1 | 0 | 1;
+    const dy = (edge.to.ty - edge.from.ty) as -1 | 0 | 1;
+    expect(move(2, dx, dy)).toBeNull();
+    for (let frame = 0; frame < 5; frame++) f.tick();
+    const position = f.state(f.recipient.id).publicState.position;
+    expect(inside(Math.floor(position.x / 32), Math.floor(position.y / 32))).toBe(false);
+    f.state(f.recipient.id).publicState.position = pixel(edge.to);
+    expect(move(3, 0, 0, edge.from)).toBeNull();
+    for (let frame = 0; frame < 5; frame++) f.tick();
+    const exit = f.state(f.recipient.id).publicState.position;
+    expect(inside(Math.floor(exit.x / 32), Math.floor(exit.y / 32))).toBe(false);
+  });
+
   it('keeps pending and declined invitations out of movement and media permissions', () => {
     const f = fixture();
     const position = { ...f.state(f.recipient.id).publicState.position };

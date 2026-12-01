@@ -6745,7 +6745,7 @@ describe('office socket admission', () => {
     try {
       const ready = nextSocketEvent(current, 'office:ready');
       await connectSocket(current);
-      expect(officeReadySchema.parse(await ready).protocolVersion).toBe(8);
+      expect(officeReadySchema.parse(await ready).protocolVersion).toBe(OFFICE_PROTOCOL_VERSION);
     } finally {
       current.disconnect();
     }
@@ -8456,6 +8456,60 @@ describe('fixed meeting media room continuity', () => {
 
         const firstClient = await startClient(0, initialActive);
         const secondClient = await startClient(1, initialActive);
+        await Promise.all([expectAudioAdvancing(firstClient), expectAudioAdvancing(secondClient)]);
+
+        const lock = (index: number, locked: boolean, expectedLockVersion: number) =>
+          command(index, 'meeting:lock:set', {
+            conversationId: initialActive.conversationId,
+            locked,
+            expectedLockVersion,
+          });
+        expect(await lock(1, true, 0)).toMatchObject({
+          ok: false,
+          error: { code: 'unauthorized' },
+        });
+        const lockEvents = sockets
+          .slice(0, 2)
+          .map((socket) => nextSocketEvent(socket, 'meeting:zones'));
+        expect(await lock(0, true, 0)).toMatchObject({ ok: true });
+        for (const event of lockEvents) {
+          expect(await event).toMatchObject({
+            zones: expect.arrayContaining([
+              expect.objectContaining({
+                zoneId: room.zoneId,
+                meeting: expect.objectContaining({
+                  locked: true,
+                  lockVersion: 1,
+                  hostParticipationId: ready[0]!.participationId,
+                }),
+              }),
+            ]),
+          });
+        }
+        expect(await lock(0, false, 0)).toMatchObject({
+          ok: false,
+          error: { code: 'stale_version' },
+        });
+        expect(await command(2, 'meeting:join', { zoneId: room.zoneId })).toMatchObject({
+          ok: false,
+          error: { code: 'meeting_locked' },
+        });
+        const outsiderGrant = await users[2]!.client.send(
+          'post',
+          '/api/conversations/' + initialActive.conversationId + '/media-token',
+          {
+            participationId: ready[2]!.participationId,
+            conversationVersion: initialActive.version,
+          },
+        );
+        expect(outsiderGrant.status).toBeGreaterThanOrEqual(400);
+        await waitForInstalledPermits(
+          initialActive.generation,
+          2,
+          'lock leaves the admitted roster installed',
+        );
+        await Promise.all([expectAudioAdvancing(firstClient), expectAudioAdvancing(secondClient)]);
+        expect(await lock(0, false, 1)).toMatchObject({ ok: true });
         await Promise.all([expectAudioAdvancing(firstClient), expectAudioAdvancing(secondClient)]);
 
         const thirdJoiningEvent = waitForUpdate(

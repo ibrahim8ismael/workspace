@@ -57,6 +57,7 @@ type NavigationTarget = { x: number; y: number; nonce: number; participantId: st
 type NavigationResult = 'moving' | 'nearby' | 'stopped' | 'unavailable';
 type Movement = (dx: -1 | 0 | 1, dy: -1 | 0 | 1, waypoint?: TilePoint) => void;
 type SceneActions = {
+  onMeetingLocked?: () => void;
   onSit?: (id: string) => void;
   onStand?: () => void;
   onSelect?: (id: string, trigger?: HTMLElement) => void;
@@ -283,6 +284,47 @@ function mountScene(
           });
         }
         const doors = this.add.graphics().setDepth(0);
+        const lockLabels = this.add.group();
+        let meetingZones = initialMeetingZones;
+        let doorLabels: string[] = [];
+        const updateMapLabel = () => {
+          const locked = meetingZones.filter(({ meeting }) => meeting?.locked);
+          this.game.canvas?.setAttribute('role', 'img');
+          this.game.canvas?.setAttribute(
+            'aria-label',
+            [
+              svgLayout ? 'Live workspace floor plan.' : 'Live Commons office map.',
+              ...doorLabels,
+              ...locked.map(({ label }) => `${label} locked`),
+            ].join('. '),
+          );
+        };
+        applyMeetingZones = (zones) => {
+          meetingZones = zones;
+          lockLabels.clear(true, true);
+          for (const { bounds, tileSize, meeting } of zones) {
+            if (!meeting?.locked) continue;
+            lockLabels.add(
+              this.add
+                .text(
+                  (bounds.tx + bounds.width / 2) * tileSize,
+                  (bounds.ty + 0.5) * tileSize,
+                  'Locked',
+                  {
+                    fontSize: '22px',
+                    color: '#ffffff',
+                    backgroundColor: '#492a37',
+                    padding: { x: 8, y: 4 },
+                  },
+                )
+                .setOrigin(0.5)
+                .setDepth(3),
+            );
+          }
+          if (!svgLayout) drawMeetingDoors(zones);
+          else updateMapLabel();
+          invalidate();
+        };
         const drawDoorStates = (
           states: readonly (
             | WorkspaceRoomDoorVisual
@@ -345,11 +387,8 @@ function mountScene(
               }
             }
           }
-          this.game.canvas?.setAttribute('role', 'img');
-          this.game.canvas?.setAttribute(
-            'aria-label',
-            `${svgLayout ? 'Live workspace floor plan.' : 'Live Commons office map.'} ${labels.join('. ')}`,
-          );
+          doorLabels = labels;
+          updateMapLabel();
         };
         const drawMeetingDoors = (zones: MeetingZones['zones']) =>
           drawDoorStates(
@@ -442,10 +481,9 @@ function mountScene(
                 tileSize: zone.tileSize,
               }
             : null;
+        applyMeetingZones(initialMeetingZones);
         if (!svgLayout) {
-          drawMeetingDoors(initialMeetingZones);
           drawLighting(meetingRoomLight(initialCurrentMeetingZone));
-          applyMeetingZones = drawMeetingDoors;
           applyCurrentMeetingZone = (zone) => drawLighting(meetingRoomLight(zone));
         }
 
@@ -1224,6 +1262,23 @@ function mountScene(
           if ((dx || dy) && route) stopRoute('stopped');
           const self = currentSelf();
           if (route && self && !self.seatId) {
+            const start = pixelToTile(self.position);
+            const blocked = meetingZones.some(({ meeting, bounds }) => {
+              if (!meeting?.locked) return false;
+              const inside = ({ tx, ty }: TilePoint) =>
+                tx >= bounds.tx &&
+                tx < bounds.tx + bounds.width &&
+                ty >= bounds.ty &&
+                ty < bounds.ty + bounds.height;
+              return route?.tiles.some(
+                (tile, index, tiles) => inside(tile) && !inside(tiles[index - 1] ?? start),
+              );
+            });
+            if (blocked) {
+              stopRoute('unavailable');
+              actions.onMeetingLocked?.();
+              return;
+            }
             const next = route.tiles[0];
             const enteredSeatTile =
               next &&
@@ -1372,6 +1427,7 @@ export function LiveCommonsScene({
         firstMeetingZones.current,
         firstCurrentMeetingZone.current,
         {
+          onMeetingLocked: () => currentActions.current?.onMeetingLocked?.(),
           onSit: (id) => currentActions.current?.onSit?.(id),
           onStand: () => currentActions.current?.onStand?.(),
           onSelect: (id, trigger) => currentActions.current?.onSelect?.(id, trigger),

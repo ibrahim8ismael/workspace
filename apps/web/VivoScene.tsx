@@ -83,6 +83,7 @@ type Props = {
   onMoveObject: (id: string, x: number, y: number, free?: boolean) => void;
   onRemove: (id: string) => void;
   meetings: Meetings;
+  onMeetingLocked?: () => void;
   conversationAreas?: ConversationAreas['areas'];
   currentMeetingZone?: MeetingZones['zones'][number] | null;
   areaNames: Record<string, string>;
@@ -781,6 +782,7 @@ export default function VivoScene({
   onSit,
   onStand,
   meetings = {},
+  onMeetingLocked,
   conversationAreas = [],
   currentMeetingZone = null,
   onZoom,
@@ -864,6 +866,10 @@ export default function VivoScene({
     ],
     [meetings, selfRoomId, closedFocus],
   );
+  const lockedMeetingRooms = useRef(lockedRooms);
+  const meetingLocked = useRef(onMeetingLocked);
+  lockedMeetingRooms.current = lockedRooms.filter((area) => meetings[area.id]?.locked);
+  meetingLocked.current = onMeetingLocked;
   const blocked = useMemo<Blocked>(() => {
     const base = blockedWith(objects, overrides);
     if (!lockedRooms.length) return base;
@@ -1344,6 +1350,20 @@ export default function VivoScene({
             !editing.current &&
             route.current.length
           ) {
+            if (
+              route.current.some((tile) =>
+                lockedMeetingRooms.current.some(
+                  (area) =>
+                    tile.tx >= area.x &&
+                    tile.tx < area.x + area.w &&
+                    tile.ty >= area.y &&
+                    tile.ty < area.y + area.h,
+                ),
+              )
+            ) {
+              cancelRoute();
+              meetingLocked.current?.();
+            }
             const previous = previousRoutePosition.current ?? {
               x: participant.x,
               y: participant.y,
@@ -1888,8 +1908,9 @@ export default function VivoScene({
         node: (
           <g
             role="img"
-            aria-label={`${area?.name ?? door.area} door ${closed ? 'closed' : 'open'}`}
+            aria-label={`${area?.name ?? door.area} door ${closed ? 'closed' : 'open'}${isMeeting && meetings[door.area]?.locked ? ', meeting locked' : ''}`}
             data-room-id={isMeeting ? `vivo-${door.area}` : undefined}
+            data-meeting-locked={isMeeting ? !!meetings[door.area]?.locked : undefined}
             data-room-state={isMeeting ? (closed ? 'closed' : 'open') : undefined}
             transform={`translate(${door.side === 'e' ? (door.tx + 1) * TILE : door.tx * TILE} ${door.side === 's' ? (door.ty + 1) * TILE : door.ty * TILE})`}
           >

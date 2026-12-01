@@ -242,7 +242,9 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     }
     if (method === 'GET' && path === '/api/auth/sessions')
       return authenticated ? json({ sessions: [session] }) : json({}, 401);
-    if (method === 'GET' && path === '/api/workspaces')
+    if (method === 'GET' && path === '/api/workspaces/deletions')
+      return authenticated ? json({ deletions: [] }) : json({}, 401);
+    if (method === 'GET' && (path === '/api/workspaces' || path === '/api/workspaces/owned'))
       return authenticated
         ? json({ workspaces: [{ ...workspace, id: fixtureWorkspaceId, name: workspaceName }] })
         : json({}, 401);

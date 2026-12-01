@@ -8,7 +8,7 @@ Implementation boundary: [current API and limitations](../../contracts/AUTH_AND_
 
 - [x] Record owner acceptance (2026-11-08): one company/workspace/office and verified-user self-service creation. D13 lifecycle remains separate.
 - [ ] Specify workspace suspension/resumption and export policy; keep platform privileges separate from customer roles.
-- [x] Implement owner-only full workspace deletion from `/account/profile`, transactionally revoke tenant access, and retry scoped data cleanup through the worker.
+- [x] Implement owner-only full workspace deletion from `/account/profile`, transactionally revoke tenant access, and retry scoped data cleanup through the API background cleanup.
 - [x] Preserve workspace audit evidence, retain deletion job status for 30 days, release the owner quota after physical cleanup, and allow slug reuse after cleanup.
 
 - [x] Implement create/list/detail DTOs and slug validation/uniqueness.

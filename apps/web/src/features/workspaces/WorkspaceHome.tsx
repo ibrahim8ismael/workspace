@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, Building2, LayoutGrid, Plus, Search, Users, X } from 'lucide-react';
-import type { AccountDto, WorkspaceDto, WorkspaceLayoutPreset } from '@gather/contracts';
+import {
+  ArrowRight,
+  Building2,
+  CircleUserRound,
+  LayoutGrid,
+  Plus,
+  Search,
+  Users,
+  X,
+} from 'lucide-react';
+import type { WorkspaceDto, WorkspaceLayoutPreset } from '@gather/contracts';
 import {
   DEFAULT_WORKSPACE_LAYOUT,
   TILE_SIZE_PX,
@@ -22,7 +31,6 @@ type Props = {
   invitationToken?: string;
   profileRoute?: boolean;
   onCloseInvitation?: () => void;
-  account: AccountDto;
   api: ApiClient;
   workspaces: WorkspaceDto[];
   loading: boolean;
@@ -32,16 +40,12 @@ type Props = {
   onStatus: (message: string) => void;
   onError: (message: string) => void;
   onWorkspaces: (rows: WorkspaceDto[] | ((current: WorkspaceDto[]) => WorkspaceDto[])) => void;
-  onLogout: () => void;
-  loggingOut: boolean;
   onRetryWorkspaces: () => void;
   hasMoreWorkspaces: boolean;
   loadingMoreWorkspaces: boolean;
   moreWorkspacesError: string;
   onLoadMoreWorkspaces: () => void;
   onUnauthorized: () => void;
-  onOpenSecurity: () => void;
-  onOpenProfile: () => void;
   onViewCompany: (workspaceId: string) => void;
   mutationPending: boolean;
   runMutation: <T>(action: () => Promise<T>, refreshMetadata?: boolean) => Promise<T>;
@@ -66,7 +70,6 @@ export function WorkspaceHome({
   invitationToken = '',
   profileRoute = false,
   onCloseInvitation,
-  account,
   api,
   workspaces,
   loading,
@@ -76,16 +79,12 @@ export function WorkspaceHome({
   onStatus,
   onError,
   onWorkspaces,
-  onLogout,
-  loggingOut,
   onRetryWorkspaces,
   hasMoreWorkspaces,
   loadingMoreWorkspaces,
   moreWorkspacesError,
   onLoadMoreWorkspaces,
   onUnauthorized,
-  onOpenSecurity,
-  onOpenProfile,
   onViewCompany,
   mutationPending,
   runMutation,
@@ -100,30 +99,36 @@ export function WorkspaceHome({
   );
   const [inviteCode, setInviteCode] = useState(invitationToken);
   const [companyQuery, setCompanyQuery] = useState('');
-  const [dialog, setDialog] = useState<'create' | 'join' | null>(invitationRoute ? 'join' : null);
+  const [dialog, setDialog] = useState<'create' | 'join' | 'delete' | null>(
+    invitationRoute ? 'join' : null,
+  );
+  const [deleteTarget, setDeleteTarget] = useState<WorkspaceDto | null>(null);
   const closeDialog = useCallback(() => {
     setDialog(null);
+    setDeleteTarget(null);
     if (invitationRoute) onCloseInvitation?.();
   }, [invitationRoute, onCloseInvitation]);
   const [creating, setCreating] = useState(false);
   const [accepting, setAccepting] = useState(false);
   const [createUncertain, setCreateUncertain] = useState(false);
   const [acceptUncertain, setAcceptUncertain] = useState(false);
-  const [deletingWorkspaceId, setDeletingWorkspaceId] = useState<string | null>(null);
+  const [deletePending, setDeletePending] = useState(false);
   const [ownedWorkspaces, setOwnedWorkspaces] = useState<WorkspaceDto[]>([]);
   const [profileLoading, setProfileLoading] = useState(profileRoute);
-  const profileCallbacks = useRef({ onStatus, onError, onWorkspaces, onUnauthorized });
+  const [profileError, setProfileError] = useState('');
+  const [profileRefresh, setProfileRefresh] = useState(0);
+  const profileCallbacks = useRef({ onStatus, onWorkspaces, onUnauthorized });
   useEffect(() => {
-    profileCallbacks.current = { onStatus, onError, onWorkspaces, onUnauthorized };
+    profileCallbacks.current = { onStatus, onWorkspaces, onUnauthorized };
   });
   const createKey = useRef(new SubmissionKey());
   const acceptKey = useRef(new SubmissionKey());
-  const dialogElement = useRef<HTMLElement>(null);
+  const dialogElement = useRef<HTMLDialogElement>(null);
   const lifecycle = useRef(0);
   const controllers = useRef(new Set<AbortController>());
-  const mutating =
-    creating || accepting || loading || loggingOut || mutationPending || Boolean(loadError);
-  const retryDisabled = creating || accepting || loggingOut || mutationPending;
+  const mutating = creating || accepting || loading || mutationPending || Boolean(loadError);
+  const dialogBusy = creating || accepting || mutationPending;
+  const retryDisabled = dialogBusy;
 
   useEffect(
     () => () => {
@@ -162,54 +167,48 @@ export function WorkspaceHome({
                     rows.filter((row) => row.id !== workspaceId),
                   );
                   setOwnedWorkspaces((rows) => rows.filter((row) => row.id !== workspaceId));
-                  profileCallbacks.current.onStatus(
-                    'Workspace and its associated data were deleted.',
-                  );
                   return;
                 }
               } catch (caught) {
-                if (caught instanceof ApiError && caught.status === 401) {
-                  profileCallbacks.current.onUnauthorized();
-                  return;
-                }
+                if (!controller.signal.aborted) throw caught;
               }
             }
           }),
         );
+        if (!controller.signal.aborted) {
+          profileCallbacks.current.onStatus('Workspace cleanup is complete.');
+        }
       } catch (caught) {
         if (!controller.signal.aborted) {
           setProfileLoading(false);
-          profileCallbacks.current.onError(displayError(caught));
+          if (
+            caught instanceof ApiError &&
+            (caught.status === 401 || caught.code === 'csrf_rejected')
+          ) {
+            profileCallbacks.current.onUnauthorized();
+          } else {
+            setProfileError(displayError(caught));
+          }
         }
       } finally {
         controllers.current.delete(controller);
       }
     })();
     return () => controller.abort();
-  }, [api, profileRoute]);
+  }, [api, profileRoute, profileRefresh]);
 
   useEffect(() => {
     if (!dialog) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !creating && !accepting && !mutationPending) closeDialog();
-      if (event.key !== 'Tab') return;
-      const focusable = dialogElement.current?.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), input:not(:disabled), [href], [tabindex]:not([tabindex="-1"])',
-      );
-      if (!focusable?.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+    const element = dialogElement.current;
+    if (!element) return;
+    const trigger = document.activeElement;
+    element.showModal();
+    element.querySelector<HTMLElement>('[data-initial-focus]')?.focus();
+    return () => {
+      element.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [accepting, creating, dialog, mutationPending, closeDialog]);
+  }, [dialog]);
 
   function expireSession() {
     lifecycle.current += 1;
@@ -265,6 +264,12 @@ export function WorkspaceHome({
         result.workspace,
         ...rows.filter((row) => row.id !== result.workspace.id),
       ]);
+      if (profileRoute) {
+        setOwnedWorkspaces((rows) => [
+          result.workspace,
+          ...rows.filter(({ id }) => id !== result.workspace.id),
+        ]);
+      }
       onStatus(`${result.workspace.name} is ready.`);
     } catch (caught) {
       if (current !== lifecycle.current) return;
@@ -334,35 +339,39 @@ export function WorkspaceHome({
   }
 
   async function deleteWorkspace(workspace: WorkspaceDto) {
-    if (workspace.role !== 'owner' || deletingWorkspaceId || mutationPending) return;
-    const confirmed = window.confirm(
-      `Permanently delete “${workspace.name}” and its office, maps, invitations, messages, and all member access? This cannot be undone.`,
-    );
-    if (!confirmed) return;
+    if (workspace.role !== 'owner' || deletePending || mutationPending) return;
+    closeDialog();
     const current = lifecycle.current;
     const controller = new AbortController();
     controllers.current.add(controller);
-    setDeletingWorkspaceId(workspace.id);
+    setDeletePending(true);
     onError('');
     onStatus('Starting workspace deletion…');
     try {
       let deletion = await runMutation(() => api.deleteWorkspace(workspace.id, controller.signal));
-      while (deletion.status !== 'complete') {
-        if (current !== lifecycle.current) return;
-        onStatus(`Deleting ${workspace.name} and revoking member access…`);
-        await new Promise((resolve) => window.setTimeout(resolve, 1000));
-        try {
-          deletion = await api.workspaceDeletion(deletion.deletionId, controller.signal);
-        } catch (caught) {
-          if (caught instanceof ApiError && caught.status === 401) {
-            onUnauthorized();
-            return;
-          }
-        }
-      }
       if (current !== lifecycle.current) return;
       onWorkspaces((rows) => rows.filter((row) => row.id !== workspace.id));
       setOwnedWorkspaces((rows) => rows.filter((row) => row.id !== workspace.id));
+      while (deletion.status !== 'complete') {
+        onStatus(`Office access for ${workspace.name} has ended. Removing workspace data…`);
+        await new Promise((resolve) => window.setTimeout(resolve, 1000));
+        if (current !== lifecycle.current) return;
+        try {
+          deletion = await api.workspaceDeletion(deletion.deletionId, controller.signal);
+        } catch (caught) {
+          if (controller.signal.aborted) return;
+          if (
+            caught instanceof ApiError &&
+            (caught.status === 401 || caught.code === 'csrf_rejected')
+          ) {
+            expireSession();
+            return;
+          }
+          setProfileError('Office access has ended. Refresh to check deletion progress.');
+          return;
+        }
+      }
+      if (current !== lifecycle.current) return;
       onStatus(`${workspace.name} and its workspace data were deleted.`);
     } catch (caught) {
       if (current !== lifecycle.current) return;
@@ -377,7 +386,7 @@ export function WorkspaceHome({
       }
     } finally {
       controllers.current.delete(controller);
-      if (current === lifecycle.current) setDeletingWorkspaceId(null);
+      if (current === lifecycle.current) setDeletePending(false);
     }
   }
 
@@ -385,81 +394,69 @@ export function WorkspaceHome({
     workspace.name.toLocaleLowerCase().includes(companyQuery.trim().toLocaleLowerCase()),
   );
 
+  const Dashboard = profileRoute ? 'section' : 'main';
   return (
-    <main className="dashboard">
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
-      <header className="dashboard-bar">
-        <AppLink className="dashboard-brand" to="/companies" aria-label={`${PRODUCT_NAME} home`}>
-          <span className="workspace-logo" aria-hidden="true">
-            <LayoutGrid size={18} />
-          </span>
-          <strong>{PRODUCT_NAME}</strong>
-        </AppLink>
-        <div className="dashboard-account-actions">
-          <span className="dashboard-account-name">{account.displayName}</span>
-          <AppLink
-            to="/account/profile"
-            className="dashboard-secondary"
-            disabled={mutating}
-            onNavigate={onOpenProfile}
-          >
-            Profile
-          </AppLink>
-          <AppLink
-            to="/account/security"
-            className="dashboard-secondary"
-            disabled={mutating}
-            onNavigate={onOpenSecurity}
-          >
-            Account security
-          </AppLink>
-          <button
-            className="dashboard-secondary"
-            type="button"
-            disabled={creating || accepting || loggingOut || mutationPending}
-            onClick={onLogout}
-          >
-            {loggingOut ? 'Signing out…' : 'Sign out'}
-          </button>
-          <button
-            type="button"
-            className="dashboard-create"
-            disabled={mutating}
-            onClick={() => setDialog('create')}
-          >
-            <Plus size={17} />
-            Create company
-          </button>
-        </div>
-      </header>
+    <Dashboard className={profileRoute ? undefined : 'dashboard'}>
+      {!profileRoute && (
+        <>
+          <a className="skip-link" href="#main-content">
+            Skip to main content
+          </a>
+          <header className="dashboard-bar">
+            <AppLink
+              className="dashboard-brand"
+              to="/companies"
+              aria-label={`${PRODUCT_NAME} home`}
+            >
+              <span className="workspace-logo" aria-hidden="true">
+                <LayoutGrid size={18} />
+              </span>
+              <strong>{PRODUCT_NAME}</strong>
+            </AppLink>
+            <div className="dashboard-account-actions">
+              <button
+                type="button"
+                className="dashboard-create"
+                disabled={mutating}
+                onClick={() => setDialog('create')}
+              >
+                <Plus size={17} />
+                Create company
+              </button>
+              <AppLink
+                to="/account/profile"
+                className="dashboard-profile-link"
+                aria-label="Profile"
+                title="Profile"
+              >
+                <CircleUserRound size={19} aria-hidden="true" />
+              </AppLink>
+            </div>
+          </header>
+        </>
+      )}
 
-      <div id="main-content" className="dashboard-body" tabIndex={-1}>
-        <section className="dashboard-heading">
-          <div>
-            <h1 tabIndex={-1}>
-              {invitationRoute
-                ? 'Accept a company invitation'
-                : profileRoute
-                  ? 'Your profile'
-                  : 'Your companies'}
-            </h1>
-            <p>
-              {profileRoute
-                ? 'Manage the workspaces you own.'
-                : 'Choose a company office or join a team with an invitation.'}
-            </p>
-          </div>
-          <button
-            type="button"
-            className="dashboard-secondary"
-            disabled={mutating}
-            onClick={() => setDialog('join')}
-          >
-            Join with invitation
-          </button>
-        </section>
+      <div id={profileRoute ? undefined : 'main-content'} className="dashboard-body" tabIndex={-1}>
+        {!profileRoute && (
+          <section className="dashboard-heading">
+            <div>
+              <h1 tabIndex={-1}>
+                {invitationRoute ? 'Accept a company invitation' : 'Your companies'}
+              </h1>
+              <p>Choose a company office or join a team with an invitation.</p>
+            </div>
+            <div className="dashboard-heading-actions">
+              <button
+                type="button"
+                className="dashboard-secondary"
+                disabled={mutating}
+                onClick={() => setDialog('join')}
+              >
+                Join with invitation
+              </button>
+            </div>
+          </section>
+        )}
 
         {status && (
           <p className="account-message" role="status">
@@ -472,6 +469,22 @@ export function WorkspaceHome({
           </p>
         )}
 
+        {profileError && (
+          <div className="dashboard-empty" role="alert">
+            <p>{profileError}</p>
+            <button
+              type="button"
+              className="dashboard-secondary"
+              onClick={() => {
+                setProfileError('');
+                setProfileLoading(true);
+                setProfileRefresh((version) => version + 1);
+              }}
+            >
+              Refresh owned workspaces
+            </button>
+          </div>
+        )}
         <div className="dashboard-toolbar">
           <div className="dashboard-tabs">
             <span className="active">
@@ -493,7 +506,7 @@ export function WorkspaceHome({
 
         {loading || (profileRoute && profileLoading) ? (
           <div className="dashboard-empty" role="status">
-            <p>Loading companies…</p>
+            <p>{profileRoute ? 'Loading owned workspaces…' : 'Loading companies…'}</p>
           </div>
         ) : loadError ? (
           <div className="dashboard-empty" role="alert">
@@ -526,34 +539,37 @@ export function WorkspaceHome({
                     </span>
                     <div>
                       <strong>{workspace.name}</strong>
-                      <span>{workspaceRoleLabel(workspace.role)}</span>
+                      <span className="dashboard-company-role">
+                        {workspaceRoleLabel(workspace.role)}
+                      </span>
                     </div>
                   </div>
                   <span className="dashboard-company-members">
                     <Users size={14} aria-hidden="true" />
                     {workspace.memberCount} {workspace.memberCount === 1 ? 'member' : 'members'}
                   </span>
-                  <AppLink className="dashboard-secondary" to={companyPath(workspace.id)}>
-                    Company details
-                  </AppLink>
                   <AppLink
-                    className="dashboard-company-open"
+                    className="dashboard-create dashboard-company-open"
                     disabled={mutationPending}
                     to={officeAliasPath(workspace.id)}
                     onNavigate={() => onViewCompany(workspace.id)}
                   >
                     Open office <ArrowRight size={15} aria-hidden="true" />
                   </AppLink>
+                  <AppLink className="dashboard-secondary" to={companyPath(workspace.id)}>
+                    Company details
+                  </AppLink>
                   {profileRoute && workspace.role === 'owner' && (
                     <button
-                      className="dashboard-secondary"
+                      className="dashboard-secondary dashboard-delete-action"
                       type="button"
-                      disabled={mutating || Boolean(deletingWorkspaceId)}
-                      onClick={() => void deleteWorkspace(workspace)}
+                      disabled={mutating || deletePending}
+                      onClick={() => {
+                        setDeleteTarget(workspace);
+                        setDialog('delete');
+                      }}
                     >
-                      {deletingWorkspaceId === workspace.id
-                        ? 'Deleting workspace…'
-                        : 'Delete workspace'}
+                      Delete office
                     </button>
                   )}
                 </div>
@@ -574,25 +590,6 @@ export function WorkspaceHome({
                   ? 'You do not own a workspace yet.'
                   : 'You have not joined a company yet.'}
             </p>
-            {!companyQuery && (
-              <div className="dashboard-empty-actions">
-                <button
-                  type="button"
-                  className="dashboard-create"
-                  onClick={() => setDialog('create')}
-                >
-                  <Plus size={17} />
-                  Create company
-                </button>
-                <button
-                  type="button"
-                  className="dashboard-secondary"
-                  onClick={() => setDialog('join')}
-                >
-                  Join with invitation
-                </button>
-              </div>
-            )}
           </div>
         )}
         {!profileRoute && !loading && !loadError && hasMoreWorkspaces && (
@@ -600,7 +597,7 @@ export function WorkspaceHome({
             <button
               className="dashboard-secondary"
               type="button"
-              disabled={loadingMoreWorkspaces || loggingOut || mutationPending}
+              disabled={loadingMoreWorkspaces || mutationPending}
               onClick={onLoadMoreWorkspaces}
             >
               {loadingMoreWorkspaces ? 'Loading more companies…' : 'Load more companies'}
@@ -611,206 +608,228 @@ export function WorkspaceHome({
       </div>
 
       {dialog && (
-        <div
-          className="dashboard-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget && !creating && !accepting && !mutationPending)
+        <dialog
+          className="dashboard-dialog"
+          ref={dialogElement}
+          aria-labelledby="company-action-title"
+          onClick={(event) => {
+            if (event.target !== event.currentTarget || dialogBusy) return;
+            const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+            if (
+              event.clientX < left ||
+              event.clientX > right ||
+              event.clientY < top ||
+              event.clientY > bottom
+            ) {
               closeDialog();
+            }
+          }}
+          onCancel={(event) => {
+            event.preventDefault();
+            if (!dialogBusy) closeDialog();
           }}
         >
-          <section
-            className="dashboard-dialog"
-            ref={dialogElement}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="company-action-title"
+          <button
+            className="dashboard-dialog-close"
+            type="button"
+            aria-label="Close dialog"
+            disabled={creating || accepting || mutationPending}
+            onClick={closeDialog}
           >
-            <button
-              className="dashboard-dialog-close"
-              type="button"
-              aria-label="Close dialog"
-              disabled={creating || accepting || mutationPending}
-              onClick={closeDialog}
-            >
-              <X size={17} />
-            </button>
-            {dialog === 'create' ? (
-              <>
-                <h2 id="company-action-title">Create a company</h2>
-                <p className="dashboard-dialog-lead">
-                  Set up a company workspace and its first office.
-                </p>
-                <form
-                  className="dashboard-company-form"
-                  onSubmit={(event) => void createCompany(event)}
-                >
-                  <label className="dashboard-label">
-                    Company name
+            <X size={17} />
+          </button>
+          {dialog === 'create' ? (
+            <>
+              <h2 id="company-action-title">Create a company</h2>
+              <p className="dashboard-dialog-lead">
+                Set up a company workspace and its first office.
+              </p>
+              <form
+                className="dashboard-company-form"
+                onSubmit={(event) => void createCompany(event)}
+              >
+                <label className="dashboard-label">
+                  Company name
+                  <input
+                    data-initial-focus
+                    autoComplete="organization"
+                    maxLength={80}
+                    minLength={2}
+                    name="companyName"
+                    disabled={mutating}
+                    onChange={(event) => {
+                      setCompanyName(event.target.value);
+                      if (!slug || slug === slugFromName(companyName))
+                        setSlug(slugFromName(event.target.value));
+                      setCreateUncertain(false);
+                    }}
+                    required
+                    value={companyName}
+                  />
+                </label>
+                <label className="dashboard-label">
+                  Company slug
+                  <span className="dashboard-address-field">
                     <input
-                      autoFocus
-                      autoComplete="organization"
-                      maxLength={80}
-                      minLength={2}
-                      name="companyName"
+                      autoComplete="off"
+                      maxLength={60}
+                      minLength={3}
+                      name="companySlug"
                       disabled={mutating}
                       onChange={(event) => {
-                        setCompanyName(event.target.value);
-                        if (!slug || slug === slugFromName(companyName))
-                          setSlug(slugFromName(event.target.value));
+                        setSlug(event.target.value);
                         setCreateUncertain(false);
                       }}
+                      pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
                       required
-                      value={companyName}
+                      value={slug}
                     />
-                  </label>
-                  <label className="dashboard-label">
-                    Company slug
-                    <span className="dashboard-address-field">
-                      <input
-                        autoComplete="off"
-                        maxLength={60}
-                        minLength={3}
-                        name="companySlug"
-                        disabled={mutating}
-                        onChange={(event) => {
-                          setSlug(event.target.value);
-                          setCreateUncertain(false);
-                        }}
-                        pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-                        required
-                        value={slug}
-                      />
-                    </span>
-                  </label>
-                  <label className="dashboard-label">
-                    Office floor plan
-                    <select
-                      value={officeTemplate}
-                      disabled={mutating}
-                      onChange={(event) => {
-                        const choice = event.target.value as WorkspaceLayoutPreset | 'svg';
-                        setOfficeTemplate(choice);
-                        if (choice !== 'svg')
-                          setPrivateOfficeCount(
-                            WORKSPACE_LAYOUT_PRESETS[choice].defaultPrivateOffices,
-                          );
-                        setCreateUncertain(false);
-                      }}
-                    >
-                      <option value="repo-campus-hall">Office Campus · open hall</option>
-                      <option value="startup">Startup · two wings</option>
-                      <option value="corporate">Corporate · three wings</option>
-                      <option value="svg">Compact · four modules</option>
-                    </select>
-                  </label>
-                  {preset && (
-                    <label className="dashboard-label">
-                      Private offices
-                      <input
-                        type="number"
-                        min={1}
-                        max={WORKSPACE_LAYOUT_PRESETS[preset].maxPrivateOffices}
-                        value={privateOfficeCount || ''}
-                        required
-                        disabled={mutating}
-                        onChange={(event) => {
-                          setPrivateOfficeCount(Number(event.target.value) || 0);
-                          setCreateUncertain(false);
-                        }}
-                      />
-                    </label>
-                  )}
-                  <svg
-                    className="workspace-map-creation-preview"
-                    viewBox={`0 0 ${previewSize.width * TILE_SIZE_PX} ${previewSize.height * TILE_SIZE_PX}`}
-                    role="img"
-                    aria-label="Workspace floor plan preview"
+                  </span>
+                </label>
+                <label className="dashboard-label">
+                  Office floor plan
+                  <select
+                    value={officeTemplate}
+                    disabled={mutating}
+                    onChange={(event) => {
+                      const choice = event.target.value as WorkspaceLayoutPreset | 'svg';
+                      setOfficeTemplate(choice);
+                      if (choice !== 'svg')
+                        setPrivateOfficeCount(
+                          WORKSPACE_LAYOUT_PRESETS[choice].defaultPrivateOffices,
+                        );
+                      setCreateUncertain(false);
+                    }}
                   >
-                    <WorkspaceMapLayer
-                      placements={pilotPreview}
-                      preset={preset}
-                      showLabels={false}
-                    />
-                  </svg>
-                  {error && !loadError && (
-                    <p className="form-error" role="alert">
-                      {error}
-                    </p>
-                  )}
-                  <div className="dashboard-dialog-actions">
-                    <button
-                      className="dashboard-secondary"
-                      type="button"
-                      disabled={creating || mutationPending}
-                      onClick={closeDialog}
-                    >
-                      Cancel
-                    </button>
-                    <button className="dashboard-create" disabled={mutating} type="submit">
-                      <Plus size={16} />
-                      {creating
-                        ? 'Creating…'
-                        : createUncertain
-                          ? 'Retry creation'
-                          : 'Create company'}
-                    </button>
-                  </div>
-                </form>
-              </>
-            ) : (
-              <>
-                <h2 id="company-action-title">Join a company</h2>
-                <p className="dashboard-dialog-lead">
-                  Enter the invitation code sent to your email.
-                </p>
-                <form
-                  className="dashboard-company-form"
-                  onSubmit={(event) => void acceptInvite(event)}
-                >
+                    <option value="repo-campus-hall">Office Campus · open hall</option>
+                    <option value="startup">Startup · two wings</option>
+                    <option value="corporate">Corporate · three wings</option>
+                    <option value="svg">Compact · four modules</option>
+                  </select>
+                </label>
+                {preset && (
                   <label className="dashboard-label">
-                    Invitation code
+                    Private offices
                     <input
-                      autoFocus
-                      autoComplete="one-time-code"
-                      placeholder="8-character code"
-                      maxLength={43}
-                      minLength={8}
-                      name="token"
-                      inputMode="text"
-                      spellCheck={false}
+                      type="number"
+                      min={1}
+                      max={WORKSPACE_LAYOUT_PRESETS[preset].maxPrivateOffices}
+                      value={privateOfficeCount || ''}
+                      required
                       disabled={mutating}
                       onChange={(event) => {
-                        setInviteCode(event.target.value);
-                        setAcceptUncertain(false);
+                        setPrivateOfficeCount(Number(event.target.value) || 0);
+                        setCreateUncertain(false);
                       }}
-                      required
-                      value={inviteCode}
                     />
                   </label>
-                  {error && !loadError && (
-                    <p className="form-error" role="alert">
-                      {error}
-                    </p>
-                  )}
-                  <div className="dashboard-dialog-actions">
-                    <button
-                      className="dashboard-secondary"
-                      type="button"
-                      disabled={accepting || mutationPending}
-                      onClick={closeDialog}
-                    >
-                      Cancel
-                    </button>
-                    <button className="dashboard-create" disabled={mutating} type="submit">
-                      {accepting ? 'Joining…' : acceptUncertain ? 'Retry joining' : 'Join company'}
-                    </button>
-                  </div>
-                </form>
-              </>
-            )}
-          </section>
-        </div>
+                )}
+                <svg
+                  className="workspace-map-creation-preview"
+                  viewBox={`0 0 ${previewSize.width * TILE_SIZE_PX} ${previewSize.height * TILE_SIZE_PX}`}
+                  role="img"
+                  aria-label="Workspace floor plan preview"
+                >
+                  <WorkspaceMapLayer placements={pilotPreview} preset={preset} showLabels={false} />
+                </svg>
+                {error && !loadError && (
+                  <p className="form-error" role="alert">
+                    {error}
+                  </p>
+                )}
+                <div className="dashboard-dialog-actions">
+                  <button
+                    className="dashboard-secondary"
+                    type="button"
+                    disabled={creating || mutationPending}
+                    onClick={closeDialog}
+                  >
+                    Cancel
+                  </button>
+                  <button className="dashboard-create" disabled={mutating} type="submit">
+                    <Plus size={16} />
+                    {creating ? 'Creating…' : createUncertain ? 'Retry creation' : 'Create company'}
+                  </button>
+                </div>
+              </form>
+            </>
+          ) : dialog === 'join' ? (
+            <>
+              <h2 id="company-action-title">Join a company</h2>
+              <p className="dashboard-dialog-lead">Enter the invitation code sent to your email.</p>
+              <form
+                className="dashboard-company-form"
+                onSubmit={(event) => void acceptInvite(event)}
+              >
+                <label className="dashboard-label">
+                  Invitation code
+                  <input
+                    data-initial-focus
+                    autoComplete="one-time-code"
+                    placeholder="8-character code"
+                    maxLength={43}
+                    minLength={8}
+                    name="token"
+                    inputMode="text"
+                    spellCheck={false}
+                    disabled={mutating}
+                    onChange={(event) => {
+                      setInviteCode(event.target.value);
+                      setAcceptUncertain(false);
+                    }}
+                    required
+                    value={inviteCode}
+                  />
+                </label>
+                {error && !loadError && (
+                  <p className="form-error" role="alert">
+                    {error}
+                  </p>
+                )}
+                <div className="dashboard-dialog-actions">
+                  <button
+                    className="dashboard-secondary"
+                    type="button"
+                    disabled={accepting || mutationPending}
+                    onClick={closeDialog}
+                  >
+                    Cancel
+                  </button>
+                  <button className="dashboard-create" disabled={mutating} type="submit">
+                    {accepting ? 'Joining…' : acceptUncertain ? 'Retry joining' : 'Join company'}
+                  </button>
+                </div>
+              </form>
+            </>
+          ) : deleteTarget ? (
+            <>
+              <h2 id="company-action-title">Delete {deleteTarget.name}?</h2>
+              <p className="dashboard-dialog-lead">
+                This permanently deletes the office and its workspace, including maps and messages.
+                Everyone loses access, including members already in the office. Invitations will
+                stop working. Accounts and other workspaces are kept.
+              </p>
+              <div className="dashboard-dialog-actions">
+                <button
+                  data-initial-focus
+                  className="dashboard-secondary"
+                  type="button"
+                  onClick={closeDialog}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="dashboard-confirm-delete"
+                  type="button"
+                  onClick={() => void deleteWorkspace(deleteTarget)}
+                >
+                  Delete office and workspace
+                </button>
+              </div>
+            </>
+          ) : null}
+        </dialog>
       )}
-    </main>
+    </Dashboard>
   );
 }

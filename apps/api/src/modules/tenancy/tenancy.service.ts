@@ -192,23 +192,44 @@ export class TenancyService {
   }
   private async operation<T>(
     context: ActorContext,
-    scope: string,
+    scope: string | [action: string, workspaceId: string, ...parts: string[]],
     key: string,
     input: unknown,
     tx: ClientSession,
     work: () => Promise<T>,
+    authorizeReplay?: (result: T) => Promise<void>,
   ): Promise<T> {
-    const id = digest(`${context.user._id}:${scope}:${key}`);
+    const scopeName = typeof scope === 'string' ? scope : scope.join(':');
+    const workspaceId = typeof scope === 'string' ? undefined : scope[1];
+    const id = digest(`${context.user._id}:${scopeName}:${key}`);
     const fingerprint = digest(JSON.stringify(input));
     const existing = await this.models.operations.findById(id).session(tx).lean();
     if (existing) {
       invariant(existing.fingerprint === fingerprint, 409, 'idempotency_conflict');
-      return existing.result as T;
+      if (workspaceId && !existing.workspaceId) {
+        await this.models.operations.updateOne(
+          { _id: id },
+          { $set: { workspaceId } },
+          { session: tx },
+        );
+      }
+      const result = existing.result as T;
+      await authorizeReplay?.(result);
+      return result;
     }
     const result = await work();
-    await this.models.operations.create([{ _id: id, fingerprint, result, createdAt: new Date() }], {
-      session: tx,
-    });
+    await this.models.operations.create(
+      [
+        {
+          _id: id,
+          fingerprint,
+          result,
+          ...(workspaceId && { workspaceId }),
+          createdAt: new Date(),
+        },
+      ],
+      { session: tx },
+    );
     return result;
   }
   async create(context: ActorContext, input: CreateWorkspaceInput, key: string) {
@@ -332,34 +353,16 @@ export class TenancyService {
     return { workspaces: records.map(({ workspace }) => dto(workspace, 'owner')) };
   }
   async requestWorkspaceDeletion(context: ActorContext, id: string) {
-    const prior = await this.models.deletions
-      .findOne({ ownerId: context.user._id, workspaceId: id, status: 'pending' })
-      .sort({ requestedAt: -1 })
-      .lean();
-    if (prior) {
-      const workspace = await this.models.workspaces
-        .findOne({ _id: id, ownerId: context.user._id, status: 'deleting' })
-        .read('primary')
-        .readConcern('linearizable')
-        .lean();
-      invariant(workspace, 403, 'workspace_unavailable');
-      return { deletionId: prior._id, status: prior.status };
-    }
     return this.db.transaction(async (tx) => {
       const existing = await this.models.deletions
-        .findOne({ ownerId: context.user._id, workspaceId: id, status: 'pending' })
+        .findOne({ ownerId: context.user._id, workspaceId: id })
         .session(tx)
         .lean();
       if (existing) {
-        const workspace = await this.models.workspaces
-          .findOne({ _id: id, ownerId: context.user._id, status: 'deleting' })
-          .session(tx)
-          .lean();
-        invariant(workspace, 403, 'workspace_unavailable');
+        await this.sessions.lockActor(context, tx);
         return { deletionId: existing._id, status: existing.status };
       }
-      const { member } = await this.lockAccess(context, id, tx, ['owner']);
-      invariant(member.role === 'owner', 403, 'owner_required');
+      await this.lockAccess(context, id, tx, ['owner']);
       const now = new Date();
       const updated = await this.models.workspaces
         .findOneAndUpdate(
@@ -387,7 +390,6 @@ export class TenancyService {
         );
         await this.outbox.expire(invitation._id, 'invitation', tx);
       }
-      await this.models.operations.deleteMany({ 'result.workspace.id': id }, { session: tx });
       await this.models.deletions.create(
         [
           {
@@ -462,7 +464,7 @@ export class TenancyService {
   ) {
     return this.db.transaction(async (tx) => {
       const { workspace } = await this.lockAccess(context, id, tx, ['owner']);
-      return this.operation(context, `workspace.rename:${id}`, key, input, tx, async () => {
+      return this.operation(context, ['workspace.rename', id], key, input, tx, async () => {
         const revision = workspace.revision ?? 0;
         invariant(revision === input.expectedRevision, 409, 'revision_conflict');
         const updated = await this.models.workspaces
@@ -493,7 +495,7 @@ export class TenancyService {
   ) {
     return this.db.transaction(async (tx) => {
       const { workspace } = await this.lockAccess(context, id, tx, ['owner']);
-      return this.operation(context, `workspace.rooms:${id}`, key, input, tx, async () => {
+      return this.operation(context, ['workspace.rooms', id], key, input, tx, async () => {
         const revision = workspace.revision ?? 0;
         invariant(revision === input.expectedRevision, 409, 'revision_conflict');
         const office = await this.models.offices
@@ -549,7 +551,7 @@ export class TenancyService {
       await this.lockAccess(context, workspaceId, tx, ['owner']);
       return this.operation(
         context,
-        `workspace.layout.save:${workspaceId}:${officeId}`,
+        ['workspace.layout.save', workspaceId, officeId],
         key,
         input,
         tx,
@@ -618,7 +620,7 @@ export class TenancyService {
       let mapChanged = false;
       const snapshot = await this.operation(
         context,
-        `workspace.layout.publish:${workspaceId}:${officeId}`,
+        ['workspace.layout.publish', workspaceId, officeId],
         key,
         input,
         tx,
@@ -678,6 +680,13 @@ export class TenancyService {
         409,
         'idempotency_conflict',
       );
+      if (!existing.workspaceId) {
+        await this.models.operations.updateOne(
+          { _id: id },
+          { $set: { workspaceId } },
+          { session: tx },
+        );
+      }
       return workspaceLayoutSnapshotSchema.parse(existing.result);
     });
   }
@@ -741,7 +750,7 @@ export class TenancyService {
   private async inviteOnce(context: ActorContext, id: string, email: string, key: string) {
     return this.db.transaction(async (tx) => {
       await this.lockAccess(context, id, tx, ['owner', 'admin']);
-      return this.operation(context, `invitation.create:${id}`, key, { email }, tx, async () => {
+      return this.operation(context, ['invitation.create', id], key, { email }, tx, async () => {
         const user = await this.identities.users
           .findOne({ normalizedEmail: email })
           .session(tx)
@@ -845,7 +854,7 @@ export class TenancyService {
       await this.lockAccess(context, id, tx, ['owner', 'admin']);
       return this.operation(
         context,
-        `invitation.revoke:${id}`,
+        ['invitation.revoke', id],
         key,
         { invitationId },
         tx,
@@ -873,27 +882,6 @@ export class TenancyService {
   async accept(context: ActorContext, token: string, key: string) {
     return this.db.transaction(async (tx) => {
       await this.sessions.lockActor(context, tx);
-      const invitation = await this.models.invitations
-        .findOne({
-          $or: [
-            { tokenDigest: digest(`${context.user.normalizedEmail}:${token}`) },
-            { tokenDigest: digest(token) },
-          ],
-          email: context.user.normalizedEmail,
-          revokedAt: null,
-          expiresAt: { $gt: new Date() },
-        })
-        .session(tx)
-        .lean();
-      invariant(invitation, 400, 'invalid_invitation');
-      const workspace = await this.models.workspaces
-        .findOneAndUpdate(
-          { _id: invitation.workspaceId, status: 'active' },
-          { $inc: { policyVersion: 1 } },
-          { session: tx, returnDocument: 'after' },
-        )
-        .lean();
-      invariant(workspace, 403, 'workspace_unavailable');
       return this.operation(
         context,
         'invitation.accept',
@@ -986,6 +974,15 @@ export class TenancyService {
             workspace: dto(workspace, existing?.status === 'active' ? existing.role : 'member'),
           };
         },
+        async ({ workspace }) => {
+          const available = await this.models.workspaces
+            .exists({ _id: workspace.id, status: 'active' })
+            .session(tx);
+          const currentMembership = await this.models.memberships
+            .exists({ workspaceId: workspace.id, userId: context.user._id, status: 'active' })
+            .session(tx);
+          invariant(available && currentMembership, 400, 'invalid_invitation');
+        },
       );
     });
   }
@@ -999,7 +996,7 @@ export class TenancyService {
       );
       return this.operation(
         context,
-        `membership.remove:${id}`,
+        ['membership.remove', id],
         key,
         { userId, leave },
         tx,
@@ -1059,7 +1056,7 @@ export class TenancyService {
     return this.db.transaction(async (tx) => {
       this.sessions.recent(context);
       await this.lockAccess(context, id, tx, ['owner']);
-      return this.operation(context, `ownership.transfer:${id}`, key, { userId }, tx, async () => {
+      return this.operation(context, ['ownership.transfer', id], key, { userId }, tx, async () => {
         const member = await this.models.memberships
           .findOne({
             workspaceId: id,
@@ -1126,7 +1123,7 @@ export class TenancyService {
       await this.lockAccess(context, id, tx, ['owner']);
       return this.operation(
         context,
-        `membership.role:${id}`,
+        ['membership.role', id],
         key,
         { userId, role },
         tx,

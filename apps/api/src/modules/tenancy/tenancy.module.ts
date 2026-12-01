@@ -3,6 +3,7 @@ import { IdentityModule } from '../identity/identity.module.js';
 import { AuditModule } from '../audit/audit.module.js';
 import { TenancyModels } from './tenancy.models.js';
 import { TenancyService } from './tenancy.service.js';
+import { WorkspaceDeletionCleanup } from './workspace-deletions.js';
 import { WorkspaceGuard } from './policies/workspace.guard.js';
 import {
   WorkspacesController,
@@ -11,7 +12,7 @@ import {
 } from './tenancy.controller.js';
 @Module({
   imports: [IdentityModule, AuditModule],
-  providers: [TenancyModels, TenancyService, WorkspaceGuard],
+  providers: [TenancyModels, TenancyService, WorkspaceGuard, WorkspaceDeletionCleanup],
   controllers: [WorkspacesController, WorkspaceController, InvitationAcceptanceController],
   exports: [TenancyModels, TenancyService],
 })

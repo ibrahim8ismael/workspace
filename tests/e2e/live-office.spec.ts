@@ -5085,9 +5085,8 @@ test('mounted Vivo entry microphone opens and closes capture and preserves the c
         };
       });
       await expect(office.page.locator('.office-prejoin-camera, video')).toHaveCount(0);
-      await expect(office.page.getByRole('textbox', { name: 'Display name' })).toHaveValue(
-        account.account.displayName,
-      );
+      await expect(office.page.getByText('Audio preview', { exact: true })).toBeVisible();
+      await expect(office.page.getByText('Joining as', { exact: true })).toHaveCount(0);
     }
     const [ownerOffice, memberOffice] = offices;
     const ownerPage = ownerOffice!.page;
@@ -5345,9 +5344,8 @@ test('deployed SPA routes retain auth destinations, reload nested pages and deny
     await page.getByLabel('Password', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page).toHaveURL(appOrigin + entry);
-    await expect(page.getByRole('textbox', { name: 'Display name' })).toHaveValue(
-      owner.account.displayName,
-    );
+    await expect(page.getByText('Audio preview', { exact: true })).toBeVisible();
+    await expect(page.getByText('Joining as', { exact: true })).toHaveCount(0);
     await page.goto(
       `${appOrigin}/companies/${workspaceId}/offices/11111111-1111-4111-8111-111111111111/entry`,
     );

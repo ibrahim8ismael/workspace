@@ -6,7 +6,6 @@ import { deliveryJobReferenceSchema, encryptionKey, outboxModel } from '@gather/
 import { createMailSender } from './providers/mail.js';
 import { deliverOutbox } from './processors/delivery.js';
 import { dispatchOutbox } from './outbox/dispatcher.js';
-import { processWorkspaceDeletion } from './processors/workspace-deletions.js';
 
 const env = z
   .object({
@@ -52,18 +51,6 @@ worker.on('failed', (job) => {
       .catch(() => console.error('Delivery status update failed.'));
 });
 let dispatching = false;
-let deletingWorkspaces = false;
-async function drainWorkspaceDeletions() {
-  if (deletingWorkspaces) return;
-  deletingWorkspaces = true;
-  try {
-    await processWorkspaceDeletion(connection);
-  } catch {
-    console.error('Workspace deletion cleanup unavailable.');
-  } finally {
-    deletingWorkspaces = false;
-  }
-}
 async function dispatch() {
   if (dispatching) return;
   dispatching = true;
@@ -76,10 +63,8 @@ async function dispatch() {
   }
 }
 await dispatch();
-await drainWorkspaceDeletions();
 const timer = setInterval(() => {
   void dispatch();
-  void drainWorkspaceDeletions();
 }, 5000);
 console.info('Mail worker running. Payloads and credentials are not logged.');
 await new Promise<void>((resolve) => {

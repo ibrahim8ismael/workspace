@@ -1,8 +1,6 @@
-# Mail and workspace lifecycle worker
+# Transactional mail worker
 
 Backend-only BullMQ dispatcher/processor for encrypted Mongo outbox messages. It is separate from the API and is never started by `pnpm dev` or installation.
-
-The worker also drains owner-requested workspace deletions. The API marks the workspace unavailable and revokes active memberships transactionally. After a ten-second access-drain window, the worker removes scoped invitations, tickets, office maps, messages and operation results, then deletes the workspace and releases the owner's quota. Cleanup is retryable after partial failure. Completed deletion records remain available to the original owner for 30 days.
 
 Configure `MONGODB_URI`, `REDIS_QUEUE_URL`, `OUTBOX_ENCRYPTION_KEY`, and the selected mail transport. Use the same encryption key as the API. Queue Redis must be a dedicated persistent instance configured with `maxmemory-policy=noeviction`. The worker verifies that setting and needs permission to read it. Provision outbox indexes using `pnpm db:indexes` first.
 

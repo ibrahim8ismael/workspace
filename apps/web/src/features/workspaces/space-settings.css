@@ -1,15 +1,15 @@
 .space-settings-page {
-  --settings-ink: #26372e;
-  --settings-muted: #718078;
-  --settings-line: #e2e8e3;
-  --settings-green: #365749;
+  --settings-ink: var(--brand-text);
+  --settings-muted: var(--brand-muted);
+  --settings-line: var(--brand-line);
+  --settings-green: var(--brand-teal);
   min-height: 100dvh;
   height: auto;
   overflow: visible;
   color: var(--settings-ink);
   background:
-    radial-gradient(ellipse at 8% 8%, #e7eee5 0, transparent 34%),
-    radial-gradient(ellipse at 96% 84%, #eee9dc 0, transparent 32%), #f7f8f4;
+    radial-gradient(ellipse at 8% 8%, var(--brand-mint) 0, transparent 34%),
+    radial-gradient(ellipse at 96% 84%, var(--brand-peach) 0, transparent 32%), var(--brand-cream);
 }
 
 .space-settings-page .dashboard-bar {
@@ -215,7 +215,7 @@
 .space-settings-jump-nav a:hover,
 .space-settings-jump-nav a.is-current {
   color: #314d3c;
-  background: #eaf1e9;
+  background: #a4d4c533;
 }
 
 .space-settings-feedback {
@@ -240,15 +240,15 @@
   padding: clamp(20px, 3vw, 27px);
   border: 1px solid #e1e7e1;
   border-radius: 17px;
-  background: #fff;
+  background: var(--brand-raised);
   box-shadow:
     0 9px 27px #2b3e3010,
     0 1px 2px #26382d08;
 }
 
 .space-settings-primary-card {
-  border-color: #d7e2d7;
-  background: linear-gradient(120deg, #fff, #fcfdfa);
+  border-color: var(--brand-mint);
+  background: linear-gradient(120deg, var(--brand-raised), var(--brand-cream));
 }
 
 .space-settings-card-heading {
@@ -343,17 +343,17 @@
   min-height: 40px;
   height: auto;
   padding: 0 15px;
-  border: 1px solid #365b47;
-  border-radius: 10px;
+  border: 1px solid var(--brand-ink);
+  border-radius: 12px;
   color: #fff;
-  background: linear-gradient(135deg, #426b53, #31523f);
+  background: var(--brand-ink);
   box-shadow: 0 4px 10px #31523f19;
   font-size: 12px;
   font-weight: 680;
 }
 
 .space-settings-page .dashboard-create:hover:not(:disabled) {
-  background: linear-gradient(135deg, #385f49, #294a38);
+  background: var(--brand-ink-hover);
 }
 
 .space-settings-page .dashboard-create:disabled {

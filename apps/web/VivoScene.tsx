@@ -1764,8 +1764,7 @@ export default function VivoScene({
         if (closed) {
           onFocusClosed?.(closed.id);
           navigateTo({ tx: closed.x + Math.floor(closed.w / 2), ty: closed.y + closed.h });
-        } else if (area && area.id !== selfRoomId && !authoritativeMovement)
-          onAreaClick(area.id);
+        } else if (area && area.id !== selfRoomId && !authoritativeMovement) onAreaClick(area.id);
         else navigateTo(target);
       }
     }

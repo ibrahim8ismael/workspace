@@ -202,12 +202,10 @@ test('approved login design renders on direct navigation and survives refresh', 
   await expect(page.getByText('Private team workspace')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await expect(page.getByText('Sign in to open your team’s shared workspace.')).toBeVisible();
-  await expect(page.locator('.auth-progress')).toBeVisible();
-  await expect
-    .poll(() =>
-      page.locator('.auth-layout').evaluate((node) => getComputedStyle(node).borderRadius),
-    )
-    .not.toBe('0px');
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('complementary', { name: 'A shared office for your team' }),
+  ).toBeVisible();
   await page.screenshot({ path: '/tmp/gather-login-ui.png', fullPage: true });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
@@ -250,6 +248,7 @@ test('Owner promotes a Member, then the Admin manages invites and removes a Memb
   await expect(page.getByText('Admin of this space')).toBeVisible();
 
   await page.goto('/companies');
+  await page.getByRole('link', { name: 'Profile', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login(?:\?.*)?$/);
   await page.getByLabel('Email', { exact: true }).fill(admin.email);
@@ -297,12 +296,17 @@ test('Profile lists owned workspaces and confirms complete workspace deletion', 
     if (request.url().endsWith(`/api/workspaces/${workspaceId}`) && request.method() === 'DELETE')
       deleteRequests += 1;
   });
-  page.once('dialog', (dialog) => dialog.dismiss());
-  await page.getByRole('button', { name: 'Delete workspace' }).click();
+  const remove = page.getByRole('button', { name: 'Delete office', exact: true });
+  const confirmation = page.getByRole('dialog', { name: 'Delete Gather Test Workspace?' });
+  await remove.click();
+  await expect(confirmation.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await expect(confirmation).toContainText('Everyone loses access');
+  await confirmation.getByRole('button', { name: 'Cancel' }).click();
+  await expect(remove).toBeFocused();
   expect(deleteRequests).toBe(0);
 
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('button', { name: 'Delete workspace' }).click();
+  await remove.click();
+  await confirmation.getByRole('button', { name: 'Delete office and workspace' }).click();
   await expect(
     page.getByText('Gather Test Workspace and its workspace data were deleted.'),
   ).toBeVisible();

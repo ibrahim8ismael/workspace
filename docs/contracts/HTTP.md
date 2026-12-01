@@ -75,7 +75,7 @@ The [office admission plan](../planning/OFFICE_ADMISSION_IMPLEMENTATION.md) give
 
 Settings mutations return `409 revision_conflict` for a stale expected revision. Room-count changes return `409 office_in_use` while any participant is connected; neither conflict mutates the workspace or office map.
 
-Company switching uses the existing workspace list and scoped requests, with the selected company explicit in the caller's context. Owner initiated full workspace deletion is available from `/account/profile`; tenant access is revoked at request time, then the worker removes scoped records and releases the owner quota. Deletion jobs and audit evidence have defined retention. Workspace slugs become reusable only after cleanup completes. Suspension/resumption authority and export remain open lifecycle decisions. The customer owner role alone grants no operational access.
+Company switching uses the existing workspace list and scoped requests, with the selected company explicit in the caller's context. Owner initiated full workspace deletion is available from `/account/profile`; tenant access is revoked at request time, then the API background cleanup removes scoped records and releases the owner quota. Deletion jobs and audit evidence have defined retention. Workspace slugs become reusable only after cleanup completes. Suspension/resumption authority and export remain open lifecycle decisions. The customer owner role alone grants no operational access.
 
 ## Private interfaces and deferred surfaces
 

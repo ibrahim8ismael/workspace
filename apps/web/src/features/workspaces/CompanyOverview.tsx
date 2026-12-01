@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router';
 import { AppLink } from '../../routing/AppLink';
 import { companySettingsPath, officePath, type OfficePage } from '../../routing/routes';
-import { ArrowLeft, LayoutGrid } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, LayoutGrid, Settings, Users } from 'lucide-react';
 import type { AccountDto } from '@gather/contracts';
 import type { RefObject } from 'react';
 import { ApiClient, ApiError, type OfficeWorkspaceDetail } from '../../lib/api';
@@ -206,7 +206,7 @@ export function CompanyOverview({
         }
       >
         <LazyCompanyOfficePreview
-          key={detail.id}
+          key={`${account.id}:${detail.id}`}
           routePage={page === 'alias' ? 'entry' : page}
           onNavigatePage={(next, replace = false) =>
             navigate(officePath(workspaceId, detail.officeId, next), { replace })
@@ -262,24 +262,43 @@ export function CompanyOverview({
       </header>
 
       <div id="main-content" className="dashboard-body company-overview-content" tabIndex={-1}>
-        <h1 ref={titleRef} tabIndex={-1}>
-          {loading ? 'Loading company…' : detail ? detail.name : 'Could not open company'}
-        </h1>
+        <section className="dashboard-heading">
+          <div>
+            <h1 ref={titleRef} tabIndex={-1}>
+              {loading ? 'Loading company…' : detail ? detail.name : 'Could not open company'}
+            </h1>
+          </div>
+        </section>
 
-        {detail && page === 'overview' && (
-          <section className="dashboard-info-panel">
-            <p>
-              {detail.memberCount} company members · {workspaceRoleLabel(detail.role)}
+        {!loading && detail && page === 'overview' && (
+          <section
+            className="dashboard-info-panel company-overview-panel"
+            aria-label="Company office"
+          >
+            <span className="dashboard-company-logo" aria-hidden="true">
+              <Building2 size={18} />
+            </span>
+            <p className="dashboard-company-members">
+              <Users size={16} aria-hidden="true" />
+              {detail.memberCount} {detail.memberCount === 1 ? 'member' : 'members'} ·{' '}
+              {workspaceRoleLabel(detail.role)}
             </p>
-            <AppLink
-              className="dashboard-create"
-              to={officePath(workspaceId, detail.officeId, 'entry')}
-            >
-              Open office
-            </AppLink>
-            <AppLink className="dashboard-secondary" to={companySettingsPath(workspaceId)}>
-              Space settings
-            </AppLink>
+            <div className="company-overview-actions">
+              <AppLink
+                className="dashboard-create"
+                disabled={mutationPending}
+                to={officePath(workspaceId, detail.officeId, 'entry')}
+              >
+                Open office <ArrowRight size={16} aria-hidden="true" />
+              </AppLink>
+              <AppLink
+                className="dashboard-secondary"
+                disabled={mutationPending}
+                to={companySettingsPath(workspaceId)}
+              >
+                <Settings size={16} aria-hidden="true" /> Space settings
+              </AppLink>
+            </div>
           </section>
         )}
         {error && (
@@ -290,7 +309,7 @@ export function CompanyOverview({
 
         {loading ? (
           <section className="dashboard-info-panel company-detail-state" role="status">
-            Opening office…
+            {page === 'overview' ? 'Loading company details…' : 'Opening office…'}
           </section>
         ) : error ? (
           <section className="dashboard-info-panel company-detail-state">

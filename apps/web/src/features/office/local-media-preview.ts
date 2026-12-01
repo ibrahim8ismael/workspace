@@ -1,21 +1,28 @@
-export type EntryMicrophoneState = {
+import type { MediaInput } from './media-setup-preferences';
+
+export type LocalMediaPreviewState = {
   status: 'off' | 'requesting' | 'on' | 'error';
   message: string;
 };
 
-/** Owns local-only capture until entry. Nothing is published from this controller. */
-export class EntryMicrophone {
-  private state: EntryMicrophoneState = { status: 'off', message: '' };
+/** Owns local preview capture and always releases it when the preview stops. */
+export class LocalMediaPreview {
+  private state: LocalMediaPreviewState = { status: 'off', message: '' };
   private stream: MediaStream | null = null;
   private generation = 0;
   private listeners = new Set<() => void>();
 
   constructor(
+    private readonly input: MediaInput,
     private readonly capture = () =>
-      navigator.mediaDevices.getUserMedia({ audio: true, video: false }),
+      navigator.mediaDevices.getUserMedia({
+        audio: input === 'microphone',
+        video: input === 'camera',
+      }),
   ) {}
 
   getSnapshot = () => this.state;
+  getStream = () => this.stream;
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
     return () => {
@@ -36,13 +43,14 @@ export class EntryMicrophone {
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
-      const audio = stream.getAudioTracks();
-      if (!audio.some((track) => track.readyState === 'live')) {
+      const tracks =
+        this.input === 'microphone' ? stream.getAudioTracks() : stream.getVideoTracks();
+      if (!tracks.some((track) => track.readyState === 'live')) {
         stream.getTracks().forEach((track) => track.stop());
-        throw new Error('No live microphone track');
+        throw new Error('No live media track');
       }
       this.stream = stream;
-      audio.forEach((track) => track.addEventListener('ended', this.onEnded));
+      tracks.forEach((track) => track.addEventListener('ended', this.onEnded));
       this.update({ status: 'on', message: '' });
     } catch (error) {
       if (generation !== this.generation) return;
@@ -51,8 +59,8 @@ export class EntryMicrophone {
       this.update({
         status: 'error',
         message: denied
-          ? 'Microphone access was denied. Allow access in your browser and try again, or join with your microphone off.'
-          : 'Could not open your microphone. Check your device and try again, or join with your microphone off.',
+          ? `${this.input === 'microphone' ? 'Microphone' : 'Camera'} access was denied. Allow it in browser settings, then try again.`
+          : `Could not open your ${this.input}. Check your device and try again.`,
       });
     }
   }
@@ -72,11 +80,11 @@ export class EntryMicrophone {
     this.stop();
     this.update({
       status: 'error',
-      message: 'Your microphone disconnected. Check your device and try again.',
+      message: `Your ${this.input} disconnected. Check your device and try again.`,
     });
   };
 
-  private update(state: EntryMicrophoneState) {
+  private update(state: LocalMediaPreviewState) {
     this.state = state;
     this.listeners.forEach((listener) => listener());
   }

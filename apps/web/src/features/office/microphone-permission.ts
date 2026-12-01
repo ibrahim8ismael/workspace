@@ -31,9 +31,32 @@ export class MicrophonePermission {
     return () => this.listeners.delete(listener);
   };
 
-  request = (): Promise<boolean> => {
+  async restoreBrowserPermission() {
+    const generation = this.generation;
+    if (typeof navigator === 'undefined' || !navigator.permissions?.query) return;
+    try {
+      const permission = await navigator.permissions.query({
+        name: 'microphone' as PermissionName,
+      });
+      if (generation !== this.generation) return;
+      if (permission.state === 'granted') this.markGranted();
+      else if (permission.state === 'denied')
+        this.update({
+          status: 'error',
+          message:
+            'Microphone access is blocked in browser settings. Allow it there, then try again.',
+        });
+    } catch {
+      // Some browsers cannot query microphone permission. The explicit mic action can still request it.
+    }
+  }
+
+  request = (browserState?: PermissionState): Promise<boolean> => {
     if (this.pending) return this.pending;
-    if (this.state.status === 'granted') return Promise.resolve(true);
+    if (browserState === 'granted' || (!browserState && this.state.status === 'granted')) {
+      this.markGranted();
+      return Promise.resolve(true);
+    }
 
     const generation = ++this.generation;
     const startedAt = performance.now();

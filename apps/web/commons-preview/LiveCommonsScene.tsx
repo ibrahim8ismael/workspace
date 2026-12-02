@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Phaser from 'phaser';
 import type {
   ConversationAreas,
   MeetingZones,
   OfficeBootstrapResponse,
   OfficeDesk,
+  RoomAccess,
+  RoomEntryRequest,
   WorldSnapshot,
 } from '@gather/contracts';
 import {
@@ -59,7 +61,6 @@ type NavigationTarget = { x: number; y: number; nonce: number; participantId: st
 type NavigationResult = 'moving' | 'nearby' | 'stopped' | 'unavailable';
 type Movement = (dx: -1 | 0 | 1, dy: -1 | 0 | 1, waypoint?: TilePoint) => void;
 type SceneActions = {
-  onMeetingLocked?: () => void;
   onSit?: (id: string) => void;
   onStand?: () => void;
   onSelect?: (id: string, trigger?: HTMLElement) => void;
@@ -91,6 +92,7 @@ type MountedScene = {
   updateSpeakers: (ids: readonly string[]) => void;
   updateAreas: (areas: ConversationAreas['areas']) => void;
   updateDesks: (desks: readonly OfficeDesk[]) => void;
+  updateRoomAccess: (access: RoomAccess | null, entry?: RoomEntryRequest) => void;
   updateMeetingZones: (zones: MeetingZones['zones']) => void;
   updateCurrentMeetingZone: (zone: MeetingZones['zones'][number] | null) => void;
 };
@@ -149,6 +151,7 @@ function mountScene(
       updateAreas: () => undefined,
       updateDesks: () => undefined,
       updateMeetingZones: () => undefined,
+      updateRoomAccess: () => undefined,
       updateCurrentMeetingZone: () => undefined,
     };
   }
@@ -182,6 +185,7 @@ function mountScene(
   let applySpeakers: MountedScene['updateSpeakers'] = () => undefined;
   let applyAreas: (areas: ConversationAreas['areas']) => void = () => undefined;
   let applyDesks: MountedScene['updateDesks'] = () => undefined;
+  let applyRoomAccess: MountedScene['updateRoomAccess'] = () => undefined;
   let applyMeetingZones: (zones: MeetingZones['zones']) => void = () => undefined;
   let applyCurrentMeetingZone: (zone: MeetingZones['zones'][number] | null) => void = () =>
     undefined;
@@ -290,6 +294,11 @@ function mountScene(
         }
         const doors = this.add.graphics().setDepth(0);
         const lockLabels = this.add.group();
+        const roomLocks = this.add.graphics().setDepth(10_000_001);
+        const workspaceDoorGeometry = svgLayout
+          ? workspaceRoomVisuals(svgLayout, bootstrap.layoutPreset, [], localParticipationId).doors
+          : [];
+        let lockedRoomIds = new Set<string>();
         let meetingZones = initialMeetingZones;
         let doorLabels: string[] = [];
         const updateMapLabel = () => {
@@ -301,8 +310,44 @@ function mountScene(
               svgLayout ? 'Live workspace floor plan.' : 'Live Commons office map.',
               ...doorLabels,
               ...locked.map(({ label }) => `${label} locked`),
+              ...workspaceDoorGeometry
+                .filter(({ roomId }) => lockedRoomIds.has(roomId))
+                .map(({ label }) => `${label} locked`),
             ].join('. '),
           );
+        };
+        const drawRoomLocks = () => {
+          roomLocks.clear();
+          const fixedDoors = meetingZones.map(
+            ({ zoneId: roomId, bounds, entrances, tileSize }) => ({
+              roomId,
+              bounds,
+              entrances: entrances.map((entrance) => ({ ...entrance, span: 1 })),
+              tileSize,
+            }),
+          );
+          for (const { roomId, bounds, entrances, tileSize } of [
+            ...workspaceDoorGeometry,
+            ...fixedDoors,
+          ]) {
+            if (!lockedRoomIds.has(roomId)) continue;
+            for (const { side, at, span } of entrances) {
+              const horizontal = side === 'north' || side === 'south';
+              const x =
+                (horizontal ? at + span / 2 : bounds.tx + (side === 'east' ? bounds.width : 0)) *
+                tileSize;
+              const y =
+                (horizontal ? bounds.ty + (side === 'south' ? bounds.height : 0) : at + span / 2) *
+                tileSize;
+              roomLocks.fillStyle(0x6f2928, 1).fillRoundedRect(x - 13, y - 13, 26, 26, 6);
+              roomLocks.lineStyle(2, 0xff8278, 1).strokeRoundedRect(x - 12, y - 12, 24, 24, 5);
+              roomLocks.lineStyle(2, 0xffb6aa, 1).strokeRoundedRect(x - 4, y - 7, 8, 10, 4);
+              roomLocks.fillStyle(0xff8278, 1).fillRoundedRect(x - 7, y - 2, 14, 9, 2);
+              roomLocks.fillStyle(0x6f2928, 1).fillCircle(x, y + 2, 1.3);
+            }
+          }
+          updateMapLabel();
+          invalidate();
         };
         applyMeetingZones = (zones) => {
           meetingZones = zones;
@@ -327,8 +372,7 @@ function mountScene(
             );
           }
           if (!svgLayout) drawMeetingDoors(zones);
-          else updateMapLabel();
-          invalidate();
+          drawRoomLocks();
         };
         const drawDoorStates = (
           states: readonly (
@@ -762,6 +806,23 @@ function mountScene(
           if (route?.memberId) actions.onNavigationResult?.(route.memberId, result);
           route = null;
         };
+        let lastEntryId: string | undefined;
+        applyRoomAccess = (access, entry) => {
+          const locked = new Set(
+            access?.rooms.filter((room) => room.locked).map((room) => room.roomId),
+          );
+          if (
+            locked.size !== lockedRoomIds.size ||
+            [...locked].some((id) => !lockedRoomIds.has(id))
+          ) {
+            lockedRoomIds = locked;
+            drawRoomLocks();
+          }
+          if (entry?.status === 'pending' && entry.requestId !== lastEntryId && route) {
+            stopRoute('stopped');
+          }
+          lastEntryId = entry?.requestId;
+        };
         const startRoute = (target: TilePoint, memberId?: string, seatId?: string) => {
           const self = currentSelf();
           if (!self || self.seatId || self.availability === 'away') return;
@@ -776,6 +837,23 @@ function mountScene(
                 return seat ? [keyFor(seat.tile)] : [];
               }),
           );
+          const from = pixelToTile(self.position);
+          const lockedBoundaries = [
+            ...workspaceDoorGeometry,
+            ...meetingZones.map(({ zoneId: roomId, bounds }) => ({ roomId, bounds })),
+          ];
+          for (const {
+            roomId,
+            bounds: { tx, ty, width, height },
+          } of lockedBoundaries) {
+            if (!lockedRoomIds.has(roomId)) continue;
+            const inside = (point: TilePoint) =>
+              point.tx >= tx && point.tx < tx + width && point.ty >= ty && point.ty < ty + height;
+            if (inside(from) || inside(target)) continue;
+            for (let y = ty; y < ty + height; y++) {
+              for (let x = tx; x < tx + width; x++) occupied.add(keyFor({ tx: x, ty: y }));
+            }
+          }
           if (memberId) occupied.add(keyFor(target));
           const tiles = workspaceRoute(
             pixelToTile(self.position),
@@ -1286,23 +1364,6 @@ function mountScene(
           if ((dx || dy) && route) stopRoute('stopped');
           const self = currentSelf();
           if (route && self && !self.seatId) {
-            const start = pixelToTile(self.position);
-            const blocked = meetingZones.some(({ meeting, bounds }) => {
-              if (!meeting?.locked) return false;
-              const inside = ({ tx, ty }: TilePoint) =>
-                tx >= bounds.tx &&
-                tx < bounds.tx + bounds.width &&
-                ty >= bounds.ty &&
-                ty < bounds.ty + bounds.height;
-              return route?.tiles.some(
-                (tile, index, tiles) => inside(tile) && !inside(tiles[index - 1] ?? start),
-              );
-            });
-            if (blocked) {
-              stopRoute('unavailable');
-              actions.onMeetingLocked?.();
-              return;
-            }
             const next = route.tiles[0];
             const enteredSeatTile =
               next &&
@@ -1375,6 +1436,7 @@ function mountScene(
     updateDesks: (desks) => applyDesks(desks),
     updateSpeakers: (ids) => applySpeakers(ids),
     updateAreas: (areas: ConversationAreas['areas']) => applyAreas(areas),
+    updateRoomAccess: (access, entry) => applyRoomAccess(access, entry),
     updateMeetingZones: (zones: MeetingZones['zones']) => applyMeetingZones(zones),
     updateCurrentMeetingZone: (zone) => applyCurrentMeetingZone(zone),
   };
@@ -1390,6 +1452,9 @@ type Props = {
   onMovement: Movement;
   conversationAreas: ConversationAreas['areas'];
   meetingZones: MeetingZones['zones'];
+  roomAccess?: RoomAccess | null;
+  roomAccessControls?: ReactNode;
+  roomEntry?: RoomEntryRequest | undefined;
   personalDesks?: readonly OfficeDesk[];
   currentMeetingZone: MeetingZones['zones'][number] | null;
 };
@@ -1402,6 +1467,9 @@ export function LiveCommonsScene({
   onMovement,
   conversationAreas,
   meetingZones,
+  roomAccess,
+  roomAccessControls,
+  roomEntry,
   personalDesks,
   currentMeetingZone,
   navigationTarget,
@@ -1422,6 +1490,8 @@ export function LiveCommonsScene({
   const latestDesks = useRef(personalDesks);
   latestDesks.current = personalDesks;
   const latestMeetingZones = useRef(meetingZones);
+  const latestRoomAccess = useRef({ roomAccess, roomEntry });
+  latestRoomAccess.current = { roomAccess, roomEntry };
   const firstMeetingZones = useRef(meetingZones);
   const latestCurrentMeetingZone = useRef(currentMeetingZone);
   const firstCurrentMeetingZone = useRef(currentMeetingZone);
@@ -1448,6 +1518,10 @@ export function LiveCommonsScene({
           renderer.current?.updateSpeakers(latestSpeakers.current);
           renderer.current?.updateAreas(latestAreas.current);
           renderer.current?.updateMeetingZones(latestMeetingZones.current);
+          renderer.current?.updateRoomAccess(
+            latestRoomAccess.current.roomAccess ?? null,
+            latestRoomAccess.current.roomEntry,
+          );
           renderer.current?.updateDesks(latestDesks.current ?? []);
           renderer.current?.updateCurrentMeetingZone(latestCurrentMeetingZone.current);
         },
@@ -1457,7 +1531,6 @@ export function LiveCommonsScene({
         firstMeetingZones.current,
         firstCurrentMeetingZone.current,
         {
-          onMeetingLocked: () => currentActions.current?.onMeetingLocked?.(),
           onSit: (id) => currentActions.current?.onSit?.(id),
           onStand: () => currentActions.current?.onStand?.(),
           onSelect: (id, trigger) => currentActions.current?.onSelect?.(id, trigger),
@@ -1500,6 +1573,10 @@ export function LiveCommonsScene({
   useEffect(() => {
     renderer.current?.updateMeetingZones(meetingZones);
   }, [meetingZones]);
+
+  useEffect(() => {
+    renderer.current?.updateRoomAccess(roomAccess ?? null, roomEntry);
+  }, [roomAccess, roomEntry]);
 
   useEffect(() => {
     renderer.current?.updateCurrentMeetingZone(currentMeetingZone);
@@ -1560,9 +1637,14 @@ export function LiveCommonsScene({
         role="group"
         tabIndex={0}
         aria-label="Live Commons office map with server-positioned participants"
-        onPointerDown={(event) => event.currentTarget.focus()}
+        onPointerDown={(event) => {
+          if (!(event.target instanceof Element && event.target.closest('.room-access-overlay')))
+            event.currentTarget.focus();
+        }}
         ref={host}
-      />
+      >
+        {roomAccessControls}
+      </div>
     </div>
   );
 }

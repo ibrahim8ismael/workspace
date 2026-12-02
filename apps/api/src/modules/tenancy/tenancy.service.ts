@@ -731,6 +731,14 @@ export class TenancyService {
     return claimableDesks(map);
   }
 
+  async officeDeskOwners(workspaceId: string, officeId: string) {
+    const claims = await this.models.deskClaims
+      .find({ workspaceId, officeId })
+      .select('seatId userId')
+      .lean();
+    return new Map(claims.map(({ seatId, userId }) => [seatId, userId]));
+  }
+
   async listOfficeDesks(
     context: ActorContext,
     workspaceId: string,

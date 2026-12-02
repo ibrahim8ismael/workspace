@@ -9,6 +9,11 @@ const account = {
   displayName: 'E2E Person',
   verifiedAt: '2026-11-09T00:00:00.000Z',
 };
+const anotherAccount = {
+  ...account,
+  id: '4d6c9f3e-4a2f-46cc-a66a-5f10d61c72ea',
+  email: 'another-account@example.test',
+};
 const workspace = {
   id: '7b839c68-a211-48f2-a38f-d15e7558a4ea',
   name: 'E2E Company',
@@ -115,6 +120,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   let setOfficePosition: ((position: { x: number; y: number }) => void) | undefined;
   const unexpectedApiCalls: string[] = [];
   const officeEvents: string[] = [];
+  const meetingInviteRequests: Array<{ targetParticipationId?: string; zoneId?: string }> = [];
   const movementInputs: Array<{ dx: number; dy: number }> = [];
   const sentOfficeMessages: Array<{ clientMessageId: string; text: string }> = [];
   const mediaTokenRequests: Array<{ participationId: string; conversationVersion: number }> = [];
@@ -154,6 +160,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   let officeConnections = 0;
   let officeServerSocket: import('@playwright/test').WebSocketRoute | undefined;
   let setOfficeStateVersion: ((version: number) => void) | undefined;
+  let setInvitationTeammate: ((availability: 'available' | 'busy' | null) => void) | undefined;
   let holdNextMediaSocket = false;
   let heldLiveKitSocketClosed = false;
   let interruptOfficeConnection: (() => Promise<void>) | undefined;
@@ -238,6 +245,9 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
         ? json({ account: signedInAccount })
         : json({ error: { code: 'unauthorized', message: 'unauthorized', requestId } }, 401);
     if (method === 'POST' && path === '/api/auth/login') {
+      const { email } = request.postDataJSON() as { email: string };
+      expect([account.email, anotherAccount.email]).toContain(email);
+      signedInAccount = email === anotherAccount.email ? anotherAccount : account;
       authenticated = true;
       return json({ account: signedInAccount, csrfToken: 'B'.repeat(43) });
     }
@@ -470,6 +480,33 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     setOfficeStateVersion = (version) => {
       stateVersion = version;
     };
+    setInvitationTeammate = (availability) => {
+      socket.send(
+        `42/office,["world:delta",${JSON.stringify({
+          officeEpoch,
+          baseVersion: stateVersion,
+          stateVersion: ++stateVersion,
+          serverTime: Date.now(),
+          participants: availability
+            ? [
+                {
+                  participationId: teammateParticipationId,
+                  userId: teammateParticipationId,
+                  displayName: 'Office Teammate',
+                  appearance: { bodyId: 'commons-worker', paletteId: 'teal' },
+                  position: { x: 720, y: 1264 },
+                  facing: 'south',
+                  availability,
+                  seatId: null,
+                  lastProcessedInputSequence: 0,
+                },
+              ]
+            : [],
+          removedParticipationIds: availability ? [] : [teammateParticipationId],
+          seats: [],
+        })}]`,
+      );
+    };
     let areaSequence = 0;
     let proximityVersion = 0;
     let proximityConversationActive = false;
@@ -607,6 +644,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
                 dy?: number;
                 enabled?: boolean;
                 zoneId?: string;
+                targetParticipationId?: string;
                 conversationId?: string;
                 conversationVersion?: number;
                 invitationId?: string;
@@ -627,6 +665,18 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
               position = { x: position.x + dx * scale, y: position.y + dy * scale };
               emitWorldDelta();
             }
+          }
+          if (packet[0] === 'meeting:invite' && ackId) {
+            const { targetParticipationId, zoneId } = packet[1].payload ?? {};
+            meetingInviteRequests.push({ targetParticipationId, zoneId });
+            const result =
+              meetingInviteRequests.length === 1
+                ? { ok: false, error: { code: 'conflict' } }
+                : { ok: true };
+            socket.send(
+              `43/office,${ackId}[${JSON.stringify({ eventId: packet[1].eventId, ...result })}]`,
+            );
+            return;
           }
           if (ackId) {
             socket.send(
@@ -1189,6 +1239,19 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await page.keyboard.up('ArrowRight');
   const meetingGroup = page.getByRole('group', { name: 'Meeting room' });
   await expect(meetingGroup).toContainText('You are inside E2E meeting room');
+  setInvitationTeammate?.('available');
+  const teammateAvatar = page.getByRole('button', { name: /^Office Teammate\./ });
+  const memberCard = page.getByRole('dialog', { name: 'Member actions' });
+  const invitationAction = memberCard.getByRole('button', { name: 'Invitation', exact: true });
+  await teammateAvatar.press('Enter');
+  await expect(memberCard.getByRole('button', { name: 'Go to', exact: true })).toBeVisible();
+  await expect(memberCard.getByRole('button', { name: 'Wave to Office Teammate' })).toBeVisible();
+  await expect(invitationAction).toBeDisabled();
+  await expect(invitationAction).toHaveAccessibleDescription(
+    'Join a meeting to send an invitation.',
+  );
+  expect(meetingInviteRequests).toHaveLength(0);
+  await memberCard.getByRole('button', { name: 'Close member actions' }).click();
   await page.getByRole('button', { name: 'Join meeting' }).click();
   await expect(meetingGroup).toContainText('1/6 participants');
   await expect(meetingGroup).toContainText('E2E Person (you)');
@@ -1196,6 +1259,26 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect
     .poll(() => meetingMediaTokenRequests)
     .toEqual([{ participationId, conversationVersion: 2 }]);
+  await teammateAvatar.press('Enter');
+  await expect(invitationAction).toBeEnabled();
+  setInvitationTeammate?.('busy');
+  await expect(invitationAction).toBeDisabled();
+  await expect(invitationAction).toHaveAccessibleDescription(
+    'Office Teammate is unavailable for meeting invitations.',
+  );
+  setInvitationTeammate?.('available');
+  await invitationAction.click();
+  await expect(memberCard.getByRole('status')).toContainText('Could not invite Office Teammate.');
+  await invitationAction.click();
+  await expect(memberCard.getByRole('status')).toHaveText('Invitation sent to Office Teammate.');
+  expect(meetingInviteRequests).toEqual(
+    Array.from({ length: 2 }, () => ({
+      targetParticipationId: teammateParticipationId,
+      zoneId: meetingZoneId,
+    })),
+  );
+  await memberCard.getByRole('button', { name: 'Close member actions' }).click();
+  setInvitationTeammate?.(null);
   await page.getByRole('button', { name: 'Leave meeting' }).click();
   await expect.poll(() => officeEvents.includes('meeting:leave')).toBe(true);
   await expect(page.getByRole('button', { name: 'Join meeting' })).toBeVisible();
@@ -1645,11 +1728,12 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     await expect(camera).toHaveAttribute('aria-pressed', 'false');
     await expect(privatePreview).toHaveCount(0);
   };
-  const signOutAndBackIn = async () => {
+  const signOutAndBackIn = async (email: string) => {
     await page.goto('/companies');
+    await expect(page.getByRole('heading', { name: 'Your companies' })).toBeVisible();
     await page.getByRole('link', { name: 'Profile', exact: true }).click();
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-    await page.getByLabel('Email', { exact: true }).fill(signedInAccount.email);
+    await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Password', { exact: true }).fill('an accepted browser-test password');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page).toHaveURL('/companies');
@@ -1661,15 +1745,10 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   fixtureOfficeId = 'cf92b3ad-d3e9-430d-82f5-6e91cbe9dfe2';
   await enterFixtureOffice();
   await expect(cameraHelp).toContainText('setup is saved');
-  await signOutAndBackIn();
+  await signOutAndBackIn(account.email);
   await enterFixtureOffice();
   await expect(cameraHelp).toContainText('setup is saved');
-  signedInAccount = {
-    ...account,
-    id: '4d6c9f3e-4a2f-46cc-a66a-5f10d61c72ea',
-    email: 'another-account@example.test',
-  };
-  await signOutAndBackIn();
+  await signOutAndBackIn(anotherAccount.email);
   await enterFixtureOffice();
   await expect(cameraHelp).toContainText('Camera preview is off.');
   await camera.click();

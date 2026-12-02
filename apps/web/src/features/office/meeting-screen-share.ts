@@ -135,8 +135,10 @@ export class MeetingScreenShareController {
     this.cancellation?.abort();
     if (this.expiryTimer) clearTimeout(this.expiryTimer);
     this.expiryTimer = null;
-    const pending = this.pending;
-    if (pending) await pending.catch(() => undefined);
+    // getDisplayMedia has no AbortSignal and may remain open while the browser's picker is
+    // visible. Do not make Stop, navigation, or unmount wait for the user to dismiss it.
+    // startCapturedShare owns and releases any stream that resolves after this generation ends.
+    this.pending = null;
     await this.releaseResources();
     if (attempt === this.generation) this.reset();
   }
@@ -150,6 +152,12 @@ export class MeetingScreenShareController {
   ) {
     try {
       const stream = await capture;
+      if (!this.isCurrent(attempt, actions)) {
+        for (const localTrack of stream.getTracks()) {
+          if (localTrack.readyState !== 'ended') localTrack.stop();
+        }
+        return;
+      }
       this.stream = stream;
       const track = stream.getVideoTracks()[0];
       if (!track) throw new Error('screen_video_track_missing');

@@ -23,6 +23,8 @@ import {
   conversationLeaveEventSchema,
   meetingJoinEventSchema,
   meetingLockSetEventSchema,
+  roomLockSetEventSchema,
+  roomEntryResponseEventSchema,
   meetingLeaveEventSchema,
   proximityOptInEventSchema,
   waveEventSchema,
@@ -34,8 +36,16 @@ import {
   meetingScreenShareConfirmEventSchema,
   meetingScreenShareStopEventSchema,
   meetingScreenShareFirstFrameEventSchema,
+  videoCallStartEventSchema,
+  videoCallRespondEventSchema,
+  videoCallEndEventSchema,
+  proximityScreenShareStartEventSchema,
+  proximityScreenShareConfirmEventSchema,
+  proximityScreenShareStopEventSchema,
+  proximityScreenShareFirstFrameEventSchema,
 } from '@gather/contracts';
 import { OfficeEpochRegistry } from '../office-epoch.registry.js';
+import { TenancyService } from '../../tenancy/tenancy.service.js';
 import { OfficeAdmissionService, type SocketPolicyTimings } from '../office-admission.service.js';
 import type { ConsumedOfficeTicket, OfficeReservation } from '../runtime/office-runtime.service.js';
 import { OfficeRuntimeService } from '../runtime/office-runtime.service.js';
@@ -91,6 +101,7 @@ export class OfficeGateway
 
   constructor(
     @Inject(OfficeEpochRegistry) private readonly epochs: OfficeEpochRegistry,
+    @Inject(TenancyService) private readonly tenancy: TenancyService,
     @Inject(OfficeAdmissionService) private readonly admission: OfficeAdmissionService,
     @Inject(OfficeRuntimeService) private readonly runtime: OfficeRuntimeService,
     @Inject(OfficeRoomEventPublisher) private readonly roomEvents: OfficeRoomEventPublisher,
@@ -146,6 +157,7 @@ export class OfficeGateway
       const areas = this.runtime.conversationAreas(ticket.officeId);
       const zones = this.runtime.meetingZones(ticket.officeId);
       if (areas && zones) this.roomEvents.sendOfficeMetadata(socket.id, areas, zones);
+      this.sendRoomAccess(ticket, reservation.participationId, socket.id);
       this.namespace
         .to(reservation.roomId)
         .except(socket.id)
@@ -177,7 +189,27 @@ export class OfficeGateway
       // Namespace disconnect is never emitted if the Engine.IO transport closes during middleware.
       if (socket.conn.readyState !== 'open') return;
       invariant(this.epochs.current(ticket.officeId) === ticket.officeEpoch, 409, 'stale_epoch');
-      const reservation = this.runtime.reserve(ticket, socket.id);
+      const reservation = await this.runtime.withDeskOwnership(ticket.officeId, async () => {
+        const owners = ticket.publishedLayout?.some(
+          ({ templateId }) => templateId === 'private-office',
+        )
+          ? await this.tenancy
+              .officeDeskOwners(ticket.workspaceId, ticket.officeId)
+              .catch(() => null)
+          : null;
+        if (socket.conn.readyState !== 'open') return null;
+        invariant(this.epochs.current(ticket.officeId) === ticket.officeEpoch, 409, 'stale_epoch');
+        const reserved = this.runtime.reserve(ticket, socket.id);
+        if (owners)
+          this.runtime.setRoomDeskOwners(
+            ticket.officeId,
+            ticket.workspaceId,
+            ticket.officeEpoch,
+            owners,
+          );
+        return reserved;
+      });
+      if (!reservation) return;
       if (reservation.retiredSocketIds.length > 0) {
         if (reservation.retiredReason === 'server_unavailable')
           this.logger.warn(
@@ -447,6 +479,7 @@ export class OfficeGateway
       const areas = this.runtime.conversationAreas(ticket.officeId);
       const zones = this.runtime.meetingZones(ticket.officeId);
       if (areas && zones) this.roomEvents.sendOfficeMetadata(socket.id, areas, zones);
+      this.sendRoomAccess(ticket, reservation.participationId, socket.id);
       this.reply(acknowledge, parsed.data.eventId, null);
     });
     socket.on('presence:update', (raw: unknown, acknowledge?: unknown) => {
@@ -701,6 +734,200 @@ export class OfficeGateway
       if (accepted) this.screenShareMetrics.firstFrame(parsed.data.payload.elapsedMs);
       this.reply(acknowledge, parsed.data.eventId, accepted ? null : 'conflict');
     });
+    socket.on('proximity:screen-share:start', (raw: unknown, acknowledge?: unknown) => {
+      if (!this.allowOfficeCommand(socket)) {
+        this.reply(acknowledge, this.eventId(raw), 'rate_limited');
+        return;
+      }
+      const parsed = proximityScreenShareStartEventSchema.safeParse(raw);
+      if (!parsed.success) {
+        this.reply(acknowledge, this.eventId(raw), 'validation_failed');
+        return;
+      }
+      const ticket = socket.data.officeAdmission;
+      const reservation = socket.data.officeReservation;
+      if (!ticket || !reservation) return;
+      const error = this.runtime.startProximityScreenShare(
+        ticket.officeId,
+        ticket.workspaceId,
+        ticket.userId,
+        socket.id,
+        reservation.participationId,
+        parsed.data.officeEpoch,
+        parsed.data.payload.conversationId,
+        parsed.data.payload.conversationVersion,
+        parsed.data.payload.shareId,
+      );
+      this.screenShareMetrics.startAttempt(
+        `${parsed.data.payload.conversationId}:${parsed.data.payload.shareId}`,
+        error,
+      );
+      this.publishConversationState(ticket.workspaceId, ticket.officeId);
+      this.reply(acknowledge, parsed.data.eventId, error);
+    });
+    socket.on('proximity:screen-share:confirm', (raw: unknown, acknowledge?: unknown) => {
+      if (!this.allowOfficeCommand(socket)) {
+        this.reply(acknowledge, this.eventId(raw), 'rate_limited');
+        return;
+      }
+      const parsed = proximityScreenShareConfirmEventSchema.safeParse(raw);
+      if (!parsed.success) {
+        this.reply(acknowledge, this.eventId(raw), 'validation_failed');
+        return;
+      }
+      const ticket = socket.data.officeAdmission;
+      const reservation = socket.data.officeReservation;
+      if (!ticket || !reservation) return;
+      const error = this.runtime.confirmProximityScreenShare(
+        ticket.officeId,
+        ticket.workspaceId,
+        ticket.userId,
+        socket.id,
+        reservation.participationId,
+        parsed.data.officeEpoch,
+        parsed.data.payload.conversationId,
+        parsed.data.payload.shareId,
+      );
+      this.screenShareMetrics.startConfirmation(
+        `${parsed.data.payload.conversationId}:${parsed.data.payload.shareId}`,
+        error,
+      );
+      this.publishConversationState(ticket.workspaceId, ticket.officeId);
+      this.reply(acknowledge, parsed.data.eventId, error);
+    });
+    socket.on('proximity:screen-share:stop', (raw: unknown, acknowledge?: unknown) => {
+      if (!this.allowOfficeCommand(socket)) {
+        this.reply(acknowledge, this.eventId(raw), 'rate_limited');
+        return;
+      }
+      const parsed = proximityScreenShareStopEventSchema.safeParse(raw);
+      if (!parsed.success) {
+        this.reply(acknowledge, this.eventId(raw), 'validation_failed');
+        return;
+      }
+      const ticket = socket.data.officeAdmission;
+      const reservation = socket.data.officeReservation;
+      if (!ticket || !reservation) return;
+      const error = this.runtime.stopProximityScreenShare(
+        ticket.officeId,
+        ticket.workspaceId,
+        ticket.userId,
+        socket.id,
+        reservation.participationId,
+        parsed.data.officeEpoch,
+        parsed.data.payload.conversationId,
+        parsed.data.payload.shareId,
+      );
+      if (!error)
+        this.screenShareMetrics.endShare(
+          `${parsed.data.payload.conversationId}:${parsed.data.payload.shareId}`,
+        );
+      this.publishConversationState(ticket.workspaceId, ticket.officeId);
+      this.reply(acknowledge, parsed.data.eventId, error);
+    });
+    socket.on('proximity:screen-share:first-frame', (raw: unknown, acknowledge?: unknown) => {
+      if (!this.allowOfficeCommand(socket)) {
+        this.reply(acknowledge, this.eventId(raw), 'rate_limited');
+        return;
+      }
+      const parsed = proximityScreenShareFirstFrameEventSchema.safeParse(raw);
+      if (!parsed.success) {
+        this.reply(acknowledge, this.eventId(raw), 'validation_failed');
+        return;
+      }
+      const ticket = socket.data.officeAdmission;
+      const reservation = socket.data.officeReservation;
+      if (!ticket || !reservation) return;
+      const accepted = this.runtime.recordProximityScreenShareFirstFrame(
+        ticket.officeId,
+        ticket.workspaceId,
+        ticket.userId,
+        socket.id,
+        reservation.participationId,
+        parsed.data.officeEpoch,
+        parsed.data.payload.conversationId,
+        parsed.data.payload.shareId,
+      );
+      if (accepted) this.screenShareMetrics.firstFrame(parsed.data.payload.elapsedMs);
+      this.reply(acknowledge, parsed.data.eventId, accepted ? null : 'conflict');
+    });
+    socket.on('office:video-call:start', (raw: unknown, acknowledge?: unknown) => {
+      if (!this.allowOfficeCommand(socket)) {
+        this.reply(acknowledge, this.eventId(raw), 'rate_limited');
+        return;
+      }
+      const parsed = videoCallStartEventSchema.safeParse(raw);
+      if (!parsed.success) {
+        this.reply(acknowledge, this.eventId(raw), 'validation_failed');
+        return;
+      }
+      const ticket = socket.data.officeAdmission;
+      const reservation = socket.data.officeReservation;
+      if (!ticket || !reservation) return;
+      const error = this.runtime.startVideoCall(
+        ticket.officeId,
+        ticket.workspaceId,
+        ticket.userId,
+        socket.id,
+        reservation.participationId,
+        parsed.data.officeEpoch,
+        parsed.data.payload.callId,
+        parsed.data.payload.targetParticipationId,
+      );
+      this.publishConversationState(ticket.workspaceId, ticket.officeId);
+      this.reply(acknowledge, parsed.data.eventId, error);
+    });
+    socket.on('office:video-call:respond', (raw: unknown, acknowledge?: unknown) => {
+      if (!this.allowOfficeCommand(socket)) {
+        this.reply(acknowledge, this.eventId(raw), 'rate_limited');
+        return;
+      }
+      const parsed = videoCallRespondEventSchema.safeParse(raw);
+      if (!parsed.success) {
+        this.reply(acknowledge, this.eventId(raw), 'validation_failed');
+        return;
+      }
+      const ticket = socket.data.officeAdmission;
+      const reservation = socket.data.officeReservation;
+      if (!ticket || !reservation) return;
+      const error = this.runtime.respondVideoCall(
+        ticket.officeId,
+        ticket.workspaceId,
+        ticket.userId,
+        socket.id,
+        reservation.participationId,
+        parsed.data.officeEpoch,
+        parsed.data.payload.callId,
+        parsed.data.payload.decision,
+      );
+      this.publishConversationState(ticket.workspaceId, ticket.officeId);
+      this.reply(acknowledge, parsed.data.eventId, error);
+    });
+    socket.on('office:video-call:end', (raw: unknown, acknowledge?: unknown) => {
+      if (!this.allowOfficeCommand(socket)) {
+        this.reply(acknowledge, this.eventId(raw), 'rate_limited');
+        return;
+      }
+      const parsed = videoCallEndEventSchema.safeParse(raw);
+      if (!parsed.success) {
+        this.reply(acknowledge, this.eventId(raw), 'validation_failed');
+        return;
+      }
+      const ticket = socket.data.officeAdmission;
+      const reservation = socket.data.officeReservation;
+      if (!ticket || !reservation) return;
+      const error = this.runtime.endVideoCall(
+        ticket.officeId,
+        ticket.workspaceId,
+        ticket.userId,
+        socket.id,
+        reservation.participationId,
+        parsed.data.officeEpoch,
+        parsed.data.payload.callId,
+      );
+      this.publishConversationState(ticket.workspaceId, ticket.officeId);
+      this.reply(acknowledge, parsed.data.eventId, error);
+    });
     socket.on('meeting:invite', (raw: unknown, acknowledge?: unknown) => {
       if (!this.allowOfficeCommand(socket)) {
         this.reply(acknowledge, this.eventId(raw), 'rate_limited');
@@ -714,6 +941,40 @@ export class OfficeGateway
       void this.handleMeetingInvite(socket, parsed.data, acknowledge).catch(() => {
         this.reply(acknowledge, parsed.data.eventId, 'unauthorized');
       });
+    });
+    socket.on('room:lock:set', (raw: unknown, acknowledge?: unknown) => {
+      const parsed = roomLockSetEventSchema.safeParse(raw);
+      if (!parsed.success) {
+        this.reply(acknowledge, this.eventId(raw), 'validation_failed');
+        return;
+      }
+      this.handleRoomAccessCommand(socket, parsed.data.eventId, acknowledge, (ticket, id) =>
+        this.runtime.setRoomLock(
+          ticket.officeId,
+          ticket.workspaceId,
+          socket.id,
+          id,
+          parsed.data.officeEpoch,
+          parsed.data.payload,
+        ),
+      );
+    });
+    socket.on('room:entry:respond', (raw: unknown, acknowledge?: unknown) => {
+      const parsed = roomEntryResponseEventSchema.safeParse(raw);
+      if (!parsed.success) {
+        this.reply(acknowledge, this.eventId(raw), 'validation_failed');
+        return;
+      }
+      this.handleRoomAccessCommand(socket, parsed.data.eventId, acknowledge, (ticket, id) =>
+        this.runtime.respondToRoomEntry(
+          ticket.officeId,
+          ticket.workspaceId,
+          socket.id,
+          id,
+          parsed.data.officeEpoch,
+          parsed.data.payload,
+        ),
+      );
     });
     socket.on('meeting:lock:set', (raw: unknown, acknowledge?: unknown) => {
       if (!this.allowOfficeCommand(socket)) {
@@ -1246,6 +1507,69 @@ export class OfficeGateway
     return true;
   }
 
+  private handleRoomAccessCommand(
+    socket: OfficeSocket,
+    eventId: string,
+    acknowledge: unknown,
+    command: (
+      ticket: ConsumedOfficeTicket,
+      participationId: string,
+    ) => Parameters<OfficeGateway['reply']>[2] | Promise<Parameters<OfficeGateway['reply']>[2]>,
+  ) {
+    if (!this.allowOfficeCommand(socket)) {
+      this.reply(acknowledge, eventId, 'rate_limited');
+      return;
+    }
+    const ticket: ConsumedOfficeTicket | undefined = socket.data.officeAdmission;
+    const reservation = socket.data.officeReservation;
+    if (!ticket || !reservation) return;
+    void this.runtime
+      .withDeskOwnership(ticket.officeId, async () => {
+        if (!socket.connected || socket.data.officeAdmission !== ticket) return;
+        if (!(await this.admission.isSocketAuthorized(ticket))) {
+          this.reply(acknowledge, eventId, 'unauthorized');
+          this.endAccess(socket, 'authorization_ended');
+          return;
+        }
+        if (!socket.connected || socket.data.officeAdmission !== ticket) return;
+        if (ticket.publishedLayout?.some(({ templateId }) => templateId === 'private-office')) {
+          const owners = await this.tenancy
+            .officeDeskOwners(ticket.workspaceId, ticket.officeId)
+            .catch(() => null);
+          if (!socket.connected || socket.data.officeAdmission !== ticket) return;
+          if (!owners) {
+            this.reply(acknowledge, eventId, 'service_unavailable');
+            return;
+          }
+          this.runtime.setRoomDeskOwners(
+            ticket.officeId,
+            ticket.workspaceId,
+            ticket.officeEpoch,
+            owners,
+          );
+        }
+        const error = await command(ticket, reservation.participationId);
+        this.publishRoomAccess(ticket.workspaceId, ticket.officeId);
+        this.reply(acknowledge, eventId, error);
+      })
+      .catch(() => this.reply(acknowledge, eventId, 'service_unavailable'));
+  }
+
+  private sendRoomAccess(ticket: ConsumedOfficeTicket, participationId: string, socketId: string) {
+    const access = this.runtime.roomAccess(ticket.officeId);
+    if (access)
+      this.roomEvents.publishRoomAccess(ticket.workspaceId, ticket.officeId, access, socketId);
+    this.roomEvents.publishRoomEntryNotices(
+      this.runtime.roomEntryNotices(ticket.officeId, participationId),
+    );
+  }
+
+  private publishRoomAccess(workspaceId: string, officeId: string) {
+    const access = this.runtime.roomAccess(officeId);
+    if (access) this.roomEvents.publishRoomAccess(workspaceId, officeId, access);
+    this.roomEvents.publishRoomEntryNotices(this.runtime.roomEntryNotices(officeId));
+  }
+
   private startSimulation(officeId: string, workspaceId: string) {
     if (this.simulationTimers.has(officeId)) return;
     const timer = setInterval(() => {
@@ -1279,8 +1603,13 @@ export class OfficeGateway
   private publishConversationState(workspaceId: string, officeId: string) {
     this.roomEvents.publishConversationNotices(this.runtime.reconcileProximity(officeId));
     this.roomEvents.publishMeetingScreenShareNotices(this.runtime.drainMeetingScreenShareNotices());
+    this.roomEvents.publishProximityScreenShareNotices(
+      this.runtime.drainProximityScreenShareNotices(),
+    );
+    this.roomEvents.publishVideoCallNotices(this.runtime.drainVideoCallNotices());
     this.publishAreas(workspaceId, officeId);
     this.publishMeetingInvitationNotices();
+    this.publishRoomAccess(workspaceId, officeId);
   }
 
   private publishAreas(workspaceId: string, officeId: string) {

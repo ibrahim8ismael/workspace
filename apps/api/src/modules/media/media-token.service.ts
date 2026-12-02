@@ -125,6 +125,15 @@ export class MediaTokenService {
         current.mediaVersion,
       );
     const publishSources: TrackSource[] = [TrackSource.MICROPHONE];
+    const canPublishCamera =
+      currentMediaPermit?.sources.includes('camera') === true &&
+      this.policy.hasInstalledPermit(
+        current.generation,
+        current.participationId,
+        'camera',
+        current.mediaVersion,
+      );
+    if (canPublishCamera) publishSources.push(TrackSource.CAMERA);
     if (canPublishScreenShare) publishSources.push(TrackSource.SCREEN_SHARE);
 
     const tokenGrant = new AccessToken(apiKey, apiSecret, {
@@ -186,6 +195,27 @@ export class MediaTokenService {
             stillCurrent.generation,
             stillCurrent.participationId,
             'screen_share',
+            stillCurrent.mediaVersion,
+          ),
+        409,
+        'stale_version',
+      );
+    }
+    if (canPublishCamera) {
+      invariant(
+        this.runtime
+          .conversationMediaPermits()
+          .some(
+            (permit) =>
+              permit.generation === stillCurrent.generation &&
+              permit.identity === stillCurrent.participationId &&
+              permit.version === stillCurrent.mediaVersion &&
+              permit.sources.includes('camera'),
+          ) &&
+          this.policy.hasInstalledPermit(
+            stillCurrent.generation,
+            stillCurrent.participationId,
+            'camera',
             stillCurrent.mediaVersion,
           ),
         409,

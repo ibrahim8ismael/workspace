@@ -1113,6 +1113,150 @@ async function enterStudio(page: Page, count = 6, avatarStyle = 'studio') {
   await expect(studioMap(page)).toHaveAttribute('data-private-office-count', String(count));
 }
 
+test('personal office lock keeps a visitor and their media outside until approved', async ({
+  browser,
+}, testInfo) => {
+  test.skip(!enabled || !mediaEnabled, 'Requires the local LiveKit office stack.');
+  test.setTimeout(180_000);
+  const stamp = randomUUID().slice(0, 8);
+  const owner = await createAccount(`lock-owner-${stamp}@example.test`);
+  const guest = await createAccount(`lock-guest-${stamp}@example.test`);
+  const visitor = await createAccount(`lock-visitor-${stamp}@example.test`);
+  const offices: Awaited<ReturnType<typeof companyPage>>[] = [];
+  const probes: Page[] = [];
+  try {
+    const created = await postJson(
+      owner.client,
+      '/api/workspaces',
+      {
+        name: 'Private office entry',
+        slug: `room-entry-${stamp}`,
+        officeTemplate: 'studio-orthogonal',
+        privateOfficeCount: 8,
+      },
+      owner.csrf,
+      true,
+    );
+    expect(created.status()).toBe(201);
+    const { workspace } = (await created.json()) as { workspace: { id: string } };
+    await inviteStudioMember(workspace.id, owner, guest);
+    await inviteStudioMember(workspace.id, owner, visitor);
+    const { officeId } = (await json(await owner.client.get(`/api/workspaces/${workspace.id}`)))
+      .workspace as { officeId: string };
+    const officePath = `/api/workspaces/${workspace.id}/offices/${officeId}`;
+    const { mapVersion } = await json(await owner.client.get(officePath));
+    const claim = await postJson(
+      owner.client,
+      `${officePath}/desks/${encodeURIComponent('private-office-1-furniture:0')}/claim`,
+      { mapVersion },
+      owner.csrf,
+      true,
+    );
+    expect(claim.status()).toBe(200);
+
+    for (const user of [owner, guest, visitor]) {
+      const office = await companyPage(browser, user.client, workspace.id, false, false, true);
+      offices.push(office);
+      await office.context.grantPermissions(['microphone'], { origin: appOrigin });
+      await enterStudio(office.page, 8);
+    }
+    const [host, inside, outside] = offices.map(({ page }) => page) as [Page, Page, Page];
+    await studioClick(host, 4, 15);
+    await expect(studioMap(host)).toHaveAttribute('data-local-tile', '4,15', { timeout: 20_000 });
+    await studioClick(inside, 3, 15);
+    await expect(studioMap(inside)).toHaveAttribute('data-local-tile', '3,15', { timeout: 20_000 });
+    await expect(inside.getByRole('button', { name: 'Lock desk' })).toHaveCount(0);
+
+    for (const page of [host, inside, outside])
+      await page.getByRole('button', { name: 'Opt in to nearby voice' }).click();
+    for (const page of [host, inside]) {
+      await expect(page.locator('.office-voice-status')).toContainText('2-person conversation', {
+        timeout: 30_000,
+      });
+      await page.locator('button[aria-describedby="office-microphone-help"]').click();
+    }
+    for (const page of [host, inside]) {
+      await expect(page.locator('.office-proximity-audio-output audio')).toHaveCount(1, {
+        timeout: 20_000,
+      });
+      await startRemoteAudioProbe(page);
+      probes.push(page);
+    }
+    await expect
+      .poll(async () => (await readRemoteAudioProbe(host)).activeSamples)
+      .toBeGreaterThan(5);
+    const baseline = (await readRemoteAudioProbe(host)).activeSamples;
+
+    await host.getByRole('button', { name: 'Lock desk' }).click();
+    const unlock = host.getByRole('button', { name: 'Unlock desk' });
+    await expect(unlock).toHaveAttribute('aria-pressed', 'true');
+    for (const page of [host, inside, outside])
+      await expect(studioMap(page)).toHaveAttribute('aria-label', /Private office 1 locked/);
+    await unlock.hover();
+    await host.screenshot({ path: testInfo.outputPath('personal-office-locked.png') });
+
+    await studioClick(outside, 4, 16);
+    const visitorMap = studioMap(outside);
+    await expect(outside.getByText('Waiting for approval', { exact: true })).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(visitorMap).toHaveAttribute('data-local-tile', /^[34],17$/);
+    await expect(host.getByRole('region', { name: 'Room entry requests' })).toContainText(
+      visitor.account.displayName,
+    );
+    await expect(inside.getByRole('region', { name: 'Room entry requests' })).toHaveCount(0);
+    await host.screenshot({ path: testInfo.outputPath('personal-office-entry-request.png') });
+    await outside.screenshot({ path: testInfo.outputPath('personal-office-waiting.png') });
+    await expect(outside.locator('.office-proximity-audio-output audio')).toHaveCount(0);
+    await expect
+      .poll(async () => (await readRemoteAudioProbe(host)).activeSamples)
+      .toBeGreaterThan(baseline);
+    await host.getByRole('button', { name: `Decline ${visitor.account.displayName}` }).click();
+    await expect(outside.getByText('Entry declined', { exact: true })).toBeVisible();
+
+    await outside.keyboard.down('ArrowUp');
+    try {
+      await expect(outside.getByText('Waiting for approval', { exact: true })).toBeVisible();
+    } finally {
+      await outside.keyboard.up('ArrowUp');
+    }
+    await host.getByRole('button', { name: `Approve ${visitor.account.displayName}` }).click();
+    await expect(
+      outside.getByText('Approved. You can enter the room.', { exact: true }),
+    ).toBeVisible();
+    await expect(visitorMap).toHaveAttribute('data-local-tile', /^[34],17$/);
+    await expect(outside.locator('.office-proximity-audio-output audio')).toHaveCount(0);
+    await studioClick(outside, 4, 16);
+    await expect(visitorMap).toHaveAttribute('data-active-room-id', 'private-office-1', {
+      timeout: 20_000,
+    });
+    await expect(outside.locator('.office-proximity-audio-output audio')).toHaveCount(2, {
+      timeout: 30_000,
+    });
+    await expect(visitorMap).toHaveAttribute('aria-label', /Private office 1 locked/);
+
+    await studioClick(outside, 3, 18);
+    await expect(visitorMap).toHaveAttribute('data-local-tile', '3,18', { timeout: 20_000 });
+    await studioClick(outside, 4, 16);
+    await expect(outside.getByText('Waiting for approval', { exact: true })).toBeVisible({
+      timeout: 20_000,
+    });
+    await unlock.click();
+    await expect(
+      outside.getByText('The door is unlocked. You can enter.', { exact: true }),
+    ).toBeVisible();
+    await expect(visitorMap).not.toHaveAttribute('aria-label', /Private office 1 locked/);
+    await studioClick(outside, 4, 16);
+    await expect(visitorMap).toHaveAttribute('data-active-room-id', 'private-office-1', {
+      timeout: 20_000,
+    });
+  } finally {
+    await Promise.all(probes.map((page) => stopRemoteAudioProbe(page).catch(() => {})));
+    await Promise.all(offices.map(({ context }) => context.close()));
+    await Promise.all([owner, guest, visitor].map(({ client }) => client.dispose()));
+  }
+});
+
 test('Dynamic rooms light locally and close doors for all occupants', async ({ browser }) => {
   test.skip(!enabled, 'Set LIVE_OFFICE_E2E=1 to use the local Docker stack.');
   test.setTimeout(160_000);
@@ -1838,6 +1982,92 @@ test('Studio grows six to eight without moving or resetting the open office', as
       timeout: 14_000,
     });
     await expect(studioMap(page)).toHaveAttribute('data-local-tile', /^(6,22|8,22|7,21|7,23)$/);
+  } finally {
+    await Promise.all(contexts.map((context) => context.close()));
+    await Promise.all([owner.client.dispose(), member.client.dispose()]);
+  }
+});
+
+test('two office clients can decline and accept an avatar meeting invitation', async ({
+  browser,
+}) => {
+  test.skip(!enabled || !mediaEnabled, 'Requires the local office and LiveKit test stack.');
+  test.setTimeout(120_000);
+  const stamp = randomUUID().slice(0, 8);
+  const owner = await createAccount(`meeting-invite-owner-${stamp}@example.test`);
+  const member = await createAccount(`meeting-invite-member-${stamp}@example.test`);
+  const contexts: Array<Awaited<ReturnType<Browser['newContext']>>> = [];
+  try {
+    const response = await postJson(
+      owner.client,
+      '/api/workspaces',
+      {
+        name: 'Meeting invitation verification',
+        slug: `meeting-invite-${stamp}`,
+        officeTemplate: 'studio',
+      },
+      owner.csrf,
+      true,
+    );
+    expect(response.status()).toBe(201);
+    const { workspace } = (await response.json()) as { workspace: { id: string } };
+    await inviteStudioMember(workspace.id, owner, member);
+    const sender = await companyPage(browser, owner.client, workspace.id);
+    contexts.push(sender.context);
+    const recipient = await companyPage(browser, member.client, workspace.id);
+    contexts.push(recipient.context);
+    await enterStudio(sender.page);
+    await enterStudio(recipient.page);
+    await expect(sender.page.getByText('2 people in the office', { exact: true })).toBeVisible();
+    await studioClick(sender.page, 12, 20);
+    await expect(sender.page.getByText(/You are inside Small meeting room\./)).toBeVisible({
+      timeout: 15_000,
+    });
+    await studioClick(recipient.page, 7, 28);
+    await expect(studioMap(recipient.page)).toHaveAttribute('data-local-tile', '7,28');
+    await expect(studioMap(recipient.page)).toHaveAttribute('data-avatar-pose', 'idle');
+
+    // The avatar sprite extends upwards from the tile center at its feet.
+    await studioClick(sender.page, 7, 27.5);
+    const card = sender.page.getByRole('dialog', { name: 'Member actions' });
+    await expect(card).toContainText(member.account.displayName);
+    const invite = card.getByRole('button', { name: 'Invitation', exact: true });
+    await expect(invite).toBeDisabled();
+    await expect(invite).toHaveAccessibleDescription('Join a meeting to send an invitation.');
+    await card.getByRole('button', { name: 'Close member actions' }).click();
+    await sender.page.getByRole('button', { name: 'Join meeting', exact: true }).click();
+    await expect(
+      sender.page.getByRole('button', { name: 'Leave meeting', exact: true }),
+    ).toBeVisible();
+    await studioClick(sender.page, 7, 27.5);
+    await expect(invite).toBeEnabled();
+
+    const senderMeeting = sender.page.getByRole('group', { name: 'Meeting room' });
+    const recipientNotice = recipient.page.locator('.office-wave-toast');
+    await invite.click();
+    await expect(card.getByRole('status')).toHaveText(
+      `Invitation sent to ${member.account.displayName}.`,
+    );
+    await expect(recipientNotice).toContainText(
+      `${owner.account.displayName} invited you to Small meeting room.`,
+    );
+    await expect(invite).toBeDisabled();
+    await recipientNotice.getByRole('button', { name: 'Decline', exact: true }).click();
+    await expect(recipientNotice).toHaveText('The meeting invitation was declined.');
+    await expect(senderMeeting).not.toContainText(member.account.displayName);
+    await expect(studioMap(recipient.page)).toHaveAttribute('data-local-tile', '7,28');
+
+    await invite.click();
+    await recipientNotice.getByRole('button', { name: 'Accept', exact: true }).click();
+    await expect(recipientNotice).toHaveText('Walking to Small meeting room…');
+    await expect(studioMap(recipient.page)).not.toHaveAttribute('data-local-tile', '7,28');
+    await expect(recipientNotice).toHaveText('You arrived at Small meeting room.', {
+      timeout: 20_000,
+    });
+    await expect(senderMeeting).toContainText(member.account.displayName);
+    await expect(invite).toHaveAccessibleDescription(
+      `${member.account.displayName} is already in your meeting.`,
+    );
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
     await Promise.all([owner.client.dispose(), member.client.dispose()]);

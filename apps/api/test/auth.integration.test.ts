@@ -63,6 +63,7 @@ import {
   officeChatMessageEventSchema,
   OFFICE_CHAT_RETENTION_DAYS,
   conversationUpdateSchema,
+  videoCallUpdateSchema,
   mediaPolicySnapshotSchema,
   mediaTokenResponseSchema,
 } from '@gather/contracts';
@@ -92,6 +93,8 @@ import {
   moveWorkspaceLayoutPlacement,
   generateWorkspaceLayoutPreset,
   resizeWorkspaceLayoutPrivateOffices,
+  getWorkspaceLayoutTemplate,
+  TILE_SIZE_PX,
 } from '@gather/world';
 import type { WorldSnapshot } from '@gather/contracts';
 import { OutboxService } from '../dist/modules/identity/delivery/outbox.service.js';
@@ -135,6 +138,7 @@ declare const window: {
     remoteAudioSamples: number;
     localMicrophonePublished: boolean;
     screenPublished: boolean;
+    viewerPresent: boolean;
   };
   __meetingScreenPublishingFixture: {
     status: string;
@@ -147,6 +151,18 @@ declare const window: {
     remoteAudioSamples: number;
     screenPublishAttempts: number;
     shareId: string;
+  };
+  __videoCallFixture: {
+    status: string;
+    error: string;
+    identity: string;
+    localCameraPublished: boolean;
+    localMicrophonePublished: boolean;
+    remoteCameraOwners: string[];
+    remoteCameraMuted: string[];
+    remoteCameraFrames: number;
+    remoteAudioOwners: string[];
+    remoteAudioSamples: number;
   };
 };
 
@@ -8488,6 +8504,329 @@ describe('meeting screen-share socket flow', () => {
   });
 });
 
+describe('two-way video-call media integration', () => {
+  it.skipIf(!runLiveMediaFixture)(
+    'rings either account, publishes both cameras and audio over LiveKit, toggles cameras, and ends from either side',
+    async () => {
+      const users = [await account(), await account()];
+      const workspaceId = await workspace(users[0]!);
+      await join(users[0]!, workspaceId, users[1]!);
+      const tickets = await Promise.all(users.map((user) => issueTicket(user, workspaceId)));
+      const sockets = tickets.map(({ ticket }) =>
+        officeSocket({ ticket, protocolVersion: OFFICE_PROTOCOL_VERSION }),
+      );
+      const callQueues = sockets.map((socket) =>
+        socketEventQueue(socket, 'office:video-call:update'),
+      );
+      const conversationQueues = sockets.map((socket) =>
+        socketEventQueue(socket, 'conversation:update'),
+      );
+      const ready: ReturnType<typeof officeReadySchema.parse>[] = [];
+      const pages: import('@playwright/test').Page[] = [];
+      const browserErrors: string[] = [];
+      let livekit: Awaited<ReturnType<typeof startLiveKitFixture>> | undefined;
+      let fixture: Awaited<ReturnType<typeof startViteMediaFixture>> | undefined;
+      let guard: ApplicationGuard | undefined;
+      let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
+      let retirementDirectory: string | undefined;
+
+      const command = async (index: number, event: string, payload: object) =>
+        officeCommandAckSchema.parse(
+          await new Promise<unknown>((resolve) =>
+            sockets[index]!.emit(
+              event,
+              { eventId: randomUUID(), officeEpoch: ready[0]!.snapshot.officeEpoch, payload },
+              resolve,
+            ),
+          ),
+        );
+      const waitCall = (index: number, callId: string, state: string) =>
+        callQueues[index]!((raw) => {
+          const parsed = videoCallUpdateSchema.safeParse(raw);
+          return parsed.success && parsed.data.callId === callId && parsed.data.state === state;
+        }).then((raw) => videoCallUpdateSchema.parse(raw));
+      const waitConversation = (index: number, callId: string, state: string) =>
+        conversationQueues[index]!((raw) => {
+          const parsed = conversationUpdateSchema.safeParse(raw);
+          return (
+            parsed.success &&
+            parsed.data.kind === 'video-call' &&
+            parsed.data.conversationId === callId &&
+            parsed.data.state === state
+          );
+        }).then((raw) => conversationUpdateSchema.parse(raw));
+
+      try {
+        for (const [index, socket] of sockets.entries()) {
+          const readyEvent = nextSocketEvent<unknown>(socket, 'office:ready');
+          try {
+            await connectSocket(socket);
+            ready.push(officeReadySchema.parse(await readyEvent));
+          } catch (error) {
+            throw new Error(
+              `video-call account ${index} failed office admission: ${error instanceof Error ? error.message : 'unknown error'}`,
+              { cause: error },
+            );
+          }
+        }
+
+        livekit = await startLiveKitFixture();
+        fixture = await startViteMediaFixture();
+        if (!liveMediaGuardPort) throw new Error('real media guard port is unavailable');
+        retirementDirectory = await mkdtemp(resolve(tmpdir(), 'gather-video-call-guard-'));
+        const apiAddress = app.getHttpServer().address() as AddressInfo;
+        guard = startApplicationGuard({
+          apiBaseUrl: `http://127.0.0.1:${apiAddress.port}`,
+          epoch: randomBytes(32).toString('hex'),
+          host: '127.0.0.1',
+          port: liveMediaGuardPort,
+          retirementDirectory,
+          sfuUpstream: `http://127.0.0.1:${livekit.signalingPort}`,
+          origin: fixture.origin,
+        });
+        const roomService = new RoomServiceClient(
+          `http://127.0.0.1:${livekit.signalingPort}`,
+          livekitApiKey,
+          livekitApiSecret,
+        );
+        const mediaPolicy = app.get(MediaPolicyService) as unknown as {
+          installed?: {
+            permits: Array<{
+              generation: string;
+              identity: string;
+              version: number;
+              sources: string[];
+            }>;
+          };
+        };
+
+        browser = await chromium.launch({
+          headless: true,
+          args: [
+            '--use-fake-device-for-media-stream',
+            '--use-fake-ui-for-media-stream',
+            '--autoplay-policy=no-user-gesture-required',
+          ],
+        });
+        const fixtureUrl = new URL('/test/video-call-media-fixture.html', fixture.url).toString();
+        for (const [index] of users.entries()) {
+          const page = await browser.newPage();
+          pages.push(page);
+          page.on('pageerror', (error) => browserErrors.push(`page ${index}: ${error.message}`));
+          await page.goto(fixtureUrl);
+        }
+
+        const runCall = async (callerIndex: number, targetIndex: number) => {
+          const callId = randomUUID();
+          const ringingEvents = [waitCall(0, callId, 'ringing'), waitCall(1, callId, 'ringing')];
+          expect(
+            await command(callerIndex, 'office:video-call:start', {
+              callId,
+              targetParticipationId: ready[targetIndex]!.participationId,
+            }),
+          ).toMatchObject({ ok: true });
+          const ringing = await Promise.all(ringingEvents);
+          expect(ringing.map(({ targetParticipationId }) => targetParticipationId)).toEqual([
+            ready[targetIndex]!.participationId,
+            ready[targetIndex]!.participationId,
+          ]);
+
+          const joiningEvents = [
+            waitConversation(0, callId, 'joining'),
+            waitConversation(1, callId, 'joining'),
+          ];
+          const activeEvents = [
+            waitConversation(0, callId, 'active'),
+            waitConversation(1, callId, 'active'),
+          ];
+          expect(
+            await command(targetIndex, 'office:video-call:respond', {
+              callId,
+              decision: 'accept',
+            }),
+          ).toMatchObject({ ok: true });
+          const joining = await Promise.all(joiningEvents);
+          expect(joining[0]!.generation).toBe(joining[1]!.generation);
+          expect(joining[0]!.participants).toHaveLength(2);
+
+          await vi.waitFor(
+            () => {
+              const installed = mediaPolicy.installed?.permits.filter(
+                (permit) => permit.generation === joining[0]!.generation,
+              );
+              expect(installed).toHaveLength(2);
+              for (const index of [0, 1]) {
+                const permit = installed?.find(
+                  (candidate) => candidate.identity === ready[index]!.participationId,
+                );
+                expect(permit?.sources).toEqual(['microphone', 'camera']);
+              }
+            },
+            { timeout: 20000, interval: 50 },
+          );
+          const active = (await Promise.all(activeEvents))[0]!;
+          expect(active.mediaReady).toBe(true);
+
+          const grants = await Promise.all(
+            [0, 1].map(async (index) => {
+              const response = await users[index]!.client.send(
+                'post',
+                `/api/conversations/${callId}/media-token`,
+                {
+                  participationId: ready[index]!.participationId,
+                  conversationVersion: active.version,
+                },
+              );
+              status(response, 200);
+              const grant = mediaTokenResponseSchema.parse(response.body);
+              const claims = await new TokenVerifier(livekitApiKey, livekitApiSecret).verify(
+                grant.token,
+                0,
+              );
+              expect(claims.video?.room).toBe(active.generation);
+              expect(claims.video?.canPublishSources).toEqual(['microphone', 'camera']);
+              return grant;
+            }),
+          );
+
+          const priorMediaSamples = await Promise.all(
+            pages.map((page) =>
+              page.evaluate(() => ({
+                frames: window.__videoCallFixture.remoteCameraFrames,
+                audioSamples: window.__videoCallFixture.remoteAudioSamples,
+              })),
+            ),
+          );
+
+          await Promise.all(
+            pages.map(async (page, index) => {
+              await page.evaluate(
+                (grant) => window.postMessage({ kind: 'start', grant }, location.origin),
+                { serverUrl: grants[index]!.serverUrl, token: grants[index]!.token },
+              );
+              await page.waitForFunction(
+                () => ['connected', 'error'].includes(window.__videoCallFixture.status),
+                null,
+                { timeout: 25000 },
+              );
+              expect(
+                await page.evaluate(() => window.__videoCallFixture),
+                `video-call client ${index} failed to connect`,
+              ).toMatchObject({
+                status: 'connected',
+                localCameraPublished: true,
+                localMicrophonePublished: true,
+              });
+            }),
+          );
+
+          await Promise.all(
+            pages.map((page, index) =>
+              page.waitForFunction(
+                ({ remoteIdentity, previousFrames, previousAudioSamples }) =>
+                  window.__videoCallFixture.remoteCameraOwners.includes(remoteIdentity) &&
+                  window.__videoCallFixture.remoteCameraFrames > previousFrames &&
+                  window.__videoCallFixture.remoteAudioOwners.includes(remoteIdentity) &&
+                  window.__videoCallFixture.remoteAudioSamples > previousAudioSamples,
+                {
+                  remoteIdentity: ready[1 - index]!.participationId,
+                  previousFrames: priorMediaSamples[index]!.frames,
+                  previousAudioSamples: priorMediaSamples[index]!.audioSamples,
+                },
+                { timeout: 20000 },
+              ),
+            ),
+          );
+
+          for (const senderIndex of [0, 1]) {
+            const receiver = pages[1 - senderIndex]!;
+            const sender = pages[senderIndex]!;
+            const remoteIdentity = ready[senderIndex]!.participationId;
+            const priorFrames = await receiver.evaluate(
+              () => window.__videoCallFixture.remoteCameraFrames,
+            );
+            await sender.evaluate(() =>
+              window.postMessage({ kind: 'camera', enabled: false }, location.origin),
+            );
+            await receiver.waitForFunction(
+              (identity) => window.__videoCallFixture.remoteCameraMuted.includes(identity),
+              remoteIdentity,
+              { timeout: 10000 },
+            );
+            await sender.evaluate(() =>
+              window.postMessage({ kind: 'camera', enabled: true }, location.origin),
+            );
+            await receiver.waitForFunction(
+              ({ identity, frames }) =>
+                window.__videoCallFixture.remoteCameraOwners.includes(identity) &&
+                !window.__videoCallFixture.remoteCameraMuted.includes(identity) &&
+                window.__videoCallFixture.remoteCameraFrames > frames,
+              { identity: remoteIdentity, frames: priorFrames },
+              { timeout: 15000 },
+            );
+          }
+
+          const endedEvents = [
+            waitConversation(0, callId, 'ended'),
+            waitConversation(1, callId, 'ended'),
+          ];
+          expect(await command(callerIndex, 'office:video-call:end', { callId })).toMatchObject({
+            ok: true,
+          });
+          await Promise.all(endedEvents);
+          await vi.waitFor(
+            () =>
+              expect(
+                mediaPolicy.installed?.permits.some(
+                  (permit) => permit.generation === active.generation,
+                ),
+              ).toBe(false),
+            { timeout: 20000, interval: 50 },
+          );
+          await vi.waitFor(
+            async () => {
+              let participants: Awaited<ReturnType<typeof roomService.listParticipants>> = [];
+              try {
+                participants = await roomService.listParticipants(active.generation);
+              } catch {
+                // LiveKit returns not-found after the guard retires an empty call room.
+              }
+              expect(participants).toHaveLength(0);
+            },
+            { timeout: 20000, interval: 100 },
+          );
+          await Promise.all(
+            pages.map((page) =>
+              page.evaluate(() => window.postMessage({ kind: 'hangup' }, location.origin)),
+            ),
+          );
+          await Promise.all(
+            pages.map((page) =>
+              page.waitForFunction(() => window.__videoCallFixture.status === 'off', null, {
+                timeout: 10000,
+              }),
+            ),
+          );
+          return callId;
+        };
+
+        await runCall(0, 1);
+        await runCall(1, 0);
+        expect(browserErrors).toEqual([]);
+      } finally {
+        for (const page of pages) await page.close().catch(() => undefined);
+        if (browser) await browser.close();
+        if (guard) await stopApplicationGuard(guard);
+        if (fixture) await fixture.stop();
+        if (livekit) await livekit.stop();
+        if (retirementDirectory) await rm(retirementDirectory, { recursive: true, force: true });
+        for (const socket of sockets) socket.disconnect();
+      }
+    },
+    240000,
+  );
+});
+
 describe('fixed meeting media room continuity', () => {
   it.skipIf(!runLiveMediaFixture)(
     'keeps stable LiveKit room audio through roster changes and revokes uncooperative members',
@@ -9995,9 +10334,19 @@ describe('meeting screen-share media policy enforcement', () => {
           '/test/screen-share-media-fixture.html',
           fixture.url,
         ).toString();
+        const fixtureResponse = await fetch(screenFixtureUrl, {
+          signal: AbortSignal.timeout(5000),
+        });
+        expect(fixtureResponse.status).toBe(200);
+        expect(await fixtureResponse.text()).toContain('screen-share-media-fixture');
         for (const [index, grant] of grants.entries()) {
           const page = await browser.newPage();
           pages.push(page);
+          page.on('requestfailed', (request) =>
+            browserErrors.push(
+              `page ${index}: ${request.url()} failed: ${request.failure()?.errorText ?? 'unknown'}`,
+            ),
+          );
           page.on('pageerror', (error) => browserErrors.push(`page ${index}: ${error.message}`));
           page.on('console', (message) => {
             if (message.type() === 'error') browserErrors.push(`page ${index}: ${message.text()}`);
@@ -10445,6 +10794,442 @@ describe('meeting screen-share media policy enforcement', () => {
       }
     },
     180000,
+  );
+});
+
+describe('personal-office screen-share media integration', () => {
+  it.skipIf(!runLiveMediaFixture)(
+    'shares live screen video in a private office, permits either presenter, and isolates another office',
+    async () => {
+      const users = [await account(), await account(), await account()];
+      const createWorkspace = await users[0]!.client.send('post', '/api/workspaces', {
+        name: 'Private office media',
+        slug: `private-office-media-${randomUUID()}`,
+        officeTemplate: 'startup',
+        privateOfficeCount: 2,
+      });
+      status(createWorkspace, 201);
+      const workspaceId = workspaceResponseSchema.parse(createWorkspace.body).workspace.id;
+      await join(users[0]!, workspaceId, users[1]!);
+      await join(users[0]!, workspaceId, users[2]!);
+      const workspaceOffice = await tenancy.offices.findOne({ workspaceId }).lean();
+      if (!workspaceOffice) throw new Error('Expected the published private-office workspace');
+      const tickets = await Promise.all(
+        users.map(async (user) => {
+          const response = await user.client.send(
+            'post',
+            `/api/workspaces/${workspaceId}/offices/${workspaceOffice._id}/join-ticket`,
+            {
+              mapVersion: workspaceOffice.mapVersion,
+              protocolVersion: OFFICE_PROTOCOL_VERSION,
+            },
+          );
+          status(response, 201);
+          return joinTicketResponseSchema.parse(response.body).ticket;
+        }),
+      );
+      const sockets = tickets.map((ticket) =>
+        officeSocket({ ticket, protocolVersion: OFFICE_PROTOCOL_VERSION }),
+      );
+      const conversationQueues = sockets.map((socket) =>
+        socketEventQueue(socket, 'conversation:update'),
+      );
+      const screenUpdateQueues = sockets.map((socket) =>
+        socketEventQueue(socket, 'proximity:screen-share:update'),
+      );
+      const outsideShareEvents: unknown[] = [];
+      sockets[2]!.on('proximity:screen-share:update', (update: unknown) =>
+        outsideShareEvents.push(update),
+      );
+      const ready: ReturnType<typeof officeReadySchema.parse>[] = [];
+      const pages: import('@playwright/test').Page[] = [];
+      const browserErrors: string[] = [];
+      let livekit: Awaited<ReturnType<typeof startLiveKitFixture>> | undefined;
+      let fixture: Awaited<ReturnType<typeof startViteMediaFixture>> | undefined;
+      let guard: ApplicationGuard | undefined;
+      let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
+      let retirementDirectory: string | undefined;
+
+      const command = async (index: number, event: string, payload: object) =>
+        officeCommandAckSchema.parse(
+          await new Promise<unknown>((resolve) =>
+            sockets[index]!.emit(
+              event,
+              { eventId: randomUUID(), officeEpoch: ready[0]!.snapshot.officeEpoch, payload },
+              resolve,
+            ),
+          ),
+        );
+      const waitConversation = (
+        index: number,
+        conversationId: string | null,
+        state: 'joining' | 'active',
+      ) =>
+        conversationQueues[index]!((raw) => {
+          const parsed = conversationUpdateSchema.safeParse(raw);
+          return (
+            parsed.success &&
+            parsed.data.kind === 'proximity' &&
+            (conversationId === null || parsed.data.conversationId === conversationId) &&
+            parsed.data.state === state
+          );
+        }).then((raw) => conversationUpdateSchema.parse(raw));
+      const waitScreenUpdate = (index: number, conversationId: string, shareId: string | null) =>
+        screenUpdateQueues[index]!((raw) => {
+          const parsed = meetingScreenShareUpdateSchema.safeParse(raw);
+          return (
+            parsed.success &&
+            parsed.data.conversationId === conversationId &&
+            (shareId === null
+              ? parsed.data.presentation === null
+              : parsed.data.presentation?.shareId === shareId &&
+                parsed.data.presentation.status === 'live')
+          );
+        }).then((raw) => meetingScreenShareUpdateSchema.parse(raw));
+      let active!: ReturnType<typeof conversationUpdateSchema.parse>;
+
+      try {
+        for (const socket of sockets) {
+          const readyEvent = nextSocketEvent<unknown>(socket, 'office:ready');
+          await connectSocket(socket);
+          ready.push(officeReadySchema.parse(await readyEvent));
+        }
+
+        const runtimeOffice = (
+          app.get(OfficeRuntimeService) as unknown as {
+            offices: Map<
+              string,
+              {
+                map: {
+                  layout?: Array<{
+                    id: string;
+                    templateId: string;
+                    origin: { tx: number; ty: number };
+                  }>;
+                  layoutPreset?: Parameters<typeof getWorkspaceLayoutTemplate>[1];
+                  geometry: { tileSize: number };
+                };
+                participants: Map<string, { publicState: { position: { x: number; y: number } } }>;
+              }
+            >;
+          }
+        ).offices.get(ready[0]!.officeId);
+        if (!runtimeOffice?.map.layout)
+          throw new Error('Expected the published private-office layout');
+        const privateOffices = runtimeOffice.map.layout.filter(
+          ({ templateId }) => templateId === 'private-office',
+        );
+        if (privateOffices.length < 2) throw new Error('Expected two published private offices');
+        const positionIn = (placement: (typeof privateOffices)[number]) => {
+          const template = getWorkspaceLayoutTemplate(
+            'private-office',
+            runtimeOffice.map.layoutPreset,
+            placement.origin,
+          );
+          const tile = {
+            tx: placement.origin.tx + template.arrival.tx,
+            ty: placement.origin.ty + template.arrival.ty,
+          };
+          return {
+            x: (tile.tx + 0.5) * TILE_SIZE_PX,
+            y: (tile.ty + 0.5) * TILE_SIZE_PX,
+          };
+        };
+        runtimeOffice.participants.get(ready[0]!.participationId)!.publicState.position =
+          positionIn(privateOffices[0]!);
+        runtimeOffice.participants.get(ready[1]!.participationId)!.publicState.position =
+          positionIn(privateOffices[0]!);
+        runtimeOffice.participants.get(ready[2]!.participationId)!.publicState.position =
+          positionIn(privateOffices[1]!);
+
+        const joiningEvents = [0, 1].map((index) => waitConversation(index, null, 'joining'));
+        for (const index of [0, 1, 2])
+          expect(await command(index, 'proximity:set-opt-in', { enabled: true })).toMatchObject({
+            ok: true,
+          });
+        const joining = await Promise.all(joiningEvents);
+        expect(joining[0]!.conversationId).toBe(joining[1]!.conversationId);
+        expect(joining[0]!.generation).toBe(joining[1]!.generation);
+        expect(
+          joining[0]!.participants.map(({ participationId }) => participationId).sort(),
+        ).toEqual([ready[0]!.participationId, ready[1]!.participationId].sort());
+
+        livekit = await startLiveKitFixture();
+        fixture = await startViteMediaFixture();
+        if (!liveMediaGuardPort) throw new Error('real media guard port is unavailable');
+        retirementDirectory = await mkdtemp(resolve(tmpdir(), 'gather-private-office-screen-'));
+        const apiAddress = app.getHttpServer().address() as AddressInfo;
+        guard = startApplicationGuard({
+          apiBaseUrl: `http://127.0.0.1:${apiAddress.port}`,
+          epoch: randomBytes(32).toString('hex'),
+          host: '127.0.0.1',
+          port: liveMediaGuardPort,
+          retirementDirectory,
+          sfuUpstream: `http://127.0.0.1:${livekit.signalingPort}`,
+          origin: fixture.origin,
+        });
+
+        const policy = app.get(MediaPolicyService) as unknown as {
+          installed?: {
+            permits: Array<{
+              generation: string;
+              identity: string;
+              version: number;
+              sources: string[];
+            }>;
+          };
+        };
+        const installedPermit = (identity: string) =>
+          policy.installed?.permits.find(
+            (permit) =>
+              permit.generation === joining[0]!.generation && permit.identity === identity,
+          );
+        const activeEvents = [0, 1].map((index) =>
+          waitConversation(index, joining[0]!.conversationId, 'active'),
+        );
+        await vi.waitFor(
+          () => {
+            expect(
+              policy.installed?.permits.filter(
+                (permit) => permit.generation === joining[0]!.generation,
+              ),
+            ).toHaveLength(2);
+            for (const member of ready.slice(0, 2))
+              expect(installedPermit(member.participationId)?.sources).toEqual(['microphone']);
+          },
+          { timeout: 20000, interval: 50 },
+        );
+        active = (await Promise.all(activeEvents))[0]!;
+        expect(active.mediaReady).toBe(true);
+
+        const outsiderToken = await users[2]!.client.send(
+          'post',
+          `/api/conversations/${active.conversationId}/media-token`,
+          {
+            participationId: ready[2]!.participationId,
+            conversationVersion: active.version,
+          },
+        );
+        status(outsiderToken, 409);
+        expect(outsiderToken.body.error.code).toBe('stale_version');
+        expect(
+          await command(2, 'proximity:screen-share:start', {
+            conversationId: active.conversationId,
+            conversationVersion: active.version,
+            shareId: randomUUID(),
+          }),
+        ).toMatchObject({ ok: false, error: { code: 'stale_version' } });
+
+        const grants = await Promise.all(
+          [0, 1].map(async (index) => {
+            const response = await users[index]!.client.send(
+              'post',
+              `/api/conversations/${active.conversationId}/media-token`,
+              {
+                participationId: ready[index]!.participationId,
+                conversationVersion: active.version,
+              },
+            );
+            status(response, 200);
+            const grant = mediaTokenResponseSchema.parse(response.body);
+            const claims = await new TokenVerifier(livekitApiKey, livekitApiSecret).verify(
+              grant.token,
+              0,
+            );
+            expect(claims.video?.room).toBe(active.generation);
+            expect(claims.video?.canPublishSources).toEqual(['microphone']);
+            return grant;
+          }),
+        );
+        browser = await chromium.launch({
+          headless: true,
+          args: [
+            '--use-fake-device-for-media-stream',
+            '--use-fake-ui-for-media-stream',
+            '--autoplay-policy=no-user-gesture-required',
+          ],
+        });
+        const screenFixtureUrl = new URL(
+          '/test/screen-share-media-fixture.html',
+          fixture.url,
+        ).toString();
+        for (const [index, grant] of grants.entries()) {
+          const page = await browser.newPage();
+          pages.push(page);
+          page.on('pageerror', (error) => browserErrors.push(`page ${index}: ${error.message}`));
+          page.on('console', (message) => {
+            if (message.type() === 'error') browserErrors.push(`page ${index}: ${message.text()}`);
+          });
+          await page.goto(screenFixtureUrl);
+          await page.evaluate(
+            (value) => window.postMessage({ ...value, kind: 'start' }, location.origin),
+            { grant: { serverUrl: grant.serverUrl, token: grant.token } },
+          );
+          await page.waitForFunction(
+            () => ['connected', 'error'].includes(window.__meetingScreenFixture.status),
+            null,
+            { timeout: 25000 },
+          );
+          expect(await page.evaluate(() => window.__meetingScreenFixture.status)).toBe('connected');
+        }
+
+        const roomService = new RoomServiceClient(
+          `http://127.0.0.1:${livekit.signalingPort}`,
+          livekitApiKey,
+          livekitApiSecret,
+        );
+        const presenterName = active.participants.find(
+          ({ participationId }) => participationId === ready[0]!.participationId,
+        )!.displayName;
+        const shareInDirection = async (presenterIndex: 0 | 1) => {
+          const viewerIndex = presenterIndex === 0 ? 1 : 0;
+          const shareId = randomUUID();
+          expect(
+            await command(presenterIndex, 'proximity:screen-share:start', {
+              conversationId: active.conversationId,
+              conversationVersion: active.version,
+              shareId,
+            }),
+          ).toMatchObject({ ok: true });
+          const presenterId = ready[presenterIndex]!.participationId;
+          const runtimePermit = app
+            .get(OfficeRuntimeService)
+            .conversationMediaPermits()
+            .find(
+              (permit) =>
+                permit.generation === active.generation && permit.identity === presenterId,
+            );
+          expect(runtimePermit?.sources).toContain('screen_share');
+          try {
+            await vi.waitFor(
+              () => expect(installedPermit(presenterId)?.sources).toContain('screen_share'),
+              { timeout: 15000, interval: 50 },
+            );
+          } catch (error) {
+            throw new Error(
+              JSON.stringify({
+                runtimePermit,
+                installedPermit: installedPermit(presenterId),
+                guardMessages: guard?.messages,
+                guardStderr: guard?.getStderr(),
+              }),
+              { cause: error },
+            );
+          }
+          await pages[presenterIndex]!.waitForFunction(
+            () => window.__meetingScreenFixture.permissions.includes('screen_share'),
+            null,
+            { timeout: 10000 },
+          );
+          await pages[presenterIndex]!.evaluate(() =>
+            window.postMessage({ kind: 'publish-screen' }, location.origin),
+          );
+          await pages[presenterIndex]!.waitForFunction(
+            () => window.__meetingScreenFixture.screenPublished,
+            null,
+            { timeout: 10000 },
+          );
+          const liveStateEvents = [0, 1].map((index) =>
+            screenUpdateQueues[index]!((raw) => {
+              const parsed = meetingScreenShareUpdateSchema.safeParse(raw);
+              return (
+                parsed.success &&
+                parsed.data.conversationId === active.conversationId &&
+                parsed.data.presentation?.shareId === shareId &&
+                parsed.data.presentation.status === 'live'
+              );
+            }).then((raw) => meetingScreenShareUpdateSchema.parse(raw)),
+          );
+          expect(
+            await command(presenterIndex, 'proximity:screen-share:confirm', {
+              conversationId: active.conversationId,
+              shareId,
+            }),
+          ).toMatchObject({ ok: true });
+          const liveStates = await Promise.all(liveStateEvents);
+          const presentation = liveStates[viewerIndex]!.presentation;
+          expect(presentation).toMatchObject({ shareId, status: 'live' });
+          await pages[viewerIndex]!.evaluate(
+            ({ presentation, presenterName }) =>
+              window.postMessage(
+                { kind: 'viewer-state', presentation, presenterName },
+                location.origin,
+              ),
+            { presentation, presenterName },
+          );
+          await pages[viewerIndex]!.waitForFunction(
+            (identity) => window.__meetingScreenFixture.remoteScreenOwners.includes(identity),
+            ready[presenterIndex]!.participationId,
+            { timeout: 15000 },
+          );
+          await pages[viewerIndex]!.waitForFunction(() => {
+            const video = document.querySelector('.meeting-screen-share-video');
+            return Boolean(
+              video?.srcObject?.getVideoTracks().some((track) => track.readyState === 'live') &&
+              video.videoWidth > 0,
+            );
+          });
+          expect(await roomService.listParticipants(active.generation)).toHaveLength(2);
+          expect(outsideShareEvents).toEqual([]);
+          return { shareId, viewerIndex, presenterIndex };
+        };
+
+        const stopShare = async (share: Awaited<ReturnType<typeof shareInDirection>>) => {
+          const stoppedEvents = [0, 1].map((index) =>
+            waitScreenUpdate(index, active.conversationId, null),
+          );
+          await pages[share.presenterIndex]!.evaluate(() =>
+            window.postMessage({ kind: 'stop-screen' }, location.origin),
+          );
+          expect(
+            await command(share.presenterIndex, 'proximity:screen-share:stop', {
+              conversationId: active.conversationId,
+              shareId: share.shareId,
+            }),
+          ).toMatchObject({ ok: true });
+          await Promise.all(stoppedEvents);
+          await pages[share.viewerIndex]!.waitForFunction(
+            (identity) => !window.__meetingScreenFixture.remoteScreenOwners.includes(identity),
+            ready[share.presenterIndex]!.participationId,
+            { timeout: 10000 },
+          );
+          await pages[share.viewerIndex]!.evaluate(
+            (name) =>
+              window.postMessage(
+                { kind: 'viewer-state', presentation: null, presenterName: name },
+                location.origin,
+              ),
+            presenterName,
+          );
+          await pages[share.viewerIndex]!.waitForFunction(
+            () => !window.__meetingScreenFixture.viewerPresent,
+            null,
+            { timeout: 5000 },
+          );
+          await vi.waitFor(
+            () =>
+              expect(
+                installedPermit(ready[share.presenterIndex]!.participationId)?.sources,
+              ).toEqual(['microphone']),
+            { timeout: 15000, interval: 50 },
+          );
+        };
+
+        await stopShare(await shareInDirection(0));
+        await stopShare(await shareInDirection(1));
+        expect(outsideShareEvents).toEqual([]);
+        expect(browserErrors).toEqual([]);
+      } finally {
+        for (const page of pages) await page.close().catch(() => undefined);
+        if (browser) await browser.close();
+        if (guard) await stopApplicationGuard(guard);
+        if (fixture) await fixture.stop();
+        if (livekit) await livekit.stop();
+        if (retirementDirectory) await rm(retirementDirectory, { recursive: true, force: true });
+        for (const socket of sockets) socket.disconnect();
+      }
+    },
+    240000,
   );
 });
 

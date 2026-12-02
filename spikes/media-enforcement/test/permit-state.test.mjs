@@ -207,6 +207,78 @@ test('stable meeting room roster changes install in place and retire only after 
   );
 });
 
+test('rotating room source changes reconcile in place while roster changes still retire the room', async () => {
+  const { state } = fixture();
+  const presenter = { ...permit, roomLifecycle: 'rotating' };
+  const viewer = { ...presenter, identity: 'u2' };
+  const presenterWithShare = { ...presenter, sources: ['microphone', 'screen_share'] };
+  let sequence = 1;
+  const install = async (permits, reconcile = async () => true, retire = async () => true) => {
+    const current = sequence++;
+    const pull = state.beginPull(`rotating-source-${current}`);
+    return state.installWithRetirement({ ...pull, sequence: current, permits }, retire, reconcile);
+  };
+
+  assert.equal(await install([presenter, viewer]), true);
+  assert.equal(state.allows({ ...presenter, source: 'microphone' }), true);
+  assert.equal(state.allows({ ...presenter, source: 'screen_share' }), false);
+
+  const reconciled = [];
+  assert.equal(
+    await install(
+      [presenterWithShare, viewer],
+      async (generation, roomPermits) => {
+        assert.equal(generation, presenter.generation);
+        reconciled.push(roomPermits);
+        assert.equal(state.allows({ ...presenter, source: 'microphone' }), true);
+        assert.equal(state.allows({ ...presenter, source: 'screen_share' }), false);
+        return true;
+      },
+      async () => assert.fail('a source grant must not retire a rotating room'),
+    ),
+    true,
+  );
+  assert.equal(state.allows({ ...presenter, source: 'screen_share' }), true);
+
+  assert.equal(
+    await install(
+      [presenter, viewer],
+      async (generation, roomPermits) => {
+        assert.equal(generation, presenter.generation);
+        assert.deepEqual(roomPermits, [
+          { identity: 'u1', version: 1, sources: ['microphone'] },
+          { identity: 'u2', version: 1, sources: ['microphone'] },
+        ]);
+        assert.equal(state.allows({ ...presenter, source: 'microphone' }), true);
+        assert.equal(state.allows({ ...presenterWithShare, source: 'screen_share' }), false);
+        return true;
+      },
+      async () => assert.fail('a source revoke must not retire a rotating room'),
+    ),
+    true,
+  );
+  assert.equal(state.allows({ ...presenter, source: 'microphone' }), true);
+  assert.equal(state.allows({ ...presenterWithShare, source: 'screen_share' }), false);
+  assert.equal(reconciled.length, 1);
+
+  const replacement = { ...presenter, generation: 'g2', room: 'r2' };
+  let retiredGeneration;
+  assert.equal(
+    await install(
+      [replacement],
+      async () => assert.fail('a rotated roster does not reconcile in place'),
+      async (generation) => {
+        retiredGeneration = generation;
+        assert.equal(state.allows({ ...presenter, source: 'microphone' }), false);
+        return true;
+      },
+    ),
+    true,
+  );
+  assert.equal(retiredGeneration, presenter.generation);
+  assert.equal(state.allows({ ...replacement, source: 'microphone' }), true);
+});
+
 test('an API restart snapshot retires its abandoned meeting room before new policy is acknowledged', async () => {
   const { state } = fixture();
   const oldPresenter = {

@@ -186,13 +186,15 @@ export class OfficeController {
     @Body(new ValidationPipe(deskMapScopeSchema)) body: { mapVersion: string },
     @Req() request: AuthRequest,
   ) {
-    const claim = await this.tenancy.claimOfficeDesk(
-      actor(request.authContext),
-      workspaceId,
-      officeId,
-      body.mapVersion,
-      seatId,
-      idempotencyKey(request),
+    const claim = await this.withDeskOwnership(workspaceId, officeId, () =>
+      this.tenancy.claimOfficeDesk(
+        actor(request.authContext),
+        workspaceId,
+        officeId,
+        body.mapVersion,
+        seatId,
+        idempotencyKey(request),
+      ),
     );
     return deskClaimSchema.parse(claim);
   }
@@ -206,16 +208,30 @@ export class OfficeController {
     @Body(new ValidationPipe(deskMapScopeSchema)) body: { mapVersion: string },
     @Req() request: AuthRequest,
   ) {
-    const result = await this.tenancy.releaseOfficeDesk(
-      actor(request.authContext),
-      workspaceId,
-      officeId,
-      body.mapVersion,
-      seatId,
-      claimId,
-      idempotencyKey(request),
+    const result = await this.withDeskOwnership(workspaceId, officeId, () =>
+      this.tenancy.releaseOfficeDesk(
+        actor(request.authContext),
+        workspaceId,
+        officeId,
+        body.mapVersion,
+        seatId,
+        claimId,
+        idempotencyKey(request),
+      ),
     );
     return deskReleaseSchema.parse(result);
+  }
+
+  private withDeskOwnership<T>(workspaceId: string, officeId: string, action: () => Promise<T>) {
+    return this.runtime.withDeskOwnership(officeId, async () => {
+      const result = await action();
+      const active = this.runtime.roomAccess(officeId);
+      if (active?.rooms.some(({ kind }) => kind === 'private-office')) {
+        const owners = await this.tenancy.officeDeskOwners(workspaceId, officeId).catch(() => null);
+        this.runtime.setRoomDeskOwners(officeId, workspaceId, active.officeEpoch, owners);
+      }
+      return result;
+    });
   }
 
   @Get()

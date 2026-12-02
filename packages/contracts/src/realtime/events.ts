@@ -30,6 +30,13 @@ import {
   proximityOptInEventSchema,
 } from './conversations.js';
 
+import {
+  roomAccessSchema,
+  roomEntryRequestSchema,
+  roomEntryResponseEventSchema,
+  roomLockSetEventSchema,
+} from './room-access.js';
+
 export const officeClientEventNameSchema = z.enum([
   'world:input',
   'world:resync',
@@ -40,6 +47,8 @@ export const officeClientEventNameSchema = z.enum([
   'conversation:leave',
   'meeting:join',
   'meeting:lock:set',
+  'room:lock:set',
+  'room:entry:respond',
   'meeting:leave',
   'meeting:invite',
   'meeting:invitation:respond',
@@ -59,6 +68,8 @@ export const officeClientEventSchemas = Object.freeze({
   'conversation:leave': conversationLeaveEventSchema,
   'meeting:join': meetingJoinEventSchema,
   'meeting:lock:set': meetingLockSetEventSchema,
+  'room:lock:set': roomLockSetEventSchema,
+  'room:entry:respond': roomEntryResponseEventSchema,
   'meeting:leave': meetingLeaveEventSchema,
   'meeting:invite': meetingInviteEventSchema,
   'meeting:invitation:respond': meetingInvitationResponseEventSchema,
@@ -76,6 +87,8 @@ export const officeServerEventSchemas = Object.freeze({
   'conversation:update': conversationUpdateSchema,
   'conversation:areas': conversationAreasSchema,
   'meeting:zones': meetingZonesSchema,
+  'room:access': roomAccessSchema,
+  'room:entry': roomEntryRequestSchema,
   'meeting:invitation': meetingInvitationSchema,
   'meeting:screen-share:update': meetingScreenShareUpdateSchema,
 });

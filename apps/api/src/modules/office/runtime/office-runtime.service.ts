@@ -29,6 +29,7 @@ import type { TrustedOfficeMap } from '../office-map-registry.js';
 import { ProximityPairing } from './proximity-pairing.js';
 import type { PrivateConversationNotice, ProximityCandidate } from './proximity-pairing.js';
 import { enclosedWorkspaceRoomAt } from './workspace-room.js';
+import { WorkspaceRoomAccess } from './room-access.js';
 
 export interface ConsumedOfficeTicket {
   userId: string;
@@ -56,6 +57,7 @@ interface RuntimeParticipant {
   hasAcceptedInput: boolean;
   inputTimestamps: number[];
   inputIntent: { dx: number; dy: number; expiresAt: number; waypoint?: { tx: number; ty: number } };
+  blockedRoomAttempt?: { roomId: string; dx: number; dy: number; waypoint?: Tile };
   meetingRoute?: { tx: number; ty: number }[];
   meetingInvitationId?: string;
 }
@@ -119,6 +121,7 @@ interface OfficeRuntime {
   readonly participationByActor: Map<string, string>;
   readonly seats: Map<string, string | null>;
   readonly proximity: ProximityPairing;
+  readonly roomAccess: WorkspaceRoomAccess;
   lastSimulationAt: number;
   lastBroadcastAt: number;
   readonly dirtyParticipants: Set<string>;
@@ -249,6 +252,7 @@ export class OfficeRuntimeService {
   private readonly takeoverReferences = new Map<string, StoredTakeoverReference>();
   private readonly reconfiguringOffices = new Set<string>();
   private mediaAuthorizationVersion = 0;
+  private readonly deskOwnershipQueues = new Map<string, Promise<void>>();
 
   constructor(private readonly screenSharingEnabled = false) {}
 
@@ -263,6 +267,92 @@ export class OfficeRuntimeService {
     } finally {
       this.reconfiguringOffices.delete(officeId);
     }
+  }
+
+  async withDeskOwnership<T>(officeId: string, action: () => Promise<T>): Promise<T> {
+    const previous = this.deskOwnershipQueues.get(officeId);
+    let release!: () => void;
+    const tail = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    this.deskOwnershipQueues.set(officeId, tail);
+    await previous;
+    try {
+      return await action();
+    } finally {
+      release();
+      if (this.deskOwnershipQueues.get(officeId) === tail)
+        this.deskOwnershipQueues.delete(officeId);
+    }
+  }
+
+  setRoomDeskOwners(
+    officeId: string,
+    workspaceId: string,
+    officeEpoch: string,
+    claims: ReadonlyMap<string, string> | null,
+  ) {
+    const office = this.offices.get(officeId);
+    if (office?.workspaceId === workspaceId && office.officeEpoch === officeEpoch)
+      office.roomAccess.setClaims(claims);
+  }
+
+  roomAccess(officeId: string) {
+    return this.offices.get(officeId)?.roomAccess.snapshot();
+  }
+
+  roomEntryNotices(officeId: string, participationId?: string) {
+    const office = this.offices.get(officeId);
+    if (!office) return [];
+    const notices = participationId
+      ? office.roomAccess.requestsFor(participationId)
+      : office.roomAccess.drainNotices();
+    return notices.flatMap(({ participationId, update }) => {
+      const person = office.participants.get(participationId);
+      return person ? [{ socketId: person.socketId, update }] : [];
+    });
+  }
+
+  setRoomLock(
+    officeId: string,
+    workspaceId: string,
+    socketId: string,
+    participationId: string,
+    officeEpoch: string,
+    command: { roomId: string; locked: boolean; expectedVersion: number },
+  ) {
+    const office = this.offices.get(officeId);
+    if (!office || office.workspaceId !== workspaceId || office.officeEpoch !== officeEpoch)
+      return 'stale_epoch' as const;
+    if (office.participants.get(participationId)?.socketId !== socketId)
+      return 'unauthorized' as const;
+    return office.roomAccess.setLock(
+      command.roomId,
+      participationId,
+      command.locked,
+      command.expectedVersion,
+    );
+  }
+
+  respondToRoomEntry(
+    officeId: string,
+    workspaceId: string,
+    socketId: string,
+    participationId: string,
+    officeEpoch: string,
+    command: { requestId: string; decision: 'approve' | 'decline' | 'cancel' },
+  ) {
+    const office = this.offices.get(officeId);
+    if (!office || office.workspaceId !== workspaceId || office.officeEpoch !== officeEpoch)
+      return 'stale_epoch' as const;
+    if (office.participants.get(participationId)?.socketId !== socketId)
+      return 'unauthorized' as const;
+    return office.roomAccess.respond(
+      participationId,
+      command.requestId,
+      command.decision,
+      performance.now(),
+    );
   }
 
   liveParticipation(
@@ -385,6 +475,7 @@ export class OfficeRuntimeService {
             participationByActor: new Map(),
             seats: this.emptySeats(map),
             proximity: new ProximityPairing(ticket.officeEpoch, map.geometry.tileSize),
+            roomAccess: new WorkspaceRoomAccess(map, ticket.officeEpoch, ticket.mapVersion),
             lastSimulationAt: performance.now(),
             lastBroadcastAt: performance.now(),
             dirtyParticipants: new Set(),
@@ -492,6 +583,7 @@ export class OfficeRuntimeService {
     if (retiringParticipant && ticket.takeoverParticipationId) {
       this.removeMeetingMember(office, ticket.takeoverParticipationId);
       office.participants.delete(ticket.takeoverParticipationId);
+      office.roomAccess.remove(ticket.takeoverParticipationId);
       office.participationByActor.delete(actorKey);
       office.dirtyParticipants.delete(ticket.takeoverParticipationId);
       if (releasedSeatId) office.seats.set(releasedSeatId, null);
@@ -509,6 +601,7 @@ export class OfficeRuntimeService {
       inputTimestamps: [],
       inputIntent: { dx: 0, dy: 0, expiresAt: 0 },
     });
+    office.roomAccess.track(participant, ticket.userId);
     office.participationByActor.set(actorKey, participationId);
     this.offices.set(ticket.officeId, office);
     return {
@@ -552,6 +645,7 @@ export class OfficeRuntimeService {
 
     const baseVersion = office.stateVersion;
     office.participants.delete(participationId);
+    office.roomAccess.remove(participationId);
     office.participationByActor.delete(`${workspaceId}:${userId}`);
     this.invalidateTakeoverReferences(participationId);
     const releasedSeatId = participant.publicState.seatId;
@@ -596,7 +690,6 @@ export class OfficeRuntimeService {
     if (input.waypoint) {
       const from = pixelToTile(participant.publicState.position);
       const to = input.waypoint;
-      if (this.lockedMeetingEntry(office, to, from)) return 'meeting_locked';
       if (
         (from.tx !== to.tx || from.ty !== to.ty) &&
         !canStep(from, to, office.map.validated.bounds, office.map.validated.collision)
@@ -612,6 +705,30 @@ export class OfficeRuntimeService {
     participant.inputTimestamps.push(now);
     participant.lastAcceptedInputSequence = input.sequence;
     participant.hasAcceptedInput = true;
+    const blockedAttempt = participant.blockedRoomAttempt;
+    if (
+      blockedAttempt &&
+      (blockedAttempt.dx !== input.dx ||
+        blockedAttempt.dy !== input.dy ||
+        blockedAttempt.waypoint?.tx !== input.waypoint?.tx ||
+        blockedAttempt.waypoint?.ty !== input.waypoint?.ty)
+    )
+      delete participant.blockedRoomAttempt;
+    if (
+      input.waypoint &&
+      this.lockedMeetingEntry(office, input.waypoint, pixelToTile(participant.publicState.position))
+    ) {
+      const roomId = office.roomAccess.blockedRoom(
+        participant.publicState.position,
+        this.tileCenter(office, input.waypoint),
+        participationId,
+        now,
+      );
+      if (roomId) {
+        this.requestRoomEntry(office, roomId, participant, now, input);
+        return 'meeting_locked';
+      }
+    }
     if (participant.meetingRoute && !input.waypoint && input.dx === 0 && input.dy === 0)
       return null;
     participant.inputIntent = {
@@ -764,7 +881,14 @@ export class OfficeRuntimeService {
     const existing = office.meetingGroups.get(zoneId);
     if (existing?.members.some((member) => member.participationId === participationId))
       return { notices: [] as PrivateConversationNotice[] };
-    if (existing?.locked) return 'meeting_locked' as const;
+    if (
+      existing?.locked &&
+      !office.roomAccess.mayJoinMeeting(zoneId, participationId, performance.now())
+    ) {
+      if (zone && containsTile(zone.bounds, pixelToTile(participant.publicState.position)))
+        office.roomAccess.request(zoneId, participant.publicState, performance.now());
+      return 'meeting_locked' as const;
+    }
     if (!zone || !containsTile(zone.bounds, pixelToTile(participant.publicState.position)))
       return 'zone_unavailable' as const;
     if (
@@ -799,6 +923,8 @@ export class OfficeRuntimeService {
     };
     if (group.members.length >= OFFICE_LIMITS.maxMeetingParticipants) return 'room_full' as const;
     office.meetingGroups.set(zoneId, group);
+    if (group.locked)
+      office.roomAccess.useMeetingApproval(zoneId, participationId, performance.now());
     this.addMeetingMember(office, group, {
       participationId,
       socketId,
@@ -834,6 +960,7 @@ export class OfficeRuntimeService {
 
     group.locked = command.locked;
     group.lockVersion += 1;
+    office.roomAccess.setMeetingLock(group.zoneId, group.locked, group.hostParticipationId);
     if (!group.locked) return null;
 
     for (const invite of office.meetingInvitations.values()) {
@@ -1010,7 +1137,12 @@ export class OfficeRuntimeService {
         const key = `${next.tx}:${next.ty}`;
         if (
           parent.has(key) ||
-          this.lockedMeetingEntry(office, next, tile) ||
+          office.roomAccess.blockedRoom(
+            this.tileCenter(office, tile),
+            this.tileCenter(office, next),
+            undefined,
+            0,
+          ) ||
           !canStep(tile, next, office.map.validated.bounds, office.map.validated.collision)
         )
           continue;
@@ -1767,7 +1899,16 @@ export class OfficeRuntimeService {
     )
       return 'conflict';
     const positionTile = pixelToTile(participant.publicState.position);
-    if (this.lockedMeetingEntry(office, seat.tile, positionTile)) return 'meeting_locked';
+    const blockedRoom = office.roomAccess.blockedRoom(
+      participant.publicState.position,
+      this.tileCenter(office, seat.tile),
+      participationId,
+      now,
+    );
+    if (blockedRoom)
+      return this.lockedMeetingEntry(office, seat.tile, positionTile)
+        ? 'meeting_locked'
+        : 'seat_unavailable';
     const onSeatTile = positionTile.tx === seat.tile.tx && positionTile.ty === seat.tile.ty;
     if (
       !onSeatTile &&
@@ -1789,6 +1930,7 @@ export class OfficeRuntimeService {
       x: seat.tile.tx * office.map.geometry.tileSize + office.map.geometry.tileSize / 2,
       y: seat.tile.ty * office.map.geometry.tileSize + office.map.geometry.tileSize / 2,
     };
+    office.roomAccess.track(participant.publicState, participant.userId);
     office.seats.set(seatId, participationId);
     return this.change(
       office,
@@ -1822,7 +1964,12 @@ export class OfficeRuntimeService {
     if (!seat) return 'seat_unavailable';
     const exit = seat.exits.find((candidate) => {
       if (
-        this.lockedMeetingEntry(office, candidate, seat.tile) ||
+        office.roomAccess.blockedRoom(
+          participant.publicState.position,
+          this.tileCenter(office, candidate),
+          participationId,
+          performance.now(),
+        ) ||
         !canStep(seat.tile, candidate, office.map.validated.bounds, office.map.validated.collision)
       )
         return false;
@@ -1839,6 +1986,7 @@ export class OfficeRuntimeService {
       y: exit.ty * office.map.geometry.tileSize + office.map.geometry.tileSize / 2,
     };
     participant.publicState.seatId = null;
+    office.roomAccess.track(participant.publicState, participant.userId);
     participant.inputIntent = { dx: 0, dy: 0, expiresAt: 0 };
     office.seats.set(seatId, null);
     return this.change(
@@ -1864,10 +2012,12 @@ export class OfficeRuntimeService {
       Math.min(1000 / OFFICE_LIMITS.simulationHz, now - office.lastSimulationAt),
     );
     office.lastSimulationAt = now;
+    office.roomAccess.expire(now);
     const seconds = elapsedMs / 1000;
     const pixels = OFFICE_LIMITS.movementSpeedPixelsPerSecond * seconds;
     this.reconcileMeetingState(office, now);
     for (const [participationId, participant] of office.participants) {
+      office.roomAccess.track(participant.publicState, participant.userId);
       const previous = participant.publicState.position;
       const nextSequence = Math.max(
         participant.publicState.lastProcessedInputSequence,
@@ -1901,6 +2051,7 @@ export class OfficeRuntimeService {
         );
         if (!occupied && this.canMoveBetween(office, participationId, previous, nextPosition)) {
           participant.publicState.position = nextPosition;
+          office.roomAccess.track(participant.publicState, participant.userId);
           participant.publicState.facing = this.facingFor(
             target.x - previous.x,
             target.y - previous.y,
@@ -2023,7 +2174,9 @@ export class OfficeRuntimeService {
         const candidate = moveAlongX
           ? { x: arrivesOnAxis ? x : previous.x + step, y: previous.y }
           : { x: previous.x, y: arrivesOnAxis ? y : previous.y + step };
-        if (this.canMoveBetween(office, participationId, previous, candidate)) {
+        if (
+          this.canMoveBetween(office, participationId, previous, candidate, { participant, now })
+        ) {
           nextPosition = candidate;
           dx = moveAlongX ? step : 0;
           dy = moveAlongX ? 0 : step;
@@ -2039,10 +2192,26 @@ export class OfficeRuntimeService {
         const steps = Math.max(1, Math.ceil(Math.max(Math.abs(stepX), Math.abs(stepY)) / 8));
         for (let step = 0; step < steps; step += 1) {
           const candidateX = x + stepX / steps;
-          if (this.canMoveBetween(office, participationId, { x, y }, { x: candidateX, y }))
+          if (
+            this.canMoveBetween(
+              office,
+              participationId,
+              { x, y },
+              { x: candidateX, y },
+              { participant, now },
+            )
+          )
             x = candidateX;
           const candidateY = y + stepY / steps;
-          if (this.canMoveBetween(office, participationId, { x, y }, { x, y: candidateY }))
+          if (
+            this.canMoveBetween(
+              office,
+              participationId,
+              { x, y },
+              { x, y: candidateY },
+              { participant, now },
+            )
+          )
             y = candidateY;
         }
         nextPosition = { x, y };
@@ -2056,6 +2225,7 @@ export class OfficeRuntimeService {
         facing !== participant.publicState.facing
       ) {
         participant.publicState.position = nextPosition;
+        office.roomAccess.track(participant.publicState, participant.userId);
         participant.publicState.facing = facing;
         participant.publicState.lastProcessedInputSequence = nextSequence;
         office.dirtyParticipants.add(participationId);
@@ -2146,6 +2316,7 @@ export class OfficeRuntimeService {
         group.hostParticipationId = nextHost.participationId;
         group.locked = false;
         group.lockVersion += 1;
+        office.roomAccess.setMeetingLock(zoneId, false, nextHost.participationId);
       }
       if (group.presentation?.presenterParticipationId === participationId)
         this.clearMeetingScreenShare(office, group);
@@ -2161,8 +2332,10 @@ export class OfficeRuntimeService {
           departing.map((member) => member.socketId),
         ),
       );
-      if (!group.members.length) office.meetingGroups.delete(zoneId);
-      else office.meetingNotices.push(...this.meetingRosterNotices(office, group));
+      if (!group.members.length) {
+        office.meetingGroups.delete(zoneId);
+        office.roomAccess.setMeetingLock(zoneId, false, null);
+      } else office.meetingNotices.push(...this.meetingRosterNotices(office, group));
     }
   }
 
@@ -2334,16 +2507,21 @@ export class OfficeRuntimeService {
     );
   }
 
+  private tileCenter(office: OfficeRuntime, tile: Tile) {
+    const size = office.map.geometry.tileSize;
+    return { x: (tile.tx + 0.5) * size, y: (tile.ty + 0.5) * size };
+  }
+
   private canMoveBetween(
     office: OfficeRuntime,
     participationId: string,
     from: { x: number; y: number },
     to: { x: number; y: number },
+    attempt?: { participant: RuntimeParticipant; now: number },
   ) {
     const fromTile = pixelToTile(from);
     const toTile = pixelToTile(to);
     if (fromTile.tx === toTile.tx && fromTile.ty === toTile.ty) return true;
-    if (this.lockedMeetingEntry(office, toTile, fromTile)) return false;
     const occupiedSeat = office.map.seats.find(
       (seat) =>
         seat.tile.tx === toTile.tx &&
@@ -2352,15 +2530,44 @@ export class OfficeRuntimeService {
         office.seats.get(seat.seatId) !== participationId,
     );
     if (occupiedSeat) return false;
-    return canStep(
-      fromTile,
-      toTile,
-      {
-        width: office.map.geometry.widthTiles * office.map.geometry.tileSize,
-        height: office.map.geometry.heightTiles * office.map.geometry.tileSize,
-      },
-      office.map.validated.collision,
-    );
+    if (
+      !canStep(
+        fromTile,
+        toTile,
+        {
+          width: office.map.geometry.widthTiles * office.map.geometry.tileSize,
+          height: office.map.geometry.heightTiles * office.map.geometry.tileSize,
+        },
+        office.map.validated.collision,
+      )
+    )
+      return false;
+    const now = attempt?.now ?? performance.now();
+    const roomId = office.roomAccess.blockedRoom(from, to, participationId, now);
+    if (!roomId) return true;
+    if (attempt)
+      this.requestRoomEntry(
+        office,
+        roomId,
+        attempt.participant,
+        now,
+        attempt.participant.inputIntent,
+      );
+
+    return false;
+  }
+
+  private requestRoomEntry(
+    office: OfficeRuntime,
+    roomId: string,
+    participant: RuntimeParticipant,
+    now: number,
+    input: { dx: number; dy: number; waypoint?: Tile | undefined },
+  ) {
+    if (participant.blockedRoomAttempt?.roomId === roomId) return;
+    const { dx, dy, waypoint } = input;
+    participant.blockedRoomAttempt = { roomId, dx, dy, ...(waypoint && { waypoint }) };
+    office.roomAccess.request(roomId, participant.publicState, now);
   }
 
   private facingFor(
@@ -2494,7 +2701,11 @@ export class OfficeRuntimeService {
       for (let tx = 0; tx < geometry.widthTiles; tx += 1) {
         const isSeatTile = seats.some((seat) => seat.tile.tx === tx && seat.tile.ty === ty);
         const tile = { tx, ty };
-        if (validated.isReachable(tile) && !isSeatTile && !this.lockedMeetingEntry(office, tile))
+        if (
+          validated.isReachable(tile) &&
+          !isSeatTile &&
+          !office.roomAccess.blockedRoom(undefined, this.tileCenter(office, tile), undefined, 0)
+        )
           candidates.push(tile);
       }
     }

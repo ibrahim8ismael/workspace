@@ -1987,6 +1987,92 @@ test('Studio grows six to eight without moving or resetting the open office', as
   }
 });
 
+test('two office clients can decline and accept an avatar meeting invitation', async ({
+  browser,
+}) => {
+  test.skip(!enabled || !mediaEnabled, 'Requires the local office and LiveKit test stack.');
+  test.setTimeout(120_000);
+  const stamp = randomUUID().slice(0, 8);
+  const owner = await createAccount(`meeting-invite-owner-${stamp}@example.test`);
+  const member = await createAccount(`meeting-invite-member-${stamp}@example.test`);
+  const contexts: Array<Awaited<ReturnType<Browser['newContext']>>> = [];
+  try {
+    const response = await postJson(
+      owner.client,
+      '/api/workspaces',
+      {
+        name: 'Meeting invitation verification',
+        slug: `meeting-invite-${stamp}`,
+        officeTemplate: 'studio',
+      },
+      owner.csrf,
+      true,
+    );
+    expect(response.status()).toBe(201);
+    const { workspace } = (await response.json()) as { workspace: { id: string } };
+    await inviteStudioMember(workspace.id, owner, member);
+    const sender = await companyPage(browser, owner.client, workspace.id);
+    contexts.push(sender.context);
+    const recipient = await companyPage(browser, member.client, workspace.id);
+    contexts.push(recipient.context);
+    await enterStudio(sender.page);
+    await enterStudio(recipient.page);
+    await expect(sender.page.getByText('2 people in the office', { exact: true })).toBeVisible();
+    await studioClick(sender.page, 12, 20);
+    await expect(sender.page.getByText(/You are inside Small meeting room\./)).toBeVisible({
+      timeout: 15_000,
+    });
+    await studioClick(recipient.page, 7, 28);
+    await expect(studioMap(recipient.page)).toHaveAttribute('data-local-tile', '7,28');
+    await expect(studioMap(recipient.page)).toHaveAttribute('data-avatar-pose', 'idle');
+
+    // The avatar sprite extends upwards from the tile center at its feet.
+    await studioClick(sender.page, 7, 27.5);
+    const card = sender.page.getByRole('dialog', { name: 'Member actions' });
+    await expect(card).toContainText(member.account.displayName);
+    const invite = card.getByRole('button', { name: 'Invitation', exact: true });
+    await expect(invite).toBeDisabled();
+    await expect(invite).toHaveAccessibleDescription('Join a meeting to send an invitation.');
+    await card.getByRole('button', { name: 'Close member actions' }).click();
+    await sender.page.getByRole('button', { name: 'Join meeting', exact: true }).click();
+    await expect(
+      sender.page.getByRole('button', { name: 'Leave meeting', exact: true }),
+    ).toBeVisible();
+    await studioClick(sender.page, 7, 27.5);
+    await expect(invite).toBeEnabled();
+
+    const senderMeeting = sender.page.getByRole('group', { name: 'Meeting room' });
+    const recipientNotice = recipient.page.locator('.office-wave-toast');
+    await invite.click();
+    await expect(card.getByRole('status')).toHaveText(
+      `Invitation sent to ${member.account.displayName}.`,
+    );
+    await expect(recipientNotice).toContainText(
+      `${owner.account.displayName} invited you to Small meeting room.`,
+    );
+    await expect(invite).toBeDisabled();
+    await recipientNotice.getByRole('button', { name: 'Decline', exact: true }).click();
+    await expect(recipientNotice).toHaveText('The meeting invitation was declined.');
+    await expect(senderMeeting).not.toContainText(member.account.displayName);
+    await expect(studioMap(recipient.page)).toHaveAttribute('data-local-tile', '7,28');
+
+    await invite.click();
+    await recipientNotice.getByRole('button', { name: 'Accept', exact: true }).click();
+    await expect(recipientNotice).toHaveText('Walking to Small meeting room…');
+    await expect(studioMap(recipient.page)).not.toHaveAttribute('data-local-tile', '7,28');
+    await expect(recipientNotice).toHaveText('You arrived at Small meeting room.', {
+      timeout: 20_000,
+    });
+    await expect(senderMeeting).toContainText(member.account.displayName);
+    await expect(invite).toHaveAccessibleDescription(
+      `${member.account.displayName} is already in your meeting.`,
+    );
+  } finally {
+    await Promise.all(contexts.map((context) => context.close()));
+    await Promise.all([owner.client.dispose(), member.client.dispose()]);
+  }
+});
+
 test('Studio carries decoded LiveKit audio and cuts it off at room boundaries', async ({
   browser,
 }) => {

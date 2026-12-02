@@ -14,12 +14,19 @@ export function latestMeetingConversation(
   return latestConversation(updates, participationId, 'meeting');
 }
 
+export function latestVideoCallConversation(
+  updates: ConversationUpdate[],
+  participationId: string | null,
+) {
+  return latestConversation(updates, participationId, 'video-call');
+}
+
 export function conversationMediaContextKey(
   conversation: ConversationUpdate | null,
   participationId: string | null,
 ) {
   if (!conversation || !participationId) return null;
-  if (conversation.kind === 'meeting')
+  if (conversation.kind === 'meeting' || conversation.kind === 'video-call')
     return `${conversation.kind}:${conversation.conversationId}:${conversation.generation}:${participationId}`;
   return `${conversation.kind}:${conversation.conversationId}:${conversation.version}:${conversation.generation}:${participationId}`;
 }

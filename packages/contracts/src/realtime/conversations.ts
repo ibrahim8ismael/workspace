@@ -13,7 +13,7 @@ export const conversationUpdateSchema = z
   .object({
     officeEpoch: idSchema,
     conversationId: idSchema,
-    kind: z.enum(['proximity', 'meeting']),
+    kind: z.enum(['proximity', 'meeting', 'video-call']),
     state: z.enum(['joining', 'active', 'retiring', 'ended']),
     version: stateVersionSchema,
     generation: idSchema,
@@ -46,11 +46,17 @@ export const conversationUpdateSchema = z
       ctx.addIssue({ code: 'custom', path: ['participants'], message: 'Meeting has no members' });
     if (value.kind === 'meeting' && !value.zoneId)
       ctx.addIssue({ code: 'custom', path: ['zoneId'], message: 'Meeting update needs a zone' });
-    if (value.kind === 'proximity' && value.zoneId !== undefined)
+    if (value.kind !== 'meeting' && value.zoneId !== undefined)
       ctx.addIssue({
         code: 'custom',
         path: ['zoneId'],
-        message: 'Proximity update cannot name a zone',
+        message: 'Only meeting updates can name a zone',
+      });
+    if (value.kind === 'video-call' && value.state !== 'ended' && value.participants.length !== 2)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['participants'],
+        message: 'A video call must have exactly two participants',
       });
     if (value.state === 'ended' && (value.participants.length !== 0 || value.mediaReady))
       ctx.addIssue({
@@ -216,6 +222,28 @@ export const meetingScreenShareFirstFrameEventSchema = officeCommandSchema(
     .strict(),
 );
 
+const videoCallIdentitySchema = z.object({ callId: idSchema });
+export const videoCallStartEventSchema = officeCommandSchema(
+  videoCallIdentitySchema.extend({ targetParticipationId: idSchema }).strict(),
+);
+export const videoCallRespondEventSchema = officeCommandSchema(
+  videoCallIdentitySchema.extend({ decision: z.enum(['accept', 'decline']) }).strict(),
+);
+export const videoCallEndEventSchema = officeCommandSchema(videoCallIdentitySchema.strict());
+
+export const videoCallUpdateSchema = z
+  .object({
+    officeEpoch: idSchema,
+    callId: idSchema,
+    callerParticipationId: idSchema,
+    callerDisplayName: z.string().min(2).max(80),
+    targetParticipationId: idSchema,
+    targetDisplayName: z.string().min(2).max(80),
+    state: z.enum(['ringing', 'accepted', 'declined', 'ended', 'expired']),
+    version: stateVersionSchema,
+  })
+  .strict();
+
 export const meetingScreenSharePresentationSchema = z
   .object({
     shareId: idSchema,
@@ -228,11 +256,26 @@ export const meetingScreenShareUpdateSchema = z
   .object({
     officeEpoch: idSchema,
     conversationId: idSchema,
-    zoneId: staticIdSchema,
+    zoneId: staticIdSchema.optional(),
     version: stateVersionSchema,
     presentation: meetingScreenSharePresentationSchema.nullable(),
   })
   .strict();
+
+export const proximityScreenShareStartEventSchema = officeCommandSchema(
+  meetingScreenShareIdentitySchema.extend({ conversationVersion: stateVersionSchema }).strict(),
+);
+export const proximityScreenShareConfirmEventSchema = officeCommandSchema(
+  meetingScreenShareIdentitySchema.strict(),
+);
+export const proximityScreenShareStopEventSchema = officeCommandSchema(
+  meetingScreenShareIdentitySchema.strict(),
+);
+export const proximityScreenShareFirstFrameEventSchema = officeCommandSchema(
+  meetingScreenShareIdentitySchema
+    .extend({ elapsedMs: z.number().int().min(0).max(600_000) })
+    .strict(),
+);
 
 export const meetingInviteEventSchema = officeCommandSchema(
   z.object({ targetParticipationId: idSchema, zoneId: staticIdSchema }).strict(),
@@ -279,5 +322,6 @@ export type ConversationUpdate = z.infer<typeof conversationUpdateSchema>;
 export type ConversationAreas = z.infer<typeof conversationAreasSchema>;
 export type MeetingScreenSharePresentation = z.infer<typeof meetingScreenSharePresentationSchema>;
 export type MeetingScreenShareUpdate = z.infer<typeof meetingScreenShareUpdateSchema>;
+export type VideoCallUpdate = z.infer<typeof videoCallUpdateSchema>;
 export type MeetingZones = z.infer<typeof meetingZonesSchema>;
 export type MeetingInvitation = z.infer<typeof meetingInvitationSchema>;

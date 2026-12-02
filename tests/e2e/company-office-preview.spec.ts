@@ -1675,6 +1675,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(
     page.getByRole('status').filter({ hasText: 'Office layout saved with 20 rooms.' }),
   ).toBeVisible();
+  await page.context().grantPermissions(['camera', 'microphone']);
   const cameraHelp = page.locator('#office-camera-help');
   const enterFixtureOffice = async () => {
     await page.goto(`/companies/${fixtureWorkspaceId}/offices/${fixtureOfficeId}/entry`);

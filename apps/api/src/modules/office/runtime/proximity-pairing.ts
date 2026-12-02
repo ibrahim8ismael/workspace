@@ -3,8 +3,14 @@ import {
   OFFICE_LIMITS,
   conversationAreasSchema,
   conversationUpdateSchema,
+  meetingScreenShareUpdateSchema,
 } from '@gather/contracts';
-import type { ConversationAreas, ConversationUpdate } from '@gather/contracts';
+import type {
+  ConversationAreas,
+  ConversationUpdate,
+  MeetingScreenSharePresentation,
+  MeetingScreenShareUpdate,
+} from '@gather/contracts';
 
 export const PROXIMITY_JOIN_RADIUS_TILES = 2;
 export const PROXIMITY_INITIAL_RADIUS_TILES = 2;
@@ -44,6 +50,19 @@ interface VoiceGroup {
   mediaState: 'joining' | 'active';
   /** The boundary domain in which this conversation was formed. */
   readonly roomId: string | null;
+  presentationVersion: number;
+  presentation:
+    | (MeetingScreenSharePresentation & {
+        deadlineMonotonic: number;
+        firstFrameParticipationIds: Set<string>;
+      })
+    | null;
+  readonly usedShareIds: Map<string, { presenterParticipationId: string; usedAt: number }>;
+}
+
+export interface ProximityScreenShareNotice {
+  readonly socketIds: readonly string[];
+  readonly update: MeetingScreenShareUpdate;
 }
 
 interface GroupCandidate {
@@ -60,6 +79,7 @@ export class ProximityPairing {
   private readonly groups = new Map<string, VoiceGroup>();
   private readonly groupByParticipant = new Map<string, string>();
   private readonly suppressedPairs = new Set<string>();
+  private readonly screenShareNotices: ProximityScreenShareNotice[] = [];
   private areaSequence = 0;
 
   constructor(
@@ -131,6 +151,7 @@ export class ProximityPairing {
     // The fixed center and current radius are the same geometry used for drawing and admission.
     // Crossing its edge removes membership in this reconciliation; there is no positional grace.
     for (const group of [...this.groups.values()]) {
+      this.reconcileScreenShare(group);
       group.members = group.members.map((member) => {
         const candidate = byId.get(member.participationId);
         return candidate ? { ...member, position: candidate.position } : member;
@@ -285,9 +306,112 @@ export class ProximityPairing {
         room: group.generation,
         roomLifecycle: 'rotating' as const,
         version: 1,
-        sources: ['microphone'] as const,
+        sources:
+          group.presentation?.presenterParticipationId === member.participationId
+            ? (['microphone', 'screen_share'] as const)
+            : (['microphone'] as const),
       })),
     );
+  }
+
+  startScreenShare(
+    participationId: string,
+    conversationId: string,
+    version: number,
+    shareId: string,
+    enabled: boolean,
+  ) {
+    if (!enabled) return 'media_unavailable' as const;
+    const group = this.currentGroup(participationId, conversationId, version);
+    if (!group) return 'stale_version' as const;
+    this.reconcileScreenShare(group);
+    const used = group.usedShareIds.get(shareId);
+    if (used) {
+      if (
+        used.presenterParticipationId === participationId &&
+        group.presentation?.shareId === shareId
+      )
+        return null;
+      return 'conflict' as const;
+    }
+    if (group.presentation) return 'conflict' as const;
+    this.pruneScreenShareIds(group);
+    if (group.usedShareIds.size >= OFFICE_LIMITS.replayCacheEntries) return 'rate_limited' as const;
+    group.usedShareIds.set(shareId, {
+      presenterParticipationId: participationId,
+      usedAt: Date.now(),
+    });
+    group.presentation = {
+      shareId,
+      presenterParticipationId: participationId,
+      status: 'starting',
+      startedAt: Date.now(),
+      deadlineMonotonic: performance.now() + OFFICE_LIMITS.meetingScreenShareStartTimeoutMs,
+      firstFrameParticipationIds: new Set(),
+    };
+    group.presentationVersion += 1;
+    this.queueScreenShareNotice(group);
+    return null;
+  }
+
+  confirmScreenShare(participationId: string, conversationId: string, shareId: string) {
+    const group = this.groups.get(this.groupByParticipant.get(participationId) ?? '');
+    if (!group || group.conversationId !== conversationId) return 'stale_version' as const;
+    this.reconcileScreenShare(group);
+    const presentation = group.presentation;
+    if (!presentation || presentation.shareId !== shareId) return 'conflict' as const;
+    if (presentation.presenterParticipationId !== participationId) return 'unauthorized' as const;
+    if (presentation.status !== 'live' && presentation.deadlineMonotonic <= performance.now())
+      return 'conflict' as const;
+    if (presentation.status === 'live') {
+      presentation.deadlineMonotonic = performance.now() + OFFICE_LIMITS.meetingScreenShareLeaseMs;
+      return null;
+    }
+    group.presentation = {
+      ...presentation,
+      status: 'live',
+      deadlineMonotonic: performance.now() + OFFICE_LIMITS.meetingScreenShareLeaseMs,
+    };
+    group.presentationVersion += 1;
+    this.queueScreenShareNotice(group);
+    return null;
+  }
+
+  stopScreenShare(participationId: string, conversationId: string, shareId: string) {
+    const group = this.groups.get(this.groupByParticipant.get(participationId) ?? '');
+    if (!group || group.conversationId !== conversationId) return 'stale_version' as const;
+    this.reconcileScreenShare(group);
+    const presentation = group.presentation;
+    if (!presentation) {
+      const used = group.usedShareIds.get(shareId);
+      return used?.presenterParticipationId === participationId ? null : 'conflict';
+    }
+    if (presentation.shareId !== shareId) return 'conflict' as const;
+    if (presentation.presenterParticipationId !== participationId) return 'unauthorized' as const;
+    this.clearScreenShare(group);
+    return null;
+  }
+
+  recordScreenShareFirstFrame(participationId: string, conversationId: string, shareId: string) {
+    const group = this.groups.get(this.groupByParticipant.get(participationId) ?? '');
+    const presentation = group?.presentation;
+    if (
+      !group ||
+      group.conversationId !== conversationId ||
+      !presentation ||
+      presentation.status !== 'live' ||
+      presentation.shareId !== shareId ||
+      presentation.presenterParticipationId === participationId ||
+      !group.members.some((member) => member.participationId === participationId) ||
+      presentation.firstFrameParticipationIds.has(participationId)
+    )
+      return false;
+    presentation.firstFrameParticipationIds.add(participationId);
+    return true;
+  }
+
+  drainScreenShareNotices() {
+    return this.screenShareNotices.splice(0);
   }
 
   mediaConversation(participationId: string, conversationId: string, version: number) {
@@ -337,6 +461,9 @@ export class ProximityPairing {
       radiusTiles: PROXIMITY_INITIAL_RADIUS_TILES,
       mediaState: 'joining',
       roomId: left.roomId ?? null,
+      presentationVersion: 0,
+      presentation: null,
+      usedShareIds: new Map(),
     };
   }
 
@@ -345,6 +472,7 @@ export class ProximityPairing {
     members: readonly GroupMember[],
     radiusTiles: number,
   ) {
+    if (group.presentation) this.clearScreenShare(group);
     const orderedMembers = [...members].sort((left, right) =>
       left.participationId.localeCompare(right.participationId),
     );
@@ -385,6 +513,7 @@ export class ProximityPairing {
   }
 
   private endGroup(group: VoiceGroup) {
+    if (group.presentation) this.clearScreenShare(group);
     this.groups.delete(group.conversationId);
     for (const member of group.members) this.groupByParticipant.delete(member.participationId);
     this.areaSequence += 1;
@@ -396,6 +525,62 @@ export class ProximityPairing {
         group.members.map((member) => member.socketId),
       ),
     ];
+  }
+
+  private currentGroup(participationId: string, conversationId: string, version: number) {
+    const group = this.groups.get(this.groupByParticipant.get(participationId) ?? '');
+    if (
+      !group ||
+      group.mediaState !== 'active' ||
+      group.conversationId !== conversationId ||
+      group.version !== version ||
+      !group.members.some((member) => member.participationId === participationId)
+    )
+      return null;
+    return group;
+  }
+
+  private reconcileScreenShare(group: VoiceGroup) {
+    if (group.presentation && group.presentation.deadlineMonotonic <= performance.now())
+      this.clearScreenShare(group);
+    this.pruneScreenShareIds(group);
+  }
+
+  private clearScreenShare(group: VoiceGroup) {
+    if (!group.presentation) return;
+    group.presentation = null;
+    group.presentationVersion += 1;
+    this.queueScreenShareNotice(group);
+  }
+
+  private queueScreenShareNotice(group: VoiceGroup) {
+    this.screenShareNotices.push({
+      socketIds: group.members.map((member) => member.socketId),
+      update: meetingScreenShareUpdateSchema.parse({
+        officeEpoch: this.officeEpoch,
+        conversationId: group.conversationId,
+        version: group.presentationVersion,
+        presentation: group.presentation
+          ? {
+              shareId: group.presentation.shareId,
+              presenterParticipationId: group.presentation.presenterParticipationId,
+              status: group.presentation.status,
+              startedAt: group.presentation.startedAt,
+            }
+          : null,
+      }),
+    });
+  }
+
+  private pruneScreenShareIds(group: VoiceGroup) {
+    const now = Date.now();
+    for (const [shareId, { usedAt }] of group.usedShareIds)
+      if (now - usedAt > OFFICE_LIMITS.replayWindowMs) group.usedShareIds.delete(shareId);
+    while (group.usedShareIds.size >= OFFICE_LIMITS.replayCacheEntries) {
+      const oldest = group.usedShareIds.keys().next().value;
+      if (!oldest) break;
+      group.usedShareIds.delete(oldest);
+    }
   }
 
   private notice(group: VoiceGroup, state: 'joining' | 'active', version: number) {

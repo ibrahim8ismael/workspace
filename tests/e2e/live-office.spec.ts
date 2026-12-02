@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { readFile, writeFile } from 'node:fs/promises';
+import type { OfficeDesks } from '../../packages/contracts/dist/index.js';
 import { workspaceRoute } from '../../apps/web/commons-preview/workspace-navigation';
 import {
   createTileCollision,
@@ -1112,6 +1113,299 @@ async function enterStudio(page: Page, count = 6, avatarStyle = 'studio') {
   await expect(studioMap(page)).toHaveAttribute('data-private-office-count', String(count));
 }
 
+test('private office keeps live media when switching between Map and Meeting', async ({
+  browser,
+}, testInfo) => {
+  test.skip(!enabled || !mediaEnabled, 'Requires the local Chromium and LiveKit test stack.');
+  test.skip(
+    browser.browserType().name() !== 'chromium',
+    'Screen sharing is enabled on desktop Chromium.',
+  );
+  test.setTimeout(160_000);
+  const stamp = randomUUID().slice(0, 8);
+  const owner = await createAccount(`shared-room-owner-${stamp}@example.test`);
+  const member = await createAccount(`shared-room-member-${stamp}@example.test`);
+  const contexts: Array<Awaited<ReturnType<Browser['newContext']>>> = [];
+  try {
+    const created = await postJson(
+      owner.client,
+      '/api/workspaces',
+      {
+        name: `Shared room ${stamp}`,
+        slug: `shared-room-${stamp}`,
+        officeTemplate: 'studio-orthogonal',
+        privateOfficeCount: 6,
+      },
+      owner.csrf,
+      true,
+    );
+    expect(created.status()).toBe(201);
+    const { workspace } = (await created.json()) as { workspace: { id: string } };
+    await inviteStudioMember(workspace.id, owner, member);
+    const firstOffice = await companyPage(browser, owner.client, workspace.id, false, false, true);
+    contexts.push(firstOffice.context);
+    const secondOffice = await companyPage(
+      browser,
+      member.client,
+      workspace.id,
+      false,
+      false,
+      true,
+    );
+    contexts.push(secondOffice.context);
+    const first = firstOffice.page;
+    const second = secondOffice.page;
+    for (const page of [first, second]) {
+      await page.context().addInitScript(() => {
+        // Bypass the native picker only. The canvas track still publishes through LiveKit.
+        navigator.mediaDevices.getDisplayMedia = async () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 320;
+          canvas.height = 180;
+          const context = canvas.getContext('2d')!;
+          const stream = canvas.captureStream(15);
+          const paint = () => {
+            if (stream.getVideoTracks()[0]?.readyState !== 'live') return;
+            context.fillStyle = Math.round(performance.now() / 100) % 2 ? '#19684f' : '#9cddd1';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            setTimeout(paint, 70);
+          };
+          paint();
+          return stream;
+        };
+      });
+      // Run the init script on the actual office document before joining.
+      await page.reload();
+    }
+    await enterStudio(first);
+    const view = (page: Page) => page.getByRole('group', { name: 'Office view' });
+    const controls = (page: Page) =>
+      page.getByRole('group', { name: 'Office connection controls' });
+    const changeView = async (page: Page, name: 'Map' | 'Meeting') => {
+      const button = view(page).getByRole('button', { name, exact: true });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+    };
+    await expect(view(first)).toHaveCount(0);
+    await enterStudio(second);
+    await Promise.all([studioClick(first, 3, 16), studioClick(second, 4, 16)]);
+    await expect(studioMap(first)).toHaveAttribute('data-local-tile', '3,16', { timeout: 25_000 });
+    await expect(studioMap(second)).toHaveAttribute('data-local-tile', '4,16', { timeout: 25_000 });
+    for (const page of [first, second]) {
+      await expect(view(page).getByRole('button', { name: 'Map' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await expect(controls(page).getByRole('button', { name: 'Share screen' })).toBeEnabled({
+        timeout: 30_000,
+      });
+    }
+
+    const videoId = (video: Locator) =>
+      video.evaluate((element: HTMLVideoElement) =>
+        element.videoWidth > 0 && !element.paused && element.srcObject instanceof MediaStream
+          ? (element.srcObject.getVideoTracks()[0]?.id ?? null)
+          : null,
+      );
+    const audioId = (page: Page) =>
+      page.locator('.office-proximity-audio-output audio').evaluateAll((elements) => {
+        const audio = elements[0] as HTMLAudioElement | undefined;
+        return audio && !audio.paused && audio.srcObject instanceof MediaStream
+          ? (audio.srcObject.getAudioTracks()[0]?.id ?? null)
+          : null;
+      });
+    const peerCounts = () =>
+      Promise.all(
+        [first, second].map((page) =>
+          page.evaluate(() => ({
+            opened: window.__officeRtcDiagnostics?.peers.length ?? 0,
+            states: window.__officeRtcDiagnostics?.peers.map(
+              ({ peerConnection }) => peerConnection.connectionState,
+            ),
+          })),
+        ),
+      );
+
+    await changeView(second, 'Meeting');
+    await expect(
+      second.getByRole('list', { name: 'Meeting video tiles' }).getByRole('listitem'),
+    ).toHaveCount(2);
+    await controls(first).getByRole('button', { name: 'Unmute proximity microphone' }).click();
+    await controls(first).getByRole('button', { name: 'Turn camera on in this room' }).click();
+    const camera = second.locator('.office-meeting-tile[data-local="false"] video');
+    await expect.poll(() => videoId(camera), { timeout: 20_000 }).toBeTruthy();
+    await expect.poll(() => audioId(second), { timeout: 20_000 }).toBeTruthy();
+    const originalCamera = await videoId(camera);
+    const originalAudio = await audioId(second);
+
+    await controls(first).getByRole('button', { name: 'Share screen' }).click();
+    const share = (page: Page) => page.getByRole('region', { name: 'Meeting screen share' });
+    const secondScreen = share(second).locator('video');
+    await expect.poll(() => videoId(secondScreen), { timeout: 20_000 }).toBeTruthy();
+    const originalScreen = await videoId(secondScreen);
+    const originalPeers = await peerCounts();
+    expect(originalPeers.every(({ opened }) => opened > 0)).toBe(true);
+    await first.screenshot({ path: testInfo.outputPath('map-with-screen-share.png') });
+
+    await changeView(first, 'Meeting');
+    await changeView(second, 'Map');
+    await expect.poll(() => videoId(secondScreen)).toBe(originalScreen);
+    await expect.poll(() => audioId(second)).toBe(originalAudio);
+    await expect(studioMap(second)).toHaveAttribute('data-local-tile', '4,16');
+    await changeView(second, 'Meeting');
+    await expect.poll(() => videoId(camera)).toBe(originalCamera);
+    await expect.poll(() => videoId(secondScreen)).toBe(originalScreen);
+    await expect.poll(() => audioId(second)).toBe(originalAudio);
+    expect(await peerCounts()).toEqual(originalPeers);
+    await second.screenshot({ path: testInfo.outputPath('meeting-with-screen-share.png') });
+    await controls(first).getByRole('button', { name: 'Stop sharing' }).click();
+    await expect(share(second)).toHaveCount(0);
+
+    await controls(second).getByRole('button', { name: 'Share screen' }).click();
+    await expect
+      .poll(() => videoId(share(first).locator('video')), { timeout: 20_000 })
+      .toBeTruthy();
+    await changeView(second, 'Map');
+    await controls(second).getByRole('button', { name: 'Stop sharing' }).click();
+    await expect(share(first)).toHaveCount(0);
+    await controls(second).getByRole('button', { name: 'Leave office' }).click();
+    await expect(view(first)).toHaveCount(0);
+    await expect(studioMap(first)).toHaveAttribute('data-local-tile', '3,16');
+  } finally {
+    await Promise.allSettled(contexts.map((context) => context.close()));
+    await Promise.allSettled([owner.client.dispose(), member.client.dispose()]);
+  }
+});
+
+test('personal office lock keeps a visitor and their media outside until approved', async ({
+  browser,
+}, testInfo) => {
+  test.skip(!enabled || !mediaEnabled, 'Requires the local LiveKit office stack.');
+  test.setTimeout(180_000);
+  const stamp = randomUUID().slice(0, 8);
+  const owner = await createAccount(`lock-owner-${stamp}@example.test`);
+  const guest = await createAccount(`lock-guest-${stamp}@example.test`);
+  const visitor = await createAccount(`lock-visitor-${stamp}@example.test`);
+  const offices: Awaited<ReturnType<typeof companyPage>>[] = [];
+  const probes: Page[] = [];
+  try {
+    const created = await postJson(
+      owner.client,
+      '/api/workspaces',
+      {
+        name: 'Private office entry',
+        slug: `room-entry-${stamp}`,
+        officeTemplate: 'studio-orthogonal',
+        privateOfficeCount: 8,
+      },
+      owner.csrf,
+      true,
+    );
+    expect(created.status()).toBe(201);
+    const { workspace } = (await created.json()) as { workspace: { id: string } };
+    await inviteStudioMember(workspace.id, owner, guest);
+    await inviteStudioMember(workspace.id, owner, visitor);
+    for (const user of [owner, guest, visitor]) {
+      const office = await companyPage(browser, user.client, workspace.id, false, false, true);
+      offices.push(office);
+      await office.context.grantPermissions(['microphone'], { origin: appOrigin });
+      await enterStudio(office.page, 8);
+    }
+    const [host, inside, outside] = offices.map(({ page }) => page) as [Page, Page, Page];
+    await studioClick(host, 4, 15);
+    await expect(studioMap(host)).toHaveAttribute('data-local-tile', '4,15', { timeout: 20_000 });
+    await host.getByRole('button', { name: 'Claim desk', exact: true }).click();
+    await expect(host.getByRole('button', { name: 'Release desk', exact: true })).toBeVisible();
+    await studioClick(inside, 3, 15);
+    await expect(studioMap(inside)).toHaveAttribute('data-local-tile', '3,15', { timeout: 20_000 });
+    await expect(inside.getByRole('button', { name: 'Lock desk' })).toHaveCount(0);
+
+    for (const page of [host, inside]) {
+      await expect(page.getByRole('group', { name: 'Office view' })).toBeVisible();
+      await page.getByRole('button', { name: 'Unmute proximity microphone' }).click();
+    }
+    for (const page of [host, inside]) {
+      await expect(page.locator('.office-proximity-audio-output audio')).toHaveCount(1, {
+        timeout: 20_000,
+      });
+      await startRemoteAudioProbe(page);
+      probes.push(page);
+    }
+    await expect
+      .poll(async () => (await readRemoteAudioProbe(host)).activeSamples)
+      .toBeGreaterThan(5);
+    const baseline = (await readRemoteAudioProbe(host)).activeSamples;
+
+    await host.getByRole('button', { name: 'Lock desk' }).click();
+    const unlock = host.getByRole('button', { name: 'Unlock desk' });
+    await expect(unlock).toHaveAttribute('aria-pressed', 'true');
+    for (const page of [host, inside, outside])
+      await expect(studioMap(page)).toHaveAttribute('aria-label', /Private office 1 locked/);
+    await unlock.hover();
+    await host.screenshot({ path: testInfo.outputPath('personal-office-locked.png') });
+
+    await studioClick(outside, 4, 16);
+    const visitorMap = studioMap(outside);
+    await expect(outside.getByText('Waiting for approval', { exact: true })).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(visitorMap).toHaveAttribute('data-local-tile', /^[34],17$/);
+    await expect(host.getByRole('region', { name: 'Room entry requests' })).toContainText(
+      visitor.account.displayName,
+    );
+    await expect(inside.getByRole('region', { name: 'Room entry requests' })).toHaveCount(0);
+    await host.screenshot({ path: testInfo.outputPath('personal-office-entry-request.png') });
+    await outside.screenshot({ path: testInfo.outputPath('personal-office-waiting.png') });
+    await expect(outside.locator('.office-proximity-audio-output audio')).toHaveCount(0);
+    await expect
+      .poll(async () => (await readRemoteAudioProbe(host)).activeSamples)
+      .toBeGreaterThan(baseline);
+    await host.getByRole('button', { name: `Decline ${visitor.account.displayName}` }).click();
+    await expect(outside.getByText('Entry declined', { exact: true })).toBeVisible();
+
+    await outside.keyboard.down('ArrowUp');
+    try {
+      await expect(outside.getByText('Waiting for approval', { exact: true })).toBeVisible();
+    } finally {
+      await outside.keyboard.up('ArrowUp');
+    }
+    await host.getByRole('button', { name: `Approve ${visitor.account.displayName}` }).click();
+    await expect(
+      outside.getByText('Approved. You can enter the room.', { exact: true }),
+    ).toBeVisible();
+    await expect(visitorMap).toHaveAttribute('data-local-tile', /^[34],17$/);
+    await expect(outside.locator('.office-proximity-audio-output audio')).toHaveCount(0);
+    await studioClick(outside, 4, 16);
+    await expect(visitorMap).toHaveAttribute('data-active-room-id', 'private-office-1', {
+      timeout: 20_000,
+    });
+    await expect(outside.locator('.office-proximity-audio-output audio')).toHaveCount(2, {
+      timeout: 30_000,
+    });
+    await expect(visitorMap).toHaveAttribute('aria-label', /Private office 1 locked/);
+
+    await studioClick(outside, 3, 18);
+    await expect(visitorMap).toHaveAttribute('data-local-tile', '3,18', { timeout: 20_000 });
+    await studioClick(outside, 4, 16);
+    await expect(outside.getByText('Waiting for approval', { exact: true })).toBeVisible({
+      timeout: 20_000,
+    });
+    await unlock.click();
+    await expect(
+      outside.getByText('The door is unlocked. You can enter.', { exact: true }),
+    ).toBeVisible();
+    await expect(visitorMap).not.toHaveAttribute('aria-label', /Private office 1 locked/);
+    await studioClick(outside, 4, 16);
+    await expect(visitorMap).toHaveAttribute('data-active-room-id', 'private-office-1', {
+      timeout: 20_000,
+    });
+  } finally {
+    await Promise.all(probes.map((page) => stopRemoteAudioProbe(page).catch(() => {})));
+    await Promise.all(offices.map(({ context }) => context.close()));
+    await Promise.all([owner, guest, visitor].map(({ client }) => client.dispose()));
+  }
+});
+
 test('Dynamic rooms light locally and close doors for all occupants', async ({ browser }) => {
   test.skip(!enabled, 'Set LIVE_OFFICE_E2E=1 to use the local Docker stack.');
   test.setTimeout(160_000);
@@ -1667,19 +1961,10 @@ test('Orthogonal Studio recovers a missed corridor waypoint and isolates private
     await expect(studioMap(first)).toHaveAttribute('data-local-tile', '3,16');
     await checkAgreement(first, 3, 16);
     await checkAgreement(second, 4, 16);
-    await Promise.all(
-      pages.map((page) => page.getByRole('button', { name: 'Opt in to nearby voice' }).click()),
-    );
-    for (const page of pages)
-      await expect(page.locator('.office-voice-status')).toContainText(
-        'In a 2-person conversation',
-        { timeout: 18_000 },
-      );
-    await Promise.all(
-      pages.map((page) =>
-        page.getByRole('button', { name: 'Activate proximity microphone' }).click(),
-      ),
-    );
+    for (const page of pages) {
+      await expect(page.getByRole('group', { name: 'Office view' })).toBeVisible();
+      await page.getByRole('button', { name: 'Unmute proximity microphone' }).click();
+    }
     const audio = (page: Page) => page.locator('.office-proximity-audio-output audio');
     await Promise.all(
       pages.map(async (page, index) => {
@@ -1837,6 +2122,92 @@ test('Studio grows six to eight without moving or resetting the open office', as
       timeout: 14_000,
     });
     await expect(studioMap(page)).toHaveAttribute('data-local-tile', /^(6,22|8,22|7,21|7,23)$/);
+  } finally {
+    await Promise.all(contexts.map((context) => context.close()));
+    await Promise.all([owner.client.dispose(), member.client.dispose()]);
+  }
+});
+
+test('two office clients can decline and accept an avatar meeting invitation', async ({
+  browser,
+}) => {
+  test.skip(!enabled || !mediaEnabled, 'Requires the local office and LiveKit test stack.');
+  test.setTimeout(120_000);
+  const stamp = randomUUID().slice(0, 8);
+  const owner = await createAccount(`meeting-invite-owner-${stamp}@example.test`);
+  const member = await createAccount(`meeting-invite-member-${stamp}@example.test`);
+  const contexts: Array<Awaited<ReturnType<Browser['newContext']>>> = [];
+  try {
+    const response = await postJson(
+      owner.client,
+      '/api/workspaces',
+      {
+        name: 'Meeting invitation verification',
+        slug: `meeting-invite-${stamp}`,
+        officeTemplate: 'studio',
+      },
+      owner.csrf,
+      true,
+    );
+    expect(response.status()).toBe(201);
+    const { workspace } = (await response.json()) as { workspace: { id: string } };
+    await inviteStudioMember(workspace.id, owner, member);
+    const sender = await companyPage(browser, owner.client, workspace.id);
+    contexts.push(sender.context);
+    const recipient = await companyPage(browser, member.client, workspace.id);
+    contexts.push(recipient.context);
+    await enterStudio(sender.page);
+    await enterStudio(recipient.page);
+    await expect(sender.page.getByText('2 people in the office', { exact: true })).toBeVisible();
+    await studioClick(sender.page, 12, 20);
+    await expect(sender.page.getByText(/You are inside Small meeting room\./)).toBeVisible({
+      timeout: 15_000,
+    });
+    await studioClick(recipient.page, 7, 28);
+    await expect(studioMap(recipient.page)).toHaveAttribute('data-local-tile', '7,28');
+    await expect(studioMap(recipient.page)).toHaveAttribute('data-avatar-pose', 'idle');
+
+    // The avatar sprite extends upwards from the tile center at its feet.
+    await studioClick(sender.page, 7, 27.5);
+    const card = sender.page.getByRole('dialog', { name: 'Member actions' });
+    await expect(card).toContainText(member.account.displayName);
+    const invite = card.getByRole('button', { name: 'Invitation', exact: true });
+    await expect(invite).toBeDisabled();
+    await expect(invite).toHaveAccessibleDescription('Join a meeting to send an invitation.');
+    await card.getByRole('button', { name: 'Close member actions' }).click();
+    await sender.page.getByRole('button', { name: 'Join meeting', exact: true }).click();
+    await expect(
+      sender.page.getByRole('button', { name: 'Leave meeting', exact: true }),
+    ).toBeVisible();
+    await studioClick(sender.page, 7, 27.5);
+    await expect(invite).toBeEnabled();
+
+    const senderMeeting = sender.page.getByRole('group', { name: 'Meeting room' });
+    const recipientNotice = recipient.page.locator('.office-wave-toast');
+    await invite.click();
+    await expect(card.getByRole('status')).toHaveText(
+      `Invitation sent to ${member.account.displayName}.`,
+    );
+    await expect(recipientNotice).toContainText(
+      `${owner.account.displayName} invited you to Small meeting room.`,
+    );
+    await expect(invite).toBeDisabled();
+    await recipientNotice.getByRole('button', { name: 'Decline', exact: true }).click();
+    await expect(recipientNotice).toHaveText('The meeting invitation was declined.');
+    await expect(senderMeeting).not.toContainText(member.account.displayName);
+    await expect(studioMap(recipient.page)).toHaveAttribute('data-local-tile', '7,28');
+
+    await invite.click();
+    await recipientNotice.getByRole('button', { name: 'Accept', exact: true }).click();
+    await expect(recipientNotice).toHaveText('Walking to Small meeting room…');
+    await expect(studioMap(recipient.page)).not.toHaveAttribute('data-local-tile', '7,28');
+    await expect(recipientNotice).toHaveText('You arrived at Small meeting room.', {
+      timeout: 20_000,
+    });
+    await expect(senderMeeting).toContainText(member.account.displayName);
+    await expect(invite).toHaveAccessibleDescription(
+      `${member.account.displayName} is already in your meeting.`,
+    );
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
     await Promise.all([owner.client.dispose(), member.client.dispose()]);
@@ -3040,23 +3411,33 @@ test('Published office load converges for twenty and isolates three decoded audi
         pages[index]!.getByText(new RegExp(`You are inside ${zone} room\\.`)),
       ).toBeVisible();
     }
-    for (const page of pages.slice(meetingCount))
-      await page.getByRole('button', { name: 'Opt in to nearby voice' }).click();
+    const inPrivateCall = (index: number) =>
+      (campusHall && (index === 2 || index === 3)) || (orthogonal && index >= 2 && index < 6);
+    for (let index = meetingCount; index < pages.length; index++) {
+      if (!inPrivateCall(index))
+        await pages[index]!.getByRole('button', { name: 'Opt in to nearby voice' }).click();
+    }
     await Promise.all(
       pages
         .slice(0, meetingCount)
         .map((page) => page.getByRole('button', { name: 'Join meeting', exact: true }).click()),
     );
-    for (const page of pages.slice(meetingCount, 6)) {
-      await expect(page.locator('.office-voice-status')).toContainText(
-        'In a 2-person conversation',
-        { timeout: 20_000 },
-      );
+    for (let index = meetingCount; index < 6; index++) {
+      const page = pages[index]!;
+      if (inPrivateCall(index)) {
+        await expect(page.getByRole('group', { name: 'Office view' })).toBeVisible();
+      } else {
+        await expect(page.locator('.office-voice-status')).toContainText(
+          'In a 2-person conversation',
+          { timeout: 20_000 },
+        );
+      }
     }
     await Promise.all(
       pages.slice(0, 6).map(async (page, index) => {
-        const button =
-          index < meetingCount
+        const button = inPrivateCall(index)
+          ? page.getByRole('button', { name: 'Unmute proximity microphone' })
+          : index < meetingCount
             ? page.locator('button[aria-describedby="office-microphone-help"]')
             : page.getByRole('button', { name: 'Activate proximity microphone' });
         if ((await button.getAttribute('aria-pressed')) !== 'true') await button.click();
@@ -3231,7 +3612,11 @@ test('Published office load converges for twenty and isolates three decoded audi
     };
     expect(canvas.map(({ matching }) => matching)).toEqual(Array(8).fill(20));
     const walker = pages[4]!;
-    await walker.getByRole('button', { name: 'Opt out of nearby voice' }).click();
+    await walker
+      .getByRole('button', {
+        name: inPrivateCall(4) ? 'Mute proximity microphone' : 'Opt out of nearby voice',
+      })
+      .click();
     const collisionProbe = campusHall
       ? { tx: 3, ty: 33, arrow: 'ArrowDown' }
       : orthogonal
@@ -3468,50 +3853,109 @@ test('generated office renders room doors and reloads the saved layout after rec
   }
 });
 
-test('personal desk claims refresh between two live browsers and survive reconnect', async ({
+test('Campus Hall desk popup follows availability between two live browsers', async ({
   browser,
 }) => {
   test.skip(!enabled, 'Set LIVE_OFFICE_E2E=1 to use the local Docker stack.');
-  test.setTimeout(90_000);
-  const { owner, member, workspaceId } = await getLiveMediaOfficeFixture();
-  const first = await companyPage(browser, owner.client, workspaceId);
-  const second = await companyPage(browser, member.client, workspaceId);
-  const picker = (page: Page) => page.getByRole('combobox', { name: 'Personal desks' });
-  const start = (page: Page) => page.getByRole('button', { name: 'Join', exact: true }).click();
+  test.setTimeout(120_000);
+  const stamp = randomUUID().slice(0, 8);
+  const owner = await createAccount(`desk-owner-${stamp}@example.test`);
+  const member = await createAccount(`desk-member-${stamp}@example.test`);
+  const contexts: Array<Awaited<ReturnType<Browser['newContext']>>> = [];
+
   try {
-    await Promise.all([start(first.page), start(second.page)]);
-    await expect(picker(first.page)).toBeVisible();
-    await expect(picker(second.page)).toBeVisible();
-    const seatId = await picker(first.page).inputValue();
-    const marker = (page: Page) => page.locator(`[data-desk-id="${seatId}"]`);
-    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'available');
-    const claim = first.page.getByRole('button', { name: 'Claim desk', exact: true });
-    await claim.focus();
-    await claim.press('Enter');
-    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'yours');
-    await expect(marker(second.page)).toHaveAttribute('data-desk-status', 'claimed', {
-      timeout: 8000,
-    });
+    const created = await postJson(
+      owner.client,
+      '/api/workspaces',
+      {
+        name: `Campus Hall desk ${stamp}`,
+        slug: `desk-${stamp}`,
+        officeTemplate: 'repo-campus-hall',
+      },
+      owner.csrf,
+      true,
+    );
+    expect(created.status()).toBe(201);
+    const { workspace } = (await created.json()) as { workspace: { id: string } };
+    await inviteStudioMember(workspace.id, owner, member);
+    const path = `/api/workspaces/${workspace.id}`;
+    const { officeId } = (await json(await owner.client.get(path))).workspace as {
+      officeId: string;
+    };
+    const officePath = `${path}/offices/${officeId}`;
+    const bootstrap = await json(await owner.client.get(officePath));
+    expect(bootstrap.layoutPreset).toBe('repo-campus-hall');
+
+    const readDesks = async (client: APIRequestContext) => {
+      const response = await client.get(`${officePath}/desks`, {
+        params: { mapVersion: String(bootstrap.mapVersion) },
+      });
+      expect(response.status()).toBe(200);
+      return ((await response.json()) as OfficeDesks).desks;
+    };
+    const desk = (await readDesks(owner.client)).find(
+      ({ seatId }) => seatId === 'private-office-2-furniture:0',
+    );
+    if (!desk) throw new Error('Campus Hall private office is missing its desk.');
+    const status = async (client: APIRequestContext) =>
+      (await readDesks(client)).find(({ seatId }) => seatId === desk.seatId)?.status;
+
+    const first = await companyPage(browser, owner.client, workspace.id);
+    contexts.push(first.context);
+    const second = await companyPage(browser, member.client, workspace.id);
+    contexts.push(second.context);
+    const claim = (page: Page) =>
+      page
+        .getByRole('group', { name: desk.label, exact: true })
+        .getByRole('button', { name: 'Claim desk' });
+    const release = (page: Page) => page.getByRole('button', { name: 'Release desk', exact: true });
+    const joinMap = async (page: Page) => {
+      await enterStudio(page, 4, 'campus-robot');
+      await expect(studioMap(page)).toHaveAttribute(
+        'data-map-version',
+        String(bootstrap.mapVersion),
+      );
+      await page.getByRole('button', { name: 'Fit map', exact: true }).click();
+      await expect(studioMap(page)).toHaveAttribute('data-camera-zoom', '1.00');
+    };
+    const walkToDesk = async (page: Page) => {
+      const { tx, ty } = { tx: desk.tile.tx + 1, ty: desk.tile.ty + 1 };
+      await studioClick(page, tx, ty);
+      await expect(studioMap(page)).toHaveAttribute('data-local-tile', `${tx},${ty}`, {
+        timeout: 20_000,
+      });
+    };
+
+    await Promise.all([joinMap(first.page), joinMap(second.page)]);
+    expect(await status(owner.client)).toBe('available');
+    await expect(first.page.getByRole('combobox', { name: 'Personal desks' })).toHaveCount(0);
+    await expect(claim(first.page)).toHaveCount(0);
+    await walkToDesk(first.page);
+    await expect(claim(first.page)).toBeVisible();
+    await claim(first.page).press('Enter');
+    await expect(release(first.page)).toBeVisible();
+    expect(await status(owner.client)).toBe('yours');
 
     await first.page.getByRole('button', { name: 'Leave office', exact: true }).click();
-    await start(first.page);
-    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'yours');
-    const release = first.page.getByRole('button', { name: 'Release desk', exact: true });
-    await release.focus();
-    await release.press('Enter');
-    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'available');
-    await expect(marker(second.page)).toHaveAttribute('data-desk-status', 'available', {
-      timeout: 8000,
-    });
-    await second.page.getByRole('button', { name: 'Claim desk', exact: true }).click();
-    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'claimed', {
-      timeout: 8000,
-    });
-    await expect(marker(second.page)).toHaveAttribute('data-desk-status', 'yours');
-    await second.page.getByRole('button', { name: 'Release desk', exact: true }).click();
-    await expect(marker(second.page)).toHaveAttribute('data-desk-status', 'available');
+    await joinMap(first.page);
+    await expect(release(first.page)).toBeVisible();
+
+    await second.page.bringToFront();
+    await walkToDesk(second.page);
+    expect(await status(member.client)).toBe('claimed');
+    await expect(claim(second.page)).toHaveCount(0);
+
+    await release(first.page).click();
+    await expect(claim(second.page)).toBeVisible({ timeout: 8000 });
+    await claim(second.page).click();
+    await expect(release(second.page)).toBeVisible();
+    expect(await status(member.client)).toBe('yours');
+    await release(second.page).click();
+    await expect(claim(second.page)).toBeVisible();
+    expect(await status(member.client)).toBe('available');
   } finally {
-    await Promise.all([first.context.close(), second.context.close()]);
+    await Promise.all(contexts.map((context) => context.close()));
+    await Promise.all([owner.client.dispose(), member.client.dispose()]);
   }
 });
 

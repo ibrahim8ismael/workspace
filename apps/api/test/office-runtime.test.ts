@@ -3,9 +3,20 @@ import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import { OFFICE_LIMITS, OFFICE_PROTOCOL_VERSION } from '@gather/contracts';
 import type { WorldSnapshot } from '@gather/contracts';
-import { COMMONS_GEOMETRY, VIVO_GEOMETRY, pixelToTile } from '@gather/world';
+import {
+  COMMONS_GEOMETRY,
+  VIVO_GEOMETRY,
+  canStep,
+  generateWorkspaceLayoutPreset,
+  getWorkspaceLayoutTemplate,
+  pixelToTile,
+} from '@gather/world';
 import commonsManifest from '@gather/assets/manifests/commons-map.json' with { type: 'json' };
 import vivoManifest from '@gather/assets/manifests/vivo-map.json' with { type: 'json' };
+import {
+  claimableDesks,
+  workspaceLayoutOfficeMap,
+} from '../dist/modules/office/office-map-registry.js';
 import { OfficeRuntimeService } from '../dist/modules/office/runtime/office-runtime.service.js';
 import type { ConsumedOfficeTicket } from '../dist/modules/office/runtime/office-runtime.service.js';
 
@@ -83,7 +94,273 @@ function meetingFixture(count = 3, screenSharingEnabled = true) {
   return { runtime, actors, reservations, room, join, currentMeeting, operate };
 }
 
+describe('personal office entry', () => {
+  it('blocks the doorway, issues a one-use visitor approval, and unlocks when the desk claim ends', () => {
+    const preset = 'repo-campus-hall';
+    const layout = generateWorkspaceLayoutPreset(preset, 4);
+    const map = workspaceLayoutOfficeMap(layout, preset);
+    const placement = layout.find(({ templateId }) => templateId === 'private-office')!;
+    const template = getWorkspaceLayoutTemplate(placement.templateId, preset, placement.origin);
+    const { door, height } = template;
+    const { tx, ty } = placement.origin;
+    const outside = { tx: tx + door.offset, ty: door.side === 'south' ? ty + height : ty - 1 };
+    const inside = { tx: outside.tx, ty: outside.ty + (door.side === 'south' ? -1 : 1) };
+    expect(canStep(outside, inside, map.validated.bounds, map.validated.collision)).toBe(true);
+    const center = ({ tx, ty }: { tx: number; ty: number }) => ({
+      x: tx * 32 + 16,
+      y: ty * 32 + 16,
+    });
+    const seat = claimableDesks(map).find(({ seatId }) => seatId.startsWith(placement.id))!;
+    const runtime = new OfficeRuntimeService();
+    const owner: ConsumedOfficeTicket = {
+      ...ticket(1, map.manifest.mapVersion),
+      publishedLayout: layout,
+      publishedPreset: preset,
+    };
+    const visitor = { ...owner, userId: ticket(2).userId, displayName: 'Visitor' };
+    const observer = { ...owner, userId: ticket(3).userId, displayName: 'Observer' };
+    const host = runtime.reserve(owner, 'host');
+    const guest = runtime.reserve(visitor, 'guest');
+    const third = runtime.reserve(observer, 'third');
+    const { officeId, workspaceId, officeEpoch } = owner;
+    const office = (
+      runtime as unknown as {
+        offices: Map<
+          string,
+          { participants: Map<string, { publicState: WorldSnapshot['participants'][number] }> }
+        >;
+      }
+    ).offices.get(officeId)!;
+    const hostState = office.participants.get(host.participationId)!.publicState;
+    const guestState = office.participants.get(guest.participationId)!.publicState;
+    const thirdState = office.participants.get(third.participationId)!.publicState;
+    hostState.position = center(seat.tile);
+    guestState.position = center(outside);
+    thirdState.position = center(outside);
+    let now = performance.now();
+    let sequence = 0;
+    const step = () => {
+      now += 50;
+      runtime.tick(officeId, now);
+    };
+    const move = (
+      actor: typeof guest,
+      userId: string,
+      socketId: string,
+      waypoint?: typeof inside,
+    ) =>
+      runtime.setMovementIntent(
+        officeId,
+        workspaceId,
+        userId,
+        socketId,
+        actor.participationId,
+        {
+          eventId: randomUUID(),
+          officeEpoch,
+          sequence: ++sequence,
+          dx: 0,
+          dy: 0,
+          ...(waypoint && { waypoint }),
+        },
+        now,
+      );
+    const room = () =>
+      runtime.roomAccess(officeId)!.rooms.find(({ roomId }) => roomId === placement.id)!;
+    const lock = (locked: boolean, id = host.participationId, socket = 'host') =>
+      runtime.setRoomLock(officeId, workspaceId, socket, id, officeEpoch, {
+        roomId: placement.id,
+        expectedVersion: room().version,
+        locked,
+      });
+    const respond = (
+      requestId: string,
+      decision: 'approve' | 'decline',
+      id = host.participationId,
+      socket = 'host',
+    ) =>
+      runtime.respondToRoomEntry(officeId, workspaceId, socket, id, officeEpoch, {
+        requestId,
+        decision,
+      });
+
+    step();
+    runtime.setRoomDeskOwners(
+      officeId,
+      workspaceId,
+      officeEpoch,
+      new Map([[seat.seatId, owner.userId]]),
+    );
+    expect(lock(true, guest.participationId, 'guest')).toBe('unauthorized');
+    expect(lock(true)).toBeNull();
+    expect(move(guest, visitor.userId, 'guest', inside)).toBeNull();
+    for (let tick = 0; tick < 5; tick++) step();
+    expect(pixelToTile(guestState.position)).toEqual(outside);
+    const pending = runtime.roomEntryNotices(officeId);
+    expect(pending).toEqual([
+      {
+        socketId: 'guest',
+        update: expect.objectContaining({
+          audience: 'requester',
+          status: 'pending',
+          requesterName: 'Visitor',
+        }),
+      },
+      {
+        socketId: 'host',
+        update: expect.objectContaining({
+          audience: 'manager',
+          status: 'pending',
+          requesterName: 'Visitor',
+        }),
+      },
+    ]);
+    const requestId = pending[0]!.update.requestId;
+    expect(runtime.roomEntryNotices(officeId, guest.participationId)[0]?.update.requestId).toBe(
+      requestId,
+    );
+    expect(runtime.roomEntryNotices(officeId, third.participationId)).toEqual([]);
+    expect(respond(requestId, 'approve', third.participationId, 'third')).toBe('unauthorized');
+    expect(respond(requestId, 'decline')).toBeNull();
+    expect(respond(requestId, 'approve')).toBe('conflict');
+    expect(move(guest, visitor.userId, 'guest', inside)).toBeNull();
+    step();
+    expect(runtime.roomEntryNotices(officeId).map(({ update }) => update.status)).toEqual([
+      'declined',
+      'declined',
+    ]);
+
+    expect(move(guest, visitor.userId, 'guest')).toBeNull();
+    expect(move(guest, visitor.userId, 'guest', inside)).toBeNull();
+    step();
+    const next = runtime.roomEntryNotices(officeId, guest.participationId)[0]!.update.requestId;
+    expect(next).not.toBe(requestId);
+    expect(respond(next, 'approve')).toBeNull();
+    expect(pixelToTile(guestState.position)).toEqual(outside);
+    expect(
+      runtime.conversationMediaPermits().some(({ identity }) => identity === guest.participationId),
+    ).toBe(false);
+
+    expect(move(third, observer.userId, 'third', inside)).toBeNull();
+    for (let tick = 0; tick < 4; tick++) step();
+    expect(pixelToTile(guestState.position)).toEqual(inside);
+    expect(pixelToTile(thirdState.position)).toEqual(outside);
+    expect(room().locked).toBe(true);
+    expect(
+      runtime
+        .roomEntryNotices(officeId)
+        .some(({ update }) => update.requestId === next && update.status === 'entered'),
+    ).toBe(true);
+
+    expect(move(guest, visitor.userId, 'guest', outside)).toBeNull();
+    for (let tick = 0; tick < 5; tick++) step();
+    expect(move(guest, visitor.userId, 'guest', inside)).toBeNull();
+    for (let tick = 0; tick < 5; tick++) step();
+    expect(pixelToTile(guestState.position)).toEqual(outside);
+    runtime.setRoomDeskOwners(officeId, workspaceId, officeEpoch, new Map());
+    expect(room().locked).toBe(false);
+    expect(runtime.roomEntryNotices(officeId, guest.participationId)).toEqual([]);
+    step();
+    expect(pixelToTile(guestState.position)).toEqual(inside);
+  });
+});
+
 describe('office runtime reservations', () => {
+  it('keeps occupied private-office media scoped to the room and preserves its generation as members change', () => {
+    const runtime = new OfficeRuntimeService(true);
+    const publishedPreset = 'studio-orthogonal';
+    const publishedLayout = generateWorkspaceLayoutPreset(publishedPreset, 6);
+    const map = workspaceLayoutOfficeMap(publishedLayout, publishedPreset);
+    const actors = [1, 2, 3].map<ConsumedOfficeTicket>((id) => ({
+      ...ticket(id, map.manifest.mapVersion),
+      publishedLayout,
+      publishedPreset,
+    }));
+    const [first, second, third] = actors.map(
+      (actor, index) => runtime.reserve(actor, `private-room-${index}`).participationId,
+    ) as [string, string, string];
+    const actor = actors[0]!;
+    const office = (
+      runtime as unknown as {
+        offices: Map<
+          string,
+          { participants: Map<string, { publicState: WorldSnapshot['participants'][number] }> }
+        >;
+      }
+    ).offices.get(actor.officeId)!;
+    const [room, nearbyRoom] = publishedLayout.filter(
+      ({ templateId }) => templateId === 'private-office',
+    );
+    const place = (id: string, target: typeof room) => {
+      const placement = target!;
+      const { origin, templateId } = placement;
+      const { arrival } = getWorkspaceLayoutTemplate(templateId, publishedPreset, origin);
+      const { tileSize } = map.geometry;
+      office.participants.get(id)!.publicState.position = {
+        x: (origin.tx + arrival.tx + 0.5) * tileSize,
+        y: (origin.ty + arrival.ty + 0.5) * tileSize,
+      };
+    };
+    place(first, room);
+    place(third, nearbyRoom);
+    expect(runtime.reconcileProximity(actor.officeId)).toEqual([]);
+
+    place(second, room);
+    const [joining] = runtime.reconcileProximity(actor.officeId);
+    const generation = joining!.update.generation;
+    const [active] = runtime.activateProximityGeneration(generation, new Set([first, second]));
+    expect(active?.update).toMatchObject({ zoneId: room!.id, state: 'active', generation });
+    expect(new Set(active?.socketIds)).toEqual(new Set(['private-room-0', 'private-room-1']));
+    expect(runtime.conversationMediaPermits()).toEqual(
+      expect.arrayContaining(
+        [first, second].map((identity) =>
+          expect.objectContaining({ generation, identity, sources: ['microphone', 'camera'] }),
+        ),
+      ),
+    );
+    const { conversationId, version } = active!.update;
+    const shareId = randomUUID();
+    const startSharing = (index: number, identity: string) =>
+      runtime.startMeetingScreenShare(
+        actor.officeId,
+        actor.workspaceId,
+        actors[index]!.userId,
+        `private-room-${index}`,
+        identity,
+        actor.officeEpoch,
+        conversationId,
+        version,
+        shareId,
+      );
+    expect(startSharing(2, third)).toBe('unauthorized');
+    expect(startSharing(0, first)).toBeNull();
+    expect(
+      runtime.conversationMediaPermits().find(({ identity }) => identity === first)?.sources,
+    ).toEqual(['microphone', 'camera', 'screen_share']);
+
+    place(third, room);
+    runtime.reconcileProximity(actor.officeId);
+    expect(
+      runtime.activateProximityGeneration(generation, new Set([first, second, third]))[0]?.update,
+    ).toMatchObject({ conversationId, generation });
+    place(third, nearbyRoom);
+    runtime.reconcileProximity(actor.officeId);
+    expect(
+      runtime
+        .conversationMediaPermits()
+        .map(({ identity }) => identity)
+        .sort(),
+    ).toEqual([first, second].sort());
+    expect(runtime.activeMeetingScreenShare(generation)?.shareId).toBe(shareId);
+
+    place(first, nearbyRoom);
+    runtime.reconcileProximity(actor.officeId);
+    expect(runtime.activeMeetingScreenShare(generation)).toBeNull();
+    expect(
+      runtime.conversationMediaPermits().some((permit) => permit.generation === generation),
+    ).toBe(false);
+  });
+
   it('projects stable meeting rooms with authoritative occupancy, admission, and entrances', () => {
     const runtime = new OfficeRuntimeService();
     const active = ticket(1);
@@ -878,7 +1155,9 @@ describe('authoritative meeting screen-share state', () => {
     ).toBe('media_unavailable');
     const permits = fixture.runtime.conversationMediaPermits();
     expect(fixture.runtime.activeMeetingScreenShare(permits[0]!.generation)).toBeNull();
-    expect(permits).toMatchObject([{ identity: participationId, sources: ['microphone'] }]);
+    expect(permits).toMatchObject([
+      { identity: participationId, sources: ['microphone', 'camera'] },
+    ]);
   });
 
   it('records a first frame only once for an admitted viewer of the current live share', () => {
@@ -944,13 +1223,13 @@ describe('authoritative meeting screen-share state', () => {
       grantedPermits.find(
         (permit) => permit.identity === fixture.reservations[winningPresenter]!.participationId,
       )?.sources,
-    ).toEqual(['microphone', 'screen_share']);
+    ).toEqual(['microphone', 'camera', 'screen_share']);
     expect(
       grantedPermits
         .filter(
           (permit) => permit.identity !== fixture.reservations[winningPresenter]!.participationId,
         )
-        .every((permit) => permit.sources.length === 1 && permit.sources[0] === 'microphone'),
+        .every(({ sources }) => !sources.some((source) => source === 'screen_share')),
     ).toBe(true);
 
     expect(fixture.operate('start', winningPresenter, winningShare)).toBeNull();
@@ -979,7 +1258,7 @@ describe('authoritative meeting screen-share state', () => {
         .filter(
           (permit) => permit.identity === fixture.reservations[winningPresenter]!.participationId,
         )
-        .every((permit) => permit.sources.length === 1 && permit.sources[0] === 'microphone'),
+        .every(({ sources }) => !sources.some((source) => source === 'screen_share')),
     ).toBe(true);
     expect(fixture.operate('start', winningPresenter, secondShare)).toBeNull();
     fixture.runtime.drainMeetingScreenShareNotices();
@@ -1055,7 +1334,7 @@ describe('authoritative meeting screen-share state', () => {
     expect(
       fixture.runtime
         .conversationMediaPermits()
-        .every((permit) => permit.sources.length === 1 && permit.sources[0] === 'microphone'),
+        .every(({ sources }) => !sources.some((source) => source === 'screen_share')),
     ).toBe(true);
     expect(fixture.operate('confirm', 0, shareId)).toBe('conflict');
     expect(fixture.operate('start', 0, shareId)).toBe('conflict');
@@ -1252,5 +1531,279 @@ describe('authoritative meeting screen-share state', () => {
       fixture.runtime.meetingScreenShareState(viewer.officeId, reconnect.participationId)[0]!.update
         .presentation?.shareId,
     ).toBe(shareId);
+  });
+});
+
+describe('authoritative two-person video call state', () => {
+  function videoCallFixture(count = 3) {
+    const runtime = new OfficeRuntimeService();
+    const actors = Array.from({ length: count }, (_, index) => ticket(index + 11));
+    const reservations = actors.map((actor, index) =>
+      runtime.reserve(actor, `video-call-socket-${index + 1}`),
+    );
+    return { runtime, actors, reservations };
+  }
+
+  it('grants camera and microphone only after the invited member accepts, and either member can end', () => {
+    const fixture = videoCallFixture();
+    const callId = '30000000-0000-4000-8000-000000000201';
+    const caller = fixture.actors[0]!;
+    const target = fixture.actors[1]!;
+    const outsider = fixture.actors[2]!;
+    const callerId = fixture.reservations[0]!.participationId;
+    const targetId = fixture.reservations[1]!.participationId;
+    const outsiderId = fixture.reservations[2]!.participationId;
+
+    expect(
+      fixture.runtime.startVideoCall(
+        caller.officeId,
+        caller.workspaceId,
+        caller.userId,
+        'video-call-socket-1',
+        callerId,
+        caller.officeEpoch,
+        callId,
+        targetId,
+      ),
+    ).toBeNull();
+    const ringing = fixture.runtime.drainVideoCallNotices();
+    expect(ringing).toHaveLength(1);
+    expect([...ringing[0]!.socketIds].sort()).toEqual([
+      'video-call-socket-1',
+      'video-call-socket-2',
+    ]);
+    expect(fixture.runtime.proximityMediaPermits()).toEqual([]);
+    expect(fixture.runtime.conversationMediaParticipation(callerId, callId, 1)).toBeNull();
+
+    expect(
+      fixture.runtime.respondVideoCall(
+        outsider.officeId,
+        outsider.workspaceId,
+        outsider.userId,
+        'video-call-socket-3',
+        outsiderId,
+        outsider.officeEpoch,
+        callId,
+        'accept',
+      ),
+    ).toBe('unauthorized');
+    expect(
+      fixture.runtime.respondVideoCall(
+        target.officeId,
+        target.workspaceId,
+        target.userId,
+        'video-call-socket-2',
+        targetId,
+        target.officeEpoch,
+        callId,
+        'accept',
+      ),
+    ).toBeNull();
+
+    const permits = fixture.runtime.proximityMediaPermits();
+    expect(permits).toHaveLength(2);
+    expect(permits.map((permit) => permit.identity).sort()).toEqual([callerId, targetId].sort());
+    expect(permits.every((permit) => permit.sources.includes('camera'))).toBe(true);
+    expect(permits.every((permit) => permit.sources.includes('microphone'))).toBe(true);
+    expect(permits.some((permit) => permit.identity === outsiderId)).toBe(false);
+    expect(
+      fixture.runtime.startVideoCall(
+        outsider.officeId,
+        outsider.workspaceId,
+        outsider.userId,
+        'video-call-socket-3',
+        outsiderId,
+        outsider.officeEpoch,
+        '30000000-0000-4000-8000-000000000202',
+        callerId,
+      ),
+    ).toBe('conflict');
+
+    const generation = permits[0]!.generation;
+    const activated = fixture.runtime.activateProximityGeneration(
+      generation,
+      new Set([callerId, targetId]),
+    );
+    expect(activated).toHaveLength(1);
+    expect([...activated[0]!.socketIds].sort()).toEqual([
+      'video-call-socket-1',
+      'video-call-socket-2',
+    ]);
+    expect(activated[0]!.update).toMatchObject({
+      kind: 'video-call',
+      state: 'active',
+      mediaReady: true,
+    });
+    expect(
+      activated[0]!.update.participants.map(({ participationId }) => participationId).sort(),
+    ).toEqual([callerId, targetId].sort());
+    fixture.runtime.drainMeetingNotices();
+    const activeVersion = activated[0]!.update.version;
+    expect(
+      fixture.runtime.conversationMediaParticipation(callerId, callId, activeVersion),
+    ).toMatchObject({
+      participationId: callerId,
+      generation,
+      mediaVersion: expect.any(Number),
+    });
+    expect(
+      fixture.runtime.conversationMediaParticipation(outsiderId, callId, activeVersion),
+    ).toBeNull();
+
+    expect(
+      fixture.runtime.endVideoCall(
+        target.officeId,
+        target.workspaceId,
+        target.userId,
+        'video-call-socket-2',
+        targetId,
+        target.officeEpoch,
+        callId,
+      ),
+    ).toBeNull();
+    expect(fixture.runtime.proximityMediaPermits()).toEqual([]);
+    const ended = fixture.runtime.drainMeetingNotices();
+    expect(
+      ended
+        .map((notice) => notice.socketIds)
+        .flat()
+        .sort(),
+    ).toEqual(['video-call-socket-1', 'video-call-socket-2']);
+    expect(ended.at(-1)?.update).toMatchObject({
+      kind: 'video-call',
+      state: 'ended',
+      mediaReady: false,
+      participants: [],
+    });
+    expect(
+      fixture.runtime.conversationMediaParticipation(callerId, callId, activeVersion),
+    ).toBeNull();
+  });
+
+  it('rejects spoofed and non-target call operations and declines without granting media', () => {
+    const fixture = videoCallFixture(2);
+    const callId = '30000000-0000-4000-8000-000000000203';
+    const caller = fixture.actors[0]!;
+    const target = fixture.actors[1]!;
+    const callerId = fixture.reservations[0]!.participationId;
+    const targetId = fixture.reservations[1]!.participationId;
+
+    expect(
+      fixture.runtime.startVideoCall(
+        caller.officeId,
+        caller.workspaceId,
+        caller.userId,
+        'wrong-socket',
+        callerId,
+        caller.officeEpoch,
+        callId,
+        targetId,
+      ),
+    ).toBe('unauthorized');
+    expect(
+      fixture.runtime.startVideoCall(
+        caller.officeId,
+        caller.workspaceId,
+        caller.userId,
+        'video-call-socket-1',
+        callerId,
+        caller.officeEpoch,
+        callId,
+        targetId,
+      ),
+    ).toBeNull();
+    expect(
+      fixture.runtime.respondVideoCall(
+        caller.officeId,
+        caller.workspaceId,
+        caller.userId,
+        'video-call-socket-1',
+        callerId,
+        caller.officeEpoch,
+        callId,
+        'accept',
+      ),
+    ).toBe('unauthorized');
+    expect(
+      fixture.runtime.respondVideoCall(
+        target.officeId,
+        target.workspaceId,
+        target.userId,
+        'video-call-socket-2',
+        targetId,
+        target.officeEpoch,
+        callId,
+        'decline',
+      ),
+    ).toBeNull();
+    expect(fixture.runtime.proximityMediaPermits()).toEqual([]);
+    expect(
+      fixture.runtime.respondVideoCall(
+        target.officeId,
+        target.workspaceId,
+        target.userId,
+        'video-call-socket-2',
+        targetId,
+        target.officeEpoch,
+        callId,
+        'accept',
+      ),
+    ).toBe('conflict');
+  });
+
+  it('revokes both camera and microphone permits when either caller disconnects', () => {
+    const fixture = videoCallFixture(2);
+    const callId = '30000000-0000-4000-8000-000000000204';
+    const caller = fixture.actors[0]!;
+    const target = fixture.actors[1]!;
+    const callerId = fixture.reservations[0]!.participationId;
+    const targetId = fixture.reservations[1]!.participationId;
+    expect(
+      fixture.runtime.startVideoCall(
+        caller.officeId,
+        caller.workspaceId,
+        caller.userId,
+        'video-call-socket-1',
+        callerId,
+        caller.officeEpoch,
+        callId,
+        targetId,
+      ),
+    ).toBeNull();
+    expect(
+      fixture.runtime.respondVideoCall(
+        target.officeId,
+        target.workspaceId,
+        target.userId,
+        'video-call-socket-2',
+        targetId,
+        target.officeEpoch,
+        callId,
+        'accept',
+      ),
+    ).toBeNull();
+    const permits = fixture.runtime.proximityMediaPermits();
+    expect(permits).toHaveLength(2);
+    fixture.runtime.activateProximityGeneration(
+      permits[0]!.generation,
+      new Set([callerId, targetId]),
+    );
+    fixture.runtime.drainMeetingNotices();
+
+    fixture.runtime.release(
+      caller.officeId,
+      caller.workspaceId,
+      caller.userId,
+      'video-call-socket-1',
+      callerId,
+    );
+    expect(fixture.runtime.proximityMediaPermits()).toEqual([]);
+    expect(fixture.runtime.conversationMediaParticipation(targetId, callId, 2)).toBeNull();
+    expect(fixture.runtime.drainMeetingNotices().at(-1)?.update).toMatchObject({
+      kind: 'video-call',
+      state: 'ended',
+      mediaReady: false,
+      participants: [],
+    });
   });
 });

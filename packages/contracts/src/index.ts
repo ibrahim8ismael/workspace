@@ -13,3 +13,4 @@ export * from './http/chat.js';
 export * from './http/media.js';
 export * from './realtime/conversations.js';
 export * from './realtime/events.js';
+export * from './realtime/room-access.js';

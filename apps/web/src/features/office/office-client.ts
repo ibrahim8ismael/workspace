@@ -17,6 +17,12 @@ import {
   meetingInvitationSchema,
   meetingJoinEventSchema,
   meetingLockSetEventSchema,
+  roomAccessSchema,
+  roomEntryRequestSchema,
+  roomEntryResponseEventSchema,
+  roomLockSetEventSchema,
+  type RoomAccess,
+  type RoomEntryRequest,
   meetingLeaveEventSchema,
   meetingScreenShareStartEventSchema,
   meetingScreenShareConfirmEventSchema,
@@ -24,6 +30,14 @@ import {
   meetingScreenShareFirstFrameEventSchema,
   meetingZonesSchema,
   meetingScreenShareUpdateSchema,
+  proximityScreenShareStartEventSchema,
+  proximityScreenShareConfirmEventSchema,
+  proximityScreenShareStopEventSchema,
+  proximityScreenShareFirstFrameEventSchema,
+  videoCallStartEventSchema,
+  videoCallRespondEventSchema,
+  videoCallEndEventSchema,
+  videoCallUpdateSchema,
   presenceUpdateEventSchema,
   proximityOptInEventSchema,
   seatSitEventSchema,
@@ -39,6 +53,7 @@ import {
   type MeetingZones,
   type MeetingScreenShareUpdate,
   type MeetingInvitation,
+  type VideoCallUpdate,
   type WorldSnapshot,
 } from '@gather/contracts';
 import { io, type Socket } from 'socket.io-client';
@@ -59,7 +74,11 @@ export type OfficeClientState = {
   conversationUpdates: ConversationUpdate[];
   conversationAreas: ConversationAreas | null;
   meetingZones: MeetingZones | null;
+  roomAccess: RoomAccess | null;
+  roomEntries: RoomEntryRequest[];
   meetingScreenShareUpdates: MeetingScreenShareUpdate[];
+  proximityScreenShareUpdates: MeetingScreenShareUpdate[];
+  videoCallUpdates: VideoCallUpdate[];
   waves: OfficeWave[];
   meetingInvitations: MeetingInvitation[];
 };
@@ -128,7 +147,11 @@ const EMPTY_STATE: OfficeClientState = {
   conversationUpdates: [],
   conversationAreas: null,
   meetingZones: null,
+  roomAccess: null,
+  roomEntries: [],
   meetingScreenShareUpdates: [],
+  proximityScreenShareUpdates: [],
+  videoCallUpdates: [],
   waves: [],
   meetingInvitations: [],
 };
@@ -183,7 +206,11 @@ export class OfficeClient {
       conversationUpdates: [],
       conversationAreas: null,
       meetingZones: null,
+      roomAccess: null,
+      roomEntries: [],
       meetingScreenShareUpdates: [],
+      proximityScreenShareUpdates: [],
+      videoCallUpdates: [],
       waves: [],
       meetingInvitations: [],
     });
@@ -332,6 +359,16 @@ export class OfficeClient {
                   (candidate) => candidate.conversationId !== update.conversationId,
                 )
               : this.state.meetingScreenShareUpdates,
+          proximityScreenShareUpdates:
+            update.kind !== 'proximity' ||
+            update.state === 'ended' ||
+            !update.participants.some(
+              (participant) => participant.participationId === this.state.ready?.participationId,
+            )
+              ? this.state.proximityScreenShareUpdates.filter(
+                  (candidate) => candidate.conversationId !== update.conversationId,
+                )
+              : this.state.proximityScreenShareUpdates,
         });
       });
       socket.on('meeting:screen-share:update', (raw: unknown) => {
@@ -373,6 +410,73 @@ export class OfficeClient {
           ].slice(-5),
         });
       });
+      socket.on('proximity:screen-share:update', (raw: unknown) => {
+        if (!this.isCurrent(generation) || this.socket !== socket) return;
+        const parsed = meetingScreenShareUpdateSchema.safeParse(raw);
+        if (!parsed.success) return;
+        const update = parsed.data;
+        const ready = this.state.ready;
+        if (
+          this.state.status !== 'connected' ||
+          !socket.connected ||
+          !ready ||
+          update.officeEpoch !== ready.snapshot.officeEpoch ||
+          update.zoneId !== undefined
+        )
+          return;
+        const conversation = this.state.conversationUpdates.find(
+          (candidate) =>
+            candidate.kind === 'proximity' && candidate.conversationId === update.conversationId,
+        );
+        if (
+          !conversation ||
+          conversation.state === 'ended' ||
+          !conversation.participants.some(
+            (participant) => participant.participationId === ready.participationId,
+          )
+        )
+          return;
+        const previous = this.state.proximityScreenShareUpdates.find(
+          (candidate) => candidate.conversationId === update.conversationId,
+        );
+        if (!acceptsMeetingScreenShareUpdate(previous, update, ready.snapshot.officeEpoch)) return;
+        this.update({
+          proximityScreenShareUpdates: [
+            ...this.state.proximityScreenShareUpdates.filter(
+              (candidate) => candidate.conversationId !== update.conversationId,
+            ),
+            update,
+          ].slice(-5),
+        });
+      });
+      socket.on('office:video-call:update', (raw: unknown) => {
+        if (!this.isCurrent(generation) || this.socket !== socket) return;
+        const parsed = videoCallUpdateSchema.safeParse(raw);
+        const ready = this.state.ready;
+        if (
+          !parsed.success ||
+          !ready ||
+          this.state.status !== 'connected' ||
+          !socket.connected ||
+          parsed.data.officeEpoch !== ready.snapshot.officeEpoch ||
+          ![parsed.data.callerParticipationId, parsed.data.targetParticipationId].includes(
+            ready.participationId,
+          )
+        )
+          return;
+        const previous = this.state.videoCallUpdates.find(
+          (candidate) => candidate.callId === parsed.data.callId,
+        );
+        if (previous && parsed.data.version <= previous.version) return;
+        this.update({
+          videoCallUpdates: [
+            ...this.state.videoCallUpdates.filter(
+              (candidate) => candidate.callId !== parsed.data.callId,
+            ),
+            parsed.data,
+          ].slice(-5),
+        });
+      });
       socket.on('conversation:areas', (raw: unknown) => {
         if (!this.isCurrent(generation) || this.socket !== socket) return;
         const parsed = conversationAreasSchema.safeParse(raw);
@@ -388,6 +492,33 @@ export class OfficeClient {
         const epoch = this.state.ready?.snapshot.officeEpoch;
         if (!parsed.success || (epoch && parsed.data.officeEpoch !== epoch)) return;
         this.update({ meetingZones: parsed.data });
+      });
+      socket.on('room:access', (raw: unknown) => {
+        if (!this.isCurrent(generation) || this.socket !== socket) return;
+        const parsed = roomAccessSchema.safeParse(raw);
+        const ready = this.state.ready;
+        if (
+          !parsed.success ||
+          !ready ||
+          parsed.data.officeEpoch !== ready.snapshot.officeEpoch ||
+          parsed.data.mapVersion !== ready.mapVersion
+        )
+          return;
+        this.update({ roomAccess: parsed.data });
+      });
+      socket.on('room:entry', (raw: unknown) => {
+        if (!this.isCurrent(generation) || this.socket !== socket) return;
+        const parsed = roomEntryRequestSchema.safeParse(raw);
+        if (!parsed.success || parsed.data.officeEpoch !== this.state.ready?.snapshot.officeEpoch)
+          return;
+        const entry = parsed.data;
+        const active = this.state.roomEntries.filter((prior) =>
+          entry.audience === 'requester'
+            ? prior.audience !== 'requester'
+            : prior.requestId !== entry.requestId,
+        );
+        if (entry.audience === 'requester' || entry.status === 'pending') active.push(entry);
+        this.update({ roomEntries: active });
       });
       socket.on('meeting:invitation', (raw: unknown) => {
         if (!this.isCurrent(generation) || this.socket !== socket) return;
@@ -425,6 +556,8 @@ export class OfficeClient {
           status: 'ended',
           snapshot: null,
           meetingScreenShareUpdates: [],
+          proximityScreenShareUpdates: [],
+          videoCallUpdates: [],
           message:
             ended.data.reason === 'taken_over'
               ? 'This office session was replaced by another tab.'
@@ -443,6 +576,8 @@ export class OfficeClient {
             status: 'disconnected',
             meetingInvitations: [],
             meetingScreenShareUpdates: [],
+            proximityScreenShareUpdates: [],
+            videoCallUpdates: [],
             message: 'Office connection closed.',
           });
       });
@@ -533,6 +668,21 @@ export class OfficeClient {
     return this.sendCommand('meeting:join', meetingJoinEventSchema, { zoneId });
   }
 
+  setRoomLock(roomId: string, locked: boolean, expectedVersion: number) {
+    return this.sendCommand('room:lock:set', roomLockSetEventSchema, {
+      roomId,
+      locked,
+      expectedVersion,
+    });
+  }
+
+  respondToRoomEntry(requestId: string, decision: 'approve' | 'decline' | 'cancel') {
+    return this.sendCommand('room:entry:respond', roomEntryResponseEventSchema, {
+      requestId,
+      decision,
+    });
+  }
+
   setMeetingLock(conversationId: string, locked: boolean, expectedLockVersion: number) {
     return this.sendCommand('meeting:lock:set', meetingLockSetEventSchema, {
       conversationId,
@@ -580,6 +730,58 @@ export class OfficeClient {
         elapsedMs,
       },
     );
+  }
+
+  startProximityScreenShare(conversationId: string, conversationVersion: number, shareId: string) {
+    return this.sendCommand('proximity:screen-share:start', proximityScreenShareStartEventSchema, {
+      conversationId,
+      conversationVersion,
+      shareId,
+    });
+  }
+
+  confirmProximityScreenShare(conversationId: string, shareId: string) {
+    return this.sendCommand(
+      'proximity:screen-share:confirm',
+      proximityScreenShareConfirmEventSchema,
+      {
+        conversationId,
+        shareId,
+      },
+    );
+  }
+
+  stopProximityScreenShare(conversationId: string, shareId: string) {
+    return this.sendCommand('proximity:screen-share:stop', proximityScreenShareStopEventSchema, {
+      conversationId,
+      shareId,
+    });
+  }
+
+  reportProximityScreenShareFirstFrame(conversationId: string, shareId: string, elapsedMs: number) {
+    return this.sendCommand(
+      'proximity:screen-share:first-frame',
+      proximityScreenShareFirstFrameEventSchema,
+      { conversationId, shareId, elapsedMs },
+    );
+  }
+
+  startVideoCall(targetParticipationId: string, callId = crypto.randomUUID()) {
+    return this.sendCommand('office:video-call:start', videoCallStartEventSchema, {
+      callId,
+      targetParticipationId,
+    });
+  }
+
+  respondToVideoCall(callId: string, decision: 'accept' | 'decline') {
+    return this.sendCommand('office:video-call:respond', videoCallRespondEventSchema, {
+      callId,
+      decision,
+    });
+  }
+
+  endVideoCall(callId: string) {
+    return this.sendCommand('office:video-call:end', videoCallEndEventSchema, { callId });
   }
 
   inviteToMeeting(targetParticipationId: string, zoneId: string) {
@@ -672,7 +874,14 @@ export class OfficeClient {
   private fail(message: string) {
     this.closed = true;
     this.socket?.disconnect();
-    this.update({ status: 'error', snapshot: null, meetingScreenShareUpdates: [], message });
+    this.update({
+      status: 'error',
+      snapshot: null,
+      meetingScreenShareUpdates: [],
+      proximityScreenShareUpdates: [],
+      videoCallUpdates: [],
+      message,
+    });
   }
 }
 

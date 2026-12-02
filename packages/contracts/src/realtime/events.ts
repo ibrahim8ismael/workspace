@@ -27,8 +27,24 @@ import {
   meetingScreenShareStopEventSchema,
   meetingScreenShareFirstFrameEventSchema,
   meetingScreenShareUpdateSchema,
+  meetingScreenShareUpdateSchema as proximityScreenShareUpdateSchema,
+  videoCallStartEventSchema,
+  videoCallRespondEventSchema,
+  videoCallEndEventSchema,
+  videoCallUpdateSchema,
+  proximityScreenShareStartEventSchema,
+  proximityScreenShareConfirmEventSchema,
+  proximityScreenShareStopEventSchema,
+  proximityScreenShareFirstFrameEventSchema,
   proximityOptInEventSchema,
 } from './conversations.js';
+
+import {
+  roomAccessSchema,
+  roomEntryRequestSchema,
+  roomEntryResponseEventSchema,
+  roomLockSetEventSchema,
+} from './room-access.js';
 
 export const officeClientEventNameSchema = z.enum([
   'world:input',
@@ -40,6 +56,8 @@ export const officeClientEventNameSchema = z.enum([
   'conversation:leave',
   'meeting:join',
   'meeting:lock:set',
+  'room:lock:set',
+  'room:entry:respond',
   'meeting:leave',
   'meeting:invite',
   'meeting:invitation:respond',
@@ -48,6 +66,13 @@ export const officeClientEventNameSchema = z.enum([
   'meeting:screen-share:confirm',
   'meeting:screen-share:stop',
   'meeting:screen-share:first-frame',
+  'office:video-call:start',
+  'office:video-call:respond',
+  'office:video-call:end',
+  'proximity:screen-share:start',
+  'proximity:screen-share:confirm',
+  'proximity:screen-share:stop',
+  'proximity:screen-share:first-frame',
 ]);
 export const officeClientEventSchemas = Object.freeze({
   'world:input': worldInputEventSchema,
@@ -59,6 +84,8 @@ export const officeClientEventSchemas = Object.freeze({
   'conversation:leave': conversationLeaveEventSchema,
   'meeting:join': meetingJoinEventSchema,
   'meeting:lock:set': meetingLockSetEventSchema,
+  'room:lock:set': roomLockSetEventSchema,
+  'room:entry:respond': roomEntryResponseEventSchema,
   'meeting:leave': meetingLeaveEventSchema,
   'meeting:invite': meetingInviteEventSchema,
   'meeting:invitation:respond': meetingInvitationResponseEventSchema,
@@ -67,6 +94,13 @@ export const officeClientEventSchemas = Object.freeze({
   'meeting:screen-share:confirm': meetingScreenShareConfirmEventSchema,
   'meeting:screen-share:stop': meetingScreenShareStopEventSchema,
   'meeting:screen-share:first-frame': meetingScreenShareFirstFrameEventSchema,
+  'office:video-call:start': videoCallStartEventSchema,
+  'office:video-call:respond': videoCallRespondEventSchema,
+  'office:video-call:end': videoCallEndEventSchema,
+  'proximity:screen-share:start': proximityScreenShareStartEventSchema,
+  'proximity:screen-share:confirm': proximityScreenShareConfirmEventSchema,
+  'proximity:screen-share:stop': proximityScreenShareStopEventSchema,
+  'proximity:screen-share:first-frame': proximityScreenShareFirstFrameEventSchema,
 });
 export const officeServerEventSchemas = Object.freeze({
   'office:ready': officeReadySchema,
@@ -76,6 +110,10 @@ export const officeServerEventSchemas = Object.freeze({
   'conversation:update': conversationUpdateSchema,
   'conversation:areas': conversationAreasSchema,
   'meeting:zones': meetingZonesSchema,
+  'room:access': roomAccessSchema,
+  'room:entry': roomEntryRequestSchema,
   'meeting:invitation': meetingInvitationSchema,
   'meeting:screen-share:update': meetingScreenShareUpdateSchema,
+  'proximity:screen-share:update': proximityScreenShareUpdateSchema,
+  'office:video-call:update': videoCallUpdateSchema,
 });

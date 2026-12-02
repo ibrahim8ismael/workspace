@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { idSchema } from './auth.js';
+import { tileRectSchema } from './office.js';
 import { mapVersionSchema } from '../versions.js';
 import { seatIdSchema } from '../realtime/office.js';
 
@@ -10,6 +11,7 @@ export const deskReleaseSchema = z.object({ released: z.boolean() }).strict();
 const deskLocationSchema = z.object({
   seatId: seatIdSchema,
   label: z.string().min(1).max(100),
+  claimArea: tileRectSchema,
   tile: z
     .object({ tx: z.number().int().nonnegative(), ty: z.number().int().nonnegative() })
     .strict(),

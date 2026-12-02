@@ -18,6 +18,7 @@ import {
   VIVO_GEOMETRY,
   VIVO_DESK_SEATS,
   workspaceLayoutPlacementLabel,
+  getWorkspaceLayoutTemplate,
   generateWorkspaceOfficeGeometry,
   compileWorkspaceLayout,
   validateOfficeGeometry,
@@ -33,9 +34,18 @@ export function claimableDesks(map: TrustedOfficeMap) {
     if (placement.templateId !== 'desks' && placement.templateId !== 'private-office') return [];
     const seats = objects.get(`${placement.id}-furniture`)?.seats ?? [];
     const label = workspaceLayoutPlacementLabel(placement);
+    const { width, height } = getWorkspaceLayoutTemplate(
+      placement.templateId,
+      map.layoutPreset,
+      placement.origin,
+    );
     return seats.map((seat, index) => ({
       ...seat,
       label: seats.length === 1 ? label : `${label} · Desk ${index + 1}`,
+      claimArea:
+        placement.templateId === 'private-office'
+          ? { ...placement.origin, width, height }
+          : { ...seat.tile, width: 1, height: 1 },
     }));
   });
 }

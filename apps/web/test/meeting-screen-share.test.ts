@@ -92,6 +92,32 @@ describe('meeting screen-share controller', () => {
     });
   });
 
+  it('stops promptly while the native picker is open and releases a late capture', async () => {
+    let resolveCapture!: (stream: MediaStream) => void;
+    const track = makeTrack();
+    const capture = vi.fn(
+      () =>
+        new Promise<MediaStream>((resolve) => {
+          resolveCapture = resolve;
+        }),
+    );
+    const actions = makeActions();
+    const controller = new MeetingScreenShareController(capture, () => 'late-share');
+
+    const start = controller.start(actions);
+    await controller.stop();
+
+    expect(controller.getSnapshot().status).toBe('idle');
+    expect(actions.reserve).not.toHaveBeenCalled();
+    resolveCapture(makeStream(track));
+    await start;
+
+    expect(track.stop).toHaveBeenCalledOnce();
+    expect(actions.publish).not.toHaveBeenCalled();
+    expect(actions.release).not.toHaveBeenCalled();
+    expect(controller.getSnapshot().status).toBe('idle');
+  });
+
   it('releases capture after a competing presenter reservation is rejected', async () => {
     const track = makeTrack();
     const actions = makeActions();

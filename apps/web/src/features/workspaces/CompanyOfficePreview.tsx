@@ -206,7 +206,11 @@ export function CompanyOfficePreview({
   const [officeActionPending, setOfficeActionPending] = useState(false);
   const [wavePending, setWavePending] = useState(false);
   const [meetingRouteMessage, setMeetingRouteMessage] = useState('');
-  const [meetingActionPending, setMeetingActionPending] = useState(false);
+  const [invitationPending, setInvitationPending] = useState(false);
+  const [invitationFeedback, setInvitationFeedback] = useState<{
+    recipientId: string;
+    message: string;
+  } | null>(null);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [selectedOfflineMemberId, setSelectedOfflineMemberId] = useState<string | null>(null);
   const [memberActionMessage, setMemberActionMessage] = useState('');
@@ -1027,6 +1031,58 @@ export function CompanyOfficePreview({
     (zone) => zone.zoneId === activeMeetingConversation?.zoneId,
   )?.meeting;
   const meetingMembers = activeMeetingConversation?.participants ?? [];
+  const invitationZoneId = activeMeetingConversation?.zoneId;
+  let invitationDisabledReason: string | undefined;
+  if (selectedMember) {
+    if (!invitationZoneId) {
+      invitationDisabledReason = 'Join a meeting to send an invitation.';
+    } else if (activeMeeting?.locked) {
+      invitationDisabledReason = 'Meeting room is locked.';
+    } else if (self?.availability !== 'available') {
+      invitationDisabledReason = 'Set your availability to Available to send an invitation.';
+    } else if (selectedMember.availability !== 'available') {
+      invitationDisabledReason = `${selectedMember.displayName} is unavailable for meeting invitations.`;
+    } else if (selectedMember.seatId) {
+      invitationDisabledReason = `${selectedMember.displayName} needs to stand up before you can invite them.`;
+    } else if (
+      meetingMembers.some((member) => member.participationId === selectedMember.participationId)
+    ) {
+      invitationDisabledReason = `${selectedMember.displayName} is already in your meeting.`;
+    } else if (
+      state.meetingInvitations.some(
+        (invitation) =>
+          invitation.senderParticipationId === participationId &&
+          invitation.recipientParticipationId === selectedMember.participationId &&
+          (invitation.status === 'pending' || invitation.status === 'arriving'),
+      )
+    ) {
+      invitationDisabledReason = `${selectedMember.displayName} already has an active invitation from you.`;
+    }
+  }
+
+  async function sendMemberInvitation() {
+    if (!selectedMember || !invitationZoneId || invitationDisabledReason || invitationPending)
+      return;
+    const { participationId: recipientId, displayName } = selectedMember;
+    setInvitationPending(true);
+    setInvitationFeedback(null);
+    try {
+      await client.inviteToMeeting(recipientId, invitationZoneId);
+      setInvitationFeedback({ recipientId, message: `Invitation sent to ${displayName}.` });
+    } catch (error) {
+      const code = error instanceof Error ? error.message : '';
+      const reason =
+        code === 'meeting_locked'
+          ? 'The meeting room is locked.'
+          : code === 'zone_unavailable' || code === 'conflict'
+            ? 'Check that you are still in the meeting and the member is available.'
+            : 'Try again shortly.';
+      setInvitationFeedback({ recipientId, message: `Could not invite ${displayName}. ${reason}` });
+    } finally {
+      setInvitationPending(false);
+    }
+  }
+
   const meetingMemberNames = meetingMembers.map((participant) =>
     participant.participationId === ready.participationId
       ? `${participant.displayName} (you)`
@@ -1745,41 +1801,6 @@ export function CompanyOfficePreview({
                   </button>
                 </div>
                 <div className="member-actions-buttons">
-                  {activeMeetingConversation && (
-                    <button
-                      type="button"
-                      className="dashboard-secondary"
-                      disabled={
-                        !selectedMemberIsLive || meetingActionPending || activeMeeting?.locked
-                      }
-                      onClick={() => {
-                        setMeetingActionPending(true);
-                        setMemberActionMessage('');
-                        void client
-                          .inviteToMeeting(
-                            selectedMember.participationId,
-                            activeMeetingConversation.zoneId!,
-                          )
-                          .then(() =>
-                            setMemberActionMessage(
-                              `Invitation sent to ${selectedMember.displayName}.`,
-                            ),
-                          )
-                          .catch((error: unknown) =>
-                            setMemberActionMessage(
-                              error instanceof Error && error.message === 'meeting_locked'
-                                ? 'Meeting room is locked'
-                                : error instanceof Error
-                                  ? `Could not invite ${selectedMember.displayName} (${error.message}).`
-                                  : 'Could not send meeting invitation.',
-                            ),
-                          )
-                          .finally(() => setMeetingActionPending(false));
-                      }}
-                    >
-                      Invite to meeting
-                    </button>
-                  )}
                   <button
                     type="button"
                     className="member-action-wave"
@@ -1855,7 +1876,29 @@ export function CompanyOfficePreview({
                   >
                     Go to
                   </button>
+                  <button
+                    type="button"
+                    className="dashboard-secondary"
+                    aria-describedby={
+                      invitationDisabledReason ? 'member-invitation-reason' : undefined
+                    }
+                    aria-busy={invitationPending}
+                    disabled={Boolean(invitationDisabledReason) || invitationPending}
+                    onClick={() => void sendMemberInvitation()}
+                  >
+                    {invitationPending ? 'Sending…' : 'Invitation'}
+                  </button>
                 </div>
+                {invitationDisabledReason && (
+                  <p id="member-invitation-reason" className="member-actions-message">
+                    {invitationDisabledReason}
+                  </p>
+                )}
+                {invitationFeedback?.recipientId === selectedMember.participationId && (
+                  <p className="member-actions-message" role="status">
+                    {invitationFeedback.message}
+                  </p>
+                )}
                 {(memberActionMessage || goToDisabledReason) && (
                   <p className="member-actions-message" role="status" aria-live="polite">
                     {memberActionMessage || goToDisabledReason}

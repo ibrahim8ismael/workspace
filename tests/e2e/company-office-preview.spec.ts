@@ -483,13 +483,33 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await page.routeWebSocket(/\/socket\.io\//, (socket) => {
     officeConnections += 1;
     officeServerSocket = socket;
-    if (officeConnections === 1)
-      interruptOfficeConnection = () =>
-        socket.close({ code: 1011, reason: 'simulated office transport interruption' });
-    socket.onClose(() => officeEvents.push('disconnect'));
+    const pingInterval = 25_000;
     socket.send(
-      '0{"sid":"e2e-engine","upgrades":[],"pingInterval":25000,"pingTimeout":20000,"maxPayload":100000}',
+      `0${JSON.stringify({
+        sid: 'e2e-engine',
+        upgrades: [],
+        pingInterval,
+        pingTimeout: 20_000,
+        maxPayload: 100_000,
+      })}`,
     );
+    // Engine.IO expects the server to send a ping to keep the connection open.
+    const heartbeatTimer = setInterval(() => socket.send('2'), pingInterval);
+    const stopHeartbeat = () => {
+      clearInterval(heartbeatTimer);
+      page.off('close', stopHeartbeat);
+    };
+    page.once('close', stopHeartbeat);
+    if (officeConnections === 1) {
+      interruptOfficeConnection = () => {
+        stopHeartbeat();
+        return socket.close({ code: 1011, reason: 'simulated office transport interruption' });
+      };
+    }
+    socket.onClose(() => {
+      stopHeartbeat();
+      officeEvents.push('disconnect');
+    });
     let stateVersion = 0;
     setOfficeStateVersion = (version) => {
       stateVersion = version;

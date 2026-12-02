@@ -1141,19 +1141,6 @@ test('personal office lock keeps a visitor and their media outside until approve
     const { workspace } = (await created.json()) as { workspace: { id: string } };
     await inviteStudioMember(workspace.id, owner, guest);
     await inviteStudioMember(workspace.id, owner, visitor);
-    const { officeId } = (await json(await owner.client.get(`/api/workspaces/${workspace.id}`)))
-      .workspace as { officeId: string };
-    const officePath = `/api/workspaces/${workspace.id}/offices/${officeId}`;
-    const { mapVersion } = await json(await owner.client.get(officePath));
-    const claim = await postJson(
-      owner.client,
-      `${officePath}/desks/${encodeURIComponent('private-office-1-furniture:0')}/claim`,
-      { mapVersion },
-      owner.csrf,
-      true,
-    );
-    expect(claim.status()).toBe(200);
-
     for (const user of [owner, guest, visitor]) {
       const office = await companyPage(browser, user.client, workspace.id, false, false, true);
       offices.push(office);
@@ -1163,6 +1150,8 @@ test('personal office lock keeps a visitor and their media outside until approve
     const [host, inside, outside] = offices.map(({ page }) => page) as [Page, Page, Page];
     await studioClick(host, 4, 15);
     await expect(studioMap(host)).toHaveAttribute('data-local-tile', '4,15', { timeout: 20_000 });
+    await host.getByRole('button', { name: 'Claim desk', exact: true }).click();
+    await expect(host.getByRole('button', { name: 'Release desk', exact: true })).toBeVisible();
     await studioClick(inside, 3, 15);
     await expect(studioMap(inside)).toHaveAttribute('data-local-tile', '3,15', { timeout: 20_000 });
     await expect(inside.getByRole('button', { name: 'Lock desk' })).toHaveCount(0);

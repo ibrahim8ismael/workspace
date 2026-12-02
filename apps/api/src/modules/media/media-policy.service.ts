@@ -118,7 +118,7 @@ export class MediaPolicyService {
   hasInstalledPermit(
     generation: string,
     identity: string,
-    source: 'microphone' | 'screen_share',
+    source: MediaPolicyPermit['sources'][number],
     version = 1,
   ) {
     const installed = this.installed;

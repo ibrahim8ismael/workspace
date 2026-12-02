@@ -8198,8 +8198,8 @@ describe('meeting screen-share socket flow', () => {
       const viewerPermit = startingPolicy.permits.find(
         (permit) => permit.identity === ready[viewerIndex]!.participationId,
       )!;
-      expect(presenterPermit.sources).toEqual(['microphone', 'screen_share']);
-      expect(viewerPermit.sources).toEqual(['microphone']);
+      expect(presenterPermit.sources).toEqual(['microphone', 'camera', 'screen_share']);
+      expect(viewerPermit.sources).toEqual(['microphone', 'camera']);
       mediaPolicy.acknowledgeInstallation({
         ...policyChallenge,
         sequence: startingPolicy.sequence,
@@ -8234,7 +8234,11 @@ describe('meeting screen-share socket flow', () => {
         presenterToken.token,
         0,
       );
-      expect(presenterClaims.video?.canPublishSources).toEqual(['microphone', 'screen_share']);
+      expect(presenterClaims.video?.canPublishSources).toEqual([
+        'microphone',
+        'camera',
+        'screen_share',
+      ]);
       const viewerTokenResponse = await users[viewerIndex]!.client.send(
         'post',
         `/api/conversations/${meeting().conversationId}/media-token`,
@@ -8249,7 +8253,7 @@ describe('meeting screen-share socket flow', () => {
         viewerToken.token,
         0,
       );
-      expect(viewerClaims.video?.canPublishSources).toEqual(['microphone']);
+      expect(viewerClaims.video?.canPublishSources).toEqual(['microphone', 'camera']);
 
       expect(
         await command(presenterIndex, 'meeting:screen-share:confirm', {
@@ -8420,7 +8424,7 @@ describe('meeting screen-share socket flow', () => {
         mediaTokenResponseSchema.parse(postRevocationTokenResponse.body).token,
         0,
       );
-      expect(postRevocationClaims.video?.canPublishSources).toEqual(['microphone']);
+      expect(postRevocationClaims.video?.canPublishSources).toEqual(['microphone', 'camera']);
     } finally {
       for (const socket of sockets) socket.disconnect();
     }
@@ -9884,7 +9888,10 @@ describe('meeting screen-share media policy enforcement', () => {
               ),
             ).toHaveLength(2);
             for (const member of ready.slice(0, 2))
-              expect(installedPermit(member.participationId)?.sources).toEqual(['microphone']);
+              expect(installedPermit(member.participationId)?.sources).toEqual([
+                'microphone',
+                'camera',
+              ]);
           },
           { timeout: 15000, interval: 50 },
         );
@@ -9912,7 +9919,7 @@ describe('meeting screen-share media policy enforcement', () => {
             grant.token,
             0,
           );
-          expect(claims.video?.canPublishSources).toEqual(['microphone']);
+          expect(claims.video?.canPublishSources).toEqual(['microphone', 'camera']);
           return grant;
         };
         const grants = await Promise.all([issueGrant(0), issueGrant(1)]);
@@ -10077,7 +10084,7 @@ describe('meeting screen-share media policy enforcement', () => {
         expect(presenterAfterPublish?.permission).toMatchObject({
           canSubscribe: true,
           canPublish: true,
-          canPublishSources: [TrackSource.MICROPHONE, TrackSource.SCREEN_SHARE],
+          canPublishSources: [TrackSource.MICROPHONE, TrackSource.CAMERA, TrackSource.SCREEN_SHARE],
         });
         expect(
           await pages[0]!.evaluate(() => window.__meetingScreenFixture.localMicrophonePublished),
@@ -10171,7 +10178,11 @@ describe('meeting screen-share media policy enforcement', () => {
           status: 'live',
         });
         await vi.waitFor(
-          () => expect(installedPermit(ready[2]!.participationId)?.sources).toEqual(['microphone']),
+          () =>
+            expect(installedPermit(ready[2]!.participationId)?.sources).toEqual([
+              'microphone',
+              'camera',
+            ]),
           { timeout: 15000, interval: 50 },
         );
         const lateGrantResponse = await users[2]!.client.send(
@@ -10188,7 +10199,7 @@ describe('meeting screen-share media policy enforcement', () => {
           lateGrant.token,
           0,
         );
-        expect(lateClaims.video?.canPublishSources).toEqual(['microphone']);
+        expect(lateClaims.video?.canPublishSources).toEqual(['microphone', 'camera']);
         const latePage = await browser.newPage();
         pages.push(latePage);
         latePage.on('pageerror', (error) => browserErrors.push(`page 2: ${error.message}`));
@@ -10248,7 +10259,11 @@ describe('meeting screen-share media policy enforcement', () => {
           screenGrant.token,
           0,
         );
-        expect(screenClaims.video?.canPublishSources).toEqual(['microphone', 'screen_share']);
+        expect(screenClaims.video?.canPublishSources).toEqual([
+          'microphone',
+          'camera',
+          'screen_share',
+        ]);
 
         const stoppedShareStates = Promise.all(
           [1, 2].map((index) =>
@@ -10270,7 +10285,11 @@ describe('meeting screen-share media policy enforcement', () => {
         ).toMatchObject({ ok: true });
         const stoppedUpdates = await stoppedShareStates;
         await vi.waitFor(
-          () => expect(installedPermit(ready[0]!.participationId)?.sources).toEqual(['microphone']),
+          () =>
+            expect(installedPermit(ready[0]!.participationId)?.sources).toEqual([
+              'microphone',
+              'camera',
+            ]),
           { timeout: 15000, interval: 50 },
         );
         await pages[0]!.waitForFunction(
@@ -10337,7 +10356,7 @@ describe('meeting screen-share media policy enforcement', () => {
           mediaTokenResponseSchema.parse(revokedGrantResponse.body).token,
           0,
         );
-        expect(revokedClaims.video?.canPublishSources).toEqual(['microphone']);
+        expect(revokedClaims.video?.canPublishSources).toEqual(['microphone', 'camera']);
 
         expect(
           await Promise.all(

@@ -3,9 +3,16 @@ import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import { OFFICE_LIMITS, OFFICE_PROTOCOL_VERSION } from '@gather/contracts';
 import type { WorldSnapshot } from '@gather/contracts';
-import { COMMONS_GEOMETRY, VIVO_GEOMETRY, pixelToTile } from '@gather/world';
+import {
+  COMMONS_GEOMETRY,
+  VIVO_GEOMETRY,
+  generateWorkspaceLayoutPreset,
+  getWorkspaceLayoutTemplate,
+  pixelToTile,
+} from '@gather/world';
 import commonsManifest from '@gather/assets/manifests/commons-map.json' with { type: 'json' };
 import vivoManifest from '@gather/assets/manifests/vivo-map.json' with { type: 'json' };
+import { workspaceLayoutOfficeMap } from '../dist/modules/office/office-map-registry.js';
 import { OfficeRuntimeService } from '../dist/modules/office/runtime/office-runtime.service.js';
 import type { ConsumedOfficeTicket } from '../dist/modules/office/runtime/office-runtime.service.js';
 
@@ -84,6 +91,101 @@ function meetingFixture(count = 3, screenSharingEnabled = true) {
 }
 
 describe('office runtime reservations', () => {
+  it('keeps occupied private-office media scoped to the room and preserves its generation as members change', () => {
+    const runtime = new OfficeRuntimeService(true);
+    const publishedPreset = 'studio-orthogonal';
+    const publishedLayout = generateWorkspaceLayoutPreset(publishedPreset, 6);
+    const map = workspaceLayoutOfficeMap(publishedLayout, publishedPreset);
+    const actors = [1, 2, 3].map<ConsumedOfficeTicket>((id) => ({
+      ...ticket(id, map.manifest.mapVersion),
+      publishedLayout,
+      publishedPreset,
+    }));
+    const [first, second, third] = actors.map(
+      (actor, index) => runtime.reserve(actor, `private-room-${index}`).participationId,
+    ) as [string, string, string];
+    const actor = actors[0]!;
+    const office = (
+      runtime as unknown as {
+        offices: Map<
+          string,
+          { participants: Map<string, { publicState: WorldSnapshot['participants'][number] }> }
+        >;
+      }
+    ).offices.get(actor.officeId)!;
+    const [room, nearbyRoom] = publishedLayout.filter(
+      ({ templateId }) => templateId === 'private-office',
+    );
+    const place = (id: string, target: typeof room) => {
+      const placement = target!;
+      const { origin, templateId } = placement;
+      const { arrival } = getWorkspaceLayoutTemplate(templateId, publishedPreset, origin);
+      const { tileSize } = map.geometry;
+      office.participants.get(id)!.publicState.position = {
+        x: (origin.tx + arrival.tx + 0.5) * tileSize,
+        y: (origin.ty + arrival.ty + 0.5) * tileSize,
+      };
+    };
+    place(first, room);
+    place(third, nearbyRoom);
+    expect(runtime.reconcileProximity(actor.officeId)).toEqual([]);
+
+    place(second, room);
+    const [joining] = runtime.reconcileProximity(actor.officeId);
+    const generation = joining!.update.generation;
+    const [active] = runtime.activateProximityGeneration(generation, new Set([first, second]));
+    expect(active?.update).toMatchObject({ zoneId: room!.id, state: 'active', generation });
+    expect(new Set(active?.socketIds)).toEqual(new Set(['private-room-0', 'private-room-1']));
+    expect(runtime.conversationMediaPermits()).toEqual(
+      expect.arrayContaining(
+        [first, second].map((identity) =>
+          expect.objectContaining({ generation, identity, sources: ['microphone', 'camera'] }),
+        ),
+      ),
+    );
+    const { conversationId, version } = active!.update;
+    const shareId = randomUUID();
+    const startSharing = (index: number, identity: string) =>
+      runtime.startMeetingScreenShare(
+        actor.officeId,
+        actor.workspaceId,
+        actors[index]!.userId,
+        `private-room-${index}`,
+        identity,
+        actor.officeEpoch,
+        conversationId,
+        version,
+        shareId,
+      );
+    expect(startSharing(2, third)).toBe('unauthorized');
+    expect(startSharing(0, first)).toBeNull();
+    expect(
+      runtime.conversationMediaPermits().find(({ identity }) => identity === first)?.sources,
+    ).toEqual(['microphone', 'camera', 'screen_share']);
+
+    place(third, room);
+    runtime.reconcileProximity(actor.officeId);
+    expect(
+      runtime.activateProximityGeneration(generation, new Set([first, second, third]))[0]?.update,
+    ).toMatchObject({ conversationId, generation });
+    place(third, nearbyRoom);
+    runtime.reconcileProximity(actor.officeId);
+    expect(
+      runtime
+        .conversationMediaPermits()
+        .map(({ identity }) => identity)
+        .sort(),
+    ).toEqual([first, second].sort());
+    expect(runtime.activeMeetingScreenShare(generation)?.shareId).toBe(shareId);
+
+    place(first, nearbyRoom);
+    runtime.reconcileProximity(actor.officeId);
+    expect(runtime.activeMeetingScreenShare(generation)).toBeNull();
+    expect(
+      runtime.conversationMediaPermits().some((permit) => permit.generation === generation),
+    ).toBe(false);
+  });
+
   it('projects stable meeting rooms with authoritative occupancy, admission, and entrances', () => {
     const runtime = new OfficeRuntimeService();
     const active = ticket(1);
@@ -878,7 +980,9 @@ describe('authoritative meeting screen-share state', () => {
     ).toBe('media_unavailable');
     const permits = fixture.runtime.conversationMediaPermits();
     expect(fixture.runtime.activeMeetingScreenShare(permits[0]!.generation)).toBeNull();
-    expect(permits).toMatchObject([{ identity: participationId, sources: ['microphone'] }]);
+    expect(permits).toMatchObject([
+      { identity: participationId, sources: ['microphone', 'camera'] },
+    ]);
   });
 
   it('records a first frame only once for an admitted viewer of the current live share', () => {
@@ -944,13 +1048,13 @@ describe('authoritative meeting screen-share state', () => {
       grantedPermits.find(
         (permit) => permit.identity === fixture.reservations[winningPresenter]!.participationId,
       )?.sources,
-    ).toEqual(['microphone', 'screen_share']);
+    ).toEqual(['microphone', 'camera', 'screen_share']);
     expect(
       grantedPermits
         .filter(
           (permit) => permit.identity !== fixture.reservations[winningPresenter]!.participationId,
         )
-        .every((permit) => permit.sources.length === 1 && permit.sources[0] === 'microphone'),
+        .every(({ sources }) => !sources.some((source) => source === 'screen_share')),
     ).toBe(true);
 
     expect(fixture.operate('start', winningPresenter, winningShare)).toBeNull();
@@ -979,7 +1083,7 @@ describe('authoritative meeting screen-share state', () => {
         .filter(
           (permit) => permit.identity === fixture.reservations[winningPresenter]!.participationId,
         )
-        .every((permit) => permit.sources.length === 1 && permit.sources[0] === 'microphone'),
+        .every(({ sources }) => !sources.some((source) => source === 'screen_share')),
     ).toBe(true);
     expect(fixture.operate('start', winningPresenter, secondShare)).toBeNull();
     fixture.runtime.drainMeetingScreenShareNotices();
@@ -1055,7 +1159,7 @@ describe('authoritative meeting screen-share state', () => {
     expect(
       fixture.runtime
         .conversationMediaPermits()
-        .every((permit) => permit.sources.length === 1 && permit.sources[0] === 'microphone'),
+        .every(({ sources }) => !sources.some((source) => source === 'screen_share')),
     ).toBe(true);
     expect(fixture.operate('confirm', 0, shareId)).toBe('conflict');
     expect(fixture.operate('start', 0, shareId)).toBe('conflict');

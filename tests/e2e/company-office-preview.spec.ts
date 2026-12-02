@@ -155,6 +155,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     },
   ];
   let generalMessageHistoryRequests = 0;
+  let reconnectedGeneralMessageHistoryRequests = 0;
+  let readyOfficeConnections = 0;
   let olderHistoryRequests = 0;
   const historyCursor = 'b2xkZXI';
   const olderOfficeMessages = Array.from({ length: 100 }, (_, index) => ({
@@ -325,6 +327,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
       }
       expect(before).toBe('latest');
       generalMessageHistoryRequests += 1;
+      if (readyOfficeConnections > 1) reconnectedGeneralMessageHistoryRequests += 1;
       return json({
         messages: officeHistory.map((message) => ({
           ...message,
@@ -653,6 +656,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
             },
           })}]`,
         );
+        readyOfficeConnections += 1;
         socket.send(
           `42/office,["conversation:areas",${JSON.stringify({
             officeEpoch,
@@ -1430,12 +1434,15 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   }
   await expect(page.getByText('1 person in the office')).toBeVisible();
   await expect.poll(() => officeConnections).toBe(2);
+  await expect.poll(() => readyOfficeConnections).toBe(2);
+  await expect(page.locator('.sidebar-foot .connection')).toHaveText('Connected');
   await expect(page.locator('.office-scene .office-map')).toHaveCount(1);
   await page.getByRole('link', { name: 'Messages' }).click();
   await expect(page).toHaveURL(`/companies/${workspace.id}/offices/${officeId}/chat`);
   await expect
     .poll(() => generalMessageHistoryRequests)
     .toBeGreaterThan(historyRequestsBeforeReconnect);
+  await expect.poll(() => reconnectedGeneralMessageHistoryRequests).toBeGreaterThan(0);
   await expect(page.getByText('This arrived during the reconnect')).toBeVisible();
   await page.getByRole('link', { name: 'Office', exact: true }).click();
   expect(officeBootstrapRequests).toBe(2);

@@ -1762,6 +1762,220 @@
   object-fit: cover;
 }
 
+.office-view-switch {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: #e5eee9;
+}
+
+.office-view-switch button {
+  display: inline-flex;
+  min-height: 29px;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #375a4c;
+  font: inherit;
+  cursor: pointer;
+}
+
+.office-view-switch button[aria-pressed='true'] {
+  background: #255442;
+  color: #fff;
+}
+
+.office-view-switch button:focus-visible,
+.office-share-control:focus-visible {
+  outline: 2px solid #68c5a6;
+  outline-offset: 2px;
+}
+
+.office-map-stage[inert] {
+  visibility: hidden;
+}
+
+.office-call-stage {
+  position: absolute;
+  z-index: 2;
+  inset: 68px 18px 76px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.office-call-stage.is-map {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.office-call-stage.is-map .meeting-screen-share-viewer {
+  width: min(100%, 320px);
+  margin: 8px;
+  pointer-events: auto;
+  box-shadow: 0 8px 24px #11291c42;
+}
+
+.office-call-stage.is-map
+  .meeting-screen-share-viewer:not(:fullscreen)
+  .meeting-screen-share-video {
+  max-height: min(26vh, 190px);
+}
+
+.office-call-stage.is-meeting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 10px;
+  overflow: hidden;
+  padding: clamp(8px, 2vw, 20px);
+  border: 1px solid #416d5c;
+  border-radius: 13px;
+  background: #172f28;
+}
+
+.office-call-stage.is-meeting.has-presentation {
+  grid-template-columns: minmax(0, 1fr) clamp(125px, 21%, 230px);
+}
+
+.office-call-stage.is-meeting .meeting-screen-share-viewer {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  background: #0e211a;
+}
+
+.office-call-stage.is-meeting .meeting-screen-share-video {
+  min-height: 0;
+  max-height: none;
+  flex: 1;
+}
+
+.office-meeting-participants {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-content: center;
+  gap: 10px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.has-presentation .office-meeting-participants {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.office-meeting-tile {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  aspect-ratio: 16 / 10;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid #416d5c;
+  border-radius: 10px;
+  background: #25463b;
+  color: #fff;
+}
+
+.office-meeting-tile[data-speaking='true'] {
+  border-color: #7ce1ba;
+}
+
+.office-meeting-tile video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.office-meeting-tile[data-local='true'] video {
+  transform: scaleX(-1);
+}
+
+.office-meeting-avatar {
+  display: grid;
+  width: clamp(36px, 7vw, 78px);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: #b7e2d2;
+  color: #183a31;
+  font-size: clamp(14px, 2.8vw, 30px);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.office-meeting-participant-name {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  max-width: calc(100% - 12px);
+  overflow: hidden;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #0e211ae8;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.office-share-control[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.office-call-feedback {
+  position: absolute;
+  z-index: 3;
+  right: 18px;
+  bottom: 72px;
+  left: 18px;
+  justify-self: center;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #172f28;
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .office-call-stage {
+    inset-inline: 10px;
+  }
+
+  .office-meeting-participants {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  }
+
+  .office-call-stage.is-meeting.has-presentation {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .has-presentation .office-meeting-participants {
+    grid-auto-columns: 104px;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+
+  .has-presentation .office-meeting-avatar {
+    width: 28px;
+  }
+}
+
 .room-access-overlay {
   position: absolute;
   z-index: 5;

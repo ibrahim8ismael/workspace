@@ -82,6 +82,8 @@ export class MeetingScreenShareController {
 
   getSnapshot = () => this.state;
 
+  getLocalStream = () => (this.state.status === 'live' ? this.stream : null);
+
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);

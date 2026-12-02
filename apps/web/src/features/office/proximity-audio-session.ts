@@ -51,6 +51,7 @@ export interface ProximityRoom {
     listener: (track: ProximityRemoteScreenTrack, identity: string) => void,
   ): () => void;
   onScreenShareTrackUnsubscribed(listener: (track: ProximityRemoteScreenTrack) => void): () => void;
+  onLocalCameraChanged?(listener: () => void): () => void;
   onCameraTrackSubscribed?(
     listener: (track: ProximityVideoTrack, identity: string) => void,
   ): () => void;
@@ -83,7 +84,7 @@ export async function createLiveKitProximityRoom(
   onTokenRefreshed?: (token: string) => void,
   rtcConfig?: RTCConfiguration,
 ): Promise<ProximityRoom> {
-  const { EngineEvent, Room, RoomEvent, Track, createLocalAudioTrack } =
+  const { EngineEvent, Room, RoomEvent, Track, createLocalAudioTrack, createLocalVideoTrack } =
     await import('livekit-client');
   const room = new Room({
     adaptiveStream: false,
@@ -91,6 +92,8 @@ export async function createLiveKitProximityRoom(
     publishDefaults: { stopMicTrackOnMute: true, preConnectBuffer: false },
   });
   let preparedMicrophone: import('livekit-client').LocalAudioTrack | undefined;
+  let camera: import('livekit-client').LocalVideoTrack | undefined;
+  let cameraGeneration = 0;
   let closed = false;
   if (onTokenRefreshed) {
     room.engine.on(EngineEvent.TokenRefreshed, onTokenRefreshed);
@@ -111,6 +114,8 @@ export async function createLiveKitProximityRoom(
       closed = true;
       preparedMicrophone?.stop();
       preparedMicrophone = undefined;
+      camera?.stop();
+      camera = undefined;
       await room.disconnect();
     },
     setMicrophoneEnabled: async (enabled) => {
@@ -125,6 +130,44 @@ export async function createLiveKitProximityRoom(
           preparedMicrophone = undefined;
         }
         await room.localParticipant.setMicrophoneEnabled(enabled);
+      }
+    },
+    setCameraEnabled: async (enabled) => {
+      if (!enabled) {
+        cameraGeneration += 1;
+        const track = camera;
+        camera = undefined;
+        if (track) {
+          track.stop();
+          await room.localParticipant.unpublishTrack(track);
+        }
+        return;
+      }
+      if (camera || closed) return;
+      const generation = ++cameraGeneration;
+      const track = await createLocalVideoTrack();
+      if (closed || generation !== cameraGeneration) {
+        track.stop();
+        return;
+      }
+      camera = track;
+      track.mediaStreamTrack.addEventListener(
+        'ended',
+        () => {
+          if (camera !== track) return;
+          camera = undefined;
+          void room.localParticipant.unpublishTrack(track).catch(() => undefined);
+        },
+        { once: true },
+      );
+      try {
+        await room.localParticipant.publishTrack(track, { source: Track.Source.Camera });
+        if (closed || generation !== cameraGeneration)
+          await room.localParticipant.unpublishTrack(track);
+      } catch (error) {
+        if (camera === track) camera = undefined;
+        track.stop();
+        throw error;
       }
     },
     canPublishScreenShare: () =>
@@ -224,11 +267,21 @@ export async function createLiveKitProximityRoom(
       room.on(RoomEvent.TrackUnsubscribed, handler);
       return () => room.off(RoomEvent.TrackUnsubscribed, handler);
     },
-    setCameraEnabled: async (enabled) => {
-      await room.localParticipant.setCameraEnabled(enabled);
+    getLocalCameraTrack: () => {
+      const publication = room.localParticipant.getTrackPublication(Track.Source.Camera);
+      return publication?.track &&
+        !publication.isMuted &&
+        publication.track.mediaStreamTrack.readyState === 'live'
+        ? publication.track
+        : null;
     },
-    getLocalCameraTrack: () =>
-      room.localParticipant.getTrackPublication(Track.Source.Camera)?.track ?? null,
+    onLocalCameraChanged: (listener) => {
+      const events = [RoomEvent.LocalTrackPublished, RoomEvent.LocalTrackUnpublished] as const;
+      for (const event of events) room.on(event, listener);
+      return () => {
+        for (const event of events) room.off(event, listener);
+      };
+    },
     onCameraTrackSubscribed: (listener) => {
       const handler = (
         track: import('livekit-client').RemoteTrack,
@@ -294,7 +347,7 @@ export async function createLiveKitProximityRoom(
   };
 }
 
-/** Owns one explicit, microphone-only LiveKit session for one current proximity generation. */
+/** Owns the LiveKit connection and media for the current office conversation. */
 export class ProximityAudioSession {
   private room: ProximityRoom | null = null;
   private request: AbortController | null = null;
@@ -465,7 +518,7 @@ export class ProximityAudioSession {
     return () => this.localCameraListeners.delete(listener);
   }
 
-  async setCameraEnabled(enabled: boolean) {
+  async setCameraEnabled(enabled: boolean, reportError = true) {
     this.cameraDesired = enabled;
     const room = this.room;
     if (!room || this.status === 'connecting') return;
@@ -475,10 +528,11 @@ export class ProximityAudioSession {
       await room.setCameraEnabled(enabled);
       if (attempt !== this.generation || this.room !== room) return;
       this.notifyLocalCameraChanged();
-    } catch {
+    } catch (error) {
       if (attempt !== this.generation || this.room !== room) return;
       this.cameraDesired = false;
       this.notifyLocalCameraChanged();
+      if (!reportError) throw error;
       this.setState(
         this.microphoneEnabled ? 'live' : 'muted',
         'Could not turn on the call camera. Check browser camera permissions and retry.',
@@ -610,6 +664,9 @@ export class ProximityAudioSession {
         this.notifyRemoteScreenShares();
       }),
       room.onScreenShareTrackUnsubscribed((track) => this.detachRemoteScreenTrack(track)),
+      ...(room.onLocalCameraChanged
+        ? [room.onLocalCameraChanged(() => this.notifyLocalCameraChanged())]
+        : []),
       ...(room.onCameraTrackSubscribed
         ? [
             room.onCameraTrackSubscribed((track, identity) => {
@@ -661,6 +718,8 @@ export class ProximityAudioSession {
     if (this.room !== room) return;
     this.room = null;
     this.onSpeakers([]);
+    // Stop local video immediately, including while screen-share cleanup is in flight.
+    void room.setCameraEnabled?.(false).catch(() => undefined);
     for (const unsubscribe of this.listeners.splice(0)) unsubscribe();
     for (const track of this.remoteTracks.keys()) this.detachRemoteTrack(track);
     for (const track of [...this.remoteScreenTracks.keys()]) this.detachRemoteScreenTrack(track);
@@ -676,7 +735,6 @@ export class ProximityAudioSession {
     // Disconnect now: never wait for a mute RPC before cutting remote reception.
     const disconnected = room.disconnect().catch(() => undefined);
     void room.setMicrophoneEnabled(false).catch(() => undefined);
-    void room.setCameraEnabled?.(false).catch(() => undefined);
     await disconnected;
   }
 

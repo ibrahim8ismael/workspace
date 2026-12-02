@@ -7,6 +7,8 @@ type Props = {
   presentation: MeetingScreenSharePresentation;
   presenterName: string;
   remoteScreenShares: readonly ProximityRemoteScreenShare[];
+  localStream?: MediaStream | null;
+  localPresenter?: boolean;
   onFirstFrame: (shareId: string, elapsedMs: number) => void;
 };
 
@@ -14,6 +16,8 @@ export function MeetingScreenShareViewer({
   presentation,
   presenterName,
   remoteScreenShares,
+  localStream,
+  localPresenter,
   onFirstFrame,
 }: Props) {
   const containerRef = useRef<HTMLElement>(null);
@@ -75,6 +79,16 @@ export function MeetingScreenShareViewer({
     onFirstFrame,
   ]);
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !localStream) return;
+    video.srcObject = localStream;
+    void video.play().catch(() => undefined);
+    return () => {
+      video.srcObject = null;
+    };
+  }, [localStream]);
+
   async function toggleFullscreen() {
     const container = containerRef.current;
     if (!container || !fullscreenSupported) return;
@@ -96,8 +110,14 @@ export function MeetingScreenShareViewer({
     >
       <header className="meeting-screen-share-heading">
         <p>
-          <strong>{presenterName}</strong>{' '}
-          {presentation.status === 'live' ? 'is sharing a screen' : 'is preparing a screen share'}
+          <strong>{localPresenter ? 'You' : presenterName}</strong>{' '}
+          {presentation.status === 'live'
+            ? localPresenter
+              ? 'are sharing your screen'
+              : 'is sharing a screen'
+            : localPresenter
+              ? 'are preparing a screen share'
+              : 'is preparing a screen share'}
         </p>
         <button
           className="meeting-screen-share-fullscreen"
@@ -114,7 +134,7 @@ export function MeetingScreenShareViewer({
           )}
         </button>
       </header>
-      {screenTrack ? (
+      {screenTrack || localStream ? (
         <video
           ref={videoRef}
           className="meeting-screen-share-video"

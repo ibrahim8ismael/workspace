@@ -116,25 +116,20 @@ export class MediaTokenService {
           permit.identity === current.participationId &&
           permit.version === current.mediaVersion,
       );
-    const canPublishScreenShare =
-      currentMediaPermit?.sources.some((source) => source === 'screen_share') === true &&
-      this.policy.hasInstalledPermit(
-        current.generation,
-        current.participationId,
-        'screen_share',
-        current.mediaVersion,
-      );
-    const publishSources: TrackSource[] = [TrackSource.MICROPHONE];
-    const canPublishCamera =
-      currentMediaPermit?.sources.includes('camera') === true &&
-      this.policy.hasInstalledPermit(
-        current.generation,
-        current.participationId,
-        'camera',
-        current.mediaVersion,
-      );
-    if (canPublishCamera) publishSources.push(TrackSource.CAMERA);
-    if (canPublishScreenShare) publishSources.push(TrackSource.SCREEN_SHARE);
+    const optionalSources = [
+      { source: 'camera', track: TrackSource.CAMERA },
+      { source: 'screen_share', track: TrackSource.SCREEN_SHARE },
+    ] as const;
+    const permittedSources = optionalSources.filter(
+      ({ source }) =>
+        currentMediaPermit?.sources.some((allowed) => allowed === source) &&
+        this.policy.hasInstalledPermit(
+          current.generation,
+          current.participationId,
+          source,
+          current.mediaVersion,
+        ),
+    );
 
     const tokenGrant = new AccessToken(apiKey, apiSecret, {
       identity: current.participationId,
@@ -147,7 +142,7 @@ export class MediaTokenService {
       room: current.room,
       roomAdmin: false,
       canPublish: true,
-      canPublishSources: publishSources,
+      canPublishSources: [TrackSource.MICROPHONE, ...permittedSources.map(({ track }) => track)],
       canSubscribe: true,
       canPublishData: false,
       canUpdateOwnMetadata: false,
@@ -179,45 +174,26 @@ export class MediaTokenService {
       409,
       'stale_version',
     );
-    if (canPublishScreenShare) {
-      const stillHasScreenPermit = this.runtime
+    if (permittedSources.length) {
+      const latestPermit = this.runtime
         .conversationMediaPermits()
-        .some(
+        .find(
           (permit) =>
             permit.generation === stillCurrent.generation &&
             permit.identity === stillCurrent.participationId &&
-            permit.version === stillCurrent.mediaVersion &&
-            permit.sources.some((source) => source === 'screen_share'),
+            permit.version === stillCurrent.mediaVersion,
         );
       invariant(
-        stillHasScreenPermit &&
-          this.policy.hasInstalledPermit(
-            stillCurrent.generation,
-            stillCurrent.participationId,
-            'screen_share',
-            stillCurrent.mediaVersion,
-          ),
-        409,
-        'stale_version',
-      );
-    }
-    if (canPublishCamera) {
-      invariant(
-        this.runtime
-          .conversationMediaPermits()
-          .some(
-            (permit) =>
-              permit.generation === stillCurrent.generation &&
-              permit.identity === stillCurrent.participationId &&
-              permit.version === stillCurrent.mediaVersion &&
-              permit.sources.includes('camera'),
-          ) &&
-          this.policy.hasInstalledPermit(
-            stillCurrent.generation,
-            stillCurrent.participationId,
-            'camera',
-            stillCurrent.mediaVersion,
-          ),
+        permittedSources.every(
+          ({ source }) =>
+            latestPermit?.sources.some((allowed) => allowed === source) &&
+            this.policy.hasInstalledPermit(
+              stillCurrent.generation,
+              stillCurrent.participationId,
+              source,
+              stillCurrent.mediaVersion,
+            ),
+        ),
         409,
         'stale_version',
       );

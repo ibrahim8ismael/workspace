@@ -1,6 +1,6 @@
 # Meeting screen-sharing MVP operations
 
-Screen sharing is controlled by `SCREEN_SHARE_ENABLED`. The API defaults it to `false`; only the exact value `true` enables reservations and screen-video publish permits. The server sends the value in `office:ready`, so clients hide presenter controls while disabled. A disabled runtime rejects both reservation and confirmation commands and only issues microphone permits. Viewers can still receive a share if one is already represented in their current session.
+Screen sharing is controlled by `SCREEN_SHARE_ENABLED`. The API defaults it to `false`; only the exact value `true` enables reservations and screen-video publish permits. The server sends the value in `office:ready`, so clients disable the Share screen button while the feature is off. A disabled runtime rejects both reservation and confirmation commands and excludes screen video from publication permits. Viewers can still receive a share if one is already represented in their current session.
 
 ## Pilot browser support
 

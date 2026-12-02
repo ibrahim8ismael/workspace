@@ -27,7 +27,11 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   MonitorUp,
+  MonitorOff,
+  Video,
+  VideoOff,
 } from 'lucide-react';
+import { OFFICE_LIMITS } from '@gather/contracts';
 import type { AccountDto } from '@gather/contracts';
 import type { OfficeWorkspaceDetail } from '../../lib/api';
 import { ApiClient, ApiError } from '../../lib/api';
@@ -59,6 +63,7 @@ import {
   type ProximityRemoteScreenShare,
   type ProximityVideoTrack,
 } from '../office/proximity-audio-session';
+import { OfficeMeetingView } from '../office/OfficeMeetingView';
 import { RoomAccessControls } from '../office/RoomAccessControls';
 import { availableDeskAt, useDeskClaims } from '../office/desk-claims';
 import { MeetingScreenShareViewer } from '../office/meeting-screen-share-viewer';
@@ -182,6 +187,11 @@ export function CompanyOfficePreview({
   const latestMeeting = latestMeetingConversation(state.conversationUpdates, participationId);
   const activeMeetingConversation =
     latestMeeting?.state === 'active' && latestMeeting.mediaReady ? latestMeeting : null;
+  const sharedMeeting =
+    latestMeeting && latestMeeting.participants.length >= 2 ? latestMeeting : null;
+  const [meetingViewId, setMeetingViewId] = useState<string | null>(null);
+  const meetingView = !!sharedMeeting && meetingViewId === sharedMeeting.conversationId;
+
   const latestVideoCall = latestVideoCallConversation(state.conversationUpdates, participationId);
   const activeVideoCall =
     latestVideoCall?.state === 'active' && latestVideoCall.mediaReady ? latestVideoCall : null;
@@ -310,6 +320,11 @@ export function CompanyOfficePreview({
   useEffect(() => {
     if (microphoneSetup.remembered) void microphonePermission.restoreBrowserPermission();
   }, [microphonePermission, microphoneSetup.remembered]);
+  const [cameraAction, setCameraAction] = useState<{
+    contextKey: string;
+    pending: boolean;
+    message: string;
+  } | null>(null);
   const [remoteScreenShares, setRemoteScreenShares] = useState<ProximityRemoteScreenShare[]>([]);
   const [remoteVideoTracks, setRemoteVideoTracks] = useState<ProximityRemoteVideoTrack[]>([]);
   const [localCameraTrack, setLocalCameraTrack] = useState<ProximityVideoTrack | null>(null);
@@ -732,6 +747,30 @@ export function CompanyOfficePreview({
     }
   }
 
+  async function toggleMeetingCamera() {
+    const session = proximityAudio.current;
+    const contextKey = activeVoiceContextKey;
+    if (
+      !session ||
+      !contextKey ||
+      (cameraAction?.pending && cameraAction.contextKey === contextKey)
+    )
+      return;
+    setCameraAction({ contextKey, pending: true, message: '' });
+    let message = '';
+    try {
+      await session.setCameraEnabled(!localCameraTrack, false);
+    } catch (error) {
+      message =
+        error instanceof Error && error.name === 'NotAllowedError'
+          ? 'Allow camera access in your browser and try again.'
+          : 'Could not change your camera. Check your camera and try again.';
+    } finally {
+      if (mediaContextKey.current === contextKey)
+        setCameraAction({ contextKey, pending: false, message });
+    }
+  }
+
   function startMeetingScreenShare() {
     const conversation = activeVoiceConversation;
     const session = proximityAudio.current;
@@ -1118,10 +1157,38 @@ export function CompanyOfficePreview({
         },
       ]),
   );
-  const activeMeeting = state.meetingZones?.zones.find(
+  const activeMeetingZone = state.meetingZones?.zones.find(
     (zone) => zone.zoneId === activeMeetingConversation?.zoneId,
-  )?.meeting;
+  );
+  const activeMeeting = activeMeetingZone?.meeting;
   const meetingMembers = activeMeetingConversation?.participants ?? [];
+  const meetingMediaConnected = ['live', 'muted'].includes(proximityAudioStatus);
+  const cameraEnabled = Boolean(localCameraTrack);
+  const currentCameraAction =
+    cameraAction?.contextKey === activeVoiceContextKey ? cameraAction : null;
+  const sharingScreen = meetingScreenShareState.status === 'live';
+  const screenSharePending = ['capturing', 'authorizing', 'publishing', 'stopping'].includes(
+    meetingScreenShareState.status,
+  );
+  const screenShareHelp = sharingScreen
+    ? 'Stop sharing'
+    : screenSharePending
+      ? 'Screen sharing is updating…'
+      : !desktopScreenShareSupported
+        ? 'Open the office in a supported desktop browser to share your screen.'
+        : !activeMeetingConversation || !meetingMediaConnected
+          ? 'Connect to a room call to share your screen.'
+          : activeMeetingPresentation
+            ? `${screenPresenterName} is already presenting.`
+            : 'Share screen';
+  const screenShareDisabled =
+    !sharingScreen &&
+    (screenSharePending ||
+      !desktopScreenShareSupported ||
+      !activeMeetingConversation ||
+      !meetingMediaConnected ||
+      !!activeMeetingPresentation);
+
   const invitationZoneId = activeMeetingConversation?.zoneId;
   let invitationDisabledReason: string | undefined;
   if (selectedMember) {
@@ -1764,10 +1831,10 @@ export function CompanyOfficePreview({
                 {activeMeetingConversation ? (
                   <>
                     <p className="office-voice-help">
-                      In {currentMeetingZone?.label ?? 'a meeting room'} · {meetingMembers.length}/
+                      In {currentMeetingZone?.label ?? 'a shared office'} · {meetingMembers.length}/
                       {state.meetingZones?.zones.find(
                         (zone) => zone.zoneId === activeMeetingConversation.zoneId,
-                      )?.capacity ?? 6}{' '}
+                      )?.capacity ?? OFFICE_LIMITS.maxMeetingParticipants}{' '}
                       participants
                     </p>
                     <p className="office-voice-members" aria-label="Meeting participants">
@@ -1793,69 +1860,16 @@ export function CompanyOfficePreview({
                           {activeMeeting.locked ? 'Unlock meeting room' : 'Lock meeting room'}
                         </button>
                       )}
-                    {activeMeetingPresentation && (
-                      <MeetingScreenShareViewer
-                        presentation={activeMeetingPresentation}
-                        presenterName={screenPresenterName}
-                        remoteScreenShares={remoteScreenShares}
-                        onFirstFrame={reportMeetingScreenShareFirstFrame}
-                      />
-                    )}
-                    {screenSharingEnabled && desktopScreenShareSupported ? (
+                    {activeMeeting && (
                       <button
                         className="dashboard-secondary"
                         type="button"
-                        disabled={
-                          !['live', 'muted'].includes(proximityAudioStatus) ||
-                          !['idle', 'error'].includes(meetingScreenShareState.status) ||
-                          activeMeetingPresentation !== null
-                        }
-                        onClick={startMeetingScreenShare}
+                        disabled={officeActionPending}
+                        onClick={() => void leaveMeetingConversation()}
                       >
-                        <MonitorUp size={16} aria-hidden="true" />{' '}
-                        {meetingScreenShareState.status === 'error'
-                          ? 'Try sharing again'
-                          : 'Share screen'}
+                        Leave meeting
                       </button>
-                    ) : screenSharingEnabled ? (
-                      <p className="office-voice-help" role="status">
-                        Screen sharing can be started from a supported desktop browser.
-                      </p>
-                    ) : null}
-                    {['capturing', 'authorizing', 'publishing'].includes(
-                      meetingScreenShareState.status,
-                    ) && (
-                      <p className="office-voice-status" role="status" aria-live="polite">
-                        {meetingScreenShareState.status === 'capturing'
-                          ? 'Choose a screen, window, or tab to share…'
-                          : meetingScreenShareState.status === 'authorizing'
-                            ? 'Securing screen-share permission…'
-                            : 'Starting screen video…'}
-                      </p>
                     )}
-                    {meetingScreenShareState.status === 'live' &&
-                      activeMeetingPresentation?.presenterParticipationId === participationId && (
-                        <button
-                          className="dashboard-secondary"
-                          type="button"
-                          onClick={() => void meetingScreenShare.stop()}
-                        >
-                          Stop sharing
-                        </button>
-                      )}
-                    {meetingScreenShareState.message && (
-                      <p className="office-action-error" role="alert">
-                        {meetingScreenShareState.message}
-                      </p>
-                    )}
-                    <button
-                      className="dashboard-secondary"
-                      type="button"
-                      disabled={officeActionPending}
-                      onClick={() => void leaveMeetingConversation()}
-                    >
-                      Leave meeting
-                    </button>
                   </>
                 ) : latestMeeting?.state === 'joining' ? (
                   <p className="office-voice-help" role="status">
@@ -1999,7 +2013,9 @@ export function CompanyOfficePreview({
           tabIndex={-1}
           aria-label={
             section === 'office'
-              ? `OpenOfficeForAll ${mapName} office map`
+              ? meetingView
+                ? `OpenOfficeForAll ${mapName} meeting`
+                : `OpenOfficeForAll ${mapName} office map`
               : section === 'chat'
                 ? 'Office messages'
                 : section === 'invitations'
@@ -2075,6 +2091,7 @@ export function CompanyOfficePreview({
           )}
           {section === 'office' &&
             connected &&
+            !meetingView &&
             selectedMember &&
             typeof document !== 'undefined' &&
             createPortal(
@@ -2267,7 +2284,31 @@ export function CompanyOfficePreview({
               <div className="office-map-heading">
                 <strong>{connected ? `Live ${mapName} office` : `${mapName} office`}</strong>
                 <span className="office-preview-badge">{connected ? 'Live' : 'Read only'}</span>
-                {ownedDesk && (
+                {sharedMeeting && (
+                  <div className="office-view-switch" role="group" aria-label="Office view">
+                    <button
+                      type="button"
+                      aria-pressed={!meetingView}
+                      onClick={() => setMeetingViewId(null)}
+                    >
+                      <MapIcon size={15} aria-hidden="true" /> Map
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={meetingView}
+                      onClick={() => {
+                        if (meetingView) return;
+                        client.move(0, 0);
+                        closeMemberCard(false);
+                        setSelectedOfflineMemberId(null);
+                        setMeetingViewId(sharedMeeting.conversationId);
+                      }}
+                    >
+                      <LayoutGrid size={15} aria-hidden="true" /> Meeting
+                    </button>
+                  </div>
+                )}
+                {!meetingView && ownedDesk && (
                   <button
                     className="dashboard-secondary"
                     type="button"
@@ -2278,7 +2319,11 @@ export function CompanyOfficePreview({
                   </button>
                 )}
               </div>
-              <div className="office-map-stage">
+              <div
+                className="office-map-stage"
+                inert={meetingView}
+                aria-hidden={meetingView || undefined}
+              >
                 {mapId === 'vivo' && roomAccessControls}
                 {mapId === 'vivo' ? (
                   <VivoScene
@@ -2297,7 +2342,9 @@ export function CompanyOfficePreview({
                       version: snapshot.stateVersion,
                     }}
                     onMove={() => {}}
-                    onMovementIntent={(dx, dy) => client.move(dx, dy)}
+                    onMovementIntent={(dx, dy) => {
+                      if (!meetingView) client.move(dx, dy);
+                    }}
                     onPlace={() => {}}
                     onSelect={selectMapMember}
                     navigationTarget={navigateToSelection}
@@ -2305,8 +2352,12 @@ export function CompanyOfficePreview({
                     onSelectObject={() => {}}
                     onMoveObject={() => {}}
                     onRemove={() => {}}
-                    onSit={(seatId) => void runOfficeAction(() => client.sit(seatId))}
-                    onStand={() => void runOfficeAction(() => client.stand())}
+                    onSit={(seatId) => {
+                      if (!meetingView) void runOfficeAction(() => client.sit(seatId));
+                    }}
+                    onStand={() => {
+                      if (!meetingView) void runOfficeAction(() => client.stand());
+                    }}
                     meetings={sceneMeetings}
                     roomEntryRequestId={
                       state.roomEntries.find(
@@ -2328,7 +2379,9 @@ export function CompanyOfficePreview({
                       snapshot={state.snapshot}
                       speakingIds={speakingIds}
                       localParticipationId={state.ready.participationId}
-                      onMovement={(dx, dy, waypoint) => client.move(dx, dy, waypoint)}
+                      onMovement={(dx, dy, waypoint) => {
+                        if (!meetingView) client.move(dx, dy, waypoint);
+                      }}
                       conversationAreas={state.conversationAreas?.areas ?? []}
                       meetingZones={state.meetingZones?.zones ?? []}
                       roomAccess={state.roomAccess}
@@ -2340,8 +2393,12 @@ export function CompanyOfficePreview({
                       actions={{
                         onSelect: selectMapMember,
                         onNavigationResult: recordNavigationResult,
-                        onSit: (seatId) => void runOfficeAction(() => client.sit(seatId)),
-                        onStand: () => void runOfficeAction(() => client.stand()),
+                        onSit: (seatId) => {
+                          if (!meetingView) void runOfficeAction(() => client.sit(seatId));
+                        },
+                        onStand: () => {
+                          if (!meetingView) void runOfficeAction(() => client.stand());
+                        },
                       }}
                     />
                   </Suspense>
@@ -2351,24 +2408,62 @@ export function CompanyOfficePreview({
                   </Suspense>
                 )}
               </div>
-              <div className="office-desk-popup">
-                {claimableDesk && (
-                  <div className="office-desk-prompt" role="group" aria-label={claimableDesk.label}>
-                    <strong>{claimableDesk.label}</strong>
-                    <button
-                      className="dashboard-secondary"
-                      type="button"
-                      disabled={deskClaims.pending}
-                      onClick={() => claimCurrentDesk(claimableDesk.seatId)}
-                    >
-                      Claim desk
-                    </button>
-                  </div>
-                )}
-                <div className="office-desk-feedback" role="status">
-                  {connected && deskClaims.message}
+              {(meetingView || activeMeetingPresentation) && (
+                <div
+                  className={`office-call-stage ${meetingView ? 'is-meeting' : 'is-map'}${activeMeetingPresentation ? ' has-presentation' : ''}`}
+                >
+                  {activeMeetingPresentation && (
+                    <MeetingScreenShareViewer
+                      key={activeMeetingPresentation.shareId}
+                      presentation={activeMeetingPresentation}
+                      presenterName={screenPresenterName}
+                      remoteScreenShares={remoteScreenShares}
+                      localPresenter={
+                        activeMeetingPresentation.presenterParticipationId === participationId
+                      }
+                      localStream={
+                        activeMeetingPresentation.presenterParticipationId === participationId
+                          ? meetingScreenShare.getLocalStream()
+                          : null
+                      }
+                      onFirstFrame={reportMeetingScreenShareFirstFrame}
+                    />
+                  )}
+                  {meetingView && (
+                    <OfficeMeetingView
+                      participants={sharedMeeting.participants}
+                      localId={ready.participationId}
+                      speakingIds={speakingIds}
+                      localCameraTrack={localCameraTrack}
+                      remoteVideoTracks={remoteVideoTracks}
+                    />
+                  )}
                 </div>
-              </div>
+              )}
+              {!meetingView && (
+                <div className="office-desk-popup">
+                  {claimableDesk && (
+                    <div
+                      className="office-desk-prompt"
+                      role="group"
+                      aria-label={claimableDesk.label}
+                    >
+                      <strong>{claimableDesk.label}</strong>
+                      <button
+                        className="dashboard-secondary"
+                        type="button"
+                        disabled={deskClaims.pending}
+                        onClick={() => claimCurrentDesk(claimableDesk.seatId)}
+                      >
+                        Claim desk
+                      </button>
+                    </div>
+                  )}
+                  <div className="office-desk-feedback" role="status">
+                    {connected && deskClaims.message}
+                  </div>
+                </div>
+              )}
               <div
                 className="controlbar office-controlbar"
                 role="group"
@@ -2382,7 +2477,9 @@ export function CompanyOfficePreview({
                   <span>{connectionMessage}</span>
                   <small>
                     {connected
-                      ? 'Use arrow keys or WASD to move.'
+                      ? meetingView
+                        ? 'Meeting view'
+                        : 'Use arrow keys or WASD to move.'
                       : 'Interactions are paused while your office connection is restored.'}
                   </small>
                   {connected && (
@@ -2434,7 +2531,53 @@ export function CompanyOfficePreview({
                     >
                       {microphoneEnabled ? <Mic size={19} /> : <MicOff size={19} />}
                     </button>
-                    <LocalCameraControl key={account.id} accountId={account.id} />
+                    {latestMeeting ? (
+                      <button
+                        className={`media-control ${cameraEnabled ? 'enabled' : 'muted'}`}
+                        type="button"
+                        aria-label={
+                          cameraEnabled ? 'Turn camera off' : 'Turn camera on in this room'
+                        }
+                        title={cameraEnabled ? 'Turn camera off' : 'Turn camera on in this room'}
+                        aria-pressed={cameraEnabled}
+                        aria-busy={currentCameraAction?.pending}
+                        disabled={
+                          !!currentCameraAction?.pending ||
+                          (!cameraEnabled && (!activeMeetingConversation || !meetingMediaConnected))
+                        }
+                        onClick={() => void toggleMeetingCamera()}
+                      >
+                        {cameraEnabled ? (
+                          <Video size={19} aria-hidden="true" />
+                        ) : (
+                          <VideoOff size={19} aria-hidden="true" />
+                        )}
+                      </button>
+                    ) : (
+                      <LocalCameraControl key={account.id} accountId={account.id} />
+                    )}
+                    {screenSharingEnabled && !activeProximityConversation && (
+                      <button
+                        className={`media-control office-share-control ${sharingScreen ? 'enabled' : ''}`}
+                        type="button"
+                        aria-label={sharingScreen ? 'Stop sharing' : 'Share screen'}
+                        aria-pressed={sharingScreen}
+                        aria-disabled={screenShareDisabled}
+                        aria-description={screenShareDisabled ? screenShareHelp : undefined}
+                        aria-busy={screenSharePending}
+                        title={screenShareHelp}
+                        onClick={() => {
+                          if (sharingScreen) void meetingScreenShare.stop();
+                          else if (!screenShareDisabled) startMeetingScreenShare();
+                        }}
+                      >
+                        {sharingScreen ? (
+                          <MonitorOff size={19} aria-hidden="true" />
+                        ) : (
+                          <MonitorUp size={19} aria-hidden="true" />
+                        )}
+                      </button>
+                    )}
                     <button
                       className="icon-button leave-meeting"
                       type="button"
@@ -2464,6 +2607,24 @@ export function CompanyOfficePreview({
                   </button>
                 )}
               </div>
+              {(screenSharePending ||
+                meetingScreenShareState.message ||
+                currentCameraAction?.message) && (
+                <p
+                  className="office-call-feedback"
+                  role={
+                    meetingScreenShareState.message || currentCameraAction?.message
+                      ? 'alert'
+                      : 'status'
+                  }
+                >
+                  {meetingScreenShareState.message ||
+                    currentCameraAction?.message ||
+                    (meetingScreenShareState.status === 'capturing'
+                      ? 'Choose a screen, window, or tab to share…'
+                      : 'Updating screen sharing…')}
+                </p>
+              )}
             </>
           ) : section === 'invitations' && (detail.role === 'owner' || detail.role === 'admin') ? (
             <div className="dashboard office-invitations">

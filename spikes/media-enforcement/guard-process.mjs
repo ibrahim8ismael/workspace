@@ -49,12 +49,12 @@ async function retireSfuGeneration(generation) {
   );
   return result.retired;
 }
-async function reconcileStableSfuRoom(generation, permits) {
+async function reconcileSfuRoomPermissions(generation, permits) {
   if (!roomService) return false;
   const result = await reconcileSfuStableRoster({ roomService, generation, permits });
   process.stdout.write(
     JSON.stringify({
-      kind: result.reconciled ? 'stable_roster_reconciled' : 'stable_roster_pending',
+      kind: result.reconciled ? 'room_policy_reconciled' : 'room_policy_pending',
       generation,
       participants: result.removed,
       permissionsUpdated: result.permissionsUpdated,
@@ -83,7 +83,11 @@ const pull = async () => {
         process.stdout.write(JSON.stringify({ kind: 'expect', nonce, version: sequence }) + '\n'),
       installPolicy: applicationPolicy
         ? (snapshot) =>
-            permits.installWithRetirement(snapshot, retireSfuGeneration, reconcileStableSfuRoom)
+            permits.installWithRetirement(
+              snapshot,
+              retireSfuGeneration,
+              reconcileSfuRoomPermissions,
+            )
         : undefined,
       onInstalled: ({ nonce, sequence }) => {
         if (process.env.CP07_LEASE_PATH) {

@@ -31,9 +31,9 @@ export class PermitState {
   }
 
   /** Retire changed generations and prove their SFU rooms empty before installing replacement grants. */
-  async installWithRetirement(snapshot, retireRoom, reconcileStableRoom = async () => true) {
+  async installWithRetirement(snapshot, retireRoom, reconcileRoomInPlace = async () => true) {
     if (typeof retireRoom !== 'function') return false;
-    if (typeof reconcileStableRoom !== 'function') return false;
+    if (typeof reconcileRoomInPlace !== 'function') return false;
     const next = this.#prepare(snapshot);
     if (!next) return false;
 
@@ -42,7 +42,7 @@ export class PermitState {
       ...[...next.values()].map((permit) => permit.generation),
       ...this.#pendingStableRosters.keys(),
     ]);
-    const stableRosters = [];
+    const roomReconciliations = [];
     for (const generation of generations) {
       const current = [...this.#permits.values()].filter(
         (permit) => permit.generation === generation,
@@ -84,7 +84,37 @@ export class PermitState {
               this.#pendingSourceDenials.add(JSON.stringify([generation, permit.identity, source]));
         }
         this.#pendingStableRosters.set(generation, replacementStableRoom);
-        stableRosters.push({
+        roomReconciliations.push({
+          generation,
+          permits: replacement.map(({ identity, version, sources }) => ({
+            identity,
+            version,
+            sources,
+          })),
+        });
+        continue;
+      }
+      const unchangedRoster =
+        current.length > 0 &&
+        current.length === replacement.length &&
+        current.every((permit) => {
+          const updated = replacement.find((candidate) => candidate.identity === permit.identity);
+          return (
+            updated &&
+            updated.room === permit.room &&
+            (updated.roomLifecycle ?? 'rotating') === (permit.roomLifecycle ?? 'rotating') &&
+            updated.version === permit.version
+          );
+        });
+      if (unchangedRoster) {
+        for (const permit of current) {
+          const updated = replacement.find((candidate) => candidate.identity === permit.identity);
+          if (!updated) continue;
+          for (const source of permit.sources)
+            if (!updated.sources.includes(source))
+              this.#pendingSourceDenials.add(JSON.stringify([generation, permit.identity, source]));
+        }
+        roomReconciliations.push({
           generation,
           permits: replacement.map(({ identity, version, sources }) => ({
             identity,
@@ -121,10 +151,10 @@ export class PermitState {
       this.#pendingStableRosters.delete(generation);
     }
 
-    for (const { generation, permits } of stableRosters) {
+    for (const { generation, permits } of roomReconciliations) {
       let reconciled;
       try {
-        reconciled = await reconcileStableRoom(generation, permits);
+        reconciled = await reconcileRoomInPlace(generation, permits);
       } catch {
         return false;
       }

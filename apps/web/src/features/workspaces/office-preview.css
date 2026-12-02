@@ -1100,7 +1100,7 @@
 }
 .member-actions-buttons {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-columns: 48px repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-top: 18px;
 }
@@ -1113,9 +1113,6 @@
   font-size: 14px;
   font-weight: 650;
   cursor: pointer;
-}
-.member-actions-buttons button.dashboard-secondary {
-  grid-column: 1 / -1;
 }
 .member-action-wave {
   display: grid;

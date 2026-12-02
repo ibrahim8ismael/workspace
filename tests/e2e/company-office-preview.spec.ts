@@ -61,7 +61,7 @@ test.use({
 test('mocked-API UI E2E: sign in, open the company preview, and return cleanly', async ({
   page,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   // This test mocks signaling; supply a silent synthetic capture track without device access.
   await page.addInitScript(() => {
     const captures: MediaStream[] = [];

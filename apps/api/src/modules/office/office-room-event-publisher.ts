@@ -1,10 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Namespace, Socket } from 'socket.io';
+import { roomAccessSchema, roomEntryRequestSchema } from '@gather/contracts';
 import type {
   ConversationAreas,
   MeetingScreenShareUpdate,
   MeetingZones,
   OfficeMessage,
+  RoomAccess,
+  RoomEntryRequest,
   SpaceMessage,
 } from '@gather/contracts';
 import { OfficeAdmissionService } from './office-admission.service.js';
@@ -15,6 +18,7 @@ import type { PrivateConversationNotice } from './runtime/proximity-pairing.js';
 export class OfficeRoomEventPublisher {
   private namespace: Namespace | null = null;
   private readonly areaSequences = new Map<string, number>();
+  private readonly roomAccessSnapshots = new Map<string, string>();
   private readonly meetingSnapshots = new Map<string, string>();
 
   constructor(@Inject(OfficeAdmissionService) private readonly admission: OfficeAdmissionService) {}
@@ -109,8 +113,28 @@ export class OfficeRoomEventPublisher {
     this.namespace?.to(`office:${workspaceId}:${officeId}`).emit('meeting:zones', zones);
   }
 
+  publishRoomAccess(workspaceId: string, officeId: string, access: RoomAccess, socketId?: string) {
+    if (socketId) {
+      this.namespace?.sockets.get(socketId)?.emit('room:access', roomAccessSchema.parse(access));
+      return;
+    }
+    const key = `${workspaceId}:${officeId}`;
+    const serialized = JSON.stringify(access);
+    if (this.roomAccessSnapshots.get(key) === serialized) return;
+    this.roomAccessSnapshots.set(key, serialized);
+    this.namespace?.to(`office:${key}`).emit('room:access', roomAccessSchema.parse(access));
+  }
+
+  publishRoomEntryNotices(notices: readonly { socketId: string; update: RoomEntryRequest }[]) {
+    for (const { socketId, update } of notices)
+      this.namespace?.sockets
+        .get(socketId)
+        ?.emit('room:entry', roomEntryRequestSchema.parse(update));
+  }
+
   forgetOffice(workspaceId: string, officeId: string) {
     const prefix = `${workspaceId}:${officeId}:`;
+    this.roomAccessSnapshots.delete(`${workspaceId}:${officeId}`);
     for (const key of this.meetingSnapshots.keys())
       if (key.startsWith(prefix)) this.meetingSnapshots.delete(key);
     for (const key of this.areaSequences.keys())

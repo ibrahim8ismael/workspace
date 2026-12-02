@@ -57,6 +57,7 @@ import {
   type ProximityRemoteScreenShare,
 } from '../office/proximity-audio-session';
 import { DeskClaimControls } from '../office/DeskClaimControls';
+import { RoomAccessControls } from '../office/RoomAccessControls';
 import { useDeskClaims } from '../office/desk-claims';
 import { MeetingScreenShareViewer } from '../office/meeting-screen-share-viewer';
 import { RemoteAudioPlayback } from '../office/remote-audio-playback';
@@ -1099,6 +1100,16 @@ export function CompanyOfficePreview({
     .filter((invitation) => invitation.senderParticipationId === participationId)
     .at(-1);
 
+  const roomAccessControls = connected && state.roomAccess && (
+    <RoomAccessControls
+      key={ready.participationId}
+      participationId={ready.participationId}
+      rooms={state.roomAccess.rooms}
+      entries={state.roomEntries}
+      client={client}
+    />
+  );
+
   return (
     <div
       className={`app-shell office-shell${sidebarOpen ? '' : ' is-sidebar-collapsed'}`}
@@ -1546,14 +1557,16 @@ export function CompanyOfficePreview({
                   <p className="office-voice-help" role="status">
                     Preparing secured meeting audio…
                   </p>
-                ) : currentMeetingZone?.meeting?.locked ? (
-                  <p role="status">Meeting room is locked</p>
                 ) : currentMeetingZone ? (
                   <>
-                    <p className="office-voice-help">
-                      You are inside {currentMeetingZone.label}. Joining is explicit; your
-                      microphone stays off until you turn it on.
-                    </p>
+                    {currentMeetingZone.meeting?.locked ? (
+                      <p role="status">Meeting room is locked</p>
+                    ) : (
+                      <p className="office-voice-help">
+                        You are inside {currentMeetingZone.label}. Joining is explicit; your
+                        microphone stays off until you turn it on.
+                      </p>
+                    )}
                     <button
                       className="dashboard-secondary"
                       type="button"
@@ -1902,6 +1915,7 @@ export function CompanyOfficePreview({
                 )}
               </div>
               <div className="office-map-stage">
+                {mapId === 'vivo' && roomAccessControls}
                 {mapId === 'vivo' ? (
                   <VivoScene
                     participants={sceneParticipants}
@@ -1930,6 +1944,11 @@ export function CompanyOfficePreview({
                     onSit={(seatId) => void runOfficeAction(() => client.sit(seatId))}
                     onStand={() => void runOfficeAction(() => client.stand())}
                     meetings={sceneMeetings}
+                    roomEntryRequestId={
+                      state.roomEntries.find(
+                        ({ audience, status }) => audience === 'requester' && status === 'pending',
+                      )?.requestId
+                    }
                     onMeetingLocked={() => setMeetingRouteMessage('Meeting room is locked')}
                     currentMeetingZone={currentMeetingZone}
                     conversationAreas={state.conversationAreas?.areas ?? []}
@@ -1948,12 +1967,14 @@ export function CompanyOfficePreview({
                       onMovement={(dx, dy, waypoint) => client.move(dx, dy, waypoint)}
                       conversationAreas={state.conversationAreas?.areas ?? []}
                       meetingZones={state.meetingZones?.zones ?? []}
+                      roomAccess={state.roomAccess}
+                      roomAccessControls={roomAccessControls}
+                      roomEntry={state.roomEntries.find(({ audience }) => audience === 'requester')}
                       personalDesks={deskClaims.desks}
                       currentMeetingZone={currentMeetingZone}
                       navigationTarget={navigateToSelection}
                       actions={{
                         onSelect: selectMapMember,
-                        onMeetingLocked: () => setMeetingRouteMessage('Meeting room is locked'),
                         onNavigationResult: recordNavigationResult,
                         onSit: (seatId) => void runOfficeAction(() => client.sit(seatId)),
                         onStand: () => void runOfficeAction(() => client.stand()),

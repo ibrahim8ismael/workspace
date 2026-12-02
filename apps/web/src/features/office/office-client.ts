@@ -17,6 +17,12 @@ import {
   meetingInvitationSchema,
   meetingJoinEventSchema,
   meetingLockSetEventSchema,
+  roomAccessSchema,
+  roomEntryRequestSchema,
+  roomEntryResponseEventSchema,
+  roomLockSetEventSchema,
+  type RoomAccess,
+  type RoomEntryRequest,
   meetingLeaveEventSchema,
   meetingScreenShareStartEventSchema,
   meetingScreenShareConfirmEventSchema,
@@ -59,6 +65,8 @@ export type OfficeClientState = {
   conversationUpdates: ConversationUpdate[];
   conversationAreas: ConversationAreas | null;
   meetingZones: MeetingZones | null;
+  roomAccess: RoomAccess | null;
+  roomEntries: RoomEntryRequest[];
   meetingScreenShareUpdates: MeetingScreenShareUpdate[];
   waves: OfficeWave[];
   meetingInvitations: MeetingInvitation[];
@@ -128,6 +136,8 @@ const EMPTY_STATE: OfficeClientState = {
   conversationUpdates: [],
   conversationAreas: null,
   meetingZones: null,
+  roomAccess: null,
+  roomEntries: [],
   meetingScreenShareUpdates: [],
   waves: [],
   meetingInvitations: [],
@@ -183,6 +193,8 @@ export class OfficeClient {
       conversationUpdates: [],
       conversationAreas: null,
       meetingZones: null,
+      roomAccess: null,
+      roomEntries: [],
       meetingScreenShareUpdates: [],
       waves: [],
       meetingInvitations: [],
@@ -389,6 +401,33 @@ export class OfficeClient {
         if (!parsed.success || (epoch && parsed.data.officeEpoch !== epoch)) return;
         this.update({ meetingZones: parsed.data });
       });
+      socket.on('room:access', (raw: unknown) => {
+        if (!this.isCurrent(generation) || this.socket !== socket) return;
+        const parsed = roomAccessSchema.safeParse(raw);
+        const ready = this.state.ready;
+        if (
+          !parsed.success ||
+          !ready ||
+          parsed.data.officeEpoch !== ready.snapshot.officeEpoch ||
+          parsed.data.mapVersion !== ready.mapVersion
+        )
+          return;
+        this.update({ roomAccess: parsed.data });
+      });
+      socket.on('room:entry', (raw: unknown) => {
+        if (!this.isCurrent(generation) || this.socket !== socket) return;
+        const parsed = roomEntryRequestSchema.safeParse(raw);
+        if (!parsed.success || parsed.data.officeEpoch !== this.state.ready?.snapshot.officeEpoch)
+          return;
+        const entry = parsed.data;
+        const active = this.state.roomEntries.filter((prior) =>
+          entry.audience === 'requester'
+            ? prior.audience !== 'requester'
+            : prior.requestId !== entry.requestId,
+        );
+        if (entry.audience === 'requester' || entry.status === 'pending') active.push(entry);
+        this.update({ roomEntries: active });
+      });
       socket.on('meeting:invitation', (raw: unknown) => {
         if (!this.isCurrent(generation) || this.socket !== socket) return;
         const parsed = meetingInvitationSchema.safeParse(raw);
@@ -531,6 +570,21 @@ export class OfficeClient {
 
   joinMeeting(zoneId: string) {
     return this.sendCommand('meeting:join', meetingJoinEventSchema, { zoneId });
+  }
+
+  setRoomLock(roomId: string, locked: boolean, expectedVersion: number) {
+    return this.sendCommand('room:lock:set', roomLockSetEventSchema, {
+      roomId,
+      locked,
+      expectedVersion,
+    });
+  }
+
+  respondToRoomEntry(requestId: string, decision: 'approve' | 'decline' | 'cancel') {
+    return this.sendCommand('room:entry:respond', roomEntryResponseEventSchema, {
+      requestId,
+      decision,
+    });
   }
 
   setMeetingLock(conversationId: string, locked: boolean, expectedLockVersion: number) {

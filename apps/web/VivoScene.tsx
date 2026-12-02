@@ -88,6 +88,7 @@ type Props = {
   onRemove: (id: string) => void;
   meetings: Meetings;
   onMeetingLocked?: () => void;
+  roomEntryRequestId?: string | undefined;
   conversationAreas?: ConversationAreas['areas'];
   currentMeetingZone?: MeetingZones['zones'][number] | null;
   areaNames: Record<string, string>;
@@ -818,6 +819,7 @@ export default function VivoScene({
   onStand,
   meetings = {},
   onMeetingLocked,
+  roomEntryRequestId,
   conversationAreas = [],
   currentMeetingZone = null,
   onZoom,
@@ -909,7 +911,7 @@ export default function VivoScene({
   const blocked = useMemo<Blocked>(() => {
     const base = blockedWith(objects, overrides);
     if (!lockedRooms.length) return base;
-    // A locked meeting admits nobody: its tiles are closed to everyone outside it.
+    // Routes avoid locked rooms unless the user chooses that room as the destination.
     const tiles = new Set(base);
     for (const area of lockedRooms)
       for (let ty = area.y; ty < area.y + area.h; ty++)
@@ -1123,9 +1125,14 @@ export default function VivoScene({
     pendingSeat.current = null;
     setDestination(null);
   };
+  useEffect(() => {
+    if (roomEntryRequestId && route.current.length) cancelRoute();
+  }, [roomEntryRequestId]);
+
   const navigateTo = (goal: Tile, seatId?: string) => {
     if (!currentSelf.current || currentSelf.current.status === 'away' || editing.current) return;
-    if (lockedMeetingRooms.current.some((area) => tileInsideArea(goal, area))) {
+    const lockedDestination = lockedMeetingRooms.current.find((area) => tileInsideArea(goal, area));
+    if (lockedDestination && !authoritativeMovement) {
       cancelRoute();
       meetingLocked.current?.();
       return;
@@ -1136,7 +1143,19 @@ export default function VivoScene({
       return;
     }
     const start = authoritativeMovement ? tileOf(currentSelf.current) : tile.current;
-    const destination = clickDestination(start, goal, currentBlocked.current);
+    let routeCollision = currentBlocked.current;
+    if (lockedDestination) {
+      const furnitureBlocked = blockedWith(objects, overrides);
+      const tiles = new Set(routeCollision);
+      for (let ty = lockedDestination.y; ty < lockedDestination.y + lockedDestination.h; ty++) {
+        for (let tx = lockedDestination.x; tx < lockedDestination.x + lockedDestination.w; tx++) {
+          const key = `${tx}/${ty}`;
+          if (!furnitureBlocked.has(key)) tiles.delete(key);
+        }
+      }
+      routeCollision = tiles;
+    }
+    const destination = clickDestination(start, goal, routeCollision);
     // Keep the current valid route when a new click has no reachable floor nearby.
     if (!destination) return;
     cancelRoute();
@@ -1402,14 +1421,6 @@ export default function VivoScene({
             !editing.current &&
             route.current.length
           ) {
-            if (
-              route.current.some((tile) =>
-                lockedMeetingRooms.current.some((area) => tileInsideArea(tile, area)),
-              )
-            ) {
-              cancelRoute();
-              meetingLocked.current?.();
-            }
             const previous = previousRoutePosition.current ?? {
               x: participant.x,
               y: participant.y,

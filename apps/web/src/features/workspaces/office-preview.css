@@ -1750,3 +1750,161 @@
   background: #171717;
   object-fit: cover;
 }
+
+.room-access-overlay {
+  position: absolute;
+  z-index: 5;
+  inset: 58px 18px 76px;
+  pointer-events: none;
+}
+
+.live-commons-scene .commons-scene-host {
+  position: relative;
+}
+
+.commons-scene-host > .room-access-overlay {
+  inset: 0;
+}
+
+.room-lock-controls,
+.room-entry-card,
+.room-entry-error {
+  pointer-events: auto;
+}
+
+.room-lock-controls {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  max-width: calc(100% - 16px);
+}
+
+.room-lock-label,
+.room-lock-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  border: 1px solid #ffffff32;
+  border-radius: 8px;
+  color: #faf8f5;
+  background: #292b28e8;
+}
+
+.room-lock-label {
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.room-lock-toggle {
+  position: relative;
+  justify-content: center;
+  width: 28px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.room-lock-toggle[aria-pressed='true'] {
+  border-color: #f46b6938;
+  color: #ff706b;
+  background: #572a28;
+}
+
+.room-lock-tooltip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #191a17;
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+.room-lock-toggle:is(:hover, :focus-visible) .room-lock-tooltip {
+  visibility: visible;
+}
+
+.room-entry-requests,
+.room-entry-visitor,
+.room-entry-error {
+  position: absolute;
+  max-width: calc(100% - 24px);
+}
+
+.room-entry-requests {
+  top: 44px;
+  left: 12px;
+  display: grid;
+  gap: 6px;
+  width: 300px;
+  max-height: calc(100% - 64px);
+  overflow: auto;
+  pointer-events: auto;
+}
+
+.room-entry-card,
+.room-entry-error {
+  padding: 10px 12px;
+  border: 1px solid #fff3;
+  border-radius: 9px;
+  background: #292b28;
+  color: #faf8f5;
+  box-shadow: 0 4px 12px #0004;
+  font-size: 13px;
+}
+
+.room-entry-card p,
+.room-entry-error {
+  margin: 0;
+}
+
+.room-entry-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.room-entry-card button {
+  border: 1px solid #fff4;
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: #383b36;
+  color: #faf8f5;
+  cursor: pointer;
+}
+
+.room-entry-actions button:last-child {
+  background: #1a614d;
+}
+
+.room-entry-card button:disabled,
+.room-lock-toggle:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.room-entry-visitor {
+  display: flex;
+  bottom: 12px;
+  left: 12px;
+  align-items: center;
+  gap: 12px;
+}
+
+.room-entry-visitor p {
+  display: grid;
+  gap: 2px;
+}
+
+.room-entry-error {
+  bottom: 12px;
+  right: 12px;
+}

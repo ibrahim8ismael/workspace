@@ -9,6 +9,11 @@ const account = {
   displayName: 'E2E Person',
   verifiedAt: '2026-11-09T00:00:00.000Z',
 };
+const anotherAccount = {
+  ...account,
+  id: '4d6c9f3e-4a2f-46cc-a66a-5f10d61c72ea',
+  email: 'another-account@example.test',
+};
 const workspace = {
   id: '7b839c68-a211-48f2-a38f-d15e7558a4ea',
   name: 'E2E Company',
@@ -233,6 +238,9 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
         ? json({ account: signedInAccount })
         : json({ error: { code: 'unauthorized', message: 'unauthorized', requestId } }, 401);
     if (method === 'POST' && path === '/api/auth/login') {
+      const { email } = request.postDataJSON() as { email: string };
+      expect([account.email, anotherAccount.email]).toContain(email);
+      signedInAccount = email === anotherAccount.email ? anotherAccount : account;
       authenticated = true;
       return json({ account: signedInAccount, csrfToken: 'B'.repeat(43) });
     }
@@ -1603,11 +1611,12 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     await expect(camera).toHaveAttribute('aria-pressed', 'false');
     await expect(privatePreview).toHaveCount(0);
   };
-  const signOutAndBackIn = async () => {
+  const signOutAndBackIn = async (email: string) => {
     await page.goto('/companies');
+    await expect(page.getByRole('heading', { name: 'Your companies' })).toBeVisible();
     await page.getByRole('link', { name: 'Profile', exact: true }).click();
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-    await page.getByLabel('Email', { exact: true }).fill(signedInAccount.email);
+    await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Password', { exact: true }).fill('an accepted browser-test password');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page).toHaveURL('/companies');
@@ -1619,15 +1628,10 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   fixtureOfficeId = 'cf92b3ad-d3e9-430d-82f5-6e91cbe9dfe2';
   await enterFixtureOffice();
   await expect(cameraHelp).toContainText('setup is saved');
-  await signOutAndBackIn();
+  await signOutAndBackIn(account.email);
   await enterFixtureOffice();
   await expect(cameraHelp).toContainText('setup is saved');
-  signedInAccount = {
-    ...account,
-    id: '4d6c9f3e-4a2f-46cc-a66a-5f10d61c72ea',
-    email: 'another-account@example.test',
-  };
-  await signOutAndBackIn();
+  await signOutAndBackIn(anotherAccount.email);
   await enterFixtureOffice();
   await expect(cameraHelp).toContainText('Camera preview is off.');
   await camera.click();

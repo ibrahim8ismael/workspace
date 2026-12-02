@@ -3,9 +3,20 @@ import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import { OFFICE_LIMITS, OFFICE_PROTOCOL_VERSION } from '@gather/contracts';
 import type { WorldSnapshot } from '@gather/contracts';
-import { COMMONS_GEOMETRY, VIVO_GEOMETRY, pixelToTile } from '@gather/world';
+import {
+  COMMONS_GEOMETRY,
+  VIVO_GEOMETRY,
+  canStep,
+  generateWorkspaceLayoutPreset,
+  getWorkspaceLayoutTemplate,
+  pixelToTile,
+} from '@gather/world';
 import commonsManifest from '@gather/assets/manifests/commons-map.json' with { type: 'json' };
 import vivoManifest from '@gather/assets/manifests/vivo-map.json' with { type: 'json' };
+import {
+  claimableDesks,
+  workspaceLayoutOfficeMap,
+} from '../dist/modules/office/office-map-registry.js';
 import { OfficeRuntimeService } from '../dist/modules/office/runtime/office-runtime.service.js';
 import type { ConsumedOfficeTicket } from '../dist/modules/office/runtime/office-runtime.service.js';
 
@@ -82,6 +93,177 @@ function meetingFixture(count = 3, screenSharingEnabled = true) {
   };
   return { runtime, actors, reservations, room, join, currentMeeting, operate };
 }
+
+describe('personal office entry', () => {
+  it('blocks the doorway, issues a one-use visitor approval, and unlocks when the desk claim ends', () => {
+    const preset = 'repo-campus-hall';
+    const layout = generateWorkspaceLayoutPreset(preset, 4);
+    const map = workspaceLayoutOfficeMap(layout, preset);
+    const placement = layout.find(({ templateId }) => templateId === 'private-office')!;
+    const template = getWorkspaceLayoutTemplate(placement.templateId, preset, placement.origin);
+    const { door, height } = template;
+    const { tx, ty } = placement.origin;
+    const outside = { tx: tx + door.offset, ty: door.side === 'south' ? ty + height : ty - 1 };
+    const inside = { tx: outside.tx, ty: outside.ty + (door.side === 'south' ? -1 : 1) };
+    expect(canStep(outside, inside, map.validated.bounds, map.validated.collision)).toBe(true);
+    const center = ({ tx, ty }: { tx: number; ty: number }) => ({
+      x: tx * 32 + 16,
+      y: ty * 32 + 16,
+    });
+    const seat = claimableDesks(map).find(({ seatId }) => seatId.startsWith(placement.id))!;
+    const runtime = new OfficeRuntimeService();
+    const owner: ConsumedOfficeTicket = {
+      ...ticket(1, map.manifest.mapVersion),
+      publishedLayout: layout,
+      publishedPreset: preset,
+    };
+    const visitor = { ...owner, userId: ticket(2).userId, displayName: 'Visitor' };
+    const observer = { ...owner, userId: ticket(3).userId, displayName: 'Observer' };
+    const host = runtime.reserve(owner, 'host');
+    const guest = runtime.reserve(visitor, 'guest');
+    const third = runtime.reserve(observer, 'third');
+    const { officeId, workspaceId, officeEpoch } = owner;
+    const office = (
+      runtime as unknown as {
+        offices: Map<
+          string,
+          { participants: Map<string, { publicState: WorldSnapshot['participants'][number] }> }
+        >;
+      }
+    ).offices.get(officeId)!;
+    const hostState = office.participants.get(host.participationId)!.publicState;
+    const guestState = office.participants.get(guest.participationId)!.publicState;
+    const thirdState = office.participants.get(third.participationId)!.publicState;
+    hostState.position = center(seat.tile);
+    guestState.position = center(outside);
+    thirdState.position = center(outside);
+    let now = performance.now();
+    let sequence = 0;
+    const step = () => {
+      now += 50;
+      runtime.tick(officeId, now);
+    };
+    const move = (
+      actor: typeof guest,
+      userId: string,
+      socketId: string,
+      waypoint?: typeof inside,
+    ) =>
+      runtime.setMovementIntent(
+        officeId,
+        workspaceId,
+        userId,
+        socketId,
+        actor.participationId,
+        {
+          eventId: randomUUID(),
+          officeEpoch,
+          sequence: ++sequence,
+          dx: 0,
+          dy: 0,
+          ...(waypoint && { waypoint }),
+        },
+        now,
+      );
+    const room = () =>
+      runtime.roomAccess(officeId)!.rooms.find(({ roomId }) => roomId === placement.id)!;
+    const lock = (locked: boolean, id = host.participationId, socket = 'host') =>
+      runtime.setRoomLock(officeId, workspaceId, socket, id, officeEpoch, {
+        roomId: placement.id,
+        expectedVersion: room().version,
+        locked,
+      });
+    const respond = (
+      requestId: string,
+      decision: 'approve' | 'decline',
+      id = host.participationId,
+      socket = 'host',
+    ) =>
+      runtime.respondToRoomEntry(officeId, workspaceId, socket, id, officeEpoch, {
+        requestId,
+        decision,
+      });
+
+    step();
+    runtime.setRoomDeskOwners(
+      officeId,
+      workspaceId,
+      officeEpoch,
+      new Map([[seat.seatId, owner.userId]]),
+    );
+    expect(lock(true, guest.participationId, 'guest')).toBe('unauthorized');
+    expect(lock(true)).toBeNull();
+    expect(move(guest, visitor.userId, 'guest', inside)).toBeNull();
+    for (let tick = 0; tick < 5; tick++) step();
+    expect(pixelToTile(guestState.position)).toEqual(outside);
+    const pending = runtime.roomEntryNotices(officeId);
+    expect(pending).toEqual([
+      {
+        socketId: 'guest',
+        update: expect.objectContaining({
+          audience: 'requester',
+          status: 'pending',
+          requesterName: 'Visitor',
+        }),
+      },
+      {
+        socketId: 'host',
+        update: expect.objectContaining({
+          audience: 'manager',
+          status: 'pending',
+          requesterName: 'Visitor',
+        }),
+      },
+    ]);
+    const requestId = pending[0]!.update.requestId;
+    expect(runtime.roomEntryNotices(officeId, guest.participationId)[0]?.update.requestId).toBe(
+      requestId,
+    );
+    expect(runtime.roomEntryNotices(officeId, third.participationId)).toEqual([]);
+    expect(respond(requestId, 'approve', third.participationId, 'third')).toBe('unauthorized');
+    expect(respond(requestId, 'decline')).toBeNull();
+    expect(respond(requestId, 'approve')).toBe('conflict');
+    expect(move(guest, visitor.userId, 'guest', inside)).toBeNull();
+    step();
+    expect(runtime.roomEntryNotices(officeId).map(({ update }) => update.status)).toEqual([
+      'declined',
+      'declined',
+    ]);
+
+    expect(move(guest, visitor.userId, 'guest')).toBeNull();
+    expect(move(guest, visitor.userId, 'guest', inside)).toBeNull();
+    step();
+    const next = runtime.roomEntryNotices(officeId, guest.participationId)[0]!.update.requestId;
+    expect(next).not.toBe(requestId);
+    expect(respond(next, 'approve')).toBeNull();
+    expect(pixelToTile(guestState.position)).toEqual(outside);
+    expect(
+      runtime.conversationMediaPermits().some(({ identity }) => identity === guest.participationId),
+    ).toBe(false);
+
+    expect(move(third, observer.userId, 'third', inside)).toBeNull();
+    for (let tick = 0; tick < 4; tick++) step();
+    expect(pixelToTile(guestState.position)).toEqual(inside);
+    expect(pixelToTile(thirdState.position)).toEqual(outside);
+    expect(room().locked).toBe(true);
+    expect(
+      runtime
+        .roomEntryNotices(officeId)
+        .some(({ update }) => update.requestId === next && update.status === 'entered'),
+    ).toBe(true);
+
+    expect(move(guest, visitor.userId, 'guest', outside)).toBeNull();
+    for (let tick = 0; tick < 5; tick++) step();
+    expect(move(guest, visitor.userId, 'guest', inside)).toBeNull();
+    for (let tick = 0; tick < 5; tick++) step();
+    expect(pixelToTile(guestState.position)).toEqual(outside);
+    runtime.setRoomDeskOwners(officeId, workspaceId, officeEpoch, new Map());
+    expect(room().locked).toBe(false);
+    expect(runtime.roomEntryNotices(officeId, guest.participationId)).toEqual([]);
+    step();
+    expect(pixelToTile(guestState.position)).toEqual(inside);
+  });
+});
 
 describe('office runtime reservations', () => {
   it('projects stable meeting rooms with authoritative occupancy, admission, and entrances', () => {

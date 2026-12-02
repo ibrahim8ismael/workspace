@@ -5,6 +5,7 @@ import {
   createLiveKitProximityRoom,
   type ProximityAudioStatus,
   type ProximityRemoteAudioTrack,
+  type ProximityVideoTrack,
   type ProximityRoom,
 } from '../src/features/office/proximity-audio-session';
 
@@ -18,6 +19,11 @@ const grant = {
 
 function createRoom() {
   let screenShareAllowed = false;
+  let cameraEnabled = false;
+  const localCameraTrack = {
+    attach: vi.fn(),
+    detach: vi.fn(() => []),
+  } as unknown as ProximityVideoTrack;
   const permissionListeners = new Set<(allowed: boolean) => void>();
   const handlers = {
     subscribed: undefined as
@@ -34,6 +40,11 @@ function createRoom() {
           track: import('../src/features/office/proximity-audio-session').ProximityRemoteScreenTrack,
         ) => void)
       | undefined,
+    cameraSubscribed: undefined as
+      ((track: ProximityVideoTrack, identity: string) => void) | undefined,
+    cameraUnsubscribed: undefined as ((track: ProximityVideoTrack) => void) | undefined,
+    cameraMuted: undefined as
+      ((track: ProximityVideoTrack, identity: string, muted: boolean) => void) | undefined,
     disconnected: undefined as (() => void) | undefined,
     reconnecting: undefined as (() => void) | undefined,
     reconnected: undefined as (() => void) | undefined,
@@ -42,6 +53,10 @@ function createRoom() {
     connect: vi.fn(async () => undefined),
     disconnect: vi.fn(async () => undefined),
     setMicrophoneEnabled: vi.fn(async () => undefined),
+    setCameraEnabled: vi.fn(async (enabled: boolean) => {
+      cameraEnabled = enabled;
+    }),
+    getLocalCameraTrack: vi.fn(() => (cameraEnabled ? localCameraTrack : null)),
     canPublishScreenShare: vi.fn(() => screenShareAllowed),
     onScreenSharePermissionChanged: vi.fn((listener) => {
       permissionListeners.add(listener);
@@ -73,6 +88,24 @@ function createRoom() {
         handlers.screenUnsubscribed = undefined;
       };
     }),
+    onCameraTrackSubscribed: vi.fn((handler) => {
+      handlers.cameraSubscribed = handler;
+      return () => {
+        handlers.cameraSubscribed = undefined;
+      };
+    }),
+    onCameraTrackUnsubscribed: vi.fn((handler) => {
+      handlers.cameraUnsubscribed = handler;
+      return () => {
+        handlers.cameraUnsubscribed = undefined;
+      };
+    }),
+    onCameraTrackMuted: vi.fn((handler) => {
+      handlers.cameraMuted = handler;
+      return () => {
+        handlers.cameraMuted = undefined;
+      };
+    }),
     onDisconnected: vi.fn((handler) => {
       handlers.disconnected = handler;
       return () => {
@@ -95,6 +128,7 @@ function createRoom() {
   return {
     room,
     handlers,
+    localCameraTrack,
     setScreenShareAllowed(allowed: boolean) {
       screenShareAllowed = allowed;
       for (const listener of permissionListeners) listener(allowed);
@@ -103,6 +137,59 @@ function createRoom() {
 }
 
 describe('session-bound proximity audio client', () => {
+  it('publishes the local camera only after explicit call consent and receives remote camera updates', async () => {
+    const fake = createRoom();
+    const session = new ProximityAudioSession(
+      () => undefined,
+      () => vi.fn(),
+      async () => fake.room,
+    );
+    const localChanged = vi.fn();
+    const remoteChanged = vi.fn();
+    session.subscribeLocalCamera(localChanged);
+    session.subscribeRemoteVideoTracks(remoteChanged);
+
+    await session.start(
+      async () => grant,
+      () => true,
+      2,
+      grant.generation,
+    );
+    expect(fake.room.setCameraEnabled).not.toHaveBeenCalled();
+    expect(session.getLocalCameraTrack()).toBeNull();
+
+    await session.setCameraEnabled(true);
+    expect(fake.room.setCameraEnabled).toHaveBeenLastCalledWith(true);
+    expect(session.getLocalCameraTrack()).toBe(fake.localCameraTrack);
+    expect(localChanged).toHaveBeenCalledOnce();
+
+    const remoteTrack = {
+      attach: vi.fn(),
+      detach: vi.fn(() => []),
+    } as unknown as ProximityVideoTrack;
+    fake.handlers.cameraSubscribed?.(remoteTrack, 'other-call-member');
+    expect(session.getRemoteVideoTracks()).toEqual([
+      { track: remoteTrack, identity: 'other-call-member', muted: false },
+    ]);
+    expect(remoteChanged).toHaveBeenCalledOnce();
+
+    fake.handlers.cameraMuted?.(remoteTrack, 'other-call-member', true);
+    expect(session.getRemoteVideoTracks()[0]).toMatchObject({ muted: true });
+    fake.handlers.cameraMuted?.(remoteTrack, 'other-call-member', false);
+    expect(session.getRemoteVideoTracks()[0]).toMatchObject({ muted: false });
+
+    fake.handlers.cameraUnsubscribed?.(remoteTrack);
+    expect(remoteTrack.detach).toHaveBeenCalledOnce();
+    expect(session.getRemoteVideoTracks()).toEqual([]);
+    await session.setCameraEnabled(false);
+    expect(fake.room.setCameraEnabled).toHaveBeenLastCalledWith(false);
+    expect(session.getLocalCameraTrack()).toBeNull();
+    await session.stop();
+    expect(fake.handlers.cameraSubscribed).toBeUndefined();
+    expect(fake.handlers.cameraUnsubscribed).toBeUndefined();
+    expect(fake.handlers.cameraMuted).toBeUndefined();
+  });
+
   it('exposes remote meeting screen shares and detaches them on unsubscribe and room release', async () => {
     const fake = createRoom();
     const session = new ProximityAudioSession(

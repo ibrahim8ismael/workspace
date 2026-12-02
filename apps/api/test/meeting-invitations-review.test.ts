@@ -281,6 +281,62 @@ describe('meeting invitation review regressions', () => {
     expect(inside(Math.floor(exit.x / 32), Math.floor(exit.y / 32))).toBe(false);
   });
 
+  it('lets a locked meeting admit one approved visitor through its normal join path', () => {
+    const { runtime, sender, recipient, other, meetingActive } = fixture(true);
+    expect(
+      runtime.setMeetingLock(
+        officeId,
+        workspaceId,
+        sender.ticket.userId,
+        sender.socketId,
+        sender.id,
+        officeEpoch,
+        { conversationId: meetingActive.conversationId, locked: true, expectedLockVersion: 0 },
+      ),
+    ).toBeNull();
+    const join = () =>
+      runtime.joinMeetingZone(
+        officeId,
+        workspaceId,
+        recipient.ticket.userId,
+        recipient.socketId,
+        recipient.id,
+        officeEpoch,
+        zone.zoneId,
+      );
+    expect(join()).toBe('meeting_locked');
+    const requestId = runtime.roomEntryNotices(officeId, recipient.id)[0]!.update.requestId;
+    expect(runtime.roomEntryNotices(officeId, other.id)).toEqual([]);
+    expect(
+      runtime.respondToRoomEntry(officeId, workspaceId, sender.socketId, sender.id, officeEpoch, {
+        requestId,
+        decision: 'approve',
+      }),
+    ).toBeNull();
+    expect(
+      runtime.conversationMediaPermits().some(({ identity }) => identity === recipient.id),
+    ).toBe(false);
+    expect(join()).toMatchObject({ notices: [] });
+    expect(
+      runtime.conversationMediaPermits().some(({ identity }) => identity === recipient.id),
+    ).toBe(true);
+    expect(
+      runtime.meetingZones(officeId)?.zones.find(({ zoneId }) => zoneId === zone.zoneId)?.meeting
+        ?.locked,
+    ).toBe(true);
+    expect(
+      runtime.joinMeetingZone(
+        officeId,
+        workspaceId,
+        other.ticket.userId,
+        other.socketId,
+        other.id,
+        officeEpoch,
+        zone.zoneId,
+      ),
+    ).toBe('meeting_locked');
+  });
+
   it('keeps pending and declined invitations out of movement and media permissions', () => {
     const f = fixture();
     const position = { ...f.state(f.recipient.id).publicState.position };

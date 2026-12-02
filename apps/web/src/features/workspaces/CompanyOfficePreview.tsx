@@ -54,17 +54,20 @@ import {
   conversationMediaContextKey,
   latestMeetingConversation,
   latestProximityConversation,
+  latestVideoCallConversation,
 } from '../office/proximity-conversation';
 import {
   ProximityAudioSession,
   type ProximityAudioStatus,
+  type ProximityRemoteVideoTrack,
   type ProximityRemoteScreenShare,
-  type RoomCameraTrack,
+  type ProximityVideoTrack,
 } from '../office/proximity-audio-session';
-import { DeskClaimControls } from '../office/DeskClaimControls';
-import { useDeskClaims } from '../office/desk-claims';
 import { OfficeMeetingView } from '../office/OfficeMeetingView';
+import { RoomAccessControls } from '../office/RoomAccessControls';
+import { availableDeskAt, useDeskClaims } from '../office/desk-claims';
 import { MeetingScreenShareViewer } from '../office/meeting-screen-share-viewer';
+import { VideoCallTrackView } from '../office/video-call-track-view';
 import { RemoteAudioPlayback } from '../office/remote-audio-playback';
 import {
   canPublishDesktopScreen,
@@ -188,6 +191,10 @@ export function CompanyOfficePreview({
     latestMeeting && latestMeeting.participants.length >= 2 ? latestMeeting : null;
   const [meetingViewId, setMeetingViewId] = useState<string | null>(null);
   const meetingView = !!sharedMeeting && meetingViewId === sharedMeeting.conversationId;
+
+  const latestVideoCall = latestVideoCallConversation(state.conversationUpdates, participationId);
+  const activeVideoCall =
+    latestVideoCall?.state === 'active' && latestVideoCall.mediaReady ? latestVideoCall : null;
   const activeMeetingPresentation = activeMeetingConversation
     ? (state.meetingScreenShareUpdates.find(
         (update) =>
@@ -196,17 +203,27 @@ export function CompanyOfficePreview({
           update.zoneId === activeMeetingConversation.zoneId,
       )?.presentation ?? null)
     : null;
-  const screenPresenterName = activeMeetingPresentation
-    ? (activeMeetingConversation?.participants.find(
+  const activeProximityPresentation = activeProximityConversation
+    ? (state.proximityScreenShareUpdates.find(
+        (update) =>
+          update.officeEpoch === state.ready?.snapshot.officeEpoch &&
+          update.conversationId === activeProximityConversation.conversationId &&
+          update.zoneId === undefined,
+      )?.presentation ?? null)
+    : null;
+  const activeScreenSharePresentation = activeMeetingPresentation ?? activeProximityPresentation;
+  const screenPresenterName = activeScreenSharePresentation
+    ? ((activeMeetingConversation ?? activeProximityConversation)?.participants.find(
         (participant) =>
-          participant.participationId === activeMeetingPresentation.presenterParticipationId,
+          participant.participationId === activeScreenSharePresentation.presenterParticipationId,
       )?.displayName ?? 'A meeting participant')
     : '';
-  const voiceMembership = latestMeeting ?? latestConversation;
+  const voiceMembership = latestVideoCall ?? latestMeeting ?? latestConversation;
   const voiceMembershipKey = voiceMembership
     ? `${voiceMembership.kind}:${voiceMembership.conversationId}:${participationId}`
     : null;
-  const activeVoiceConversation = activeMeetingConversation ?? activeProximityConversation;
+  const activeVoiceConversation =
+    activeVideoCall ?? activeMeetingConversation ?? activeProximityConversation;
   const activeVoiceContextKey = conversationMediaContextKey(
     activeVoiceConversation,
     participationId,
@@ -215,7 +232,11 @@ export function CompanyOfficePreview({
   const [officeActionPending, setOfficeActionPending] = useState(false);
   const [wavePending, setWavePending] = useState(false);
   const [meetingRouteMessage, setMeetingRouteMessage] = useState('');
-  const [meetingActionPending, setMeetingActionPending] = useState(false);
+  const [invitationPending, setInvitationPending] = useState(false);
+  const [invitationFeedback, setInvitationFeedback] = useState<{
+    recipientId: string;
+    message: string;
+  } | null>(null);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [selectedOfflineMemberId, setSelectedOfflineMemberId] = useState<string | null>(null);
   const [memberActionMessage, setMemberActionMessage] = useState('');
@@ -286,6 +307,9 @@ export function CompanyOfficePreview({
   const microphoneMembershipKey = useRef(voiceMembershipKey);
   const audioParticipation = useRef(participationId);
   const proximityAudio = useRef<ProximityAudioSession | null>(null);
+  const [videoCallMediaConsent, setVideoCallMediaConsent] = useState<string | null>(null);
+  const [videoCallCameraEnabled, setVideoCallCameraEnabled] = useState(false);
+  const [videoCallActionPending, setVideoCallActionPending] = useState(false);
   const handleMicrophonePermissionLost = useCallback(() => {
     if (entryMicrophone.getSnapshot().status === 'on') entryMicrophone.stop();
     microphonePermission.cancel();
@@ -296,13 +320,14 @@ export function CompanyOfficePreview({
   useEffect(() => {
     if (microphoneSetup.remembered) void microphonePermission.restoreBrowserPermission();
   }, [microphonePermission, microphoneSetup.remembered]);
-  const [cameraTracks, setCameraTracks] = useState<RoomCameraTrack[]>([]);
   const [cameraAction, setCameraAction] = useState<{
     contextKey: string;
     pending: boolean;
     message: string;
   } | null>(null);
   const [remoteScreenShares, setRemoteScreenShares] = useState<ProximityRemoteScreenShare[]>([]);
+  const [remoteVideoTracks, setRemoteVideoTracks] = useState<ProximityRemoteVideoTrack[]>([]);
+  const [localCameraTrack, setLocalCameraTrack] = useState<ProximityVideoTrack | null>(null);
   const [proximityAudioStage, setProximityAudioStage] = useState('authorizing');
   const [meetingScreenShare] = useState(() => new MeetingScreenShareController());
   const meetingScreenShareState = useSyncExternalStore(
@@ -500,12 +525,20 @@ export function CompanyOfficePreview({
     const unsubscribeScreenShares = session.subscribeRemoteScreenShares(() =>
       setRemoteScreenShares(session.getRemoteScreenShares()),
     );
+    const unsubscribeRemoteVideo = session.subscribeRemoteVideoTracks(() =>
+      setRemoteVideoTracks(session.getRemoteVideoTracks()),
+    );
+    const unsubscribeLocalCamera = session.subscribeLocalCamera(() =>
+      setLocalCameraTrack(session.getLocalCameraTrack()),
+    );
     setRemoteScreenShares(session.getRemoteScreenShares());
-    const unsubscribeCameras = session.subscribeCameraTracks(setCameraTracks);
+    setRemoteVideoTracks(session.getRemoteVideoTracks());
+    setLocalCameraTrack(session.getLocalCameraTrack());
     return () => {
       active = false;
       unsubscribeScreenShares();
-      unsubscribeCameras();
+      unsubscribeRemoteVideo();
+      unsubscribeLocalCamera();
       void session.stop();
       proximityAudio.current = null;
     };
@@ -563,6 +596,13 @@ export function CompanyOfficePreview({
     if (!participationId || !conversation || !activeVoiceContextKey) return;
     if (conversation.kind === 'proximity' && !proximityOptedIn) return;
     const contextKey = activeVoiceContextKey;
+    if (
+      conversation.kind === 'video-call' &&
+      videoCallMediaConsent === conversation.conversationId
+    ) {
+      void proximityAudio.current?.setMicrophoneEnabled(true);
+      void proximityAudio.current?.setCameraEnabled(true);
+    }
     if (microphoneIntent === participationId && permissionState.status === 'granted')
       void proximityAudio.current?.setMicrophoneEnabled(true);
     void proximityAudio.current?.start(
@@ -583,6 +623,7 @@ export function CompanyOfficePreview({
     api,
     participationId,
     microphoneIntent,
+    videoCallMediaConsent,
     proximityOptedIn,
     activeVoiceConversation,
     activeVoiceContextKey,
@@ -718,7 +759,7 @@ export function CompanyOfficePreview({
     setCameraAction({ contextKey, pending: true, message: '' });
     let message = '';
     try {
-      await session.setCameraEnabled(!cameraTracks.some(({ local }) => local));
+      await session.setCameraEnabled(!localCameraTrack, false);
     } catch (error) {
       message =
         error instanceof Error && error.name === 'NotAllowedError'
@@ -731,12 +772,13 @@ export function CompanyOfficePreview({
   }
 
   function startMeetingScreenShare() {
-    const conversation = activeMeetingConversation;
+    const conversation = activeVoiceConversation;
     const session = proximityAudio.current;
     const contextKey = activeVoiceContextKey;
     if (
       !screenSharingEnabled ||
       !conversation ||
+      (conversation.kind !== 'meeting' && conversation.kind !== 'proximity') ||
       !session ||
       !contextKey ||
       !desktopScreenShareSupported
@@ -744,12 +786,28 @@ export function CompanyOfficePreview({
       return;
     void meetingScreenShare.start({
       reserve: (shareId) =>
-        client.startMeetingScreenShare(conversation.conversationId, conversation.version, shareId),
+        conversation.kind === 'meeting'
+          ? client.startMeetingScreenShare(
+              conversation.conversationId,
+              conversation.version,
+              shareId,
+            )
+          : client.startProximityScreenShare(
+              conversation.conversationId,
+              conversation.version,
+              shareId,
+            ),
       waitForPermission: (signal) => session.waitForScreenSharePermission(signal),
       publish: (track, shareId) => session.publishScreenShare(track, shareId),
-      confirm: (shareId) => client.confirmMeetingScreenShare(conversation.conversationId, shareId),
+      confirm: (shareId) =>
+        conversation.kind === 'meeting'
+          ? client.confirmMeetingScreenShare(conversation.conversationId, shareId)
+          : client.confirmProximityScreenShare(conversation.conversationId, shareId),
       unpublish: (track) => session.unpublishScreenShare(track),
-      release: (shareId) => client.stopMeetingScreenShare(conversation.conversationId, shareId),
+      release: (shareId) =>
+        conversation.kind === 'meeting'
+          ? client.stopMeetingScreenShare(conversation.conversationId, shareId)
+          : client.stopProximityScreenShare(conversation.conversationId, shareId),
       isCurrent: () =>
         mediaContextKey.current === contextKey && client.getSnapshot().status === 'connected',
     });
@@ -757,13 +815,24 @@ export function CompanyOfficePreview({
 
   const reportMeetingScreenShareFirstFrame = useCallback(
     (shareId: string, elapsedMs: number) => {
-      const conversation = activeMeetingConversation;
-      if (!conversation) return;
-      void client
-        .reportMeetingScreenShareFirstFrame(conversation.conversationId, shareId, elapsedMs)
-        .catch(() => undefined);
+      const conversation = activeVoiceConversation;
+      if (!conversation || (conversation.kind !== 'meeting' && conversation.kind !== 'proximity'))
+        return;
+      const report =
+        conversation.kind === 'meeting'
+          ? client.reportMeetingScreenShareFirstFrame(
+              conversation.conversationId,
+              shareId,
+              elapsedMs,
+            )
+          : client.reportProximityScreenShareFirstFrame(
+              conversation.conversationId,
+              shareId,
+              elapsedMs,
+            );
+      void report.catch(() => undefined);
     },
-    [activeMeetingConversation, client],
+    [activeVoiceConversation, client],
   );
 
   async function toggleConversationMicrophone() {
@@ -1002,53 +1071,77 @@ export function CompanyOfficePreview({
           ? 'Looking for a nearby coworker. Your microphone is off.'
           : 'Nearby voice is off. Your microphone will stay off until you turn it on.';
   const microphoneEnabled =
-    proximityVoiceEnabled &&
+    (proximityVoiceEnabled || Boolean(activeVideoCall)) &&
     (proximityAudioStatus === 'live' ||
       (microphoneIntent === participationId &&
-        (proximityOptedIn || activeVoiceConversation?.kind === 'meeting') &&
+        (proximityOptedIn ||
+          activeVoiceConversation?.kind === 'meeting' ||
+          activeVoiceConversation?.kind === 'video-call') &&
         proximityAudioStatus !== 'error' &&
         proximityAudioStatus !== 'muted'));
-  const microphoneHelp = !proximityVoiceEnabled
-    ? 'Nearby voice is unavailable in this deployment.'
-    : permissionState.status === 'requesting'
-      ? permissionWaitLong
-        ? 'Waiting for browser microphone access. Allow the request in the browser, or cancel and check site permissions in browser and device settings.'
-        : 'Waiting for browser microphone access…'
-      : permissionState.status === 'error'
-        ? permissionState.message
-        : proximityAudioError
-          ? proximityAudioError
-          : proximityAudioStatus === 'connecting'
-            ? proximityAudioStage === 'authorizing'
-              ? 'Authorizing voice…'
-              : proximityAudioStage === 'loading'
-                ? 'Loading voice connection…'
-                : proximityAudioStage === 'capturing'
-                  ? permissionWaitLong
-                    ? 'Waiting for microphone access or device setup. Allow any browser request, or cancel and check site permissions and connected devices.'
-                    : 'Preparing microphone…'
-                  : proximityAudioStage === 'connecting'
-                    ? 'Connecting to coworker…'
-                    : 'Starting microphone…'
-            : proximityAudioStatus === 'error'
-              ? proximityAudioError
-              : proximityAudioStatus === 'reconnecting'
-                ? 'Reconnecting voice…'
-                : proximityAudioStatus === 'live'
-                  ? 'Your microphone is on.'
-                  : proximityAudioStatus === 'muted'
-                    ? activeVoiceConversation
-                      ? 'Connected and listening. Your microphone is off; click to unmute.'
-                      : microphoneSetup.message || 'Your microphone is muted. Click to unmute.'
-                    : activeProximityConversation
-                      ? 'Ready to talk. Click the microphone and allow browser access.'
-                      : proximityOptedIn
-                        ? 'Voice enabled; waiting for a nearby coworker. Your permission check is complete and no microphone audio is being captured.'
-                        : microphoneSetup.message ||
-                          'Turn on your microphone to enable nearby voice. Coworkers must enable voice and move nearby.';
+  const microphoneHelp =
+    !proximityVoiceEnabled && !activeVideoCall
+      ? 'Nearby voice is unavailable in this deployment.'
+      : activeVideoCall && proximityAudioStatus === 'live'
+        ? 'Your call microphone is on.'
+        : activeVideoCall && proximityAudioStatus === 'muted'
+          ? 'Your call microphone is off. Click to unmute.'
+          : permissionState.status === 'requesting'
+            ? permissionWaitLong
+              ? 'Waiting for browser microphone access. Allow the request in the browser, or cancel and check site permissions in browser and device settings.'
+              : 'Waiting for browser microphone access…'
+            : permissionState.status === 'error'
+              ? permissionState.message
+              : proximityAudioError
+                ? proximityAudioError
+                : proximityAudioStatus === 'connecting'
+                  ? proximityAudioStage === 'authorizing'
+                    ? 'Authorizing voice…'
+                    : proximityAudioStage === 'loading'
+                      ? 'Loading voice connection…'
+                      : proximityAudioStage === 'capturing'
+                        ? permissionWaitLong
+                          ? 'Waiting for microphone access or device setup. Allow any browser request, or cancel and check site permissions and connected devices.'
+                          : 'Preparing microphone…'
+                        : proximityAudioStage === 'connecting'
+                          ? 'Connecting to coworker…'
+                          : 'Starting microphone…'
+                  : proximityAudioStatus === 'error'
+                    ? proximityAudioError
+                    : proximityAudioStatus === 'reconnecting'
+                      ? 'Reconnecting voice…'
+                      : proximityAudioStatus === 'live'
+                        ? 'Your microphone is on.'
+                        : proximityAudioStatus === 'muted'
+                          ? activeVoiceConversation
+                            ? 'Connected and listening. Your microphone is off; click to unmute.'
+                            : microphoneSetup.message ||
+                              'Your microphone is muted. Click to unmute.'
+                          : activeProximityConversation
+                            ? 'Ready to talk. Click the microphone and allow browser access.'
+                            : proximityOptedIn
+                              ? 'Voice enabled; waiting for a nearby coworker. Your permission check is complete and no microphone audio is being captured.'
+                              : microphoneSetup.message ||
+                                'Turn on your microphone to enable nearby voice. Coworkers must enable voice and move nearby.';
   const self = snapshot.participants.find(
     (participant) => participant.participationId === ready.participationId,
   );
+  const claimableDesk = connected ? availableDeskAt(deskClaims.desks, self?.position) : undefined;
+  const ownedDesk = connected
+    ? deskClaims.desks.find((desk) => desk.status === 'yours')
+    : undefined;
+
+  function claimCurrentDesk(seatId: string) {
+    const current = client.getSnapshot();
+    if (current.status !== 'connected' || current.ready?.participationId !== ready.participationId)
+      return;
+    const local = current.snapshot?.participants.find(
+      (participant) => participant.participationId === ready.participationId,
+    );
+    const desk = availableDeskAt(deskClaims.desks, local?.position);
+    if (desk?.seatId === seatId) void deskClaims.changeClaim(desk);
+  }
+
   const currentMeetingZone =
     state.meetingZones?.zones.find((zone) => zone.occupancy.includes(ready.participationId)) ??
     null;
@@ -1070,7 +1163,7 @@ export function CompanyOfficePreview({
   const activeMeeting = activeMeetingZone?.meeting;
   const meetingMembers = activeMeetingConversation?.participants ?? [];
   const meetingMediaConnected = ['live', 'muted'].includes(proximityAudioStatus);
-  const cameraEnabled = cameraTracks.some(({ local }) => local);
+  const cameraEnabled = Boolean(localCameraTrack);
   const currentCameraAction =
     cameraAction?.contextKey === activeVoiceContextKey ? cameraAction : null;
   const sharingScreen = meetingScreenShareState.status === 'live';
@@ -1081,23 +1174,73 @@ export function CompanyOfficePreview({
     ? 'Stop sharing'
     : screenSharePending
       ? 'Screen sharing is updating…'
-      : !screenSharingEnabled
-        ? 'Screen sharing is disabled for this office.'
-        : !desktopScreenShareSupported
-          ? 'Open the office in a supported desktop browser to share your screen.'
-          : !activeMeetingConversation || !meetingMediaConnected
-            ? 'Connect to a room call to share your screen.'
-            : activeMeetingPresentation
-              ? `${screenPresenterName} is already presenting.`
-              : 'Share screen';
+      : !desktopScreenShareSupported
+        ? 'Open the office in a supported desktop browser to share your screen.'
+        : !activeMeetingConversation || !meetingMediaConnected
+          ? 'Connect to a room call to share your screen.'
+          : activeMeetingPresentation
+            ? `${screenPresenterName} is already presenting.`
+            : 'Share screen';
   const screenShareDisabled =
     !sharingScreen &&
     (screenSharePending ||
-      !screenSharingEnabled ||
       !desktopScreenShareSupported ||
       !activeMeetingConversation ||
       !meetingMediaConnected ||
       !!activeMeetingPresentation);
+
+  const invitationZoneId = activeMeetingConversation?.zoneId;
+  let invitationDisabledReason: string | undefined;
+  if (selectedMember) {
+    if (!invitationZoneId) {
+      invitationDisabledReason = 'Join a meeting to send an invitation.';
+    } else if (activeMeeting?.locked) {
+      invitationDisabledReason = 'Meeting room is locked.';
+    } else if (self?.availability !== 'available') {
+      invitationDisabledReason = 'Set your availability to Available to send an invitation.';
+    } else if (selectedMember.availability !== 'available') {
+      invitationDisabledReason = `${selectedMember.displayName} is unavailable for meeting invitations.`;
+    } else if (selectedMember.seatId) {
+      invitationDisabledReason = `${selectedMember.displayName} needs to stand up before you can invite them.`;
+    } else if (
+      meetingMembers.some((member) => member.participationId === selectedMember.participationId)
+    ) {
+      invitationDisabledReason = `${selectedMember.displayName} is already in your meeting.`;
+    } else if (
+      state.meetingInvitations.some(
+        (invitation) =>
+          invitation.senderParticipationId === participationId &&
+          invitation.recipientParticipationId === selectedMember.participationId &&
+          (invitation.status === 'pending' || invitation.status === 'arriving'),
+      )
+    ) {
+      invitationDisabledReason = `${selectedMember.displayName} already has an active invitation from you.`;
+    }
+  }
+
+  async function sendMemberInvitation() {
+    if (!selectedMember || !invitationZoneId || invitationDisabledReason || invitationPending)
+      return;
+    const { participationId: recipientId, displayName } = selectedMember;
+    setInvitationPending(true);
+    setInvitationFeedback(null);
+    try {
+      await client.inviteToMeeting(recipientId, invitationZoneId);
+      setInvitationFeedback({ recipientId, message: `Invitation sent to ${displayName}.` });
+    } catch (error) {
+      const code = error instanceof Error ? error.message : '';
+      const reason =
+        code === 'meeting_locked'
+          ? 'The meeting room is locked.'
+          : code === 'zone_unavailable' || code === 'conflict'
+            ? 'Check that you are still in the meeting and the member is available.'
+            : 'Try again shortly.';
+      setInvitationFeedback({ recipientId, message: `Could not invite ${displayName}. ${reason}` });
+    } finally {
+      setInvitationPending(false);
+    }
+  }
+
   const meetingMemberNames = meetingMembers.map((participant) =>
     participant.participationId === ready.participationId
       ? `${participant.displayName} (you)`
@@ -1170,6 +1313,93 @@ export function CompanyOfficePreview({
   const senderMeetingNotice = state.meetingInvitations
     .filter((invitation) => invitation.senderParticipationId === participationId)
     .at(-1);
+  const incomingVideoCallNotice = [...state.videoCallUpdates]
+    .reverse()
+    .find((call) => call.targetParticipationId === participationId && call.state === 'ringing');
+  const outgoingVideoCallNotice = [...state.videoCallUpdates]
+    .reverse()
+    .find((call) => call.callerParticipationId === participationId && call.state === 'ringing');
+  const currentVideoCallNotice = [...state.videoCallUpdates]
+    .reverse()
+    .find(
+      (call) =>
+        [call.callerParticipationId, call.targetParticipationId].includes(participationId ?? '') &&
+        (call.state === 'ringing' || call.state === 'accepted'),
+    );
+  const videoCallBusy = Boolean(currentVideoCallNotice);
+
+  async function startVideoCall(targetParticipationId: string) {
+    if (!participationId || !connected || videoCallBusy || videoCallActionPending) return;
+    const callId = crypto.randomUUID();
+    setVideoCallMediaConsent(callId);
+    setVideoCallCameraEnabled(true);
+    setVideoCallActionPending(true);
+    setMemberActionMessage('Calling…');
+    try {
+      await client.startVideoCall(targetParticipationId, callId);
+      setMemberActionMessage('Waiting for them to accept your video call.');
+    } catch (error) {
+      setVideoCallMediaConsent(null);
+      setMemberActionMessage(
+        error instanceof Error
+          ? `Could not start the video call (${error.message}).`
+          : 'Could not start the video call.',
+      );
+    } finally {
+      setVideoCallActionPending(false);
+    }
+  }
+
+  async function respondToVideoCall(callId: string, decision: 'accept' | 'decline') {
+    if (decision === 'accept') {
+      setVideoCallMediaConsent(callId);
+      setVideoCallCameraEnabled(true);
+    }
+    try {
+      await client.respondToVideoCall(callId, decision);
+    } catch (error) {
+      if (decision === 'accept') setVideoCallMediaConsent(null);
+      setOfficeActionError(
+        error instanceof Error
+          ? `Could not respond to the video call (${error.message}).`
+          : 'Could not respond to the video call.',
+      );
+    }
+  }
+
+  async function endCurrentVideoCall() {
+    const call = currentVideoCallNotice;
+    if (!call) return;
+    setVideoCallMediaConsent(null);
+    setVideoCallCameraEnabled(false);
+    await proximityAudio.current?.setCameraEnabled(false);
+    await proximityAudio.current?.setMicrophoneEnabled(false);
+    await client.endVideoCall(call.callId).catch((error: unknown) => {
+      setOfficeActionError(
+        error instanceof Error
+          ? `Could not end the video call (${error.message}).`
+          : 'Could not end the video call.',
+      );
+    });
+  }
+
+  async function toggleVideoCallCamera() {
+    const session = proximityAudio.current;
+    if (!activeVideoCall || !session) return;
+    const next = !videoCallCameraEnabled;
+    await session.setCameraEnabled(next);
+    setVideoCallCameraEnabled(session.isCameraEnabled());
+  }
+
+  const roomAccessControls = connected && state.roomAccess && (
+    <RoomAccessControls
+      key={ready.participationId}
+      participationId={ready.participationId}
+      rooms={state.roomAccess.rooms}
+      entries={state.roomEntries}
+      client={client}
+    />
+  );
 
   return (
     <div
@@ -1188,6 +1418,41 @@ export function CompanyOfficePreview({
           aria-live="polite"
         >
           {waveNotice.senderName} waved to you.
+        </div>
+      )}
+      {incomingVideoCallNotice && (
+        <div
+          className="office-wave-toast office-video-call-notice"
+          role="alert"
+          aria-live="assertive"
+        >
+          <span>{incomingVideoCallNotice.callerDisplayName} is calling you.</span>
+          <button
+            className="dashboard-secondary"
+            type="button"
+            onClick={() => void respondToVideoCall(incomingVideoCallNotice.callId, 'accept')}
+          >
+            Accept with camera and microphone
+          </button>
+          <button
+            className="dashboard-secondary"
+            type="button"
+            onClick={() => void respondToVideoCall(incomingVideoCallNotice.callId, 'decline')}
+          >
+            Decline
+          </button>
+        </div>
+      )}
+      {outgoingVideoCallNotice && (
+        <div className="office-wave-toast" role="status" aria-live="polite">
+          Calling {outgoingVideoCallNotice.targetDisplayName}…
+          <button
+            className="dashboard-secondary"
+            type="button"
+            onClick={() => void client.endVideoCall(outgoingVideoCallNotice.callId)}
+          >
+            Cancel call
+          </button>
         </div>
       )}
       {meetingRouteMessage && (
@@ -1510,6 +1775,51 @@ export function CompanyOfficePreview({
                     {conversationMembers.length} participants: {conversationMemberNames.join(', ')}
                   </p>
                 )}
+                {activeProximityConversation && activeProximityPresentation && (
+                  <MeetingScreenShareViewer
+                    presentation={activeProximityPresentation}
+                    presenterName={screenPresenterName}
+                    remoteScreenShares={remoteScreenShares}
+                    onFirstFrame={reportMeetingScreenShareFirstFrame}
+                  />
+                )}
+                {activeProximityConversation &&
+                  screenSharingEnabled &&
+                  desktopScreenShareSupported && (
+                    <div className="office-world-control-row">
+                      <button
+                        className="dashboard-secondary"
+                        type="button"
+                        disabled={
+                          !['live', 'muted'].includes(proximityAudioStatus) ||
+                          !['idle', 'error'].includes(meetingScreenShareState.status) ||
+                          activeProximityPresentation !== null
+                        }
+                        onClick={startMeetingScreenShare}
+                      >
+                        <MonitorUp size={16} aria-hidden="true" />{' '}
+                        {meetingScreenShareState.status === 'error'
+                          ? 'Try sharing again'
+                          : 'Share screen'}
+                      </button>
+                      {meetingScreenShareState.status === 'live' &&
+                        activeProximityPresentation?.presenterParticipationId ===
+                          participationId && (
+                          <button
+                            className="dashboard-secondary"
+                            type="button"
+                            onClick={() => void meetingScreenShare.stop()}
+                          >
+                            Stop sharing
+                          </button>
+                        )}
+                    </div>
+                  )}
+                {activeProximityConversation && meetingScreenShareState.message && (
+                  <p className="office-action-error" role="alert">
+                    {meetingScreenShareState.message}
+                  </p>
+                )}
                 {proximityAudioError && (
                   <p className="office-action-error" role="alert">
                     {proximityAudioError}
@@ -1565,14 +1875,16 @@ export function CompanyOfficePreview({
                   <p className="office-voice-help" role="status">
                     Preparing secured meeting audio…
                   </p>
-                ) : currentMeetingZone?.meeting?.locked ? (
-                  <p role="status">Meeting room is locked</p>
                 ) : currentMeetingZone ? (
                   <>
-                    <p className="office-voice-help">
-                      You are inside {currentMeetingZone.label}. Joining is explicit; your
-                      microphone stays off until you turn it on.
-                    </p>
+                    {currentMeetingZone.meeting?.locked ? (
+                      <p role="status">Meeting room is locked</p>
+                    ) : (
+                      <p className="office-voice-help">
+                        You are inside {currentMeetingZone.label}. Joining is explicit; your
+                        microphone stays off until you turn it on.
+                      </p>
+                    )}
                     <button
                       className="dashboard-secondary"
                       type="button"
@@ -1718,6 +2030,65 @@ export function CompanyOfficePreview({
             className="office-proximity-audio-output"
             aria-hidden="true"
           />
+          {activeVideoCall && (
+            <section className="office-video-call" aria-label="Active video call">
+              <header className="office-video-call-heading">
+                <strong>
+                  Video call with{' '}
+                  {activeVideoCall.participants.find(
+                    (person) => person.participationId !== ready.participationId,
+                  )?.displayName ?? 'your coworker'}
+                </strong>
+                <span role="status" aria-live="polite">
+                  {proximityAudioStatus === 'live' || proximityAudioStatus === 'muted'
+                    ? 'Connected'
+                    : 'Connecting…'}
+                </span>
+              </header>
+              <div className="office-video-call-tiles">
+                <VideoCallTrackView track={localCameraTrack} label="Your camera" muted />
+                {remoteVideoTracks
+                  .filter((remote) =>
+                    activeVideoCall.participants.some(
+                      (person) =>
+                        person.participationId === remote.identity &&
+                        person.participationId !== ready.participationId,
+                    ),
+                  )
+                  .map((remote) => (
+                    <VideoCallTrackView
+                      key={remote.identity}
+                      track={remote.track}
+                      label={`${activeVideoCall.participants.find((person) => person.participationId === remote.identity)?.displayName ?? 'Coworker'} camera`}
+                      trackMuted={remote.muted}
+                    />
+                  ))}
+                {remoteVideoTracks.length === 0 && (
+                  <p className="office-voice-help" role="status">
+                    Waiting for the other participant’s camera…
+                  </p>
+                )}
+              </div>
+              <div className="office-video-call-controls">
+                <button
+                  className="dashboard-secondary"
+                  type="button"
+                  aria-pressed={videoCallCameraEnabled}
+                  disabled={!['live', 'muted'].includes(proximityAudioStatus)}
+                  onClick={() => void toggleVideoCallCamera()}
+                >
+                  {videoCallCameraEnabled ? 'Turn camera off' : 'Turn camera on'}
+                </button>
+                <button
+                  className="dashboard-secondary"
+                  type="button"
+                  onClick={() => void endCurrentVideoCall()}
+                >
+                  End call
+                </button>
+              </div>
+            </section>
+          )}
           {section === 'office' &&
             connected &&
             !meetingView &&
@@ -1754,36 +2125,14 @@ export function CompanyOfficePreview({
                   </button>
                 </div>
                 <div className="member-actions-buttons">
-                  {activeMeeting && activeMeetingZone && (
+                  {!activeMeetingConversation && !videoCallBusy && (
                     <button
                       type="button"
                       className="dashboard-secondary"
-                      disabled={
-                        !selectedMemberIsLive || meetingActionPending || activeMeeting?.locked
-                      }
-                      onClick={() => {
-                        setMeetingActionPending(true);
-                        setMemberActionMessage('');
-                        void client
-                          .inviteToMeeting(selectedMember.participationId, activeMeetingZone.zoneId)
-                          .then(() =>
-                            setMemberActionMessage(
-                              `Invitation sent to ${selectedMember.displayName}.`,
-                            ),
-                          )
-                          .catch((error: unknown) =>
-                            setMemberActionMessage(
-                              error instanceof Error && error.message === 'meeting_locked'
-                                ? 'Meeting room is locked'
-                                : error instanceof Error
-                                  ? `Could not invite ${selectedMember.displayName} (${error.message}).`
-                                  : 'Could not send meeting invitation.',
-                            ),
-                          )
-                          .finally(() => setMeetingActionPending(false));
-                      }}
+                      disabled={!selectedMemberIsLive || videoCallActionPending}
+                      onClick={() => void startVideoCall(selectedMember.participationId)}
                     >
-                      Invite to meeting
+                      Call with video
                     </button>
                   )}
                   <button
@@ -1861,7 +2210,29 @@ export function CompanyOfficePreview({
                   >
                     Go to
                   </button>
+                  <button
+                    type="button"
+                    className="dashboard-secondary"
+                    aria-describedby={
+                      invitationDisabledReason ? 'member-invitation-reason' : undefined
+                    }
+                    aria-busy={invitationPending}
+                    disabled={Boolean(invitationDisabledReason) || invitationPending}
+                    onClick={() => void sendMemberInvitation()}
+                  >
+                    {invitationPending ? 'Sending…' : 'Invitation'}
+                  </button>
                 </div>
+                {invitationDisabledReason && (
+                  <p id="member-invitation-reason" className="member-actions-message">
+                    {invitationDisabledReason}
+                  </p>
+                )}
+                {invitationFeedback?.recipientId === selectedMember.participationId && (
+                  <p className="member-actions-message" role="status">
+                    {invitationFeedback.message}
+                  </p>
+                )}
                 {(memberActionMessage || goToDisabledReason) && (
                   <p className="member-actions-message" role="status" aria-live="polite">
                     {memberActionMessage || goToDisabledReason}
@@ -1937,11 +2308,15 @@ export function CompanyOfficePreview({
                     </button>
                   </div>
                 )}
-                {!meetingView && deskClaims.desks.length > 0 && (
-                  <DeskClaimControls
-                    key={`${detail.officeId}:${bootstrap.mapVersion}`}
-                    {...deskClaims}
-                  />
+                {!meetingView && ownedDesk && (
+                  <button
+                    className="dashboard-secondary"
+                    type="button"
+                    disabled={deskClaims.pending}
+                    onClick={() => void deskClaims.changeClaim(ownedDesk)}
+                  >
+                    Release desk
+                  </button>
                 )}
               </div>
               <div
@@ -1949,6 +2324,7 @@ export function CompanyOfficePreview({
                 inert={meetingView}
                 aria-hidden={meetingView || undefined}
               >
+                {mapId === 'vivo' && roomAccessControls}
                 {mapId === 'vivo' ? (
                   <VivoScene
                     participants={sceneParticipants}
@@ -1983,6 +2359,11 @@ export function CompanyOfficePreview({
                       if (!meetingView) void runOfficeAction(() => client.stand());
                     }}
                     meetings={sceneMeetings}
+                    roomEntryRequestId={
+                      state.roomEntries.find(
+                        ({ audience, status }) => audience === 'requester' && status === 'pending',
+                      )?.requestId
+                    }
                     onMeetingLocked={() => setMeetingRouteMessage('Meeting room is locked')}
                     currentMeetingZone={currentMeetingZone}
                     conversationAreas={state.conversationAreas?.areas ?? []}
@@ -2003,12 +2384,14 @@ export function CompanyOfficePreview({
                       }}
                       conversationAreas={state.conversationAreas?.areas ?? []}
                       meetingZones={state.meetingZones?.zones ?? []}
+                      roomAccess={state.roomAccess}
+                      roomAccessControls={roomAccessControls}
+                      roomEntry={state.roomEntries.find(({ audience }) => audience === 'requester')}
                       personalDesks={deskClaims.desks}
                       currentMeetingZone={currentMeetingZone}
                       navigationTarget={navigateToSelection}
                       actions={{
                         onSelect: selectMapMember,
-                        onMeetingLocked: () => setMeetingRouteMessage('Meeting room is locked'),
                         onNavigationResult: recordNavigationResult,
                         onSit: (seatId) => {
                           if (!meetingView) void runOfficeAction(() => client.sit(seatId));
@@ -2051,9 +2434,34 @@ export function CompanyOfficePreview({
                       participants={sharedMeeting.participants}
                       localId={ready.participationId}
                       speakingIds={speakingIds}
-                      cameraTracks={cameraTracks}
+                      localCameraTrack={localCameraTrack}
+                      remoteVideoTracks={remoteVideoTracks}
                     />
                   )}
+                </div>
+              )}
+              {!meetingView && (
+                <div className="office-desk-popup">
+                  {claimableDesk && (
+                    <div
+                      className="office-desk-prompt"
+                      role="group"
+                      aria-label={claimableDesk.label}
+                    >
+                      <strong>{claimableDesk.label}</strong>
+                      <button
+                        className="dashboard-secondary"
+                        type="button"
+                        disabled={deskClaims.pending}
+                        onClick={() => claimCurrentDesk(claimableDesk.seatId)}
+                      >
+                        Claim desk
+                      </button>
+                    </div>
+                  )}
+                  <div className="office-desk-feedback" role="status">
+                    {connected && deskClaims.message}
+                  </div>
                 </div>
               )}
               <div
@@ -2098,23 +2506,27 @@ export function CompanyOfficePreview({
                       className={`media-control ${microphoneEnabled ? 'enabled' : 'muted'}`}
                       type="button"
                       aria-label={
-                        !proximityVoiceEnabled
+                        !proximityVoiceEnabled && !activeVideoCall
                           ? 'Nearby voice unavailable in this deployment'
                           : permissionState.status === 'requesting'
                             ? 'Cancel microphone access'
                             : proximityAudioStatus === 'connecting' &&
                                 microphoneIntent === participationId
                               ? 'Cancel microphone setup'
-                              : microphoneEnabled
-                                ? 'Mute proximity microphone'
-                                : proximityAudioStatus === 'muted'
-                                  ? 'Unmute proximity microphone'
-                                  : 'Activate proximity microphone'
+                              : activeVideoCall
+                                ? microphoneEnabled
+                                  ? 'Mute call microphone'
+                                  : 'Unmute call microphone'
+                                : microphoneEnabled
+                                  ? 'Mute proximity microphone'
+                                  : proximityAudioStatus === 'muted'
+                                    ? 'Unmute proximity microphone'
+                                    : 'Activate proximity microphone'
                       }
                       title={microphoneHelp}
                       aria-describedby="office-microphone-help"
                       aria-pressed={microphoneEnabled}
-                      disabled={!proximityVoiceEnabled || proximityPending}
+                      disabled={(!proximityVoiceEnabled && !activeVideoCall) || proximityPending}
                       onClick={() => void toggleConversationMicrophone()}
                     >
                       {microphoneEnabled ? <Mic size={19} /> : <MicOff size={19} />}
@@ -2144,26 +2556,28 @@ export function CompanyOfficePreview({
                     ) : (
                       <LocalCameraControl key={account.id} accountId={account.id} />
                     )}
-                    <button
-                      className={`media-control office-share-control ${sharingScreen ? 'enabled' : ''}`}
-                      type="button"
-                      aria-label={sharingScreen ? 'Stop sharing' : 'Share screen'}
-                      aria-pressed={sharingScreen}
-                      aria-disabled={screenShareDisabled}
-                      aria-description={screenShareDisabled ? screenShareHelp : undefined}
-                      aria-busy={screenSharePending}
-                      title={screenShareHelp}
-                      onClick={() => {
-                        if (sharingScreen) void meetingScreenShare.stop();
-                        else if (!screenShareDisabled) startMeetingScreenShare();
-                      }}
-                    >
-                      {sharingScreen ? (
-                        <MonitorOff size={19} aria-hidden="true" />
-                      ) : (
-                        <MonitorUp size={19} aria-hidden="true" />
-                      )}
-                    </button>
+                    {screenSharingEnabled && !activeProximityConversation && (
+                      <button
+                        className={`media-control office-share-control ${sharingScreen ? 'enabled' : ''}`}
+                        type="button"
+                        aria-label={sharingScreen ? 'Stop sharing' : 'Share screen'}
+                        aria-pressed={sharingScreen}
+                        aria-disabled={screenShareDisabled}
+                        aria-description={screenShareDisabled ? screenShareHelp : undefined}
+                        aria-busy={screenSharePending}
+                        title={screenShareHelp}
+                        onClick={() => {
+                          if (sharingScreen) void meetingScreenShare.stop();
+                          else if (!screenShareDisabled) startMeetingScreenShare();
+                        }}
+                      >
+                        {sharingScreen ? (
+                          <MonitorOff size={19} aria-hidden="true" />
+                        ) : (
+                          <MonitorUp size={19} aria-hidden="true" />
+                        )}
+                      </button>
+                    )}
                     <button
                       className="icon-button leave-meeting"
                       type="button"

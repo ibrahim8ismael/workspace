@@ -1,10 +1,9 @@
 import { useEffect, useRef } from 'react';
 import type { ConversationUpdate } from '@gather/contracts';
-import type { RoomCameraTrack } from './proximity-audio-session';
+import type { ProximityRemoteVideoTrack, ProximityVideoTrack } from './proximity-audio-session';
 
-function CameraVideo({ camera, name }: { camera: RoomCameraTrack; name: string }) {
+function CameraVideo({ track, name }: { track: ProximityVideoTrack; name: string }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const { track } = camera;
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
@@ -22,20 +21,24 @@ function CameraVideo({ camera, name }: { camera: RoomCameraTrack; name: string }
 export function OfficeMeetingView({
   participants,
   localId,
-  cameraTracks,
+  localCameraTrack,
+  remoteVideoTracks,
   speakingIds,
 }: {
   participants: ConversationUpdate['participants'];
   localId: string;
-  cameraTracks: readonly RoomCameraTrack[];
+  localCameraTrack: ProximityVideoTrack | null;
+  remoteVideoTracks: readonly ProximityRemoteVideoTrack[];
   speakingIds: readonly string[];
 }) {
-  const cameras = new Map(cameraTracks.map((camera) => [camera.identity, camera]));
   return (
     <ul className="office-meeting-participants" aria-label="Meeting video tiles">
       {participants.map(({ participationId, displayName }) => {
-        const camera = cameras.get(participationId);
         const ownTile = participationId === localId;
+        const camera = ownTile
+          ? localCameraTrack
+          : remoteVideoTracks.find(({ identity, muted }) => identity === participationId && !muted)
+              ?.track;
         const initials = displayName
           .trim()
           .split(/\s+/)
@@ -50,7 +53,7 @@ export function OfficeMeetingView({
             data-local={ownTile}
           >
             {camera ? (
-              <CameraVideo camera={camera} name={displayName} />
+              <CameraVideo track={camera} name={displayName} />
             ) : (
               <span className="office-meeting-avatar" aria-hidden="true">
                 {initials}

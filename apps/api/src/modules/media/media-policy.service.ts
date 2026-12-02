@@ -139,7 +139,7 @@ export class MediaPolicyService {
       readonly generation: string;
       readonly identity: string;
       readonly room: string;
-      readonly roomLifecycle?: 'rotating' | 'stable';
+      readonly roomLifecycle?: 'rotating' | 'stable' | undefined;
       readonly version: number;
       readonly sources: readonly ('microphone' | 'camera' | 'screen_share')[];
     }[],

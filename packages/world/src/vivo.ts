@@ -78,7 +78,15 @@ export const VIVO_DESK_SEATS = AREAS.filter(({ type }) => type === 'Desk').flatM
     const seats = vivoSeats.filter(
       ({ tile }) => tile.tx >= x && tile.tx < x + w && tile.ty >= y && tile.ty < y + h,
     );
-    return seats.length === 1 ? [{ ...seats[0]!, label: `Desk ${index + 1}` }] : [];
+    return seats.length === 1
+      ? [
+          {
+            ...seats[0]!,
+            label: `Desk ${index + 1}`,
+            claimArea: { tx: x, ty: y, width: w, height: h },
+          },
+        ]
+      : [];
   },
 );
 

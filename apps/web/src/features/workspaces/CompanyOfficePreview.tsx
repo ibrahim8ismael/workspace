@@ -59,9 +59,8 @@ import {
   type ProximityRemoteScreenShare,
   type ProximityVideoTrack,
 } from '../office/proximity-audio-session';
-import { DeskClaimControls } from '../office/DeskClaimControls';
 import { RoomAccessControls } from '../office/RoomAccessControls';
-import { useDeskClaims } from '../office/desk-claims';
+import { availableDeskAt, useDeskClaims } from '../office/desk-claims';
 import { MeetingScreenShareViewer } from '../office/meeting-screen-share-viewer';
 import { VideoCallTrackView } from '../office/video-call-track-view';
 import { RemoteAudioPlayback } from '../office/remote-audio-playback';
@@ -1088,6 +1087,22 @@ export function CompanyOfficePreview({
   const self = snapshot.participants.find(
     (participant) => participant.participationId === ready.participationId,
   );
+  const claimableDesk = connected ? availableDeskAt(deskClaims.desks, self?.position) : undefined;
+  const ownedDesk = connected
+    ? deskClaims.desks.find((desk) => desk.status === 'yours')
+    : undefined;
+
+  function claimCurrentDesk(seatId: string) {
+    const current = client.getSnapshot();
+    if (current.status !== 'connected' || current.ready?.participationId !== ready.participationId)
+      return;
+    const local = current.snapshot?.participants.find(
+      (participant) => participant.participationId === ready.participationId,
+    );
+    const desk = availableDeskAt(deskClaims.desks, local?.position);
+    if (desk?.seatId === seatId) void deskClaims.changeClaim(desk);
+  }
+
   const currentMeetingZone =
     state.meetingZones?.zones.find((zone) => zone.occupancy.includes(ready.participationId)) ??
     null;
@@ -2252,11 +2267,15 @@ export function CompanyOfficePreview({
               <div className="office-map-heading">
                 <strong>{connected ? `Live ${mapName} office` : `${mapName} office`}</strong>
                 <span className="office-preview-badge">{connected ? 'Live' : 'Read only'}</span>
-                {deskClaims.desks.length > 0 && (
-                  <DeskClaimControls
-                    key={`${detail.officeId}:${bootstrap.mapVersion}`}
-                    {...deskClaims}
-                  />
+                {ownedDesk && (
+                  <button
+                    className="dashboard-secondary"
+                    type="button"
+                    disabled={deskClaims.pending}
+                    onClick={() => void deskClaims.changeClaim(ownedDesk)}
+                  >
+                    Release desk
+                  </button>
                 )}
               </div>
               <div className="office-map-stage">
@@ -2331,6 +2350,24 @@ export function CompanyOfficePreview({
                     <CommonsScene />
                   </Suspense>
                 )}
+              </div>
+              <div className="office-desk-popup">
+                {claimableDesk && (
+                  <div className="office-desk-prompt" role="group" aria-label={claimableDesk.label}>
+                    <strong>{claimableDesk.label}</strong>
+                    <button
+                      className="dashboard-secondary"
+                      type="button"
+                      disabled={deskClaims.pending}
+                      onClick={() => claimCurrentDesk(claimableDesk.seatId)}
+                    >
+                      Claim desk
+                    </button>
+                  </div>
+                )}
+                <div className="office-desk-feedback" role="status">
+                  {connected && deskClaims.message}
+                </div>
               </div>
               <div
                 className="controlbar office-controlbar"

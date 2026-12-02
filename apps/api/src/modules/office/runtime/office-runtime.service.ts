@@ -24,7 +24,8 @@ import type {
   WorldDelta,
   WorldSnapshot,
 } from '@gather/contracts';
-import { canStep, pixelToTile } from '@gather/world';
+import { canStep, containsTile, pixelToTile } from '@gather/world';
+import type { TileRect } from '@gather/world';
 import { invariant } from '../../../platform/http/errors.js';
 import { digest, newSecret } from '../../identity/security/secrets.js';
 import { trustedOfficeMap } from '../office-map-registry.js';
@@ -167,18 +168,6 @@ interface OfficeRuntime {
 
 type Tile = { tx: number; ty: number };
 
-function containsTile(
-  bounds: { tx: number; ty: number; width: number; height: number },
-  tile: Tile,
-) {
-  return (
-    tile.tx >= bounds.tx &&
-    tile.tx < bounds.tx + bounds.width &&
-    tile.ty >= bounds.ty &&
-    tile.ty < bounds.ty + bounds.height
-  );
-}
-
 type MeetingRoomDefinition = {
   readonly zone: TrustedOfficeMap['geometry']['zones'][number];
   readonly entrances: readonly { side: 'north' | 'south' | 'east' | 'west'; at: number }[];
@@ -300,6 +289,33 @@ export class OfficeRuntimeService {
     } finally {
       this.reconfiguringOffices.delete(officeId);
     }
+  }
+
+  isActorInDeskArea(
+    scope: {
+      officeId: string;
+      workspaceId: string;
+      mapVersion: string;
+      officeEpoch: string | null;
+    },
+    actor: { userId: string; sessionId: string },
+    area: TileRect,
+  ) {
+    const office = this.offices.get(scope.officeId);
+    if (
+      !office ||
+      office.workspaceId !== scope.workspaceId ||
+      office.mapVersion !== scope.mapVersion ||
+      office.officeEpoch !== scope.officeEpoch
+    )
+      return false;
+
+    const id = office.participationByActor.get(`${scope.workspaceId}:${actor.userId}`);
+    const participant = id ? office.participants.get(id) : undefined;
+    return (
+      participant?.sessionId === actor.sessionId &&
+      containsTile(area, pixelToTile(participant.publicState.position))
+    );
   }
 
   async withDeskOwnership<T>(officeId: string, action: () => Promise<T>): Promise<T> {

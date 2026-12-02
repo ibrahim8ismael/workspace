@@ -15,7 +15,7 @@ export const worldPointSchema = z.object({ x: z.number().min(0), y: z.number().m
 const tilePointSchema = z
   .object({ tx: z.number().int().min(0), ty: z.number().int().min(0) })
   .strict();
-const tileRectSchema = z
+export const tileRectSchema = z
   .object({
     tx: z.number().int().min(0),
     ty: z.number().int().min(0),

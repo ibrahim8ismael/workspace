@@ -753,9 +753,9 @@ export class TenancyService {
         .session(tx)
         .lean();
       const bySeat = new Map(claims.map((claim) => [claim.seatId, claim]));
-      const desks = seats.map(({ seatId, tile, label }): OfficeDesk => {
+      const desks = seats.map(({ seatId, tile, label, claimArea }): OfficeDesk => {
         const claim = bySeat.get(seatId);
-        const desk = { seatId, tile, label };
+        const desk = { seatId, tile, label, claimArea };
         if (!claim) return { ...desk, status: 'available' };
         if (claim.userId === context.user._id)
           return { ...desk, status: 'yours', claimId: claim._id };
@@ -772,15 +772,13 @@ export class TenancyService {
     mapVersion: string,
     seatId: string,
     key: string,
+    assertInside: (area: OfficeDesk['claimArea']) => void,
   ) {
     return this.db.transaction(async (tx) => {
       await this.lockAccess(context, workspaceId, tx);
       const seats = await this.officeDesksForVersion(workspaceId, officeId, mapVersion, tx);
-      invariant(
-        seats.some((seat) => seat.seatId === seatId),
-        409,
-        'desk_unavailable',
-      );
+      const desk = seats.find((seat) => seat.seatId === seatId);
+      invariant(desk, 409, 'desk_unavailable');
       return this.operation(
         context,
         ['desk.claim', workspaceId, officeId],
@@ -794,9 +792,11 @@ export class TenancyService {
             .findOne({ ...scope, userId })
             .session(tx)
             .lean();
+          assertInside(desk.claimArea);
           if (current?.seatId === seatId) return { seatId, claimId: current._id };
           invariant(!current, 409, 'desk_already_claimed');
           const taken = await this.models.deskClaims.exists({ ...scope, seatId }).session(tx);
+          assertInside(desk.claimArea);
           invariant(!taken, 409, 'desk_claimed');
           const claimId = randomUUID();
           await this.models.deskClaims.create([{ ...scope, _id: claimId, seatId, userId }], {

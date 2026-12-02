@@ -116,6 +116,20 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   const unexpectedApiCalls: string[] = [];
   const officeEvents: string[] = [];
   const movementInputs: Array<{ dx: number; dy: number }> = [];
+  const movementInputWaiters: Array<() => void> = [];
+  const waitForMovementInput = () =>
+    new Promise<void>((resolve, reject) => {
+      const waiter = () => {
+        clearTimeout(timeout);
+        resolve();
+      };
+      const timeout = setTimeout(() => {
+        const index = movementInputWaiters.indexOf(waiter);
+        if (index >= 0) movementInputWaiters.splice(index, 1);
+        reject(new Error('Timed out waiting for a movement input'));
+      }, 5_000);
+      movementInputWaiters.push(waiter);
+    });
   const sentOfficeMessages: Array<{ clientMessageId: string; text: string }> = [];
   const mediaTokenRequests: Array<{ participationId: string; conversationVersion: number }> = [];
   const meetingMediaTokenRequests: Array<{
@@ -613,6 +627,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
             movementInputs.push({ dx: packet[1].payload.dx, dy: packet[1].payload.dy });
             const { dx, dy } = packet[1].payload;
             if (dx !== 0 || dy !== 0) {
+              movementInputWaiters.shift()?.();
               const scale = 19.2 / Math.hypot(dx, dy);
               position = { x: position.x + dx * scale, y: position.y + dy * scale };
               emitWorldDelta();
@@ -946,10 +961,10 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   sendRoomOccupancy([participationId], 1);
   await expect.poll(() => roomCenterDimmed(0)).toBe(true);
   expect(await roomCenterDimmed(1)).toBe(false);
-  const movementCountWhileDimmed = movementInputs.length;
   await page.locator('.office-map').focus();
+  const dimmedMovement = waitForMovementInput();
   await page.keyboard.down('ArrowRight');
-  await expect.poll(() => movementInputs.length).toBeGreaterThan(movementCountWhileDimmed);
+  await dimmedMovement;
   await page.keyboard.up('ArrowRight');
   sendRoomOccupancy([participationId]);
   await expect(mediaRoomDoors.and(page.locator('[data-room-state="closed"]'))).toHaveCount(2);
@@ -1133,10 +1148,10 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page.getByRole('alert')).toContainText('Could not connect proximity audio');
   const mapAfterMediaError = page.locator('.office-scene svg.office-map');
   await expect(mapAfterMediaError).toHaveCount(1);
-  const movementCountAfterMediaError = movementInputs.length;
   await mapAfterMediaError.focus();
+  const mediaErrorMovement = waitForMovementInput();
   await page.keyboard.down('ArrowRight');
-  await expect.poll(() => movementInputs.length).toBeGreaterThan(movementCountAfterMediaError);
+  await mediaErrorMovement;
   await page.keyboard.up('ArrowRight');
   await expect(mapAfterMediaError).toHaveCount(1);
   await page.getByRole('button', { name: 'Leave conversation' }).click();
@@ -1146,12 +1161,10 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(microphoneButton).toBeEnabled();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(mapAfterMediaError).toHaveCount(1);
-  const movementCountAfterConversationLeave = movementInputs.length;
   await mapAfterMediaError.focus();
+  const postConversationMovement = waitForMovementInput();
   await page.keyboard.down('ArrowRight');
-  await expect
-    .poll(() => movementInputs.length)
-    .toBeGreaterThan(movementCountAfterConversationLeave);
+  await postConversationMovement;
   await page.keyboard.up('ArrowRight');
   const meetingGroup = page.getByRole('group', { name: 'Meeting room' });
   await expect(meetingGroup).toContainText('You are inside E2E meeting room');

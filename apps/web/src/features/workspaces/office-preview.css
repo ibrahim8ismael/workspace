@@ -1750,3 +1750,60 @@
   background: #171717;
   object-fit: cover;
 }
+
+.office-video-call {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--brand-line);
+  border-radius: 12px;
+  background: var(--brand-cream);
+}
+
+.office-video-call-heading,
+.office-video-call-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.office-video-call-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.office-video-call-tile-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.office-video-call-tile {
+  width: 100%;
+  min-height: 120px;
+  max-height: 320px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: #171717;
+  color: #fff;
+  object-fit: cover;
+}
+
+.office-video-call-tile.is-camera-off {
+  display: grid;
+  place-items: center;
+  color: var(--brand-muted);
+  background: var(--brand-card);
+}
+
+.office-video-call-camera-muted {
+  position: absolute;
+  inset: auto 8px 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: #fff;
+  background: rgb(20 24 26 / 80%);
+  font-size: 0.8rem;
+  text-align: center;
+}

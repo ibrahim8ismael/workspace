@@ -228,4 +228,57 @@ describe('server-authoritative growing proximity circles', () => {
     pairing.setBlockedParticipants([], people);
     expect(pairing.mediaPermits()).toHaveLength(2);
   });
+
+  it('scopes screen-share state and publishing permission to the current room conversation', () => {
+    const pairing = new ProximityPairing(epoch, 32);
+    const people = [
+      { ...candidate(0, 64), roomId: 'private-office-a' },
+      { ...candidate(1, 96), roomId: 'private-office-a' },
+      { ...candidate(2, 64), roomId: 'private-office-b' },
+      { ...candidate(3, 96), roomId: 'private-office-b' },
+    ];
+    optInAll(pairing, people);
+
+    const presenterPermit = pairing.mediaPermits().find((permit) => permit.identity === ids[0])!;
+    const joining = pairing.activateGeneration(presenterPermit.generation)[0]!.update;
+    const shareId = '30000000-0000-4000-8000-000000000205';
+    expect(
+      pairing.startScreenShare(ids[0]!, joining.conversationId, joining.version, shareId, true),
+    ).toBeNull();
+    expect(pairing.confirmScreenShare(ids[0]!, joining.conversationId, shareId)).toBeNull();
+
+    const shareNotices = pairing.drainScreenShareNotices();
+    expect(shareNotices).toHaveLength(2);
+    expect(
+      shareNotices.every((notice) =>
+        notice.socketIds.every((socketId) => ['socket-0', 'socket-1'].includes(socketId)),
+      ),
+    ).toBe(true);
+    const permits = pairing.mediaPermits();
+    expect(permits.find((permit) => permit.identity === ids[0])?.sources).toEqual([
+      'microphone',
+      'screen_share',
+    ]);
+    expect(permits.find((permit) => permit.identity === ids[1])?.sources).toEqual(['microphone']);
+    expect(permits.find((permit) => permit.identity === ids[2])?.sources).toEqual(['microphone']);
+    expect(permits.find((permit) => permit.identity === ids[3])?.sources).toEqual(['microphone']);
+
+    const oldGeneration = presenterPermit.generation;
+    pairing.reconcile([
+      people[0]!,
+      { ...people[1]!, roomId: 'private-office-b' },
+      people[2]!,
+      people[3]!,
+    ]);
+    expect(pairing.mediaPermits().some((permit) => permit.generation === oldGeneration)).toBe(
+      false,
+    );
+    expect(
+      pairing
+        .drainScreenShareNotices()
+        .every((notice) =>
+          notice.socketIds.every((socketId) => ['socket-0', 'socket-1'].includes(socketId)),
+        ),
+    ).toBe(true);
+  });
 });

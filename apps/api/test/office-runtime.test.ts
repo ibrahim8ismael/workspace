@@ -1254,3 +1254,277 @@ describe('authoritative meeting screen-share state', () => {
     ).toBe(shareId);
   });
 });
+
+describe('authoritative two-person video call state', () => {
+  function videoCallFixture(count = 3) {
+    const runtime = new OfficeRuntimeService();
+    const actors = Array.from({ length: count }, (_, index) => ticket(index + 11));
+    const reservations = actors.map((actor, index) =>
+      runtime.reserve(actor, `video-call-socket-${index + 1}`),
+    );
+    return { runtime, actors, reservations };
+  }
+
+  it('grants camera and microphone only after the invited member accepts, and either member can end', () => {
+    const fixture = videoCallFixture();
+    const callId = '30000000-0000-4000-8000-000000000201';
+    const caller = fixture.actors[0]!;
+    const target = fixture.actors[1]!;
+    const outsider = fixture.actors[2]!;
+    const callerId = fixture.reservations[0]!.participationId;
+    const targetId = fixture.reservations[1]!.participationId;
+    const outsiderId = fixture.reservations[2]!.participationId;
+
+    expect(
+      fixture.runtime.startVideoCall(
+        caller.officeId,
+        caller.workspaceId,
+        caller.userId,
+        'video-call-socket-1',
+        callerId,
+        caller.officeEpoch,
+        callId,
+        targetId,
+      ),
+    ).toBeNull();
+    const ringing = fixture.runtime.drainVideoCallNotices();
+    expect(ringing).toHaveLength(1);
+    expect([...ringing[0]!.socketIds].sort()).toEqual([
+      'video-call-socket-1',
+      'video-call-socket-2',
+    ]);
+    expect(fixture.runtime.proximityMediaPermits()).toEqual([]);
+    expect(fixture.runtime.conversationMediaParticipation(callerId, callId, 1)).toBeNull();
+
+    expect(
+      fixture.runtime.respondVideoCall(
+        outsider.officeId,
+        outsider.workspaceId,
+        outsider.userId,
+        'video-call-socket-3',
+        outsiderId,
+        outsider.officeEpoch,
+        callId,
+        'accept',
+      ),
+    ).toBe('unauthorized');
+    expect(
+      fixture.runtime.respondVideoCall(
+        target.officeId,
+        target.workspaceId,
+        target.userId,
+        'video-call-socket-2',
+        targetId,
+        target.officeEpoch,
+        callId,
+        'accept',
+      ),
+    ).toBeNull();
+
+    const permits = fixture.runtime.proximityMediaPermits();
+    expect(permits).toHaveLength(2);
+    expect(permits.map((permit) => permit.identity).sort()).toEqual([callerId, targetId].sort());
+    expect(permits.every((permit) => permit.sources.includes('camera'))).toBe(true);
+    expect(permits.every((permit) => permit.sources.includes('microphone'))).toBe(true);
+    expect(permits.some((permit) => permit.identity === outsiderId)).toBe(false);
+    expect(
+      fixture.runtime.startVideoCall(
+        outsider.officeId,
+        outsider.workspaceId,
+        outsider.userId,
+        'video-call-socket-3',
+        outsiderId,
+        outsider.officeEpoch,
+        '30000000-0000-4000-8000-000000000202',
+        callerId,
+      ),
+    ).toBe('conflict');
+
+    const generation = permits[0]!.generation;
+    const activated = fixture.runtime.activateProximityGeneration(
+      generation,
+      new Set([callerId, targetId]),
+    );
+    expect(activated).toHaveLength(1);
+    expect([...activated[0]!.socketIds].sort()).toEqual([
+      'video-call-socket-1',
+      'video-call-socket-2',
+    ]);
+    expect(activated[0]!.update).toMatchObject({
+      kind: 'video-call',
+      state: 'active',
+      mediaReady: true,
+    });
+    expect(
+      activated[0]!.update.participants.map(({ participationId }) => participationId).sort(),
+    ).toEqual([callerId, targetId].sort());
+    fixture.runtime.drainMeetingNotices();
+    const activeVersion = activated[0]!.update.version;
+    expect(
+      fixture.runtime.conversationMediaParticipation(callerId, callId, activeVersion),
+    ).toMatchObject({
+      participationId: callerId,
+      generation,
+      mediaVersion: expect.any(Number),
+    });
+    expect(
+      fixture.runtime.conversationMediaParticipation(outsiderId, callId, activeVersion),
+    ).toBeNull();
+
+    expect(
+      fixture.runtime.endVideoCall(
+        target.officeId,
+        target.workspaceId,
+        target.userId,
+        'video-call-socket-2',
+        targetId,
+        target.officeEpoch,
+        callId,
+      ),
+    ).toBeNull();
+    expect(fixture.runtime.proximityMediaPermits()).toEqual([]);
+    const ended = fixture.runtime.drainMeetingNotices();
+    expect(
+      ended
+        .map((notice) => notice.socketIds)
+        .flat()
+        .sort(),
+    ).toEqual(['video-call-socket-1', 'video-call-socket-2']);
+    expect(ended.at(-1)?.update).toMatchObject({
+      kind: 'video-call',
+      state: 'ended',
+      mediaReady: false,
+      participants: [],
+    });
+    expect(
+      fixture.runtime.conversationMediaParticipation(callerId, callId, activeVersion),
+    ).toBeNull();
+  });
+
+  it('rejects spoofed and non-target call operations and declines without granting media', () => {
+    const fixture = videoCallFixture(2);
+    const callId = '30000000-0000-4000-8000-000000000203';
+    const caller = fixture.actors[0]!;
+    const target = fixture.actors[1]!;
+    const callerId = fixture.reservations[0]!.participationId;
+    const targetId = fixture.reservations[1]!.participationId;
+
+    expect(
+      fixture.runtime.startVideoCall(
+        caller.officeId,
+        caller.workspaceId,
+        caller.userId,
+        'wrong-socket',
+        callerId,
+        caller.officeEpoch,
+        callId,
+        targetId,
+      ),
+    ).toBe('unauthorized');
+    expect(
+      fixture.runtime.startVideoCall(
+        caller.officeId,
+        caller.workspaceId,
+        caller.userId,
+        'video-call-socket-1',
+        callerId,
+        caller.officeEpoch,
+        callId,
+        targetId,
+      ),
+    ).toBeNull();
+    expect(
+      fixture.runtime.respondVideoCall(
+        caller.officeId,
+        caller.workspaceId,
+        caller.userId,
+        'video-call-socket-1',
+        callerId,
+        caller.officeEpoch,
+        callId,
+        'accept',
+      ),
+    ).toBe('unauthorized');
+    expect(
+      fixture.runtime.respondVideoCall(
+        target.officeId,
+        target.workspaceId,
+        target.userId,
+        'video-call-socket-2',
+        targetId,
+        target.officeEpoch,
+        callId,
+        'decline',
+      ),
+    ).toBeNull();
+    expect(fixture.runtime.proximityMediaPermits()).toEqual([]);
+    expect(
+      fixture.runtime.respondVideoCall(
+        target.officeId,
+        target.workspaceId,
+        target.userId,
+        'video-call-socket-2',
+        targetId,
+        target.officeEpoch,
+        callId,
+        'accept',
+      ),
+    ).toBe('conflict');
+  });
+
+  it('revokes both camera and microphone permits when either caller disconnects', () => {
+    const fixture = videoCallFixture(2);
+    const callId = '30000000-0000-4000-8000-000000000204';
+    const caller = fixture.actors[0]!;
+    const target = fixture.actors[1]!;
+    const callerId = fixture.reservations[0]!.participationId;
+    const targetId = fixture.reservations[1]!.participationId;
+    expect(
+      fixture.runtime.startVideoCall(
+        caller.officeId,
+        caller.workspaceId,
+        caller.userId,
+        'video-call-socket-1',
+        callerId,
+        caller.officeEpoch,
+        callId,
+        targetId,
+      ),
+    ).toBeNull();
+    expect(
+      fixture.runtime.respondVideoCall(
+        target.officeId,
+        target.workspaceId,
+        target.userId,
+        'video-call-socket-2',
+        targetId,
+        target.officeEpoch,
+        callId,
+        'accept',
+      ),
+    ).toBeNull();
+    const permits = fixture.runtime.proximityMediaPermits();
+    expect(permits).toHaveLength(2);
+    fixture.runtime.activateProximityGeneration(
+      permits[0]!.generation,
+      new Set([callerId, targetId]),
+    );
+    fixture.runtime.drainMeetingNotices();
+
+    fixture.runtime.release(
+      caller.officeId,
+      caller.workspaceId,
+      caller.userId,
+      'video-call-socket-1',
+      callerId,
+    );
+    expect(fixture.runtime.proximityMediaPermits()).toEqual([]);
+    expect(fixture.runtime.conversationMediaParticipation(targetId, callId, 2)).toBeNull();
+    expect(fixture.runtime.drainMeetingNotices().at(-1)?.update).toMatchObject({
+      kind: 'video-call',
+      state: 'ended',
+      mediaReady: false,
+      participants: [],
+    });
+  });
+});

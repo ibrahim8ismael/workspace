@@ -4,6 +4,7 @@ import type {
   ConversationAreas,
   MeetingScreenShareUpdate,
   MeetingZones,
+  VideoCallUpdate,
   OfficeMessage,
   SpaceMessage,
 } from '@gather/contracts';
@@ -136,6 +137,31 @@ export class OfficeRoomEventPublisher {
       for (const socketId of new Set(notice.socketIds)) {
         const recipient = this.namespace?.sockets.get(socketId);
         if (recipient?.connected) recipient.emit('meeting:screen-share:update', notice.update);
+      }
+    }
+  }
+
+  publishProximityScreenShareNotices(
+    notices: readonly {
+      readonly socketIds: readonly string[];
+      readonly update: MeetingScreenShareUpdate;
+    }[],
+  ) {
+    for (const notice of notices) {
+      for (const socketId of new Set(notice.socketIds)) {
+        const recipient = this.namespace?.sockets.get(socketId);
+        if (recipient?.connected) recipient.emit('proximity:screen-share:update', notice.update);
+      }
+    }
+  }
+
+  publishVideoCallNotices(
+    notices: readonly { socketIds: readonly string[]; update: VideoCallUpdate }[],
+  ) {
+    for (const notice of notices) {
+      for (const socketId of new Set(notice.socketIds)) {
+        const recipient = this.namespace?.sockets.get(socketId);
+        if (recipient?.connected) recipient.emit('office:video-call:update', notice.update);
       }
     }
   }

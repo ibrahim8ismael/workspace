@@ -6,6 +6,7 @@ import {
   conversationUpdateSchema,
   meetingScreenSharePresentationSchema,
   meetingScreenShareUpdateSchema,
+  videoCallUpdateSchema,
   meetingInvitationSchema,
   meetingZonesSchema,
   officeReadySchema,
@@ -16,6 +17,8 @@ import type {
   MeetingInvitation,
   MeetingScreenSharePresentation,
   MeetingScreenShareUpdate,
+  VideoCallUpdate,
+  MediaPolicyPermit,
   WorkspaceLayoutPlacementDto,
   WorkspaceLayoutPreset,
   WorldDelta,
@@ -108,6 +111,34 @@ interface MeetingInvitationNotice {
   readonly invitation: ReturnType<typeof meetingInvitationSchema.parse>;
 }
 
+interface VideoCallMember {
+  participationId: string;
+  socketId: string;
+  displayName: string;
+  mediaVersion: number;
+}
+
+interface VideoCallState {
+  readonly callId: string;
+  readonly callerParticipationId: string;
+  readonly targetParticipationId: string;
+  readonly callerDisplayName: string;
+  readonly targetDisplayName: string;
+  state: 'ringing' | 'active' | 'declined' | 'ended' | 'expired';
+  updateVersion: number;
+  conversationVersion: number;
+  deadlineMonotonic: number;
+  generation?: string;
+  mediaReady: boolean;
+  members: VideoCallMember[];
+  pendingMemberIds: Set<string>;
+}
+
+interface VideoCallNotice {
+  readonly socketIds: readonly string[];
+  readonly update: VideoCallUpdate;
+}
+
 interface OfficeRuntime {
   readonly officeId: string;
   readonly workspaceId: string;
@@ -127,6 +158,8 @@ interface OfficeRuntime {
   readonly meetingScreenShareNotices: MeetingScreenShareNotice[];
   readonly meetingGroups: Map<string, MeetingGroupState>;
   readonly meetingInvitationNotices: MeetingInvitationNotice[];
+  readonly videoCalls: Map<string, VideoCallState>;
+  readonly videoCallNotices: VideoCallNotice[];
 }
 
 type Tile = { tx: number; ty: number };
@@ -393,6 +426,8 @@ export class OfficeRuntimeService {
             meetingScreenShareNotices: [],
             meetingGroups: new Map(),
             meetingInvitationNotices: [],
+            videoCalls: new Map(),
+            videoCallNotices: [],
           };
 
     invariant(office.workspaceId === ticket.workspaceId, 401, 'unauthorized');
@@ -1352,6 +1387,256 @@ export class OfficeRuntimeService {
     );
   }
 
+  startProximityScreenShare(
+    officeId: string,
+    workspaceId: string,
+    userId: string,
+    socketId: string,
+    participationId: string,
+    officeEpoch: string,
+    conversationId: string,
+    conversationVersion: number,
+    shareId: string,
+  ) {
+    const office = this.offices.get(officeId);
+    const participant = office?.participants.get(participationId);
+    if (!office || office.workspaceId !== workspaceId || office.officeEpoch !== officeEpoch)
+      return 'stale_epoch' as const;
+    if (!participant || participant.userId !== userId || participant.socketId !== socketId)
+      return 'unauthorized' as const;
+    if (!this.screenSharingEnabled) return 'media_unavailable' as const;
+    return office.proximity.startScreenShare(
+      participationId,
+      conversationId,
+      conversationVersion,
+      shareId,
+      this.screenSharingEnabled,
+    );
+  }
+
+  confirmProximityScreenShare(
+    officeId: string,
+    workspaceId: string,
+    userId: string,
+    socketId: string,
+    participationId: string,
+    officeEpoch: string,
+    conversationId: string,
+    shareId: string,
+  ) {
+    const office = this.offices.get(officeId);
+    const participant = office?.participants.get(participationId);
+    if (!office || office.workspaceId !== workspaceId || office.officeEpoch !== officeEpoch)
+      return 'stale_epoch' as const;
+    if (!participant || participant.userId !== userId || participant.socketId !== socketId)
+      return 'unauthorized' as const;
+    if (!this.screenSharingEnabled) return 'media_unavailable' as const;
+    return office.proximity.confirmScreenShare(participationId, conversationId, shareId);
+  }
+
+  stopProximityScreenShare(
+    officeId: string,
+    workspaceId: string,
+    userId: string,
+    socketId: string,
+    participationId: string,
+    officeEpoch: string,
+    conversationId: string,
+    shareId: string,
+  ) {
+    const office = this.offices.get(officeId);
+    const participant = office?.participants.get(participationId);
+    if (!office || office.workspaceId !== workspaceId || office.officeEpoch !== officeEpoch)
+      return 'stale_epoch' as const;
+    if (!participant || participant.userId !== userId || participant.socketId !== socketId)
+      return 'unauthorized' as const;
+    return office.proximity.stopScreenShare(participationId, conversationId, shareId);
+  }
+
+  recordProximityScreenShareFirstFrame(
+    officeId: string,
+    workspaceId: string,
+    userId: string,
+    socketId: string,
+    participationId: string,
+    officeEpoch: string,
+    conversationId: string,
+    shareId: string,
+  ) {
+    const office = this.offices.get(officeId);
+    const participant = office?.participants.get(participationId);
+    return Boolean(
+      office &&
+      office.workspaceId === workspaceId &&
+      office.officeEpoch === officeEpoch &&
+      participant &&
+      participant.userId === userId &&
+      participant.socketId === socketId &&
+      office.proximity.recordScreenShareFirstFrame(participationId, conversationId, shareId),
+    );
+  }
+
+  drainProximityScreenShareNotices() {
+    return [...this.offices.values()].flatMap((office) =>
+      office.proximity.drainScreenShareNotices(),
+    );
+  }
+
+  startVideoCall(
+    officeId: string,
+    workspaceId: string,
+    userId: string,
+    socketId: string,
+    participationId: string,
+    officeEpoch: string,
+    callId: string,
+    targetParticipationId: string,
+  ) {
+    const office = this.offices.get(officeId);
+    const caller = office?.participants.get(participationId);
+    const target = office?.participants.get(targetParticipationId);
+    if (!office || office.workspaceId !== workspaceId || office.officeEpoch !== officeEpoch)
+      return 'stale_epoch' as const;
+    if (!caller || caller.userId !== userId || caller.socketId !== socketId || !target)
+      return 'unauthorized' as const;
+    const existing = office.videoCalls.get(callId);
+    if (
+      existing &&
+      existing.state === 'ringing' &&
+      existing.callerParticipationId === participationId &&
+      existing.targetParticipationId === targetParticipationId
+    )
+      return null;
+    if (existing || participationId === targetParticipationId) return 'conflict' as const;
+    if (
+      caller.publicState.availability !== 'available' ||
+      target.publicState.availability !== 'available' ||
+      this.isMeetingMember(office, participationId) ||
+      this.isMeetingMember(office, targetParticipationId) ||
+      this.hasLiveVideoCall(office, participationId) ||
+      this.hasLiveVideoCall(office, targetParticipationId)
+    )
+      return 'conflict' as const;
+
+    const call: VideoCallState = {
+      callId,
+      callerParticipationId: participationId,
+      targetParticipationId,
+      callerDisplayName: caller.publicState.displayName,
+      targetDisplayName: target.publicState.displayName,
+      state: 'ringing',
+      updateVersion: 1,
+      conversationVersion: 0,
+      deadlineMonotonic: performance.now() + OFFICE_LIMITS.meetingInvitationLifetimeMs,
+      mediaReady: false,
+      members: [],
+      pendingMemberIds: new Set(),
+    };
+    office.videoCalls.set(callId, call);
+    this.queueVideoCallNotice(office, call, 'ringing');
+    office.meetingNotices.push(...office.proximity.reconcile(this.proximityCandidates(office)));
+    return null;
+  }
+
+  respondVideoCall(
+    officeId: string,
+    workspaceId: string,
+    userId: string,
+    socketId: string,
+    participationId: string,
+    officeEpoch: string,
+    callId: string,
+    decision: 'accept' | 'decline',
+  ) {
+    const office = this.offices.get(officeId);
+    if (!office || office.workspaceId !== workspaceId || office.officeEpoch !== officeEpoch)
+      return 'stale_epoch' as const;
+    const participant = office.participants.get(participationId);
+    const call = office.videoCalls.get(callId);
+    if (!participant || participant.userId !== userId || participant.socketId !== socketId)
+      return 'unauthorized' as const;
+    if (!call || call.targetParticipationId !== participationId) return 'unauthorized' as const;
+    if (call.state === 'active' && decision === 'accept') return null;
+    if (call.state !== 'ringing') return 'conflict' as const;
+    if (call.deadlineMonotonic <= performance.now()) {
+      this.finishVideoCall(office, call, 'expired');
+      return 'conflict' as const;
+    }
+    if (decision === 'decline') {
+      this.finishVideoCall(office, call, 'declined');
+      office.meetingNotices.push(...office.proximity.reconcile(this.proximityCandidates(office)));
+      return null;
+    }
+    const caller = office.participants.get(call.callerParticipationId);
+    if (!caller || participant.publicState.availability !== 'available') {
+      this.finishVideoCall(office, call, 'ended');
+      return 'conflict' as const;
+    }
+    if (
+      this.isMeetingMember(office, call.callerParticipationId) ||
+      this.isMeetingMember(office, participationId)
+    )
+      return 'conflict' as const;
+
+    call.state = 'active';
+    call.updateVersion += 1;
+    call.deadlineMonotonic = Number.POSITIVE_INFINITY;
+    call.generation = randomUUID();
+    call.conversationVersion = 1;
+    call.mediaReady = false;
+    call.members = [
+      {
+        participationId: call.callerParticipationId,
+        socketId: caller.socketId,
+        displayName: call.callerDisplayName,
+        mediaVersion: this.nextMediaAuthorizationVersion(),
+      },
+      {
+        participationId: call.targetParticipationId,
+        socketId: participant.socketId,
+        displayName: call.targetDisplayName,
+        mediaVersion: this.nextMediaAuthorizationVersion(),
+      },
+    ].sort((left, right) => left.participationId.localeCompare(right.participationId));
+    call.pendingMemberIds = new Set(call.members.map(({ participationId: id }) => id));
+    this.queueVideoCallNotice(office, call, 'accepted');
+    office.meetingNotices.push(this.videoCallConversationNotice(office, call, 'joining'));
+    office.meetingNotices.push(...office.proximity.reconcile(this.proximityCandidates(office)));
+    return null;
+  }
+
+  endVideoCall(
+    officeId: string,
+    workspaceId: string,
+    userId: string,
+    socketId: string,
+    participationId: string,
+    officeEpoch: string,
+    callId: string,
+  ) {
+    const office = this.offices.get(officeId);
+    if (!office || office.workspaceId !== workspaceId || office.officeEpoch !== officeEpoch)
+      return 'stale_epoch' as const;
+    const participant = office.participants.get(participationId);
+    const call = office.videoCalls.get(callId);
+    if (!participant || participant.userId !== userId || participant.socketId !== socketId)
+      return 'unauthorized' as const;
+    if (
+      !call ||
+      ![call.callerParticipationId, call.targetParticipationId].includes(participationId)
+    )
+      return 'unauthorized' as const;
+    if (call.state === 'ended' || call.state === 'declined' || call.state === 'expired')
+      return null;
+    this.finishVideoCall(office, call, 'ended');
+    office.meetingNotices.push(...office.proximity.reconcile(this.proximityCandidates(office)));
+    return null;
+  }
+
+  drainVideoCallNotices() {
+    return [...this.offices.values()].flatMap((office) => office.videoCallNotices.splice(0));
+  }
+
   activeMeetingScreenShare(room: string) {
     for (const office of this.offices.values()) {
       const group = [...office.meetingGroups.values()].find(
@@ -1483,8 +1768,8 @@ export class OfficeRuntimeService {
     return this.offices.get(officeId)?.proximity.currentAreas() ?? null;
   }
 
-  proximityMediaPermits() {
-    return [...this.offices.values()].flatMap((office) => {
+  proximityMediaPermits(): MediaPolicyPermit[] {
+    const permits = [...this.offices.values()].flatMap((office) => {
       this.reconcileMediaAccess(office);
       return [
         ...office.proximity.mediaPermits(),
@@ -1502,8 +1787,28 @@ export class OfficeRuntimeService {
                 : (['microphone'] as const),
           })),
         ),
+        ...[...office.videoCalls.values()].flatMap((call) =>
+          call.state === 'active' && call.generation
+            ? call.members.map((member) => ({
+                generation: call.generation!,
+                identity: member.participationId,
+                room: call.generation!,
+                roomLifecycle: 'stable' as const,
+                version: member.mediaVersion,
+                sources: ['microphone', 'camera'] as const,
+              }))
+            : [],
+        ),
       ];
     });
+    return permits.map((permit) => ({
+      generation: permit.generation,
+      identity: permit.identity,
+      room: permit.room,
+      ...(permit.roomLifecycle ? { roomLifecycle: permit.roomLifecycle } : {}),
+      version: permit.version,
+      sources: [...permit.sources],
+    }));
   }
 
   meetingZones(officeId: string) {
@@ -1578,7 +1883,18 @@ export class OfficeRuntimeService {
       const meetingMember = meeting?.members.find(
         (member) => member.participationId === participationId,
       );
-      if (!participant || (!conversation && !meetingMember)) continue;
+      const videoCall = [...office.videoCalls.values()].find(
+        (call) =>
+          call.state === 'active' &&
+          call.mediaReady &&
+          call.callId === conversationId &&
+          call.conversationVersion === conversationVersion &&
+          call.members.some((member) => member.participationId === participationId),
+      );
+      const videoCallMember = videoCall?.members.find(
+        (member) => member.participationId === participationId,
+      );
+      if (!participant || (!conversation && !meetingMember && !videoCallMember)) continue;
       return {
         participationId,
         userId: participant.userId,
@@ -1589,11 +1905,13 @@ export class OfficeRuntimeService {
         officeId: office.officeId,
         officeEpoch: office.officeEpoch,
         mapVersion: office.mapVersion,
-        conversationId: conversation?.conversationId ?? meeting!.conversationId,
-        conversationVersion: conversation?.conversationVersion ?? meeting!.version,
-        generation: conversation?.generation ?? meeting!.generation,
-        room: conversation?.room ?? meeting!.generation,
-        mediaVersion: meetingMember?.mediaVersion ?? 1,
+        conversationId:
+          conversation?.conversationId ?? meeting?.conversationId ?? videoCall!.callId,
+        conversationVersion:
+          conversation?.conversationVersion ?? meeting?.version ?? videoCall!.conversationVersion,
+        generation: conversation?.generation ?? meeting?.generation ?? videoCall!.generation!,
+        room: conversation?.room ?? meeting?.generation ?? videoCall!.generation!,
+        mediaVersion: meetingMember?.mediaVersion ?? videoCallMember?.mediaVersion ?? 1,
       };
     }
     return null;
@@ -1625,6 +1943,20 @@ export class OfficeRuntimeService {
         group.version += 1;
         const notice = this.meetingNotice(office, group, 'active');
         return [{ socketIds: notice.socketIds, update: notice.update }];
+      }
+      const videoCall = [...office.videoCalls.values()].find(
+        (candidate) => candidate.generation === generation && candidate.state === 'active',
+      );
+      if (
+        videoCall &&
+        (installedIdentities === undefined ||
+          videoCall.members.every((member) => installedIdentities.has(member.participationId))) &&
+        (!videoCall.mediaReady || videoCall.pendingMemberIds.size > 0)
+      ) {
+        videoCall.mediaReady = true;
+        videoCall.pendingMemberIds.clear();
+        videoCall.conversationVersion += 1;
+        return [this.videoCallConversationNotice(office, videoCall, 'active')];
       }
     }
     return [];
@@ -2131,6 +2463,14 @@ export class OfficeRuntimeService {
   }
 
   private removeMeetingMember(office: OfficeRuntime, participationId: string) {
+    for (const call of office.videoCalls.values()) {
+      if (
+        (call.state === 'ringing' || call.state === 'active') &&
+        (call.callerParticipationId === participationId ||
+          call.targetParticipationId === participationId)
+      )
+        this.finishVideoCall(office, call, 'ended');
+    }
     for (const [zoneId, group] of office.meetingGroups) {
       if (!group.members.some((member) => member.participationId === participationId)) continue;
       const departing = group.members.filter(
@@ -2283,6 +2623,23 @@ export class OfficeRuntimeService {
   }
 
   private reconcileMeetingState(office: OfficeRuntime, now: number) {
+    for (const [callId, call] of office.videoCalls) {
+      if (call.state === 'ringing' && call.deadlineMonotonic <= now) {
+        this.finishVideoCall(office, call, 'expired');
+      } else if (
+        call.state === 'active' &&
+        (!office.participants.has(call.callerParticipationId) ||
+          !office.participants.has(call.targetParticipationId))
+      ) {
+        this.finishVideoCall(office, call, 'ended');
+      } else if (
+        call.state !== 'ringing' &&
+        call.state !== 'active' &&
+        call.deadlineMonotonic <= now
+      ) {
+        office.videoCalls.delete(callId);
+      }
+    }
     for (const [zoneId, group] of [...office.meetingGroups]) {
       if (group.presentation && group.presentation.deadlineMonotonic <= now)
         this.clearMeetingScreenShare(office, group);
@@ -2397,6 +2754,7 @@ export class OfficeRuntimeService {
       roomId: this.proximityRoomId(office, participant),
       availability:
         participant.meetingInvitationId ||
+        this.hasLiveVideoCall(office, participationId) ||
         [...office.meetingGroups.values()].some((group) =>
           group.members.some((member) => member.participationId === participationId),
         )
@@ -2404,6 +2762,98 @@ export class OfficeRuntimeService {
           : participant.publicState.availability,
       position: participant.publicState.position,
     }));
+  }
+
+  private nextMediaAuthorizationVersion() {
+    invariant(Number.isSafeInteger(this.mediaAuthorizationVersion + 1), 503, 'media_unavailable');
+    this.mediaAuthorizationVersion += 1;
+    return this.mediaAuthorizationVersion;
+  }
+
+  private isMeetingMember(office: OfficeRuntime, participationId: string) {
+    return [...office.meetingGroups.values()].some((group) =>
+      group.members.some((member) => member.participationId === participationId),
+    );
+  }
+
+  private hasLiveVideoCall(office: OfficeRuntime, participationId: string) {
+    return [...office.videoCalls.values()].some(
+      (call) =>
+        (call.state === 'ringing' || call.state === 'active') &&
+        (call.callerParticipationId === participationId ||
+          call.targetParticipationId === participationId),
+    );
+  }
+
+  private queueVideoCallNotice(
+    office: OfficeRuntime,
+    call: VideoCallState,
+    state: VideoCallUpdate['state'],
+  ) {
+    const caller = office.participants.get(call.callerParticipationId);
+    const target = office.participants.get(call.targetParticipationId);
+    const socketIds = [caller?.socketId, target?.socketId].filter((socketId): socketId is string =>
+      Boolean(socketId),
+    );
+    if (!socketIds.length) return;
+    office.videoCallNotices.push({
+      socketIds,
+      update: videoCallUpdateSchema.parse({
+        officeEpoch: office.officeEpoch,
+        callId: call.callId,
+        callerParticipationId: call.callerParticipationId,
+        callerDisplayName: call.callerDisplayName,
+        targetParticipationId: call.targetParticipationId,
+        targetDisplayName: call.targetDisplayName,
+        state,
+        version: call.updateVersion,
+      }),
+    });
+  }
+
+  private videoCallConversationNotice(
+    office: OfficeRuntime,
+    call: VideoCallState,
+    state: 'joining' | 'active' | 'ended',
+  ): PrivateConversationNotice {
+    return {
+      socketIds: call.members.map((member) => member.socketId),
+      update: conversationUpdateSchema.parse({
+        officeEpoch: office.officeEpoch,
+        conversationId: call.callId,
+        kind: 'video-call',
+        state,
+        version: call.conversationVersion,
+        generation: call.generation,
+        mediaReady: state === 'active',
+        participants:
+          state === 'ended'
+            ? []
+            : call.members.map(({ participationId, displayName }) => ({
+                participationId,
+                displayName,
+              })),
+      }),
+    };
+  }
+
+  private finishVideoCall(
+    office: OfficeRuntime,
+    call: VideoCallState,
+    state: 'declined' | 'ended' | 'expired',
+  ) {
+    if (call.state !== 'ringing' && call.state !== 'active') return;
+    const wasActive = call.state === 'active';
+    call.state = state;
+    call.updateVersion += 1;
+    call.mediaReady = false;
+    call.pendingMemberIds.clear();
+    call.deadlineMonotonic = performance.now() + OFFICE_LIMITS.replayWindowMs;
+    if (wasActive && call.generation) {
+      call.conversationVersion += 1;
+      office.meetingNotices.push(this.videoCallConversationNotice(office, call, 'ended'));
+    }
+    this.queueVideoCallNotice(office, call, state);
   }
 
   private pruneTakeoverReferences() {

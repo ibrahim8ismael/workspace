@@ -186,13 +186,29 @@ export class OfficeController {
     @Body(new ValidationPipe(deskMapScopeSchema)) body: { mapVersion: string },
     @Req() request: AuthRequest,
   ) {
+    const context = actor(request.authContext);
     const claim = await this.tenancy.claimOfficeDesk(
-      actor(request.authContext),
+      context,
       workspaceId,
       officeId,
       body.mapVersion,
       seatId,
       idempotencyKey(request),
+      (area) =>
+        invariant(
+          this.runtime.isActorInDeskArea(
+            {
+              officeId,
+              workspaceId,
+              mapVersion: body.mapVersion,
+              officeEpoch: this.epochs.current(officeId),
+            },
+            { userId: context.user._id, sessionId: context.session._id },
+            area,
+          ),
+          409,
+          'outside_desk_area',
+        ),
     );
     return deskClaimSchema.parse(claim);
   }

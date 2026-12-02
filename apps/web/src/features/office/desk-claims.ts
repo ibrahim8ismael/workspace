@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { OfficeDesk } from '@gather/contracts';
+import { containsTile, pixelToTile } from '@gather/world';
 import { ApiError, type ApiClient } from '../../lib/api';
 
 export const deskDisplay = {
@@ -8,10 +9,20 @@ export const deskDisplay = {
   claimed: { text: 'Claimed', color: '#474251' },
 } satisfies Record<OfficeDesk['status'], { text: string; color: string }>;
 
+export function availableDeskAt(
+  desks: readonly OfficeDesk[],
+  position: { x: number; y: number } | undefined,
+) {
+  if (!position || desks.some((desk) => desk.status === 'yours')) return undefined;
+  const tile = pixelToTile(position);
+  return desks.find((desk) => desk.status === 'available' && containsTile(desk.claimArea, tile));
+}
+
 const emptyDesks: readonly OfficeDesk[] = [];
 const claimErrors: Readonly<Record<string, string>> = {
   desk_claimed: 'This desk has already been claimed.',
   desk_already_claimed: 'Release your current desk before claiming another.',
+  outside_desk_area: 'Walk into this desk area to claim it.',
   desk_unavailable: 'This desk is no longer available.',
   map_version_mismatch: 'The office layout changed. Reconnect to load the current desks.',
 };

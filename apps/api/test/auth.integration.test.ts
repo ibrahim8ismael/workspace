@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { beforeAll, afterAll, beforeEach, describe, it, expect, vi } from 'vitest';
+import { beforeAll, afterAll, beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { IndexesService } from '../dist/platform/database/indexes.service.js';
@@ -1615,6 +1615,51 @@ describe('backend account authentication', () => {
 });
 
 describe('personal desk claims', () => {
+  const sockets: Socket[] = [];
+
+  afterEach(() => {
+    for (const socket of sockets.splice(0)) socket.disconnect();
+  });
+
+  const enter = async (
+    user: Awaited<ReturnType<typeof account>>,
+    desks: Awaited<ReturnType<typeof desksFor>>,
+  ) => {
+    const response = await user.client.send('post', `${desks.path}/join-ticket`, {
+      mapVersion: desks.office.mapVersion,
+      protocolVersion: OFFICE_PROTOCOL_VERSION,
+    });
+    status(response, 201);
+    const { ticket } = joinTicketResponseSchema.parse(response.body);
+    const socket = officeSocket({ ticket, protocolVersion: OFFICE_PROTOCOL_VERSION });
+    sockets.push(socket);
+    const readyEvent = nextSocketEvent<unknown>(socket, 'office:ready');
+    await connectSocket(socket);
+    const ready = officeReadySchema.parse(await readyEvent);
+    const runtime = app.get(OfficeRuntimeService);
+    const office = (
+      runtime as unknown as {
+        offices: Map<
+          string,
+          {
+            participants: Map<string, { publicState: WorldSnapshot['participants'][number] }>;
+          }
+        >;
+      }
+    ).offices.get(ready.officeId)!;
+    const local = office.participants.get(ready.participationId)!.publicState;
+    const spawn = local.position;
+    return {
+      socket,
+      moveTo(seatId?: string) {
+        const desk = desks.projection.desks.find((desk) => desk.seatId === seatId);
+        local.position = desk
+          ? { x: (desk.tile.tx + 0.5) * 32, y: (desk.tile.ty + 0.5) * 32 }
+          : spawn;
+      },
+    };
+  };
+
   const desksFor = async (user: Awaited<ReturnType<typeof account>>, workspaceId: string) => {
     const office = (await tenancy.offices.findOne({ workspaceId }).lean())!;
     const path = `/api/workspaces/${workspaceId}/offices/${office._id}`;
@@ -1645,7 +1690,7 @@ describe('personal desk claims', () => {
     return { office, path, projection, list, claim, release };
   };
 
-  it('resolves both uniqueness races, retries claims, and protects newer claims from old releases', async () => {
+  it('requires desk presence, resolves concurrent claims, and protects newer claims from old releases', async () => {
     const owner = await account();
     const member = await account();
     const workspaceId = await workspace(owner);
@@ -1658,8 +1703,12 @@ describe('personal desk claims', () => {
       string,
       string,
     ];
-    const keys = [randomUUID(), randomUUID()];
+    expect((await first.claim(owner, desk)).body.error.code).toBe('outside_desk_area');
     const people = [owner, member];
+    const presences = await Promise.all(people.map((person) => enter(person, first)));
+    expect((await first.claim(owner, desk)).body.error.code).toBe('outside_desk_area');
+    for (const presence of presences) presence.moveTo(desk);
+    const keys = [randomUUID(), randomUUID()];
     const race = await Promise.all(
       people.map((actor, index) => first.claim(actor, desk, keys[index]!)),
     );
@@ -1680,18 +1729,21 @@ describe('personal desk claims', () => {
       released: false,
     });
 
-    const sameMemberRace = await Promise.all(
-      [second, third].map((seatId) => first.claim(observer, seatId)),
-    );
-    expect(sameMemberRace.map(({ status }) => status).sort()).toEqual([200, 409]);
-    expect(sameMemberRace.find(({ status }) => status === 409)!.body.error.code).toBe(
-      'desk_already_claimed',
-    );
+    const claimantPresence = presences[winner]!;
+    const observerPresence = presences[1 - winner]!;
+    observerPresence.moveTo(second);
+    expect((await first.claim(observer, third)).body.error.code).toBe('outside_desk_area');
+    status(await first.claim(observer, second), 200);
+    observerPresence.moveTo(third);
+    expect((await first.claim(observer, third)).body.error.code).toBe('desk_already_claimed');
 
+    claimantPresence.moveTo(second);
     const releaseKey = randomUUID();
     expect((await first.release(claimant, desk, original.claimId, releaseKey)).body).toEqual({
       released: true,
     });
+    expect((await first.claim(claimant, desk)).body.error.code).toBe('outside_desk_area');
+    claimantPresence.moveTo(desk);
     const newClaim = deskClaimSchema.parse((await first.claim(claimant, desk)).body);
     expect(newClaim.claimId).not.toBe(original.claimId);
     expect((await first.release(claimant, desk, original.claimId, releaseKey)).body).toEqual({
@@ -1778,8 +1830,17 @@ describe('personal desk claims', () => {
     const removed = expanded.projection.desks.find(({ seatId }) =>
       seatId.startsWith('desks-2-furniture'),
     )!;
+    const ownerPresence = await enter(owner, expanded);
+    const memberPresence = await enter(member, expanded);
+    ownerPresence.moveTo(kept.seatId);
+    memberPresence.moveTo(removed.seatId);
     const ownerClaim = deskClaimSchema.parse((await expanded.claim(owner, kept.seatId)).body);
     status(await expanded.claim(member, removed.seatId), 200);
+    ownerPresence.socket.disconnect();
+    memberPresence.socket.disconnect();
+    await vi.waitFor(() =>
+      expect(app.get(OfficeRuntimeService).hasOffice(expanded.office._id)).toBe(false),
+    );
 
     const expandedLayout = workspaceLayoutSnapshotSchema.parse(
       (await owner.client.get(`${initial.path}/layout`)).body,

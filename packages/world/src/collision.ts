@@ -2,12 +2,22 @@ import type {
   TileCollision,
   TileCollisionInput,
   TilePoint,
+  TileRect,
   WorldBounds,
   WorldPoint,
 } from './types.js';
 
 /** The office protocol's fixed tile size in pixels. */
 export const TILE_SIZE_PX = 32;
+
+export function containsTile(bounds: TileRect, tile: TilePoint): boolean {
+  return (
+    tile.tx >= bounds.tx &&
+    tile.tx < bounds.tx + bounds.width &&
+    tile.ty >= bounds.ty &&
+    tile.ty < bounds.ty + bounds.height
+  );
+}
 
 /**
  * Convert a pixel position to the tile containing it. Fractional pixel values are floored, so a

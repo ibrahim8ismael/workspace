@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { readFile, writeFile } from 'node:fs/promises';
+import type { OfficeDesks } from '../../packages/contracts/dist/index.js';
 import { workspaceRoute } from '../../apps/web/commons-preview/workspace-navigation';
 import {
   createTileCollision,
@@ -3468,50 +3469,109 @@ test('generated office renders room doors and reloads the saved layout after rec
   }
 });
 
-test('personal desk claims refresh between two live browsers and survive reconnect', async ({
+test('Campus Hall desk popup follows availability between two live browsers', async ({
   browser,
 }) => {
   test.skip(!enabled, 'Set LIVE_OFFICE_E2E=1 to use the local Docker stack.');
-  test.setTimeout(90_000);
-  const { owner, member, workspaceId } = await getLiveMediaOfficeFixture();
-  const first = await companyPage(browser, owner.client, workspaceId);
-  const second = await companyPage(browser, member.client, workspaceId);
-  const picker = (page: Page) => page.getByRole('combobox', { name: 'Personal desks' });
-  const start = (page: Page) => page.getByRole('button', { name: 'Join', exact: true }).click();
+  test.setTimeout(120_000);
+  const stamp = randomUUID().slice(0, 8);
+  const owner = await createAccount(`desk-owner-${stamp}@example.test`);
+  const member = await createAccount(`desk-member-${stamp}@example.test`);
+  const contexts: Array<Awaited<ReturnType<Browser['newContext']>>> = [];
+
   try {
-    await Promise.all([start(first.page), start(second.page)]);
-    await expect(picker(first.page)).toBeVisible();
-    await expect(picker(second.page)).toBeVisible();
-    const seatId = await picker(first.page).inputValue();
-    const marker = (page: Page) => page.locator(`[data-desk-id="${seatId}"]`);
-    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'available');
-    const claim = first.page.getByRole('button', { name: 'Claim desk', exact: true });
-    await claim.focus();
-    await claim.press('Enter');
-    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'yours');
-    await expect(marker(second.page)).toHaveAttribute('data-desk-status', 'claimed', {
-      timeout: 8000,
-    });
+    const created = await postJson(
+      owner.client,
+      '/api/workspaces',
+      {
+        name: `Campus Hall desk ${stamp}`,
+        slug: `desk-${stamp}`,
+        officeTemplate: 'repo-campus-hall',
+      },
+      owner.csrf,
+      true,
+    );
+    expect(created.status()).toBe(201);
+    const { workspace } = (await created.json()) as { workspace: { id: string } };
+    await inviteStudioMember(workspace.id, owner, member);
+    const path = `/api/workspaces/${workspace.id}`;
+    const { officeId } = (await json(await owner.client.get(path))).workspace as {
+      officeId: string;
+    };
+    const officePath = `${path}/offices/${officeId}`;
+    const bootstrap = await json(await owner.client.get(officePath));
+    expect(bootstrap.layoutPreset).toBe('repo-campus-hall');
+
+    const readDesks = async (client: APIRequestContext) => {
+      const response = await client.get(`${officePath}/desks`, {
+        params: { mapVersion: String(bootstrap.mapVersion) },
+      });
+      expect(response.status()).toBe(200);
+      return ((await response.json()) as OfficeDesks).desks;
+    };
+    const desk = (await readDesks(owner.client)).find(
+      ({ seatId }) => seatId === 'private-office-2-furniture:0',
+    );
+    if (!desk) throw new Error('Campus Hall private office is missing its desk.');
+    const status = async (client: APIRequestContext) =>
+      (await readDesks(client)).find(({ seatId }) => seatId === desk.seatId)?.status;
+
+    const first = await companyPage(browser, owner.client, workspace.id);
+    contexts.push(first.context);
+    const second = await companyPage(browser, member.client, workspace.id);
+    contexts.push(second.context);
+    const claim = (page: Page) =>
+      page
+        .getByRole('group', { name: desk.label, exact: true })
+        .getByRole('button', { name: 'Claim desk' });
+    const release = (page: Page) => page.getByRole('button', { name: 'Release desk', exact: true });
+    const joinMap = async (page: Page) => {
+      await enterStudio(page, 4, 'campus-robot');
+      await expect(studioMap(page)).toHaveAttribute(
+        'data-map-version',
+        String(bootstrap.mapVersion),
+      );
+      await page.getByRole('button', { name: 'Fit map', exact: true }).click();
+      await expect(studioMap(page)).toHaveAttribute('data-camera-zoom', '1.00');
+    };
+    const walkToDesk = async (page: Page) => {
+      const { tx, ty } = { tx: desk.tile.tx + 1, ty: desk.tile.ty + 1 };
+      await studioClick(page, tx, ty);
+      await expect(studioMap(page)).toHaveAttribute('data-local-tile', `${tx},${ty}`, {
+        timeout: 20_000,
+      });
+    };
+
+    await Promise.all([joinMap(first.page), joinMap(second.page)]);
+    expect(await status(owner.client)).toBe('available');
+    await expect(first.page.getByRole('combobox', { name: 'Personal desks' })).toHaveCount(0);
+    await expect(claim(first.page)).toHaveCount(0);
+    await walkToDesk(first.page);
+    await expect(claim(first.page)).toBeVisible();
+    await claim(first.page).press('Enter');
+    await expect(release(first.page)).toBeVisible();
+    expect(await status(owner.client)).toBe('yours');
 
     await first.page.getByRole('button', { name: 'Leave office', exact: true }).click();
-    await start(first.page);
-    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'yours');
-    const release = first.page.getByRole('button', { name: 'Release desk', exact: true });
-    await release.focus();
-    await release.press('Enter');
-    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'available');
-    await expect(marker(second.page)).toHaveAttribute('data-desk-status', 'available', {
-      timeout: 8000,
-    });
-    await second.page.getByRole('button', { name: 'Claim desk', exact: true }).click();
-    await expect(marker(first.page)).toHaveAttribute('data-desk-status', 'claimed', {
-      timeout: 8000,
-    });
-    await expect(marker(second.page)).toHaveAttribute('data-desk-status', 'yours');
-    await second.page.getByRole('button', { name: 'Release desk', exact: true }).click();
-    await expect(marker(second.page)).toHaveAttribute('data-desk-status', 'available');
+    await joinMap(first.page);
+    await expect(release(first.page)).toBeVisible();
+
+    await second.page.bringToFront();
+    await walkToDesk(second.page);
+    expect(await status(member.client)).toBe('claimed');
+    await expect(claim(second.page)).toHaveCount(0);
+
+    await release(first.page).click();
+    await expect(claim(second.page)).toBeVisible({ timeout: 8000 });
+    await claim(second.page).click();
+    await expect(release(second.page)).toBeVisible();
+    expect(await status(member.client)).toBe('yours');
+    await release(second.page).click();
+    await expect(claim(second.page)).toBeVisible();
+    expect(await status(member.client)).toBe('available');
   } finally {
-    await Promise.all([first.context.close(), second.context.close()]);
+    await Promise.all(contexts.map((context) => context.close()));
+    await Promise.all([owner.client.dispose(), member.client.dispose()]);
   }
 });
 

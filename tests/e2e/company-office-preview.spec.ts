@@ -1,7 +1,7 @@
-import type { SpaceMessage } from '@gather/contracts';
+import type { OfficeDesk, SpaceMessage } from '@gather/contracts';
 import { expect, test } from '@playwright/test';
 import { OFFICE_PROTOCOL_VERSION } from '../../packages/contracts/dist/versions.js';
-import { VIVO_GEOMETRY } from '../../packages/world/dist/index.js';
+import { VIVO_DESK_SEATS, VIVO_GEOMETRY } from '../../packages/world/dist/index.js';
 
 const account = {
   id: '0d6c9f3e-4a2f-46cc-a66a-5f10d61c72ea',
@@ -108,6 +108,11 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     expiresAt: '2026-11-16T12:00:00.000Z',
   };
   let invitationStatus: 'pending' | 'revoked' | null = null;
+  const { seatId, label, tile, claimArea } = VIVO_DESK_SEATS[0]!;
+  const desk = { seatId, label, tile, claimArea };
+  const claimId = 'abe80cf0-a5ea-4ff2-8c02-6665486e041a';
+  let deskState: OfficeDesk = { ...desk, status: 'available' };
+  let setOfficePosition: ((position: { x: number; y: number }) => void) | undefined;
   const unexpectedApiCalls: string[] = [];
   const officeEvents: string[] = [];
   const movementInputs: Array<{ dx: number; dy: number }> = [];
@@ -423,8 +428,17 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
         workspaceId: fixtureWorkspaceId,
         officeId: fixtureOfficeId,
         mapVersion,
-        desks: [],
+        desks: [deskState],
       });
+    }
+    const deskPath = `/api/workspaces/${fixtureWorkspaceId}/offices/${fixtureOfficeId}/desks/${encodeURIComponent(seatId)}`;
+    if (method === 'POST' && path === `${deskPath}/claim`) {
+      deskState = { ...desk, status: 'yours', claimId };
+      return json({ seatId, claimId });
+    }
+    if (method === 'DELETE' && path === `${deskPath}/claims/${claimId}`) {
+      deskState = { ...desk, status: 'available' };
+      return json({ released: true });
     }
     if (
       method === 'POST' &&
@@ -529,6 +543,10 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
         })}]`,
       );
       emitMeetingZones();
+    };
+    setOfficePosition = (nextPosition) => {
+      position = nextPosition;
+      emitWorldDelta();
     };
     socket.onMessage((message) => {
       if (typeof message !== 'string') return;
@@ -867,6 +885,30 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page).toHaveURL(`/companies/${workspace.id}/offices/${officeId}`);
   await expect(page.getByText('Live Vivo office', { exact: true })).toBeVisible();
   await expect(page.locator('.office-scene .office-map')).toHaveCount(1);
+  const claimDesk = page.getByRole('button', { name: 'Claim desk', exact: true });
+  const deskMarker = page.locator(`[data-desk-id="${seatId}"]`);
+  await expect(deskMarker).toHaveAttribute('data-desk-status', 'available');
+  await expect(page.getByRole('combobox', { name: 'Personal desks' })).toHaveCount(0);
+  await expect(claimDesk).toHaveCount(0);
+  const insideDesk = { x: (tile.tx + 0.5) * 32, y: (tile.ty + 0.5) * 32 };
+  setOfficePosition!(insideDesk);
+  await expect(claimDesk).toBeVisible();
+  deskState = { ...desk, status: 'claimed' };
+  await expect(deskMarker).toHaveAttribute('data-desk-status', 'claimed', { timeout: 8000 });
+  await expect(claimDesk).toHaveCount(0);
+  deskState = { ...desk, status: 'available' };
+  await expect(deskMarker).toHaveAttribute('data-desk-status', 'available', { timeout: 8000 });
+  await expect(claimDesk).toBeVisible();
+  setOfficePosition!(officeManifest.spawn);
+  await expect(claimDesk).toHaveCount(0);
+  setOfficePosition!(insideDesk);
+  await claimDesk.focus();
+  await claimDesk.press('Enter');
+  await expect(deskMarker).toHaveAttribute('data-desk-status', 'yours');
+  setOfficePosition!(officeManifest.spawn);
+  await expect(claimDesk).toHaveCount(0);
+  await page.getByRole('button', { name: 'Release desk', exact: true }).click();
+  await expect(deskMarker).toHaveAttribute('data-desk-status', 'available');
   const rooms = VIVO_GEOMETRY.zones.filter((zone) => zone.kind === 'meeting');
   const roomDoors = page.locator('[data-room-id][data-room-state]');
   await expect(roomDoors).toHaveCount(6);

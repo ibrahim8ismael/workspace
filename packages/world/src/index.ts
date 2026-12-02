@@ -15,6 +15,7 @@ export type {
 export {
   TILE_SIZE_PX,
   canStep,
+  containsTile,
   createTileCollision,
   isBlockedTile,
   isEdgeBlocked,

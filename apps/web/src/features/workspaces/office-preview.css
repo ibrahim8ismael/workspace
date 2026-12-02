@@ -1159,21 +1159,35 @@
   box-shadow: 0 2px 8px #17252218;
 }
 
-.office-desk-controls {
+.office-desk-popup {
+  position: absolute;
+  z-index: 3;
+  top: 68px;
+  right: 28px;
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  max-width: calc(100% - 56px);
+  pointer-events: none;
+}
+
+.office-desk-prompt,
+.office-desk-feedback:not(:empty) {
+  padding: 8px 10px;
+  border: 1px solid #ffffffa8;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--brand-text);
+  font-size: 13px;
+  box-shadow: 0 2px 8px #17252226;
+}
+
+.office-desk-prompt {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-}
-
-.office-desk-controls select {
-  max-width: 100%;
-  min-height: 34px;
-  padding: 4px 8px;
-  border: 1px solid currentColor;
-  border-radius: 6px;
-  background: var(--surface, #fff);
-  color: var(--text);
+  gap: 10px;
+  pointer-events: auto;
 }
 
 .office-map-stage {

@@ -1159,8 +1159,8 @@
 .office-desk-popup {
   position: absolute;
   z-index: 3;
-  top: 68px;
-  right: 28px;
+  top: 108px;
+  right: 16px;
   display: grid;
   justify-items: end;
   gap: 6px;
@@ -1187,6 +1187,21 @@
   pointer-events: auto;
 }
 
+.office-desk-prompt .office-desk-claim {
+  border-color: #255442;
+  background: #255442;
+  color: #fff;
+}
+
+.office-desk-prompt .office-desk-claim:hover {
+  background: #173e32;
+}
+
+.office-desk-prompt button:focus-visible {
+  outline: 2px solid #255442;
+  outline-offset: 2px;
+}
+
 .office-map-stage {
   position: absolute;
   inset: 0;
@@ -1194,7 +1209,6 @@
   min-width: 0;
   align-items: stretch;
   justify-content: center;
-  padding: 58px 18px 76px;
 }
 
 @media (max-width: 640px) {
@@ -1217,9 +1231,6 @@
   height: 100%;
   min-height: 0;
   flex: 1;
-  border: 1px solid #ffffff8c;
-  border-radius: 13px;
-  box-shadow: 0 10px 28px #18362921;
 }
 
 .office-map-stage .commons-scene-host {
@@ -1244,20 +1255,68 @@
   image-rendering: pixelated;
 }
 
+.office-map-stage > .live-commons-scene {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.office-map-stage .live-commons-scene .commons-scene-host,
+.office-map-stage .live-map-viewport {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.live-map-viewport canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.office-map-stage .workspace-camera-toolbar {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 16px;
+  max-width: calc(100% - 32px);
+  justify-content: flex-end;
+  margin: 0;
+}
+
 .office-map-stage .commons-scene-status {
   position: absolute;
   z-index: 2;
-  top: 53px;
-  left: 50%;
+  top: 60px;
+  right: 16px;
   max-width: calc(100% - 32px);
-  transform: translateX(-50%);
   margin: 0;
   padding: 4px 8px;
   border-radius: 5px;
-  background: #ffffffc9;
+  background: #ffffffed;
   color: #36584b;
   font-size: 10px;
   text-align: center;
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .office-map-stage .workspace-camera-toolbar {
+    top: 66px;
+  }
+
+  .office-map-stage .commons-scene-status {
+    top: 110px;
+  }
+
+  .office-desk-popup {
+    top: auto;
+    bottom: 80px;
+  }
 }
 
 .office-controlbar {
@@ -1979,16 +2038,8 @@
 .room-access-overlay {
   position: absolute;
   z-index: 5;
-  inset: 58px 18px 76px;
+  inset: 72px 16px 76px;
   pointer-events: none;
-}
-
-.live-commons-scene .commons-scene-host {
-  position: relative;
-}
-
-.commons-scene-host > .room-access-overlay {
-  inset: 0;
 }
 
 .room-lock-controls,
@@ -1999,12 +2050,19 @@
 
 .room-lock-controls {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 0;
+  left: 0;
   display: flex;
   gap: 4px;
+  flex-wrap: wrap;
   align-items: center;
-  max-width: calc(100% - 16px);
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid #ffffff38;
+  border-radius: 10px;
+  background: #292b28f5;
+  color: #faf8f5;
+  box-shadow: 0 2px 8px #131b2859;
 }
 
 .room-lock-label,
@@ -2012,48 +2070,36 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 28px;
-  border: 1px solid #ffffff32;
-  border-radius: 8px;
-  color: #faf8f5;
-  background: #292b28e8;
-}
-
-.room-lock-label {
-  padding: 0 8px;
+  min-height: 36px;
+  padding: 0 9px;
   font-size: 13px;
 }
 
 .room-lock-toggle {
-  position: relative;
   justify-content: center;
-  width: 28px;
-  padding: 0;
+  border: 1px solid #b8e4d3;
+  border-radius: 6px;
+  background: #dcefe6;
+  color: #173e32;
+  font-weight: 650;
   cursor: pointer;
 }
 
-.room-lock-toggle[aria-pressed='true'] {
-  border-color: #f46b6938;
-  color: #ff706b;
-  background: #572a28;
+.room-lock-toggle[data-locked='true'] {
+  border-color: #ffd3c9;
+  background: #ffded7;
+  color: #67281e;
 }
 
-.room-lock-tooltip {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: #191a17;
-  color: #fff;
-  font-size: 12px;
-  white-space: nowrap;
-  visibility: hidden;
+.room-lock-toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
-.room-lock-toggle:is(:hover, :focus-visible) .room-lock-tooltip {
-  visibility: visible;
+@media (max-width: 900px) {
+  .room-access-overlay {
+    top: 142px;
+  }
 }
 
 .room-entry-requests,
@@ -2064,8 +2110,8 @@
 }
 
 .room-entry-requests {
-  top: 44px;
-  left: 12px;
+  top: 54px;
+  left: 0;
   display: grid;
   gap: 6px;
   width: 300px;

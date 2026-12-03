@@ -1097,14 +1097,20 @@ async function studioClick(page: Page, tx: number, ty: number) {
   const map = studioMap(page);
   const rectangle = await map.boundingBox();
   if (!rectangle) throw new Error('Studio canvas must be visible.');
-  const { width, height } = await map.evaluate((canvas: HTMLCanvasElement) => ({
-    width: Number(canvas.dataset.worldWidth ?? canvas.width),
-    height: Number(canvas.dataset.worldHeight ?? canvas.height),
-  }));
-  await page.mouse.click(
-    rectangle.x + (rectangle.width * ((tx + 0.5) * 32)) / width,
-    rectangle.y + (rectangle.height * ((ty + 0.5) * 32)) / height,
+  const { x, y } = await map.evaluate(
+    (canvas: HTMLCanvasElement, { tx, ty }) => {
+      const [panX = 0, panY = 0] = (canvas.dataset.cameraPan ?? '').split(',').map(Number);
+      const scale = Number(canvas.dataset.cameraScale);
+      const centerX = Number(canvas.dataset.worldWidth) / 2 + panX;
+      const centerY = Number(canvas.dataset.worldHeight) / 2 + panY;
+      return {
+        x: 0.5 + (((tx + 0.5) * 32 - centerX) * scale) / canvas.width,
+        y: 0.5 + (((ty + 0.5) * 32 - centerY) * scale) / canvas.height,
+      };
+    },
+    { tx, ty },
   );
+  await page.mouse.click(rectangle.x + rectangle.width * x, rectangle.y + rectangle.height * y);
 }
 
 async function enterStudio(page: Page, count = 6, avatarStyle = 'studio') {
@@ -1318,7 +1324,7 @@ test('personal office lock keeps a visitor and their media outside until approve
     await expect(host.getByRole('button', { name: 'Release desk', exact: true })).toBeVisible();
     await studioClick(inside, 3, 15);
     await expect(studioMap(inside)).toHaveAttribute('data-local-tile', '3,15', { timeout: 20_000 });
-    await expect(inside.getByRole('button', { name: 'Lock desk' })).toHaveCount(0);
+    await expect(inside.getByRole('button', { name: 'Lock room' })).toHaveCount(0);
 
     for (const page of [host, inside]) {
       await expect(page.getByRole('group', { name: 'Office view' })).toBeVisible();
@@ -1336,12 +1342,13 @@ test('personal office lock keeps a visitor and their media outside until approve
       .toBeGreaterThan(5);
     const baseline = (await readRemoteAudioProbe(host)).activeSamples;
 
-    await host.getByRole('button', { name: 'Lock desk' }).click();
-    const unlock = host.getByRole('button', { name: 'Unlock desk' });
-    await expect(unlock).toHaveAttribute('aria-pressed', 'true');
+    const lock = host.getByRole('button', { name: 'Lock room', exact: true });
+    await expect(lock).toHaveText('Lock room');
+    await lock.click();
+    const unlock = host.getByRole('button', { name: 'Unlock room' });
+    await expect(unlock).toHaveText('Unlock room');
     for (const page of [host, inside, outside])
       await expect(studioMap(page)).toHaveAttribute('aria-label', /Private office 1 locked/);
-    await unlock.hover();
     await host.screenshot({ path: testInfo.outputPath('personal-office-locked.png') });
 
     await studioClick(outside, 4, 16);
@@ -1680,16 +1687,24 @@ test('Campus Hall is the default and connects both office rows through the live 
     const live = studioMap(page);
     await expect(live).toHaveAttribute('data-map-version', String(published.mapVersion));
     await expect(live).toHaveAttribute('data-world-width', '1856');
-    const backing = await live.evaluate((element: HTMLCanvasElement) => ({
-      width: element.width,
-      height: element.height,
-      cssWidth: element.getBoundingClientRect().width,
-      cssHeight: element.getBoundingClientRect().height,
-    }));
-    expect(backing.width).toBeLessThan(1856);
-    expect(backing.height).toBeLessThan(1344);
-    expect(backing.width).toBeGreaterThanOrEqual(Math.floor(backing.cssWidth));
-    expect(backing.height).toBeGreaterThanOrEqual(Math.floor(backing.cssHeight));
+    const canvasFillsMap = () =>
+      live.evaluate((canvas: HTMLCanvasElement) => {
+        const canvasBounds = canvas.getBoundingClientRect();
+        const stage = canvas.closest('.office-map-stage')!.getBoundingClientRect();
+        return (
+          Math.abs(canvasBounds.width - stage.width) < 2 &&
+          Math.abs(canvasBounds.height - stage.height) < 2
+        );
+      });
+    await expect.poll(canvasFillsMap).toBe(true);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await expect.poll(canvasFillsMap).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath('campus-hall-desktop.png') });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(canvasFillsMap).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath('campus-hall-mobile.png') });
+    await page.setViewportSize({ width: 1440, height: 1050 });
+    await expect.poll(canvasFillsMap).toBe(true);
     const fitMap = page.getByRole('button', { name: 'Fit map', exact: true });
     await fitMap.click();
     await expect(live).toHaveAttribute('data-camera-zoom', '1.00');
@@ -1698,19 +1713,24 @@ test('Campus Hall is the default and connects both office rows through the live 
     await expect(live).not.toHaveAttribute('data-camera-zoom', '1.00');
     await page.getByRole('button', { name: 'Zoom out', exact: true }).click();
     await expect(live).toHaveAttribute('data-camera-zoom', '1.00');
-    const pointer = { x: 220, y: 150 };
-    const box = (await live.boundingBox())!;
+    const pointer = { x: 440, y: 440 };
+    const worldAtPointer = () =>
+      live.evaluate((canvas: HTMLCanvasElement, { x, y }) => {
+        const [panX = 0, panY = 0] = canvas.dataset.cameraPan!.split(',').map(Number);
+        const scale = Number(canvas.dataset.cameraScale);
+        return [
+          Number(canvas.dataset.worldWidth) / 2 + panX + (x - canvas.width / 2) / scale,
+          Number(canvas.dataset.worldHeight) / 2 + panY + (y - canvas.height / 2) / scale,
+        ];
+      }, pointer);
     await live.hover({ position: pointer });
+    const beforeZoom = await worldAtPointer();
     await page.mouse.wheel(0, -220);
     await expect(live).not.toHaveAttribute('data-camera-zoom', '1.00');
     const firstZoom = (await live.getAttribute('data-camera-zoom'))!;
-    const cameraScroll = (await live.getAttribute('data-camera-pan'))!.split(',').map(Number);
-    const worldCoords = [(pointer.x / box.width) * 1856, (pointer.y / box.height) * 1344];
-    for (const [axis, center] of [928, 672].entries()) {
-      const before = worldCoords[axis]!;
-      const after = cameraScroll[axis]! + center + (before - center) / Number(firstZoom);
-      expect(Math.abs(after - before)).toBeLessThan(8);
-    }
+    const afterZoom = await worldAtPointer();
+    for (const [axis, before] of beforeZoom.entries())
+      expect(Math.abs(afterZoom[axis]! - before)).toBeLessThan(8);
     await page.mouse.wheel(18, -220);
     await expect(live).not.toHaveAttribute('data-camera-zoom', firstZoom);
     await fitMap.click();

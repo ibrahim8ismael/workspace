@@ -117,6 +117,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   const desk = { seatId, label, tile, claimArea };
   const claimId = 'abe80cf0-a5ea-4ff2-8c02-6665486e041a';
   let deskState: OfficeDesk = { ...desk, status: 'available' };
+  let failDeskAvailability = true;
   let setOfficePosition: ((position: { x: number; y: number }) => void) | undefined;
   const unexpectedApiCalls: string[] = [];
   const officeEvents: string[] = [];
@@ -451,6 +452,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
       path === `/api/workspaces/${fixtureWorkspaceId}/offices/${fixtureOfficeId}/desks`
     ) {
       expect(url.searchParams.get('mapVersion')).toBe(mapVersion);
+      if (failDeskAvailability)
+        return json({ error: { code: 'service_unavailable', requestId } }, 503);
       return json({
         workspaceId: fixtureWorkspaceId,
         officeId: fixtureOfficeId,
@@ -976,6 +979,10 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page.locator('.office-scene .office-map')).toHaveCount(1);
   const claimDesk = page.getByRole('button', { name: 'Claim desk', exact: true });
   const deskMarker = page.locator(`[data-desk-id="${seatId}"]`);
+  await expect(page.getByText('Could not load desk availability.')).toBeVisible();
+  failDeskAvailability = false;
+  await page.getByRole('button', { name: 'Retry desk availability' }).click();
+  await expect(page.getByText('Could not load desk availability.')).toHaveCount(0);
   await expect(deskMarker).toHaveAttribute('data-desk-status', 'available');
   await expect(page.getByRole('combobox', { name: 'Personal desks' })).toHaveCount(0);
   await expect(claimDesk).toHaveCount(0);

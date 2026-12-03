@@ -42,6 +42,7 @@ export function useDeskClaims(
   const [state, setState] = useState<{
     scope: typeof scope;
     desks: readonly OfficeDesk[];
+    refreshFailed?: boolean;
   }>();
   const [action, setAction] = useState<{
     scope: typeof scope;
@@ -83,7 +84,12 @@ export function useDeskClaims(
           return;
         setState({ scope, desks: result.desks });
       } catch {
-        // Keep the last projection available during a transient read failure.
+        if (controller.signal.aborted || sequence !== request) return;
+        setState((previous) => ({
+          scope,
+          desks: previous?.scope === scope ? previous.desks : emptyDesks,
+          refreshFailed: true,
+        }));
       } finally {
         if (sequence === request) loading = false;
       }
@@ -164,6 +170,8 @@ export function useDeskClaims(
 
   return {
     desks: scope && state?.scope === scope ? state.desks : emptyDesks,
+    refreshFailed: state?.scope === scope && state.refreshFailed,
+    retryRefresh: () => void session.current?.refresh(),
     pending: action?.scope === scope && action.pending,
     message: action?.scope === scope ? action.message : '',
     changeClaim,

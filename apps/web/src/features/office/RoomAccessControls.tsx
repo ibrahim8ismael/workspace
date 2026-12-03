@@ -51,8 +51,7 @@ export function RoomAccessControls({
     }
   }
 
-  const lockLabel = room?.kind === 'private-office' ? 'desk' : 'room';
-  const lockAction = `${room?.locked ? 'Unlock' : 'Lock'} ${lockLabel}`;
+  const lockAction = room?.locked ? 'Unlock room' : 'Lock room';
   const visitorStatus = visitor && entryMessages[visitor.status];
   return (
     <div className="room-access-overlay">
@@ -65,8 +64,7 @@ export function RoomAccessControls({
           <button
             type="button"
             className="room-lock-toggle"
-            aria-label={lockAction}
-            aria-pressed={room.locked}
+            data-locked={room.locked}
             disabled={pending === room.roomId}
             onClick={() =>
               void run(room.roomId, () =>
@@ -74,10 +72,8 @@ export function RoomAccessControls({
               )
             }
           >
-            {room.locked ? <Lock size={14} /> : <LockOpen size={14} />}
-            <span className="room-lock-tooltip" aria-hidden="true">
-              {lockAction}
-            </span>
+            {room.locked ? <Lock size={15} aria-hidden /> : <LockOpen size={15} aria-hidden />}
+            {lockAction}
           </button>
         </div>
       )}

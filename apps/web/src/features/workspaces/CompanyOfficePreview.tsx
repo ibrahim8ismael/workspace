@@ -2450,12 +2450,24 @@ export function CompanyOfficePreview({
                     >
                       <strong>{claimableDesk.label}</strong>
                       <button
-                        className="dashboard-secondary"
+                        className="dashboard-secondary office-desk-claim"
                         type="button"
                         disabled={deskClaims.pending}
                         onClick={() => claimCurrentDesk(claimableDesk.seatId)}
                       >
                         Claim desk
+                      </button>
+                    </div>
+                  )}
+                  {connected && deskClaims.refreshFailed && (
+                    <div className="office-desk-prompt">
+                      <span role="status">Could not load desk availability.</span>
+                      <button
+                        className="dashboard-secondary"
+                        type="button"
+                        onClick={deskClaims.retryRefresh}
+                      >
+                        Retry desk availability
                       </button>
                     </div>
                   )}

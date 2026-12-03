@@ -10,6 +10,7 @@ export const OFFICE_LIMITS = Object.freeze({
   maxSnapshotBytes: 65536,
   maxWorldDimension: 32768,
   maxWorkspaceRooms: 100,
+  maxTemporaryItemsPerRoom: 8,
   maxWorkspaceLayoutPlacements: 32,
   maxSeatStateEntries: 512,
   movementInputsPerSecond: 30,

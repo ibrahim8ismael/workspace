@@ -44,6 +44,8 @@ import {
   roomEntryRequestSchema,
   roomEntryResponseEventSchema,
   roomLockSetEventSchema,
+  roomItemsChangeEventSchema,
+  temporaryRoomItemsSchema,
 } from './room-access.js';
 
 export const officeClientEventNameSchema = z.enum([
@@ -58,6 +60,7 @@ export const officeClientEventNameSchema = z.enum([
   'meeting:lock:set',
   'room:lock:set',
   'room:entry:respond',
+  'room:items:change',
   'meeting:leave',
   'meeting:invite',
   'meeting:invitation:respond',
@@ -86,6 +89,7 @@ export const officeClientEventSchemas = Object.freeze({
   'meeting:lock:set': meetingLockSetEventSchema,
   'room:lock:set': roomLockSetEventSchema,
   'room:entry:respond': roomEntryResponseEventSchema,
+  'room:items:change': roomItemsChangeEventSchema,
   'meeting:leave': meetingLeaveEventSchema,
   'meeting:invite': meetingInviteEventSchema,
   'meeting:invitation:respond': meetingInvitationResponseEventSchema,
@@ -112,6 +116,7 @@ export const officeServerEventSchemas = Object.freeze({
   'meeting:zones': meetingZonesSchema,
   'room:access': roomAccessSchema,
   'room:entry': roomEntryRequestSchema,
+  'room:items': temporaryRoomItemsSchema,
   'meeting:invitation': meetingInvitationSchema,
   'meeting:screen-share:update': meetingScreenShareUpdateSchema,
   'proximity:screen-share:update': proximityScreenShareUpdateSchema,

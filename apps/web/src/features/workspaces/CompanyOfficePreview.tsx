@@ -342,7 +342,9 @@ export function CompanyOfficePreview({
   );
   const [zoom, setZoom] = useState(1.35);
   const [localSection, setLocalSection] = useState<OfficeSection>('office');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => !globalThis.matchMedia?.('(max-width: 760px)').matches,
+  );
   const [memberRefresh, setMemberRefresh] = useState(0);
   const memberDirectoryKey = `${detail.id}:${memberRefresh}`;
   const [memberDirectory, setMemberDirectory] = useState<{
@@ -1397,6 +1399,9 @@ export function CompanyOfficePreview({
       participationId={ready.participationId}
       rooms={state.roomAccess.rooms}
       entries={state.roomEntries}
+      ownedRoomItems={state.temporaryRoomItems?.rooms.find(
+        ({ seatId }) => seatId === ownedDesk?.seatId,
+      )}
       client={client}
     />
   );
@@ -2386,6 +2391,7 @@ export function CompanyOfficePreview({
                       meetingZones={state.meetingZones?.zones ?? []}
                       roomAccess={state.roomAccess}
                       roomAccessControls={roomAccessControls}
+                      temporaryRoomItems={state.temporaryRoomItems}
                       roomEntry={state.roomEntries.find(({ audience }) => audience === 'requester')}
                       personalDesks={deskClaims.desks}
                       currentMeetingZone={currentMeetingZone}
@@ -2450,12 +2456,24 @@ export function CompanyOfficePreview({
                     >
                       <strong>{claimableDesk.label}</strong>
                       <button
-                        className="dashboard-secondary"
+                        className="dashboard-secondary office-desk-claim"
                         type="button"
                         disabled={deskClaims.pending}
                         onClick={() => claimCurrentDesk(claimableDesk.seatId)}
                       >
                         Claim desk
+                      </button>
+                    </div>
+                  )}
+                  {connected && deskClaims.refreshFailed && (
+                    <div className="office-desk-prompt">
+                      <span role="status">Could not load desk availability.</span>
+                      <button
+                        className="dashboard-secondary"
+                        type="button"
+                        onClick={deskClaims.retryRefresh}
+                      >
+                        Retry desk availability
                       </button>
                     </div>
                   )}

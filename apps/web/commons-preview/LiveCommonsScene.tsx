@@ -7,6 +7,7 @@ import type {
   OfficeDesk,
   RoomAccess,
   RoomEntryRequest,
+  TemporaryRoomItems,
   WorldSnapshot,
 } from '@gather/contracts';
 import {
@@ -38,6 +39,7 @@ import {
   workspaceStudioAvatar,
   workspaceStudioLandscape,
 } from './workspace-layout-art';
+import { deskPlantUrl } from '../sprites/repoOfficeAssets';
 import { deskDisplay } from '../src/features/office/desk-claims';
 import { createCommonsSceneCleanup } from './scene-lifecycle';
 import './preview.css';
@@ -48,6 +50,7 @@ type ObjectFrame = Assets['objectFrames'][number];
 type Direction = 'north' | 'east' | 'south' | 'west';
 const avatarRows = { north: 0, east: 1, south: 2, west: 3 };
 const avatarTexture = 'workspace-studio-avatar';
+const temporaryItemTexture = 'temporary-room-plant';
 const northOfficeTexture = 'workspace-art-private-office-north';
 const speechBarHeights = [
   [6, 12, 8],
@@ -93,6 +96,7 @@ type MountedScene = {
   updateAreas: (areas: ConversationAreas['areas']) => void;
   updateDesks: (desks: readonly OfficeDesk[]) => void;
   updateRoomAccess: (access: RoomAccess | null, entry?: RoomEntryRequest) => void;
+  updateRoomItems: (rooms: TemporaryRoomItems | null) => void;
   updateMeetingZones: (zones: MeetingZones['zones']) => void;
   updateCurrentMeetingZone: (zone: MeetingZones['zones'][number] | null) => void;
 };
@@ -152,6 +156,7 @@ function mountScene(
       updateDesks: () => undefined,
       updateMeetingZones: () => undefined,
       updateRoomAccess: () => undefined,
+      updateRoomItems: () => undefined,
       updateCurrentMeetingZone: () => undefined,
     };
   }
@@ -160,9 +165,6 @@ function mountScene(
   const classicStudio = bootstrap.layoutPreset === 'studio';
   const compactHall = bootstrap.layoutPreset === 'repo-campus-hall';
   const worldBounds = bootstrap.manifest.bounds;
-  let renderScale = 1;
-  let viewportWidth = worldBounds.width;
-  let viewportHeight = worldBounds.height;
   const campus = compactHall || bootstrap.layoutPreset === 'repo-campus';
   const expandableStudio = bootstrap.layoutPreset === 'studio-expandable';
   const orthogonalStudio = usesSquareStudioOffices(bootstrap.layoutPreset);
@@ -186,24 +188,28 @@ function mountScene(
   let applyAreas: (areas: ConversationAreas['areas']) => void = () => undefined;
   let applyDesks: MountedScene['updateDesks'] = () => undefined;
   let applyRoomAccess: MountedScene['updateRoomAccess'] = () => undefined;
+  let applyRoomItems: MountedScene['updateRoomItems'] = () => undefined;
   let applyMeetingZones: (zones: MeetingZones['zones']) => void = () => undefined;
   let applyCurrentMeetingZone: (zone: MeetingZones['zones'][number] | null) => void = () =>
     undefined;
   const game = new Phaser.Game({
     type: Phaser.CANVAS,
     parent,
-    width: viewportWidth,
-    height: viewportHeight,
+    width: worldBounds.width,
+    height: worldBounds.height,
     backgroundColor: '#d7e5dc',
     pixelArt: true,
     roundPixels: true,
-    // The SVG floor is opaque and covers the bounded camera viewport.
+    // The workspace camera paints its background when the scene redraws.
     clearBeforeRender: !svgLayout,
     audio: { noAudio: true },
     input: { keyboard: true, mouse: !!svgLayout, touch: !!svgLayout, gamepad: false },
-    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    scale: svgLayout
+      ? { mode: Phaser.Scale.RESIZE, resizeInterval: 100 }
+      : { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: {
       preload(this: Phaser.Scene) {
+        if (svgLayout) this.load.image(temporaryItemTexture, deskPlantUrl);
         for (const frame of frames) this.load.image(frame.key, frame.url);
         if (studio) {
           this.load.spritesheet(avatarTexture, campus ? campusAvatar : workspaceStudioAvatar, {
@@ -259,19 +265,6 @@ function mountScene(
         const tileSize = geometry.tileSize;
         const mapWidth = geometry.widthTiles * tileSize;
         const mapHeight = geometry.heightTiles * tileSize;
-        if (compactHall) {
-          // FIT has applied the CSS display size by scene creation. Match that
-          // size with a uniform scale so world coordinates stay square.
-          const canvas = this.game.canvas;
-          const { width, height } = canvas.getBoundingClientRect();
-          const fittedScale = Math.min(width / mapWidth, height / mapHeight);
-          if (fittedScale > 0 && fittedScale < 1) {
-            renderScale = Math.ceil(fittedScale * tileSize) / tileSize;
-            viewportWidth = mapWidth * renderScale;
-            viewportHeight = mapHeight * renderScale;
-            this.scale.setGameSize(viewportWidth, viewportHeight);
-          }
-        }
         let paintPending = true;
         let followUntil = 0;
         const invalidate = () => {
@@ -287,10 +280,6 @@ function mountScene(
             paintPending = false;
             render(renderer);
           };
-          this.scale.on(Phaser.Scale.Events.RESIZE, invalidate);
-          this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-            this.scale.off(Phaser.Scale.Events.RESIZE, invalidate);
-          });
         }
         const doors = this.add.graphics().setDepth(0);
         const lockLabels = this.add.group();
@@ -765,6 +754,21 @@ function mountScene(
             ...geometry.objects.flatMap(({ blockedTiles }) => blockedTiles),
           ],
         });
+        if (svgLayout) {
+          const temporaryItems = this.add.group();
+          applyRoomItems = (snapshot) => {
+            temporaryItems.clear(true, true);
+            for (const room of snapshot?.rooms ?? []) {
+              for (const { x, y } of room.items) {
+                temporaryItems.add(
+                  this.add.image(x, y, temporaryItemTexture).setDisplaySize(22, 22).setDepth(2),
+                );
+              }
+            }
+            this.game.canvas.dataset.temporaryItemCount = String(temporaryItems.getLength());
+            invalidate();
+          };
+        }
         const deskMarkers = this.add.group();
         applyDesks = (desks) => {
           deskMarkers.clear(true, true);
@@ -883,22 +887,62 @@ function mountScene(
         };
         let follow = !svgLayout;
         const camera = this.cameras.main;
-        if (renderScale !== 1) camera.setSize(viewportWidth, viewportHeight);
-        camera.setZoom(renderScale);
-        if (svgLayout) camera.setBounds(0, 0, mapWidth, mapHeight);
-        const { dataset } = this.game.canvas;
-        dataset.worldWidth = String(mapWidth);
-        dataset.worldHeight = String(mapHeight);
-        dataset.renderScale = String(renderScale);
-        const cameraZoom = () => camera.zoom / renderScale;
-        const setCameraZoom = (zoom: number) => camera.setZoom(zoom * renderScale);
+        const canvas = this.game.canvas;
+        let viewportWidth = canvas.width;
+        let viewportHeight = canvas.height;
+        const fitScale = () => Math.min(viewportWidth / mapWidth, viewportHeight / mapHeight);
+        const openingZoom = () =>
+          Math.max(0.75, viewportWidth / mapWidth, viewportHeight / mapHeight) / fitScale();
+        let useOpeningView = compactHall;
+        let zoomLevel = 1;
+        const cameraCenter = () => ({
+          x: camera.scrollX + viewportWidth / 2,
+          y: camera.scrollY + viewportHeight / 2,
+        });
+        const setCameraZoom = (zoom: number) => {
+          zoomLevel = zoom;
+          camera.setZoom(zoom * fitScale());
+          const boundsWidth = Math.max(mapWidth, viewportWidth / camera.zoom);
+          const boundsHeight = Math.max(mapHeight, viewportHeight / camera.zoom);
+          camera.setBounds(
+            (mapWidth - boundsWidth) / 2,
+            (mapHeight - boundsHeight) / 2,
+            boundsWidth,
+            boundsHeight,
+          );
+        };
+        canvas.dataset.worldWidth = String(mapWidth);
+        canvas.dataset.worldHeight = String(mapHeight);
         const cameraChanged = () => {
           invalidate();
-          dataset.cameraZoom = cameraZoom().toFixed(2);
-          const x = Math.round(camera.scrollX + (viewportWidth - mapWidth) / 2);
-          const y = Math.round(camera.scrollY + (viewportHeight - mapHeight) / 2);
-          dataset.cameraPan = `${x},${y}`;
+          const { x, y } = cameraCenter();
+          canvas.dataset.cameraZoom = zoomLevel.toFixed(2);
+          canvas.dataset.renderScale = String(fitScale());
+          canvas.dataset.cameraScale = String(camera.zoom);
+          canvas.dataset.cameraPan = `${x - mapWidth / 2},${y - mapHeight / 2}`;
         };
+        if (svgLayout) {
+          camera.setBackgroundColor('#25313c');
+          const resizeCamera = () => {
+            if (!canvas.width || !canvas.height) return;
+            const position = useOpeningView ? currentSelf()?.position : undefined;
+            const center = position ?? cameraCenter();
+            viewportWidth = canvas.width;
+            viewportHeight = canvas.height;
+            camera.setSize(viewportWidth, viewportHeight);
+            setCameraZoom(useOpeningView ? openingZoom() : zoomLevel);
+            camera.centerOn(center.x, center.y);
+            cameraChanged();
+          };
+          const spawn = useOpeningView ? currentSelf()?.position : undefined;
+          setCameraZoom(useOpeningView ? openingZoom() : 1);
+          camera.centerOn(spawn?.x ?? mapWidth / 2, spawn?.y ?? mapHeight / 2);
+          cameraChanged();
+          this.scale.on(Phaser.Scale.Events.RESIZE, resizeCamera);
+          this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            this.scale.off(Phaser.Scale.Events.RESIZE, resizeCamera);
+          });
+        }
         const updateCamera = () => {
           const image = avatars.get(localParticipationId)?.image;
           if (follow && image) {
@@ -912,6 +956,7 @@ function mountScene(
           }
         };
         applyFollow = (next) => {
+          useOpeningView = false;
           invalidate();
           followUntil = next ? performance.now() + 800 : 0;
           follow = next;
@@ -952,41 +997,24 @@ function mountScene(
             actions.onManualCamera?.();
           };
           const pan = (dx: number, dy: number) => {
-            const scaledWidth = mapWidth / cameraZoom();
-            const scaledHeight = mapHeight / cameraZoom();
-            camera.centerOn(
-              Phaser.Math.Clamp(
-                camera.midPoint.x + dx,
-                scaledWidth / 2,
-                mapWidth - scaledWidth / 2,
-              ),
-              Phaser.Math.Clamp(
-                camera.midPoint.y + dy,
-                scaledHeight / 2,
-                mapHeight - scaledHeight / 2,
-              ),
-            );
+            useOpeningView = false;
+            const center = cameraCenter();
+            camera.centerOn(center.x + dx, center.y + dy);
             cameraChanged();
           };
           const zoomAt = (factor: number, point: { x: number; y: number }) => {
+            useOpeningView = false;
             stopFollowing();
-            const oldZoom = cameraZoom();
-            const zoom = Phaser.Math.Clamp(oldZoom * factor, 1, 5);
-            const offsetX = (point.x - viewportWidth / 2) / renderScale;
-            const offsetY = (point.y - viewportHeight / 2) / renderScale;
-            const centerX = camera.scrollX + viewportWidth / 2 + offsetX * (1 / oldZoom - 1 / zoom);
-            const centerY =
-              camera.scrollY + viewportHeight / 2 + offsetY * (1 / oldZoom - 1 / zoom);
-            setCameraZoom(zoom);
-            const halfWidth = mapWidth / (2 * zoom);
-            const halfHeight = mapHeight / (2 * zoom);
+            const center = cameraCenter();
+            const oldScale = camera.zoom;
+            setCameraZoom(Phaser.Math.Clamp(zoomLevel * factor, 1, Math.max(5, zoomLevel)));
+            const offsetScale = 1 / oldScale - 1 / camera.zoom;
             camera.centerOn(
-              Phaser.Math.Clamp(centerX, halfWidth, mapWidth - halfWidth),
-              Phaser.Math.Clamp(centerY, halfHeight, mapHeight - halfHeight),
+              center.x + (point.x - viewportWidth / 2) * offsetScale,
+              center.y + (point.y - viewportHeight / 2) * offsetScale,
             );
             cameraChanged();
           };
-          const canvas = this.game.canvas;
           const wheel = (event: WheelEvent) => {
             const rect = canvas.getBoundingClientRect();
             if (!rect.width || !rect.height) return;
@@ -1010,32 +1038,18 @@ function mountScene(
           );
           applyZoom = (factor) => zoomAt(factor, { x: viewportWidth / 2, y: viewportHeight / 2 });
           applyOverview = () => {
+            useOpeningView = false;
             stopFollowing();
             setCameraZoom(1);
             camera.centerOn(mapWidth / 2, mapHeight / 2);
             cameraChanged();
           };
-          if (compactHall) {
-            const spawn = initialSnapshot.participants.find(
-              ({ participationId }) => participationId === localParticipationId,
-            )?.position;
-            const width = Math.max(1, canvas.getBoundingClientRect().width);
-            const zoom = Phaser.Math.Clamp((24 * mapWidth) / (tileSize * width), 1.25, 3);
-            setCameraZoom(zoom);
-            const halfWidth = mapWidth / (2 * zoom);
-            const halfHeight = mapHeight / (2 * zoom);
-            camera.centerOn(
-              Phaser.Math.Clamp(spawn?.x ?? mapWidth / 2, halfWidth, mapWidth - halfWidth),
-              Phaser.Math.Clamp(spawn?.y ?? mapHeight / 2, halfHeight, mapHeight - halfHeight),
-            );
-            cameraChanged();
-          }
           this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
             dragStart = pointerOnCanvas(pointer);
             dragged = false;
           });
           this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
-            if (!dragStart || !pointer.isDown || cameraZoom() <= 1) return;
+            if (!dragStart || !pointer.isDown || zoomLevel <= 1) return;
             const point = pointerOnCanvas(pointer);
             const dx = dragStart.x - point.x;
             const dy = dragStart.y - point.y;
@@ -1437,6 +1451,7 @@ function mountScene(
     updateSpeakers: (ids) => applySpeakers(ids),
     updateAreas: (areas: ConversationAreas['areas']) => applyAreas(areas),
     updateRoomAccess: (access, entry) => applyRoomAccess(access, entry),
+    updateRoomItems: (rooms) => applyRoomItems(rooms),
     updateMeetingZones: (zones: MeetingZones['zones']) => applyMeetingZones(zones),
     updateCurrentMeetingZone: (zone) => applyCurrentMeetingZone(zone),
   };
@@ -1454,6 +1469,7 @@ type Props = {
   meetingZones: MeetingZones['zones'];
   roomAccess?: RoomAccess | null;
   roomAccessControls?: ReactNode;
+  temporaryRoomItems?: TemporaryRoomItems | null;
   roomEntry?: RoomEntryRequest | undefined;
   personalDesks?: readonly OfficeDesk[];
   currentMeetingZone: MeetingZones['zones'][number] | null;
@@ -1469,6 +1485,7 @@ export function LiveCommonsScene({
   meetingZones,
   roomAccess,
   roomAccessControls,
+  temporaryRoomItems,
   roomEntry,
   personalDesks,
   currentMeetingZone,
@@ -1492,6 +1509,8 @@ export function LiveCommonsScene({
   const latestMeetingZones = useRef(meetingZones);
   const latestRoomAccess = useRef({ roomAccess, roomEntry });
   latestRoomAccess.current = { roomAccess, roomEntry };
+  const latestRoomItems = useRef(temporaryRoomItems);
+  latestRoomItems.current = temporaryRoomItems;
   const firstMeetingZones = useRef(meetingZones);
   const latestCurrentMeetingZone = useRef(currentMeetingZone);
   const firstCurrentMeetingZone = useRef(currentMeetingZone);
@@ -1504,6 +1523,7 @@ export function LiveCommonsScene({
 
   useEffect(() => {
     const parent = document.createElement('div');
+    parent.className = 'live-map-viewport';
     host.current?.appendChild(parent);
     let mounted: ReturnType<typeof mountScene> | undefined;
     try {
@@ -1522,6 +1542,7 @@ export function LiveCommonsScene({
             latestRoomAccess.current.roomAccess ?? null,
             latestRoomAccess.current.roomEntry,
           );
+          renderer.current?.updateRoomItems(latestRoomItems.current ?? null);
           renderer.current?.updateDesks(latestDesks.current ?? []);
           renderer.current?.updateCurrentMeetingZone(latestCurrentMeetingZone.current);
         },
@@ -1577,6 +1598,10 @@ export function LiveCommonsScene({
   useEffect(() => {
     renderer.current?.updateRoomAccess(roomAccess ?? null, roomEntry);
   }, [roomAccess, roomEntry]);
+
+  useEffect(() => {
+    renderer.current?.updateRoomItems(temporaryRoomItems ?? null);
+  }, [temporaryRoomItems]);
 
   useEffect(() => {
     renderer.current?.updateCurrentMeetingZone(currentMeetingZone);

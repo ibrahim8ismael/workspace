@@ -2,7 +2,13 @@ import { z } from 'zod';
 import { idSchema } from '../http/auth.js';
 import { OFFICE_LIMITS } from '../limits.js';
 import { mapVersionSchema } from '../versions.js';
-import { officeCommandSchema, stateVersionSchema, staticIdSchema } from './office.js';
+import {
+  officeCommandSchema,
+  publicParticipantSchema,
+  seatIdSchema,
+  stateVersionSchema,
+  staticIdSchema,
+} from './office.js';
 
 export const roomLockSetEventSchema = officeCommandSchema(
   z
@@ -54,6 +60,40 @@ export const roomEntryRequestSchema = z
     ]),
   })
   .strict();
+
+export const roomItemsChangeEventSchema = officeCommandSchema(
+  z
+    .object({
+      roomId: staticIdSchema,
+      action: z.enum(['place', 'clean']),
+      expectedVersion: stateVersionSchema,
+    })
+    .strict(),
+);
+
+export const temporaryRoomItemsSchema = z
+  .object({
+    officeEpoch: idSchema,
+    mapVersion: mapVersionSchema,
+    rooms: z
+      .array(
+        z
+          .object({
+            roomId: staticIdSchema,
+            seatId: seatIdSchema,
+            version: stateVersionSchema,
+            items: z
+              .array(publicParticipantSchema.shape.position)
+              .max(OFFICE_LIMITS.maxTemporaryItemsPerRoom),
+          })
+          .strict(),
+      )
+      .max(OFFICE_LIMITS.maxWorkspaceLayoutPlacements),
+  })
+  .strict();
+
+export type RoomItemsChange = z.infer<typeof roomItemsChangeEventSchema>['payload'];
+export type TemporaryRoomItems = z.infer<typeof temporaryRoomItemsSchema>;
 
 export type RoomAccess = z.infer<typeof roomAccessSchema>;
 export type RoomEntryRequest = z.infer<typeof roomEntryRequestSchema>;

@@ -17,6 +17,7 @@ import {
   claimableDesks,
   workspaceLayoutOfficeMap,
 } from '../dist/modules/office/office-map-registry.js';
+import { WorkspaceRoomAccess } from '../dist/modules/office/runtime/room-access.js';
 import { OfficeRuntimeService } from '../dist/modules/office/runtime/office-runtime.service.js';
 import type { ConsumedOfficeTicket } from '../dist/modules/office/runtime/office-runtime.service.js';
 
@@ -95,6 +96,77 @@ function meetingFixture(count = 3, screenSharingEnabled = true) {
 }
 
 describe('personal office entry', () => {
+  it('cleans only temporary items in the actor’s currently occupied, claimed office', () => {
+    const preset = 'studio-orthogonal';
+    const layout = generateWorkspaceLayoutPreset(preset, 4);
+    const map = workspaceLayoutOfficeMap(layout, preset);
+    const actor = ticket(1);
+    const other = ticket(2);
+    const roomAccess = new WorkspaceRoomAccess(map, actor.officeEpoch, map.manifest.mapVersion);
+    const firstRoom = 'private-office-1';
+    const secondRoom = 'private-office-2';
+    const firstSeat = `${firstRoom}-furniture:0`;
+    const secondSeat = `${secondRoom}-furniture:0`;
+    const claims = new Map([
+      [firstSeat, actor.userId],
+      [secondSeat, other.userId],
+    ]);
+    roomAccess.setClaims(claims);
+    const room = (roomId: string) =>
+      roomAccess.roomItems().rooms.find((item) => item.roomId === roomId)!;
+    const owner = {
+      participationId: randomUUID(),
+      displayName: actor.displayName,
+      position: { x: 144, y: 496 },
+    };
+    const visitor = {
+      participationId: randomUUID(),
+      displayName: other.displayName,
+      position: { x: 1040, y: 496 },
+    };
+    roomAccess.track(owner, actor.userId);
+    roomAccess.track(visitor, other.userId);
+    const change = (
+      person: typeof owner,
+      roomId: string,
+      action: 'place' | 'clean',
+      expectedVersion = room(roomId).version,
+    ) =>
+      roomAccess.changeTemporaryItems(person.participationId, person.position, {
+        roomId,
+        action,
+        expectedVersion,
+      });
+
+    expect(change(owner, firstRoom, 'place')).toBeNull();
+    expect(change(visitor, secondRoom, 'place')).toBeNull();
+    expect(change(owner, firstRoom, 'place')).toBe('conflict');
+    expect(change(owner, firstRoom, 'clean', 0)).toBe('stale_version');
+
+    // Move out after the control was displayed, before the command is processed.
+    const pendingVersion = room(firstRoom).version;
+    const inside = owner.position;
+    owner.position = { x: 112, y: 592 };
+    roomAccess.track(owner, actor.userId);
+    expect(change(owner, firstRoom, 'clean', pendingVersion)).toBe('unauthorized');
+    visitor.position = inside;
+    roomAccess.track(visitor, other.userId);
+    expect(change(visitor, firstRoom, 'clean')).toBe('unauthorized');
+    expect(room(firstRoom).items).toHaveLength(1);
+    expect(room(secondRoom).items).toHaveLength(1);
+
+    owner.position = inside;
+    roomAccess.track(owner, actor.userId);
+    expect(change(owner, firstRoom, 'clean', pendingVersion)).toBeNull();
+    expect(room(firstRoom).items).toHaveLength(0);
+    expect(room(secondRoom).items).toHaveLength(1);
+    expect(map.seats.some(({ seatId }) => seatId === firstSeat)).toBe(true);
+    expect(change(owner, firstRoom, 'clean', pendingVersion)).toBe('stale_version');
+
+    roomAccess.setClaims(new Map([[secondSeat, other.userId]]));
+    expect(change(owner, firstRoom, 'clean')).toBe('unauthorized');
+  });
+
   it('blocks the doorway, issues a one-use visitor approval, and unlocks when the desk claim ends', () => {
     const preset = 'repo-campus-hall';
     const layout = generateWorkspaceLayoutPreset(preset, 4);

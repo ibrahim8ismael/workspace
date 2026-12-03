@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { OFFICE_LIMITS } from '@gather/contracts';
-import type { RoomAccess, RoomEntryRequest } from '@gather/contracts';
-import { pixelToTile, workspaceLayoutPlacementLabel } from '@gather/world';
+import type {
+  RoomAccess,
+  RoomEntryRequest,
+  RoomItemsChange,
+  TemporaryRoomItems,
+} from '@gather/contracts';
+import { pixelToTile, TILE_SIZE_PX, workspaceLayoutPlacementLabel } from '@gather/world';
 import type { TrustedOfficeMap } from '../office-map-registry.js';
 import { enclosedWorkspaceRoomAt } from './workspace-room.js';
 
@@ -13,6 +18,7 @@ type Participant = {
 
 type Room = RoomAccess['rooms'][number] & {
   seatId?: string;
+  temporaryItems?: TemporaryRoomItems['rooms'][number];
   occupants: Map<string, string>;
   admitted: Set<string>;
 };
@@ -63,7 +69,10 @@ export class WorkspaceRoomAccess {
         locked: false,
         version: 0,
         managerParticipationId: null,
-        ...(seatId && { seatId }),
+        ...(seatId && {
+          seatId,
+          temporaryItems: { roomId: placement.id, seatId, version: 0, items: [] },
+        }),
         occupants: new Map(),
         admitted: new Set(),
       });
@@ -155,6 +164,46 @@ export class WorkspaceRoomAccess {
     if (room.version !== expectedVersion) return 'stale_version' as const;
     if (room.locked !== locked) this.changeLock(room, locked);
     return null;
+  }
+
+  changeTemporaryItems(actor: string, position: Participant['position'], change: RoomItemsChange) {
+    const room = this.rooms.get(change.roomId);
+    if (!room?.temporaryItems || this.roomAt(position) !== change.roomId)
+      return 'unauthorized' as const;
+    if (!this.claimsReady) return 'service_unavailable' as const;
+    const { temporaryItems } = room;
+    const ownerId = this.claims?.get(temporaryItems.seatId);
+    if (!ownerId || room.occupants.get(actor) !== ownerId) return 'unauthorized' as const;
+    if (temporaryItems.version !== change.expectedVersion) return 'stale_version' as const;
+
+    if (change.action === 'clean') {
+      if (temporaryItems.items.length > 0)
+        room.temporaryItems = { ...temporaryItems, version: temporaryItems.version + 1, items: [] };
+      return null;
+    }
+
+    const { tx, ty } = pixelToTile(position);
+    const item = { x: (tx + 0.5) * TILE_SIZE_PX, y: (ty + 0.5) * TILE_SIZE_PX };
+    if (temporaryItems.items.some(({ x, y }) => x === item.x && y === item.y))
+      return 'conflict' as const;
+    if (temporaryItems.items.length >= OFFICE_LIMITS.maxTemporaryItemsPerRoom)
+      return 'conflict' as const;
+    room.temporaryItems = {
+      ...temporaryItems,
+      version: temporaryItems.version + 1,
+      items: [...temporaryItems.items, item],
+    };
+    return null;
+  }
+
+  roomItems(): TemporaryRoomItems {
+    return {
+      officeEpoch: this.officeEpoch,
+      mapVersion: this.mapVersion,
+      rooms: [...this.rooms.values()].flatMap(({ temporaryItems }) =>
+        temporaryItems ? [temporaryItems] : [],
+      ),
+    };
   }
 
   setMeetingLock(roomId: string, locked: boolean, hostId: string | null) {

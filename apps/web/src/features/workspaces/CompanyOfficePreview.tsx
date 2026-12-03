@@ -1399,6 +1399,9 @@ export function CompanyOfficePreview({
       participationId={ready.participationId}
       rooms={state.roomAccess.rooms}
       entries={state.roomEntries}
+      ownedRoomItems={state.temporaryRoomItems?.rooms.find(
+        ({ seatId }) => seatId === ownedDesk?.seatId,
+      )}
       client={client}
     />
   );
@@ -2388,6 +2391,7 @@ export function CompanyOfficePreview({
                       meetingZones={state.meetingZones?.zones ?? []}
                       roomAccess={state.roomAccess}
                       roomAccessControls={roomAccessControls}
+                      temporaryRoomItems={state.temporaryRoomItems}
                       roomEntry={state.roomEntries.find(({ audience }) => audience === 'requester')}
                       personalDesks={deskClaims.desks}
                       currentMeetingZone={currentMeetingZone}

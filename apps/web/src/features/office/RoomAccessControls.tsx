@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { DoorClosed, Lock, LockOpen, X } from 'lucide-react';
-import type { RoomAccess, RoomEntryRequest } from '@gather/contracts';
+import { OFFICE_LIMITS } from '@gather/contracts';
+import type {
+  RoomAccess,
+  RoomEntryRequest,
+  RoomItemsChange,
+  TemporaryRoomItems,
+} from '@gather/contracts';
 import type { OfficeClient } from './office-client';
 
 const entryMessages = {
@@ -17,16 +23,19 @@ export function RoomAccessControls({
   participationId,
   rooms,
   entries,
+  ownedRoomItems,
   client,
 }: {
   participationId: string;
   rooms: RoomAccess['rooms'];
   entries: readonly RoomEntryRequest[];
+  ownedRoomItems?: TemporaryRoomItems['rooms'][number];
   client: OfficeClient;
 }) {
   const room = rooms.find(
     (room) => room.kind !== 'meeting' && room.managerParticipationId === participationId,
   );
+  const roomItems = room && ownedRoomItems?.roomId === room.roomId ? ownedRoomItems : undefined;
   const requests = entries.filter(
     ({ audience, status }) => audience === 'manager' && status === 'pending',
   );
@@ -35,7 +44,11 @@ export function RoomAccessControls({
   const [error, setError] = useState('');
   const [dismissed, setDismissed] = useState('');
 
-  async function run(key: string, action: () => Promise<void>) {
+  async function run(
+    key: string,
+    action: () => Promise<void>,
+    failure = 'Could not update room access. Try again.',
+  ) {
     setPending(key);
     setError('');
     try {
@@ -43,12 +56,23 @@ export function RoomAccessControls({
     } catch (cause) {
       setError(
         cause instanceof Error && ['conflict', 'stale_version'].includes(cause.message)
-          ? 'Room access changed. Try again.'
-          : 'Could not update room access. Try again.',
+          ? 'The room changed. Try again.'
+          : failure,
       );
     } finally {
       setPending(undefined);
     }
+  }
+
+  function changeItems(items: NonNullable<typeof roomItems>, action: RoomItemsChange['action']) {
+    void run(
+      items.roomId,
+      () =>
+        client.changeRoomItems({ roomId: items.roomId, action, expectedVersion: items.version }),
+      action === 'clean'
+        ? 'Could not clean this desk. Try again while inside your room.'
+        : 'Could not place the plant. Try another tile inside your room.',
+    );
   }
 
   const lockAction = room?.locked ? 'Unlock room' : 'Lock room';
@@ -75,6 +99,32 @@ export function RoomAccessControls({
             {room.locked ? <Lock size={15} aria-hidden /> : <LockOpen size={15} aria-hidden />}
             {lockAction}
           </button>
+          {roomItems && (
+            <div className="room-item-controls" role="group" aria-label="Temporary room items">
+              <button
+                type="button"
+                className="room-lock-toggle"
+                disabled={
+                  pending === room.roomId ||
+                  roomItems.items.length >= OFFICE_LIMITS.maxTemporaryItemsPerRoom
+                }
+                onClick={() => changeItems(roomItems, 'place')}
+              >
+                Place plant
+              </button>
+              <button
+                type="button"
+                className="room-lock-toggle"
+                disabled={pending === room.roomId || roomItems.items.length === 0}
+                onClick={() => changeItems(roomItems, 'clean')}
+              >
+                Clean Desk
+              </button>
+              <span role="status" className="room-lock-label">
+                {roomItems.items.length} temporary {roomItems.items.length === 1 ? 'item' : 'items'}
+              </span>
+            </div>
+          )}
         </div>
       )}
       {requests.length > 0 && (

@@ -21,6 +21,10 @@ import {
   roomEntryRequestSchema,
   roomEntryResponseEventSchema,
   roomLockSetEventSchema,
+  roomItemsChangeEventSchema,
+  temporaryRoomItemsSchema,
+  type RoomItemsChange,
+  type TemporaryRoomItems,
   type RoomAccess,
   type RoomEntryRequest,
   meetingLeaveEventSchema,
@@ -75,6 +79,7 @@ export type OfficeClientState = {
   conversationAreas: ConversationAreas | null;
   meetingZones: MeetingZones | null;
   roomAccess: RoomAccess | null;
+  temporaryRoomItems: TemporaryRoomItems | null;
   roomEntries: RoomEntryRequest[];
   meetingScreenShareUpdates: MeetingScreenShareUpdate[];
   proximityScreenShareUpdates: MeetingScreenShareUpdate[];
@@ -148,6 +153,7 @@ const EMPTY_STATE: OfficeClientState = {
   conversationAreas: null,
   meetingZones: null,
   roomAccess: null,
+  temporaryRoomItems: null,
   roomEntries: [],
   meetingScreenShareUpdates: [],
   proximityScreenShareUpdates: [],
@@ -207,6 +213,7 @@ export class OfficeClient {
       conversationAreas: null,
       meetingZones: null,
       roomAccess: null,
+      temporaryRoomItems: null,
       roomEntries: [],
       meetingScreenShareUpdates: [],
       proximityScreenShareUpdates: [],
@@ -506,6 +513,19 @@ export class OfficeClient {
           return;
         this.update({ roomAccess: parsed.data });
       });
+      socket.on('room:items', (raw: unknown) => {
+        if (!this.isCurrent(generation) || this.socket !== socket) return;
+        const parsed = temporaryRoomItemsSchema.safeParse(raw);
+        const ready = this.state.ready;
+        if (
+          !parsed.success ||
+          !ready ||
+          parsed.data.officeEpoch !== ready.snapshot.officeEpoch ||
+          parsed.data.mapVersion !== ready.mapVersion
+        )
+          return;
+        this.update({ temporaryRoomItems: parsed.data });
+      });
       socket.on('room:entry', (raw: unknown) => {
         if (!this.isCurrent(generation) || this.socket !== socket) return;
         const parsed = roomEntryRequestSchema.safeParse(raw);
@@ -674,6 +694,10 @@ export class OfficeClient {
       locked,
       expectedVersion,
     });
+  }
+
+  changeRoomItems(change: RoomItemsChange) {
+    return this.sendCommand('room:items:change', roomItemsChangeEventSchema, change);
   }
 
   respondToRoomEntry(requestId: string, decision: 'approve' | 'decline' | 'cancel') {

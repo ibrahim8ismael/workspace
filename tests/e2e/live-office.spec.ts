@@ -3877,6 +3877,91 @@ test('generated office renders room doors and reloads the saved layout after rec
   }
 });
 
+test('Clean Desk clears only temporary items when the office owner is inside', async ({
+  browser,
+}, testInfo) => {
+  test.skip(!enabled, 'Set LIVE_OFFICE_E2E=1 to use the local Docker stack.');
+  test.setTimeout(120_000);
+  const stamp = randomUUID().slice(0, 8);
+  const owner = await createAccount(`clean-owner-${stamp}@example.test`);
+  const member = await createAccount(`clean-member-${stamp}@example.test`);
+  const offices: Awaited<ReturnType<typeof companyPage>>[] = [];
+  try {
+    const created = await postJson(
+      owner.client,
+      '/api/workspaces',
+      {
+        name: 'Clean Desk',
+        slug: `clean-desk-${stamp}`,
+        officeTemplate: 'studio-orthogonal',
+        privateOfficeCount: 8,
+      },
+      owner.csrf,
+      true,
+    );
+    expect(created.status()).toBe(201);
+    const { workspace } = (await created.json()) as { workspace: { id: string } };
+    await inviteStudioMember(workspace.id, owner, member);
+    for (const user of [owner, member]) {
+      const entry = await companyPage(browser, user.client, workspace.id);
+      offices.push(entry);
+      await enterStudio(entry.page, 8);
+    }
+
+    const [first, second] = offices.map(({ page }) => page) as [Page, Page];
+    const clean = (page: Page) => page.getByRole('button', { name: 'Clean Desk', exact: true });
+    const count = (page: Page) =>
+      page.getByRole('group', { name: 'Temporary room items' }).getByRole('status');
+    const walkTo = async (page: Page, tx: number, ty: number) => {
+      await page.bringToFront();
+      await studioClick(page, tx, ty);
+      await expect(studioMap(page)).toHaveAttribute('data-local-tile', `${tx},${ty}`, {
+        timeout: 20_000,
+      });
+    };
+    const claimAndPlace = async (page: Page, tx: number, ty: number) => {
+      await walkTo(page, tx, ty);
+      await expect(clean(page)).toHaveCount(0);
+      await page.getByRole('button', { name: 'Claim desk', exact: true }).click();
+      await expect(clean(page)).toBeDisabled();
+      await page.getByRole('button', { name: 'Place plant', exact: true }).click();
+      await expect(count(page)).toHaveText('1 temporary item');
+      await expect(clean(page)).toBeEnabled();
+    };
+
+    await claimAndPlace(first, 4, 15);
+    await claimAndPlace(second, 32, 15);
+    await walkTo(first, 3, 15);
+    await first.getByRole('button', { name: 'Place plant', exact: true }).click();
+    await expect(count(first)).toHaveText('2 temporary items');
+    await expect(studioMap(first)).toHaveAttribute('data-temporary-item-count', '3');
+    await first.screenshot({ path: testInfo.outputPath('before-clean-desk.png') });
+
+    await walkTo(first, 3, 18);
+    await expect(clean(first)).toHaveCount(0);
+    await walkTo(second, 4, 15);
+    await expect(clean(second)).toHaveCount(0);
+    await walkTo(first, 3, 15);
+    await expect(clean(first)).toBeVisible();
+    const mapVersion = await studioMap(first).getAttribute('data-map-version');
+    await clean(first).click();
+    await expect(count(first)).toHaveText('0 temporary items');
+    await expect(clean(first)).toBeDisabled();
+    await expect(studioMap(first)).toHaveAttribute('data-temporary-item-count', '1');
+    await expect(studioMap(second)).toHaveAttribute('data-temporary-item-count', '1');
+    await expect(studioMap(first)).toHaveAttribute('data-map-version', mapVersion!);
+    await expect(first.getByRole('button', { name: 'Release desk' })).toBeVisible();
+    await expect(clean(second)).toHaveCount(0);
+    await first.screenshot({ path: testInfo.outputPath('after-clean-desk.png') });
+
+    await walkTo(second, 32, 15);
+    await expect(count(second)).toHaveText('1 temporary item');
+  } finally {
+    await Promise.all(offices.map(({ context }) => context.close()));
+    await Promise.all([owner.client.dispose(), member.client.dispose()]);
+  }
+});
+
 test('Campus Hall desk popup follows availability between two live browsers', async ({
   browser,
 }) => {

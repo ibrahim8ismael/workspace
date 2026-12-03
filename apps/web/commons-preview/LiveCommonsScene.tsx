@@ -7,6 +7,7 @@ import type {
   OfficeDesk,
   RoomAccess,
   RoomEntryRequest,
+  TemporaryRoomItems,
   WorldSnapshot,
 } from '@gather/contracts';
 import {
@@ -38,6 +39,7 @@ import {
   workspaceStudioAvatar,
   workspaceStudioLandscape,
 } from './workspace-layout-art';
+import { deskPlantUrl } from '../sprites/repoOfficeAssets';
 import { deskDisplay } from '../src/features/office/desk-claims';
 import { createCommonsSceneCleanup } from './scene-lifecycle';
 import './preview.css';
@@ -48,6 +50,7 @@ type ObjectFrame = Assets['objectFrames'][number];
 type Direction = 'north' | 'east' | 'south' | 'west';
 const avatarRows = { north: 0, east: 1, south: 2, west: 3 };
 const avatarTexture = 'workspace-studio-avatar';
+const temporaryItemTexture = 'temporary-room-plant';
 const northOfficeTexture = 'workspace-art-private-office-north';
 const speechBarHeights = [
   [6, 12, 8],
@@ -93,6 +96,7 @@ type MountedScene = {
   updateAreas: (areas: ConversationAreas['areas']) => void;
   updateDesks: (desks: readonly OfficeDesk[]) => void;
   updateRoomAccess: (access: RoomAccess | null, entry?: RoomEntryRequest) => void;
+  updateRoomItems: (rooms: TemporaryRoomItems | null) => void;
   updateMeetingZones: (zones: MeetingZones['zones']) => void;
   updateCurrentMeetingZone: (zone: MeetingZones['zones'][number] | null) => void;
 };
@@ -152,6 +156,7 @@ function mountScene(
       updateDesks: () => undefined,
       updateMeetingZones: () => undefined,
       updateRoomAccess: () => undefined,
+      updateRoomItems: () => undefined,
       updateCurrentMeetingZone: () => undefined,
     };
   }
@@ -183,6 +188,7 @@ function mountScene(
   let applyAreas: (areas: ConversationAreas['areas']) => void = () => undefined;
   let applyDesks: MountedScene['updateDesks'] = () => undefined;
   let applyRoomAccess: MountedScene['updateRoomAccess'] = () => undefined;
+  let applyRoomItems: MountedScene['updateRoomItems'] = () => undefined;
   let applyMeetingZones: (zones: MeetingZones['zones']) => void = () => undefined;
   let applyCurrentMeetingZone: (zone: MeetingZones['zones'][number] | null) => void = () =>
     undefined;
@@ -203,6 +209,7 @@ function mountScene(
       : { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: {
       preload(this: Phaser.Scene) {
+        if (svgLayout) this.load.image(temporaryItemTexture, deskPlantUrl);
         for (const frame of frames) this.load.image(frame.key, frame.url);
         if (studio) {
           this.load.spritesheet(avatarTexture, campus ? campusAvatar : workspaceStudioAvatar, {
@@ -747,6 +754,21 @@ function mountScene(
             ...geometry.objects.flatMap(({ blockedTiles }) => blockedTiles),
           ],
         });
+        if (svgLayout) {
+          const temporaryItems = this.add.group();
+          applyRoomItems = (snapshot) => {
+            temporaryItems.clear(true, true);
+            for (const room of snapshot?.rooms ?? []) {
+              for (const { x, y } of room.items) {
+                temporaryItems.add(
+                  this.add.image(x, y, temporaryItemTexture).setDisplaySize(22, 22).setDepth(2),
+                );
+              }
+            }
+            this.game.canvas.dataset.temporaryItemCount = String(temporaryItems.getLength());
+            invalidate();
+          };
+        }
         const deskMarkers = this.add.group();
         applyDesks = (desks) => {
           deskMarkers.clear(true, true);
@@ -1429,6 +1451,7 @@ function mountScene(
     updateSpeakers: (ids) => applySpeakers(ids),
     updateAreas: (areas: ConversationAreas['areas']) => applyAreas(areas),
     updateRoomAccess: (access, entry) => applyRoomAccess(access, entry),
+    updateRoomItems: (rooms) => applyRoomItems(rooms),
     updateMeetingZones: (zones: MeetingZones['zones']) => applyMeetingZones(zones),
     updateCurrentMeetingZone: (zone) => applyCurrentMeetingZone(zone),
   };
@@ -1446,6 +1469,7 @@ type Props = {
   meetingZones: MeetingZones['zones'];
   roomAccess?: RoomAccess | null;
   roomAccessControls?: ReactNode;
+  temporaryRoomItems?: TemporaryRoomItems | null;
   roomEntry?: RoomEntryRequest | undefined;
   personalDesks?: readonly OfficeDesk[];
   currentMeetingZone: MeetingZones['zones'][number] | null;
@@ -1461,6 +1485,7 @@ export function LiveCommonsScene({
   meetingZones,
   roomAccess,
   roomAccessControls,
+  temporaryRoomItems,
   roomEntry,
   personalDesks,
   currentMeetingZone,
@@ -1484,6 +1509,8 @@ export function LiveCommonsScene({
   const latestMeetingZones = useRef(meetingZones);
   const latestRoomAccess = useRef({ roomAccess, roomEntry });
   latestRoomAccess.current = { roomAccess, roomEntry };
+  const latestRoomItems = useRef(temporaryRoomItems);
+  latestRoomItems.current = temporaryRoomItems;
   const firstMeetingZones = useRef(meetingZones);
   const latestCurrentMeetingZone = useRef(currentMeetingZone);
   const firstCurrentMeetingZone = useRef(currentMeetingZone);
@@ -1515,6 +1542,7 @@ export function LiveCommonsScene({
             latestRoomAccess.current.roomAccess ?? null,
             latestRoomAccess.current.roomEntry,
           );
+          renderer.current?.updateRoomItems(latestRoomItems.current ?? null);
           renderer.current?.updateDesks(latestDesks.current ?? []);
           renderer.current?.updateCurrentMeetingZone(latestCurrentMeetingZone.current);
         },
@@ -1570,6 +1598,10 @@ export function LiveCommonsScene({
   useEffect(() => {
     renderer.current?.updateRoomAccess(roomAccess ?? null, roomEntry);
   }, [roomAccess, roomEntry]);
+
+  useEffect(() => {
+    renderer.current?.updateRoomItems(temporaryRoomItems ?? null);
+  }, [temporaryRoomItems]);
 
   useEffect(() => {
     renderer.current?.updateCurrentMeetingZone(currentMeetingZone);

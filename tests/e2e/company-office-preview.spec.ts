@@ -920,10 +920,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   });
 
   await page.goto('/');
-  // The account bootstrap and lazy sign-in page both load on a cold dev server.
-  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeFocused({
-    timeout: 15_000,
-  });
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeFocused();
   const accountSkipLink = page.getByRole('link', { name: 'Skip to main content' });
   await page.keyboard.press('Shift+Tab');
   await expect(page.getByRole('link', { name: 'Open Office home' })).toBeFocused();

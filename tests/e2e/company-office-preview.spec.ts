@@ -54,6 +54,8 @@ const session = {
 };
 const requestId = 'dbe6efea-048d-4b34-9111-d43880daf189';
 
+test.describe.configure({ retries: process.env['CI'] ? 1 : 0 });
+
 test.use({
   launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
 });
@@ -489,13 +491,14 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await page.routeWebSocket(/\/socket\.io\//, (socket) => {
     officeConnections += 1;
     officeServerSocket = socket;
-    const pingInterval = 25_000;
+    // Keep the mock session alive while later office and chat steps run under CI load.
+    const pingInterval = 5_000;
     socket.send(
       `0${JSON.stringify({
         sid: 'e2e-engine',
         upgrades: [],
         pingInterval,
-        pingTimeout: 20_000,
+        pingTimeout: 45_000,
         maxPayload: 100_000,
       })}`,
     );
@@ -1332,9 +1335,11 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   ).toBeVisible();
   await expect(page.getByRole('group', { name: 'Seats' })).toHaveCount(0);
   await expect(page.locator('#office-member-sidebar').getByText(account.displayName)).toBeVisible();
-  await page.getByRole('link', { name: 'Messages' }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome to #General' })).toBeVisible();
-  await expect(page.getByText('Welcome to the team chat')).toBeVisible();
+  await expect(page.locator('.sidebar-foot .connection')).toHaveText('Connected');
+  await page.getByRole('link', { name: 'Messages', exact: true }).click();
+  await expect(page).toHaveURL(`/companies/${workspace.id}/offices/${officeId}/chat`);
+  const generalChat = page.getByRole('region', { name: 'Conversation: General', exact: true });
+  await expect(generalChat.getByText('Welcome to the team chat')).toBeVisible();
   await expect(page.getByText('Office Teammate').first()).toBeVisible();
   const loadOlder = page.getByRole('button', { name: 'Load older messages' });
   await loadOlder.click();

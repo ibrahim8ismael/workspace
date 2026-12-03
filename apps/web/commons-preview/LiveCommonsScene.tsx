@@ -903,7 +903,8 @@ function mountScene(
           camera.setBackgroundColor('#25313c');
           const resizeCamera = () => {
             if (!canvas.width || !canvas.height) return;
-            const center = cameraCenter();
+            const position = useOpeningView ? currentSelf()?.position : undefined;
+            const center = position ?? cameraCenter();
             viewportWidth = canvas.width;
             viewportHeight = canvas.height;
             camera.setSize(viewportWidth, viewportHeight);
@@ -911,14 +912,9 @@ function mountScene(
             camera.centerOn(center.x, center.y);
             cameraChanged();
           };
-          const spawn = initialSnapshot.participants.find(
-            ({ participationId }) => participationId === localParticipationId,
-          )?.position;
+          const spawn = useOpeningView ? currentSelf()?.position : undefined;
           setCameraZoom(useOpeningView ? openingZoom() : 1);
-          camera.centerOn(
-            compactHall && spawn ? spawn.x : mapWidth / 2,
-            compactHall && spawn ? spawn.y : mapHeight / 2,
-          );
+          camera.centerOn(spawn?.x ?? mapWidth / 2, spawn?.y ?? mapHeight / 2);
           cameraChanged();
           this.scale.on(Phaser.Scale.Events.RESIZE, resizeCamera);
           this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {

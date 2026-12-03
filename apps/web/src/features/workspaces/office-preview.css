@@ -1320,6 +1320,7 @@
 }
 
 .office-controlbar {
+  width: max-content;
   height: auto;
   min-height: 48px;
   max-width: calc(100% - 24px);

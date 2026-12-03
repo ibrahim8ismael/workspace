@@ -342,7 +342,9 @@ export function CompanyOfficePreview({
   );
   const [zoom, setZoom] = useState(1.35);
   const [localSection, setLocalSection] = useState<OfficeSection>('office');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => !window.matchMedia('(max-width: 760px)').matches,
+  );
   const [memberRefresh, setMemberRefresh] = useState(0);
   const memberDirectoryKey = `${detail.id}:${memberRefresh}`;
   const [memberDirectory, setMemberDirectory] = useState<{

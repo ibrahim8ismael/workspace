@@ -1701,9 +1701,13 @@ test('Campus Hall is the default and connects both office rows through the live 
     await expect.poll(canvasFillsMap).toBe(true);
     await page.screenshot({ path: testInfo.outputPath('campus-hall-desktop.png') });
     await page.setViewportSize({ width: 390, height: 844 });
+    const memberSidebar = page.getByRole('complementary', { name: 'Office details' });
+    await memberSidebar.getByRole('button', { name: 'Close member sidebar' }).click();
     await expect.poll(canvasFillsMap).toBe(true);
+    await expect(page.getByRole('button', { name: 'Fit map' })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('campus-hall-mobile.png') });
     await page.setViewportSize({ width: 1440, height: 1050 });
+    await page.getByRole('button', { name: 'Open member sidebar' }).click();
     await expect.poll(canvasFillsMap).toBe(true);
     const fitMap = page.getByRole('button', { name: 'Fit map', exact: true });
     await fitMap.click();

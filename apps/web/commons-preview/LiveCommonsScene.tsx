@@ -869,6 +869,9 @@ function mountScene(
         let viewportWidth = canvas.width;
         let viewportHeight = canvas.height;
         const fitScale = () => Math.min(viewportWidth / mapWidth, viewportHeight / mapHeight);
+        const openingZoom = () =>
+          Math.max(0.75, viewportWidth / mapWidth, viewportHeight / mapHeight) / fitScale();
+        let useOpeningView = compactHall;
         let zoomLevel = 1;
         const cameraCenter = () => ({
           x: camera.scrollX + viewportWidth / 2,
@@ -904,17 +907,14 @@ function mountScene(
             viewportWidth = canvas.width;
             viewportHeight = canvas.height;
             camera.setSize(viewportWidth, viewportHeight);
-            setCameraZoom(zoomLevel);
+            setCameraZoom(useOpeningView ? openingZoom() : zoomLevel);
             camera.centerOn(center.x, center.y);
             cameraChanged();
           };
           const spawn = initialSnapshot.participants.find(
             ({ participationId }) => participationId === localParticipationId,
           )?.position;
-          const initialZoom = compactHall
-            ? Math.max(0.75, viewportWidth / mapWidth, viewportHeight / mapHeight) / fitScale()
-            : 1;
-          setCameraZoom(initialZoom);
+          setCameraZoom(useOpeningView ? openingZoom() : 1);
           camera.centerOn(
             compactHall && spawn ? spawn.x : mapWidth / 2,
             compactHall && spawn ? spawn.y : mapHeight / 2,
@@ -938,6 +938,7 @@ function mountScene(
           }
         };
         applyFollow = (next) => {
+          useOpeningView = false;
           invalidate();
           followUntil = next ? performance.now() + 800 : 0;
           follow = next;
@@ -978,11 +979,13 @@ function mountScene(
             actions.onManualCamera?.();
           };
           const pan = (dx: number, dy: number) => {
+            useOpeningView = false;
             const center = cameraCenter();
             camera.centerOn(center.x + dx, center.y + dy);
             cameraChanged();
           };
           const zoomAt = (factor: number, point: { x: number; y: number }) => {
+            useOpeningView = false;
             stopFollowing();
             const center = cameraCenter();
             const oldScale = camera.zoom;
@@ -1017,6 +1020,7 @@ function mountScene(
           );
           applyZoom = (factor) => zoomAt(factor, { x: viewportWidth / 2, y: viewportHeight / 2 });
           applyOverview = () => {
+            useOpeningView = false;
             stopFollowing();
             setCameraZoom(1);
             camera.centerOn(mapWidth / 2, mapHeight / 2);

@@ -10,7 +10,8 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
   reporter: 'list',
-  // Cold route loads and real office admission can share a busy browser runner.
+  // Avoid starving concurrent browser contexts and the cold Vite server in CI.
+  workers: process.env['CI'] ? 2 : undefined,
   expect: { timeout: 15_000 },
   use: {
     ...devices[firefox ? 'Desktop Firefox' : 'Desktop Chrome'],

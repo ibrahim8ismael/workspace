@@ -10,6 +10,9 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
   reporter: 'list',
+  // Avoid starving concurrent browser contexts and the cold Vite server in CI.
+  workers: process.env['CI'] ? 2 : undefined,
+  expect: { timeout: 15_000 },
   use: {
     ...devices[firefox ? 'Desktop Firefox' : 'Desktop Chrome'],
     baseURL: 'http://127.0.0.1:4175',

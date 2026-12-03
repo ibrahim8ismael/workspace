@@ -19,6 +19,7 @@ import type {
   MeetingScreenShareUpdate,
   VideoCallUpdate,
   MediaPolicyPermit,
+  RoomItemsChange,
   WorkspaceLayoutPlacementDto,
   WorkspaceLayoutPreset,
   WorldDelta,
@@ -381,6 +382,30 @@ export class OfficeRuntimeService {
       participationId,
       command.locked,
       command.expectedVersion,
+    );
+  }
+
+  roomItems(officeId: string) {
+    return this.offices.get(officeId)?.roomAccess.roomItems();
+  }
+
+  changeRoomItems(
+    officeId: string,
+    workspaceId: string,
+    socketId: string,
+    participationId: string,
+    officeEpoch: string,
+    change: RoomItemsChange,
+  ) {
+    const office = this.offices.get(officeId);
+    if (!office || office.workspaceId !== workspaceId || office.officeEpoch !== officeEpoch)
+      return 'stale_epoch' as const;
+    const participant = office.participants.get(participationId);
+    if (participant?.socketId !== socketId) return 'unauthorized' as const;
+    return office.roomAccess.changeTemporaryItems(
+      participationId,
+      participant.publicState.position,
+      change,
     );
   }
 

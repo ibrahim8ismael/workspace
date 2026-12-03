@@ -25,6 +25,8 @@ import {
   meetingLockSetEventSchema,
   roomLockSetEventSchema,
   roomEntryResponseEventSchema,
+  roomItemsChangeEventSchema,
+  temporaryRoomItemsSchema,
   meetingLeaveEventSchema,
   proximityOptInEventSchema,
   waveEventSchema,
@@ -976,6 +978,26 @@ export class OfficeGateway
         ),
       );
     });
+    socket.on('room:items:change', (raw: unknown, acknowledge?: unknown) => {
+      const parsed = roomItemsChangeEventSchema.safeParse(raw);
+      if (!parsed.success) {
+        this.reply(acknowledge, this.eventId(raw), 'validation_failed');
+        return;
+      }
+      this.handleRoomAccessCommand(socket, parsed.data.eventId, acknowledge, (ticket, id) => {
+        const error = this.runtime.changeRoomItems(
+          ticket.officeId,
+          ticket.workspaceId,
+          socket.id,
+          id,
+          parsed.data.officeEpoch,
+          parsed.data.payload,
+        );
+        if (!error || error === 'stale_version')
+          this.sendRoomItems(ticket, error ? socket.id : undefined);
+        return error;
+      });
+    });
     socket.on('meeting:lock:set', (raw: unknown, acknowledge?: unknown) => {
       if (!this.allowOfficeCommand(socket)) {
         this.reply(acknowledge, this.eventId(raw), 'rate_limited');
@@ -1562,6 +1584,14 @@ export class OfficeGateway
     this.roomEvents.publishRoomEntryNotices(
       this.runtime.roomEntryNotices(ticket.officeId, participationId),
     );
+    this.sendRoomItems(ticket, socketId);
+  }
+
+  private sendRoomItems(ticket: ConsumedOfficeTicket, socketId?: string) {
+    const items = this.runtime.roomItems(ticket.officeId);
+    if (!items?.rooms.length) return;
+    const target = socketId ?? `office:${ticket.workspaceId}:${ticket.officeId}`;
+    this.namespace.to(target).emit('room:items', temporaryRoomItemsSchema.parse(items));
   }
 
   private publishRoomAccess(workspaceId: string, officeId: string) {

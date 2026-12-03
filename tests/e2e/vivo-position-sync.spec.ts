@@ -205,10 +205,10 @@ test('two clients expose legacy drift and converge from the same authoritative v
     const heldIntents = await correctedAlicePage.evaluate(() => [...window.officeFixtureIntents]);
     expect(heldIntents.length).toBeGreaterThanOrEqual(3);
     expect(heldIntents.every(({ dx, dy }) => dx === 1 && dy === 0)).toBe(true);
-    expect(heldIntents.at(-1)!.at - heldIntents[0]!.at).toBeGreaterThanOrEqual(180);
-    expect(heldIntents.length).toBeLessThanOrEqual(28);
-    const heldRatePerSecond =
-      (heldIntents.length * 1000) / (heldIntents.at(-1)!.at - heldIntents[0]!.at + 100);
+    // Browser and runner load can stretch the key hold during snapshot checks.
+    const heldDurationMs = heldIntents.at(-1)!.at - heldIntents[0]!.at;
+    expect(heldDurationMs).toBeGreaterThanOrEqual(180);
+    const heldRatePerSecond = ((heldIntents.length - 1) * 1000) / heldDurationMs;
     expect(heldRatePerSecond).toBeLessThanOrEqual(30);
     await correctedAlicePage.keyboard.up('ArrowRight');
     const stoppedIntents = await correctedAlicePage.evaluate(() => [

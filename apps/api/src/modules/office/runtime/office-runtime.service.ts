@@ -45,6 +45,7 @@ export interface ConsumedOfficeTicket {
   officeId: string;
   officeEpoch: string;
   mapVersion: string;
+  claimedSeatId?: string;
   publishedLayout?: WorkspaceLayoutPlacementDto[];
   publishedPreset?: WorkspaceLayoutPreset;
   protocolVersion: number;
@@ -608,33 +609,67 @@ export class OfficeRuntimeService {
     const nextParticipants = new Map(office.participants);
     const nextParticipationByActor = new Map(office.participationByActor);
     const nextSeats = new Map(office.seats);
+    const setChangedSeat = (seatId: string, occupantParticipationId: string | null) => {
+      const current = changedSeats.findIndex((change) => change.seatId === seatId);
+      const change = { seatId, occupantParticipationId };
+      if (current < 0) changedSeats.push(change);
+      else changedSeats[current] = change;
+    };
     if (retiringParticipant && ticket.takeoverParticipationId) {
       nextParticipants.delete(ticket.takeoverParticipationId);
       nextParticipationByActor.delete(actorKey);
-      if (releasedSeatId) nextSeats.set(releasedSeatId, null);
+      if (releasedSeatId) {
+        nextSeats.set(releasedSeatId, null);
+        setChangedSeat(releasedSeatId, null);
+      }
     }
     invariant(nextParticipants.size < OFFICE_LIMITS.maxParticipants, 409, 'room_full');
-    const reservationOffice: OfficeRuntime = retiringParticipant
-      ? {
-          ...office,
-          participants: nextParticipants,
-          participationByActor: nextParticipationByActor,
-          seats: nextSeats,
-        }
-      : office;
+    const reservationOffice: OfficeRuntime = {
+      ...office,
+      participants: nextParticipants,
+      participationByActor: nextParticipationByActor,
+      seats: nextSeats,
+    };
 
     const participationId = randomUUID();
+    const claimedSeat = ticket.claimedSeatId
+      ? map.seats.find((seat) => seat.seatId === ticket.claimedSeatId)
+      : undefined;
+    const claimedSeatPosition = claimedSeat && this.tileCenter(reservationOffice, claimedSeat.tile);
+    const claimedSeatOccupied =
+      !claimedSeat ||
+      nextSeats.get(claimedSeat.seatId) !== null ||
+      [...nextParticipants.values()].some(({ publicState }) => {
+        const occupantTile = pixelToTile(publicState.position);
+        return occupantTile.tx === claimedSeat.tile.tx && occupantTile.ty === claimedSeat.tile.ty;
+      }) ||
+      Boolean(
+        claimedSeatPosition &&
+        reservationOffice.roomAccess.blockedRoom(
+          undefined,
+          claimedSeatPosition,
+          undefined,
+          performance.now(),
+        ),
+      );
+    const arrivalSeat = claimedSeat && !claimedSeatOccupied ? claimedSeat : undefined;
     const participant: WorldSnapshot['participants'][number] = {
       participationId,
       userId: ticket.userId,
       displayName: ticket.displayName,
       appearance: map.defaultAppearance,
-      position: this.spawnFor(reservationOffice),
+      position: arrivalSeat
+        ? this.tileCenter(reservationOffice, arrivalSeat.tile)
+        : this.spawnFor(reservationOffice),
       facing: 'south',
       availability: 'available',
-      seatId: null,
+      seatId: arrivalSeat?.seatId ?? null,
       lastProcessedInputSequence: 0,
     };
+    if (arrivalSeat) {
+      nextSeats.set(arrivalSeat.seatId, participationId);
+      setChangedSeat(arrivalSeat.seatId, participationId);
+    }
     const baseVersion = office.stateVersion;
     const nextVersion = baseVersion + 1;
     const snapshot = worldSnapshotSchema.parse(
@@ -680,6 +715,7 @@ export class OfficeRuntimeService {
       inputTimestamps: [],
       inputIntent: { dx: 0, dy: 0, expiresAt: 0 },
     });
+    if (arrivalSeat) office.seats.set(arrivalSeat.seatId, participationId);
     office.roomAccess.track(participant, ticket.userId);
     office.participationByActor.set(actorKey, participationId);
     this.offices.set(ticket.officeId, office);

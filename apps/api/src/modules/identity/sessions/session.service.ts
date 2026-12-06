@@ -15,6 +15,9 @@ export interface ActorContext extends BrowserContext {
 }
 export const SESSION_COOKIE = '__Host-gather_session';
 export const cookieOptions = { httpOnly: true, secure: true, sameSite: 'lax' as const, path: '/' };
+export const AUTHENTICATED_SESSION_ABSOLUTE_LIFETIME_MS = 30 * 24 * 60 * 60_000;
+export const AUTHENTICATED_SESSION_IDLE_LIFETIME_MS = 24 * 60 * 60_000;
+const ANONYMOUS_SESSION_LIFETIME_MS = 15 * 60_000;
 export function actor(context: BrowserContext | undefined | null): ActorContext {
   invariant(context?.user && context.session.kind === 'authenticated', 401, 'unauthorized');
   return context as ActorContext;
@@ -63,7 +66,10 @@ export class SessionService {
   draft(user?: UserRecord) {
     const raw = newSecret();
     const now = new Date();
-    const duration = user ? 12 * 3600_000 : 15 * 60_000;
+    const absoluteLifetime = user
+      ? AUTHENTICATED_SESSION_ABSOLUTE_LIFETIME_MS
+      : ANONYMOUS_SESSION_LIFETIME_MS;
+    const idleLifetime = user ? AUTHENTICATED_SESSION_IDLE_LIFETIME_MS : absoluteLifetime;
     const record: SessionRecord = {
       _id: randomUUID(),
       tokenDigest: digest(raw),
@@ -73,8 +79,8 @@ export class SessionService {
       authVersion: user ? user.authVersion : 0,
       version: 0,
       createdAt: now,
-      absoluteExpiresAt: new Date(now.getTime() + duration),
-      idleExpiresAt: new Date(now.getTime() + (user ? 3600_000 : duration)),
+      absoluteExpiresAt: new Date(now.getTime() + absoluteLifetime),
+      idleExpiresAt: new Date(now.getTime() + idleLifetime),
       revokedAt: null,
       reauthenticatedAt: user ? now : null,
     };

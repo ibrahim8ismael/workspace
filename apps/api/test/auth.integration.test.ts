@@ -73,7 +73,12 @@ import {
   OPERATION_RETRY_WINDOW_SECONDS,
   TenancyModels,
 } from '../dist/modules/tenancy/tenancy.models.js';
-import { SessionService, actor } from '../dist/modules/identity/sessions/session.service.js';
+import {
+  AUTHENTICATED_SESSION_ABSOLUTE_LIFETIME_MS,
+  AUTHENTICATED_SESSION_IDLE_LIFETIME_MS,
+  SessionService,
+  actor,
+} from '../dist/modules/identity/sessions/session.service.js';
 import { TenancyService } from '../dist/modules/tenancy/tenancy.service.js';
 import { OfficeAdmissionService } from '../dist/modules/office/office-admission.service.js';
 import { OfficeEpochRegistry } from '../dist/modules/office/office-epoch.registry.js';
@@ -1456,6 +1461,88 @@ describe('backend account authentication', () => {
     ]);
     expect(me.headers['cache-control']).toBe('no-store');
   });
+  it('keeps authenticated sessions usable through a full workday of inactivity', async () => {
+    const user = await account();
+    const raw = user.client.cookieValue('__Host-gather_session')!;
+    const created = await identities.sessions.findOne({ tokenDigest: digest(raw) }).lean();
+    expect(created).toBeTruthy();
+    expect(created!.idleExpiresAt.getTime() - created!.createdAt.getTime()).toBe(
+      AUTHENTICATED_SESSION_IDLE_LIFETIME_MS,
+    );
+    expect(created!.absoluteExpiresAt.getTime() - created!.createdAt.getTime()).toBe(
+      AUTHENTICATED_SESSION_ABSOLUTE_LIFETIME_MS,
+    );
+    expect(AUTHENTICATED_SESSION_IDLE_LIFETIME_MS).toBeGreaterThanOrEqual(10 * 60 * 60_000);
+
+    // Move the persisted timestamps forward by eleven hours to exercise the real auth guard
+    // without waiting for wall-clock time in the integration suite.
+    const simulatedLoginAt = new Date(Date.now() - 11 * 60 * 60_000);
+    await identities.sessions.updateOne(
+      { _id: created!._id },
+      {
+        $set: {
+          createdAt: simulatedLoginAt,
+          idleExpiresAt: new Date(
+            simulatedLoginAt.getTime() + AUTHENTICATED_SESSION_IDLE_LIFETIME_MS,
+          ),
+          absoluteExpiresAt: new Date(
+            simulatedLoginAt.getTime() + AUTHENTICATED_SESSION_ABSOLUTE_LIFETIME_MS,
+          ),
+        },
+      },
+    );
+    status(await user.client.get('/api/auth/me'), 200);
+    status(await user.client.send('post', '/api/auth/session/extend'), 200);
+
+    const workspaceId = await workspace(user);
+    const { ticket } = await issueTicket(user, workspaceId);
+    const socket = officeSocket({ ticket, protocolVersion: OFFICE_PROTOCOL_VERSION });
+    try {
+      const readyEvent = nextSocketEvent<unknown>(socket, 'office:ready');
+      await connectSocket(socket);
+      const ready = officeReadySchema.parse(await readyEvent);
+      const simulatedLoginAt = new Date(Date.now() - 11 * 60 * 60_000);
+      await identities.sessions.updateOne(
+        { _id: created!._id },
+        {
+          $set: {
+            createdAt: simulatedLoginAt,
+            idleExpiresAt: new Date(
+              simulatedLoginAt.getTime() + AUTHENTICATED_SESSION_IDLE_LIFETIME_MS,
+            ),
+            absoluteExpiresAt: new Date(
+              simulatedLoginAt.getTime() + AUTHENTICATED_SESSION_ABSOLUTE_LIFETIME_MS,
+            ),
+          },
+        },
+      );
+      await new Promise((resolve) =>
+        setTimeout(resolve, OFFICE_LIMITS.socketPolicyCheckIntervalMs + 500),
+      );
+      expect(socket.connected).toBe(true);
+      const current = app
+        .get(OfficeRuntimeService)
+        .resync(
+          ready.officeId,
+          ready.workspaceId,
+          user.id,
+          socket.id!,
+          ready.participationId,
+          ready.snapshot.officeEpoch,
+          ready.snapshot.stateVersion,
+        );
+      expect(current).toMatchObject({
+        roomId: `office:${workspaceId}:${ready.officeId}`,
+        snapshot: {
+          participants: expect.arrayContaining([
+            expect.objectContaining({ participationId: ready.participationId }),
+          ]),
+        },
+      });
+    } finally {
+      socket.disconnect();
+    }
+  });
   it('enforces idle expiry before TTL deletion', async () => {
     const user = await account();
     const raw = user.client.cookieValue('__Host-gather_session')!;
@@ -1704,6 +1791,8 @@ describe('personal desk claims', () => {
     const spawn = local.position;
     return {
       socket,
+      ready,
+      local,
       moveTo(seatId?: string) {
         const desk = desks.projection.desks.find((desk) => desk.seatId === seatId);
         local.position = desk
@@ -1838,6 +1927,51 @@ describe('personal desk claims', () => {
     status(await first.list(member), 403);
     expect(await tenancy.deskClaims.countDocuments({ workspaceId, userId: member.id })).toBe(0);
     expect(await tenancy.deskClaims.countDocuments({ workspaceId, userId: owner.id })).toBe(1);
+  });
+
+  it('re-enters at a valid claimed desk after signing into a new session', async () => {
+    const owner = await account();
+    const workspaceId = await workspace(owner);
+    const desks = await desksFor(owner, workspaceId);
+    const desk = desks.projection.desks[0]!;
+    const firstEntry = await enter(owner, desks);
+    firstEntry.moveTo(desk.seatId);
+    const claim = deskClaimSchema.parse((await desks.claim(owner, desk.seatId)).body);
+
+    const runtime = app.get(OfficeRuntimeService);
+    firstEntry.socket.disconnect();
+    await vi.waitFor(() => expect(runtime.hasOffice(desks.office._id)).toBe(false));
+    status(await owner.client.send('post', '/api/auth/logout', {}), 200);
+    await owner.client.bootstrap();
+    status(
+      await owner.client.send('post', '/api/auth/login', { email: owner.email, password }),
+      200,
+    );
+
+    const nextEntry = await enter(owner, desks);
+    const expectedPosition = {
+      x: (desk.tile.tx + 0.5) * 32,
+      y: (desk.tile.ty + 0.5) * 32,
+    };
+    expect(nextEntry.local).toMatchObject({ seatId: desk.seatId, position: expectedPosition });
+    expect(nextEntry.ready.snapshot.seats).toContainEqual({
+      seatId: desk.seatId,
+      occupantParticipationId: nextEntry.ready.participationId,
+    });
+    expect(officeDesksSchema.parse((await desks.list(owner)).body).desks).toContainEqual(
+      expect.objectContaining({ seatId: desk.seatId, status: 'yours', claimId: claim.claimId }),
+    );
+
+    const visitor = await account();
+    await join(owner, workspaceId, visitor);
+    const visitorEntry = await enter(visitor, desks);
+    const map = trustedOfficeMap(
+      desks.office.mapVersion,
+      desks.office.publishedLayout,
+      desks.office.publishedPreset,
+    )!;
+    expect(visitorEntry.local.seatId).toBeNull();
+    expect(pixelToTile(visitorEntry.local.position)).toEqual(pixelToTile(map.manifest.spawn));
   });
 
   it('keeps retained seat IDs and clears retired desks only when a new layout is published', async () => {

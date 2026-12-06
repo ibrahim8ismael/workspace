@@ -5,7 +5,10 @@ import type { AccountDto } from '@gather/contracts';
 import { IdentityModels } from './identity.models.js';
 import type { UserRecord } from './identity.models.js';
 import { PasswordService } from './security/password.service.js';
-import { SessionService } from './sessions/session.service.js';
+import {
+  AUTHENTICATED_SESSION_IDLE_LIFETIME_MS,
+  SessionService,
+} from './sessions/session.service.js';
 import type { ActorContext, BrowserContext } from './sessions/session.service.js';
 import { DatabaseService } from '../../platform/database/database.service.js';
 import { OutboxService } from './delivery/outbox.service.js';
@@ -500,7 +503,10 @@ export class AuthService {
     return this.db.transaction(async (tx) => {
       await this.sessions.lockActor(context, tx);
       const expiresAt = new Date(
-        Math.min(context.session.absoluteExpiresAt.getTime(), Date.now() + 3600_000),
+        Math.min(
+          context.session.absoluteExpiresAt.getTime(),
+          Date.now() + AUTHENTICATED_SESSION_IDLE_LIFETIME_MS,
+        ),
       );
       await this.models.sessions.updateOne(
         { _id: context.session._id },

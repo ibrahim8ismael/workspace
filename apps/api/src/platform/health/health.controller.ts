@@ -9,6 +9,17 @@ export class HealthController {
   @Get('live')
   @Header('Cache-Control', 'no-store')
   live(): LivenessResponse {
-    return { status: 'ok', service: 'api' };
+    const configuredReleaseSha = process.env.GATHER_RELEASE_SHA;
+    const releaseSha =
+      configuredReleaseSha && /^[0-9a-f]{40}$/.test(configuredReleaseSha)
+        ? configuredReleaseSha
+        : undefined;
+    const deployEnv = process.env.GATHER_DEPLOY_ENV;
+    return {
+      status: 'ok',
+      service: 'api',
+      ...(releaseSha && { releaseSha }),
+      ...(deployEnv === 'test' || deployEnv === 'production' ? { deployEnv } : {}),
+    };
   }
 }

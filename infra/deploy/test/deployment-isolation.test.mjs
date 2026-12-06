@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { afterEach, describe, it } from 'node:test';
+
+const root = resolve(import.meta.dirname, '../../..');
+const initEnv = join(root, 'infra/deploy/init-env.mjs');
+const temporaryDirectories = [];
+
+async function temporaryDirectory() {
+  const directory = await mkdtemp(join(tmpdir(), 'gather-deploy-config-'));
+  temporaryDirectories.push(directory);
+  return directory;
+}
+
+function initialize(target, hostname, environmentDirectory) {
+  return spawnSync(process.execPath, [initEnv, target, hostname, environmentDirectory], {
+    encoding: 'utf8',
+  });
+}
+
+afterEach(async () => {
+  await Promise.all(
+    temporaryDirectories.splice(0).map(async (directory) => {
+      await rm(directory, { recursive: true, force: true });
+    }),
+  );
+});
+
+describe('isolated deployment configuration', () => {
+  it('creates protected Test files with Test-only routing and networking values', async () => {
+    const directory = await temporaryDirectory();
+    const environmentDirectory = join(directory, 'test');
+    const result = initialize('test', 'gather-test.imtelak.com', environmentDirectory);
+
+    assert.equal(result.status, 0, result.stderr);
+    const [environment, api, worker, mailpitCompose] = await Promise.all(
+      ['.env', 'api.env', 'worker.env']
+        .map((name) => readFile(join(environmentDirectory, name), 'utf8'))
+        .concat([readFile(join(root, 'infra/deploy/compose.mailpit.yaml'), 'utf8')]),
+    );
+    for (const name of ['.env', 'api.env', 'worker.env']) {
+      assert.equal((await stat(join(environmentDirectory, name))).mode & 0o777, 0o600);
+    }
+    assert.equal(/^APP_DOMAIN=gather-test\.imtelak\.com$/m.test(environment), true, 'Test domain');
+    assert.equal(
+      /^COMPOSE_PROJECT_NAME=gather-lite-test$/m.test(environment),
+      true,
+      'Test Compose project',
+    );
+    assert.equal(/^GATHER_DEPLOY_ENV=test$/m.test(environment), true, 'Test deployment marker');
+    assert.equal(
+      /^GATHER_EDGE_SUBNET=10\.243\.4\.0\/24$/m.test(environment),
+      true,
+      'Test edge subnet',
+    );
+    assert.equal(
+      /^GATHER_DATA_SUBNET=10\.243\.5\.0\/24$/m.test(environment),
+      true,
+      'Test data subnet',
+    );
+    assert.equal(
+      /^GATHER_HOST_ACCESS_SUBNET=10\.243\.6\.0\/24$/m.test(environment),
+      true,
+      'Test host-access subnet',
+    );
+    assert.equal(
+      /^MEDIA_CONTROL_SUBNET=10\.243\.7\.0\/24$/m.test(environment),
+      true,
+      'Test media subnet',
+    );
+    assert.equal(/^GATHER_WEB_BIND_PORT=18444$/m.test(environment), true, 'Test web port');
+    assert.equal(/^MAILPIT_WEB_BIND_PORT=18028$/m.test(environment), true, 'Test Mailpit port');
+    assert.equal(/^GATHER_API_ENV_FILE=/m.test(environment), true, 'Test API env path');
+    assert.equal(api.includes('gather.imtelak.com'), false, 'API env excludes Production host');
+    assert.equal(
+      worker.includes('gather.imtelak.com'),
+      false,
+      'worker env excludes Production host',
+    );
+    assert.equal(/SMTP_HOST: mailpit/.test(mailpitCompose), true, 'Test mail worker uses Mailpit');
+    assert.equal(
+      environment.includes('gather-lite-pilot'),
+      false,
+      'Test env excludes Production project',
+    );
+    assert.equal(api.includes('gather.imtelak.com'), false, 'API env excludes Production domain');
+  });
+
+  it('keeps the existing environment files untouched instead of replacing their secrets', async () => {
+    const directory = await temporaryDirectory();
+    const environmentDirectory = join(directory, 'production');
+    await mkdir(environmentDirectory);
+    const existing = 'APP_DOMAIN=existing-secret-safe-marker\n';
+    await writeFile(join(environmentDirectory, '.env'), existing, { mode: 0o600 });
+
+    const result = initialize('production', 'gather.imtelak.com', environmentDirectory);
+
+    assert.notEqual(result.status, 0);
+    assert.equal(await readFile(join(environmentDirectory, '.env'), 'utf8'), existing);
+  });
+
+  it('keeps the release workflow branch-routed and CI push-only for deployments', async () => {
+    const ci = await readFile(join(root, '.github/workflows/ci.yml'), 'utf8');
+    const release = await readFile(join(root, '.github/workflows/release-images.yml'), 'utf8');
+    assert.match(ci, /push:\s*\n\s*branches:\s*\[main, master\]/);
+    assert.match(release, /branches:\s*\[main, master\]/);
+    assert.match(release, /workflow_run\.event == 'push'/);
+    assert.match(release, /head_branch == 'main' && 'production' \|\| 'test'/);
+    assert.match(release, /ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+    assert.match(release, /ref: \$\{\{ github\.event\.repository\.default_branch \}\}/);
+    assert.equal(release.includes('rollout-release.sh\\" production'), true);
+    assert.equal(release.includes('rollout-release.sh\\" test'), true);
+  });
+});

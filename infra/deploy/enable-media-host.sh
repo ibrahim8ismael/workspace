@@ -42,6 +42,8 @@ case "$target" in
     ;;
 esac
 
+script_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
 [[ "$env_file" == /* && -f "$env_file" && ! -L "$env_file" ]] || {
   echo 'Deployment .env must be an absolute regular file, not a symbolic link.' >&2
   exit 2
@@ -107,7 +109,6 @@ for pair in \
   }
 done
 
-script_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source_file="$script_root/infra/deploy/$source_name"
 target_file="/etc/nginx/sites-available/$expected_domain"
 enabled_file="/etc/nginx/sites-enabled/$expected_domain"
@@ -134,7 +135,8 @@ PY
     echo "Test A records must resolve to MEDIA_PUBLIC_IP ($public_ip); found: ${dns_ipv4:-none}." >&2
     exit 2
   }
-  dns_ipv6="$(getent ahostsv6 "$expected_domain" | awk '{print $1}' | sort -u || true)"
+  raw_dns_ipv6="$(getent ahostsv6 "$expected_domain" | awk '{print $1}' | sort -u || true)"
+  dns_ipv6="$(printf '%s\n' "$raw_dns_ipv6" | python3 "$script_root/infra/deploy/normalize-ipv6-addresses.py")"
   if [[ -n "$dns_ipv6" ]]; then
     host_ipv6="$(ip -6 -o addr show scope global | awk '{split($4, address, "/"); print address[1]}' | sort -u)"
     if ! ip -6 route show default | grep -q '^default '; then

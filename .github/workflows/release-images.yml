@@ -144,9 +144,9 @@ jobs:
           {
             echo "### Container images published"
             echo
-            echo "CI passed for commit `${RELEASE_SHA}` from `${{ github.event.workflow_run.head_branch }}`. Images carry the commit SHA tag; the manifest pins their immutable registry digests."
-            echo "Target environment: `${DEPLOY_TARGET}`."
-            echo "Download `release-images.env` from this workflow run to promote those digest-pinned references."
+            echo "CI passed for commit ${RELEASE_SHA} from ${{ github.event.workflow_run.head_branch }}. Images carry the commit SHA tag; the manifest pins their immutable registry digests."
+            echo "Target environment: ${DEPLOY_TARGET}."
+            echo "Download release-images.env from this workflow run to promote those digest-pinned references."
             echo "The following workflow step deploys this release to the configured VPS and restores the previous image references if health checks fail."
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -157,6 +157,7 @@ jobs:
             infra/deploy/bootstrap-test.sh \
             infra/deploy/backup.sh \
             infra/deploy/enable-media-host.sh \
+            infra/deploy/normalize-ipv6-addresses.py \
             infra/deploy/compose.yaml \
             infra/deploy/compose.media-pilot.yaml \
             infra/deploy/compose.mailpit.yaml \

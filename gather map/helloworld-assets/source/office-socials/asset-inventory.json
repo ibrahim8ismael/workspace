@@ -1,0 +1,630 @@
+{
+  "space": "helloworld",
+  "mapId": "office-socials",
+  "fields": [
+    "announcer",
+    "areas",
+    "assets",
+    "backgroundImagePath",
+    "collisions",
+    "description",
+    "dimensions",
+    "floors",
+    "foregroundImagePath",
+    "id",
+    "mostRecentNonOverwritableUpdateId",
+    "mostRecentUpdateId",
+    "name",
+    "nooks",
+    "objectSizes",
+    "objects",
+    "portals",
+    "spawns",
+    "updatedAt",
+    "useDrawnBG",
+    "version",
+    "walls"
+  ],
+  "assets": [
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/5Ioe2ShFkyOszKZnGXlAxa",
+      "usages": [
+        "background"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/WIkaRCmJu9KOMAifHqQcv8",
+      "usages": [
+        "foreground"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/8tD95bpXZKYrHjLFf2Aqq",
+      "usages": [
+        "objects.0.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/_JLp8rXCO4BCAZDjVkKQ1",
+      "usages": [
+        "objects.1.normal",
+        "objects.2.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FdUU9bTiyl8iuOw3D",
+      "usages": [
+        "objects.3.normal",
+        "objects.D.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/P3FI8Aq0TPscsvHHC2qxe",
+      "usages": [
+        "objects.4.normal",
+        "objects.5.normal",
+        "objects.6.normal",
+        "objects.7.normal",
+        "objects.F.normal",
+        "objects.G.normal",
+        "objects.E.normal",
+        "objects.H.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/og1kfOOauAtWBIG-SKBhj",
+      "usages": [
+        "objects.8.normal",
+        "objects.9.normal",
+        "objects.J.normal",
+        "objects.B.normal",
+        "objects.A.normal",
+        "objects.L.normal",
+        "objects.K.normal",
+        "objects.I.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Fwk1Ou20jtMn0vYAu",
+      "usages": [
+        "objects.10.normal",
+        "objects.19.normal",
+        "objects.W.normal",
+        "objects.P.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FVFicG2YQUmNJl1LL",
+      "usages": [
+        "objects.11.normal",
+        "objects.16.normal",
+        "objects.T.normal",
+        "objects.Q.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Ft3x29y0HfbjMaDZo",
+      "usages": [
+        "objects.12.normal",
+        "objects.17.normal",
+        "objects.R.normal",
+        "objects.U.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Fm1tu47wATKpeXeMf",
+      "usages": [
+        "objects.13.normal",
+        "objects.18.normal",
+        "objects.V.normal",
+        "objects.O.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FG9OR5NPY9taE9JDM",
+      "usages": [
+        "objects.14.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FmuBPqeQnUnwkW4rA",
+      "usages": [
+        "objects.14.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Fd51oRuXRywklYiyg",
+      "usages": [
+        "objects.15.normal",
+        "objects.S.normal",
+        "objects._.normal",
+        "objects.N.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fpawn.png",
+      "usages": [
+        "objects.20.normal",
+        "objects.20.highlighted",
+        "objects.21.normal",
+        "objects.21.highlighted",
+        "objects.23.normal",
+        "objects.23.highlighted",
+        "objects.1z.normal",
+        "objects.1z.highlighted",
+        "objects.1-.normal",
+        "objects.1-.highlighted",
+        "objects.1y.normal",
+        "objects.1y.highlighted",
+        "objects.1x.normal",
+        "objects.1x.highlighted",
+        "objects.1_.normal",
+        "objects.1_.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Frook.png",
+      "usages": [
+        "objects.22.normal",
+        "objects.22.highlighted",
+        "objects.2A.normal",
+        "objects.2A.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fknight.png",
+      "usages": [
+        "objects.24.normal",
+        "objects.24.highlighted",
+        "objects.29.normal",
+        "objects.29.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fbishop.png",
+      "usages": [
+        "objects.25.normal",
+        "objects.25.highlighted",
+        "objects.28.normal",
+        "objects.28.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fqueen.png",
+      "usages": [
+        "objects.26.normal",
+        "objects.26.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fking.png",
+      "usages": [
+        "objects.27.normal",
+        "objects.27.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Fe9AZQJL6P5cuRexp",
+      "usages": [
+        "objects.t.normal",
+        "objects.u.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FwPVoBezIg5x1Y4SA",
+      "usages": [
+        "objects.1T.normal",
+        "objects.1V.normal",
+        "objects.1O.normal",
+        "objects.1U.normal",
+        "objects.1S.normal",
+        "objects.1P.normal",
+        "objects.1Q.normal",
+        "objects.1R.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/fOrPYrHfA-axef8ncF4je",
+      "usages": [
+        "objects.h.normal",
+        "objects.j.normal",
+        "objects.g.normal",
+        "objects.k.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/1KCcBGs3JCfyohQ7Gd2Gr",
+      "usages": [
+        "objects.m.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FuJhEIXClu9pwq9k2",
+      "usages": [
+        "objects.1B.normal",
+        "objects.1C.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/BotOikaXMeitOXyfP6JN2",
+      "usages": [
+        "objects.-.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/6N2O70gyGLuE9gRVCZdz3",
+      "usages": [
+        "objects.n.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fpawn1.png",
+      "usages": [
+        "objects.1t.normal",
+        "objects.1t.highlighted",
+        "objects.1p.normal",
+        "objects.1p.highlighted",
+        "objects.1q.normal",
+        "objects.1q.highlighted",
+        "objects.1w.normal",
+        "objects.1w.highlighted",
+        "objects.1v.normal",
+        "objects.1v.highlighted",
+        "objects.1u.normal",
+        "objects.1u.highlighted",
+        "objects.1s.normal",
+        "objects.1s.highlighted",
+        "objects.1r.normal",
+        "objects.1r.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/tQGfhZOT-5lnxk0u3b7eV",
+      "usages": [
+        "objects.1f.normal",
+        "objects.1c.normal",
+        "objects.1g.normal",
+        "objects.1b.normal",
+        "objects.1d.normal",
+        "objects.1e.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FOI6OJbxpl4YkvvD6",
+      "usages": [
+        "objects.1E.normal",
+        "objects.1D.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/BUG15xAld9T8mjbI6qFapc",
+      "usages": [
+        "objects.1H.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/P2Zn0Jr83tWDbiONAvVsLw",
+      "usages": [
+        "objects.1H.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FZpKLZJBjvqJezOLu",
+      "usages": [
+        "objects.b.normal",
+        "objects.c.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FE3pSJXRY4hyKm4Qf",
+      "usages": [
+        "objects.Y.normal",
+        "objects.X.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/ceHKiT1WYSPEvF20ydfjok",
+      "usages": [
+        "objects.1Z.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fknight1.png",
+      "usages": [
+        "objects.1i.normal",
+        "objects.1i.highlighted",
+        "objects.1n.normal",
+        "objects.1n.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fbishop1.png",
+      "usages": [
+        "objects.1j.normal",
+        "objects.1j.highlighted",
+        "objects.1m.normal",
+        "objects.1m.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/7gFoBzWHclXAdbeOKv6Em",
+      "usages": [
+        "objects.1W.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/LVBk2SQlk_tEY58reSXVz",
+      "usages": [
+        "objects.x.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fking1.png",
+      "usages": [
+        "objects.1k.normal",
+        "objects.1k.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/cpO_XhF56FQlp-ENSVPfL",
+      "usages": [
+        "objects.s.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FxeRvvthhoDUD4vHu",
+      "usages": [
+        "objects.1M.normal",
+        "objects.1N.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/Vbo7qZlL4qKHQfrTMRU_n",
+      "usages": [
+        "objects.o.normal",
+        "objects.p.normal",
+        "objects.q.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/Gq_ebovfmh50AmcYyTS8H",
+      "usages": [
+        "objects.i.normal",
+        "objects.r.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fqueen1.png",
+      "usages": [
+        "objects.1l.normal",
+        "objects.1l.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Frook1.png",
+      "usages": [
+        "objects.1h.normal",
+        "objects.1h.highlighted",
+        "objects.1o.normal",
+        "objects.1o.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/A8A_-PWTXTOemQ02Oww1m",
+      "usages": [
+        "objects.C.normal",
+        "objects.M.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/s-Nh6UL7410zAtL0XOr6U",
+      "usages": [
+        "objects.y.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/-iaD3f3U6RiQIpd0NoWqT",
+      "usages": [
+        "objects.1Y.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-sounds%2FbqEVsgkgJUCZRO52",
+      "usages": [
+        "objects.1Y.sound"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/BUD-ZRFSqIB2Z1UTHM1Ap",
+      "usages": [
+        "objects.z.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Fr8gNLBdq1RKhLYFG",
+      "usages": [
+        "objects.e.normal",
+        "objects.d.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/whWgu1Q2tnl0_92NNftxD",
+      "usages": [
+        "objects.1X.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/dEQacDcFn5EE1fHZNFIIW",
+      "usages": [
+        "objects.1G.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/VgGZt39ZRbK7CUXi9c1Tf",
+      "usages": [
+        "objects.v.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FE0Mn3bz8OHQkOtIR",
+      "usages": [
+        "objects.Z.normal",
+        "objects.a.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/uOAwbytpDXCMNav1gxzmUJ",
+      "usages": [
+        "objects.1a.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/0TEGU3pLTXkYFHMtLkNAg",
+      "usages": [
+        "objects.f.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/remote-work%2Fror%2Fdarkcastle.png",
+      "usages": [
+        "objects.2B.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/remote-work%2Fror%2Fdarkcastle_active.png",
+      "usages": [
+        "objects.2B.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/Njjfm8g6txEf9Etk6AtSe",
+      "usages": [
+        "objects.1I.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/iRaRLzuoiKSo6nfaaWh40",
+      "usages": [
+        "objects.l.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/hqd2_5_AknxtrEMV7Fp3f",
+      "usages": [
+        "objects.1A.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/zlQhjZL9TljYi5R9dlCRB",
+      "usages": [
+        "objects.1A.highlighted"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/fdlvhiYpnrdYh02iL1ZQh",
+      "usages": [
+        "objects.1K.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/V0BLo0Jvjal9BMs5HBiIb",
+      "usages": [
+        "objects.1F.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/NGtrb1aTWTHan7MnH1W1-",
+      "usages": [
+        "objects.1L.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FnQIEQCMu2OBHi20G",
+      "usages": [
+        "objects.1J.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FVIWc0l1ky8ZzQ5gm",
+      "usages": [
+        "objects.w.normal"
+      ],
+      "reuseRights": "unverified"
+    },
+    {
+      "reference": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-sounds%2F8Q9PxE0l5Q6VAULP",
+      "usages": [
+        "objects.w.sound"
+      ],
+      "reuseRights": "unverified"
+    }
+  ]
+}

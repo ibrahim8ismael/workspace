@@ -1,0 +1,118 @@
+:root {
+  color-scheme: light;
+  font:
+    15px/1.4 system-ui,
+    sans-serif;
+  color: #1c2932;
+  background: #edf2f3;
+}
+
+body {
+  margin: 0;
+}
+main {
+  max-width: 1320px;
+  margin: auto;
+  padding: 1.5rem clamp(0.75rem, 3vw, 2rem);
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+h1 {
+  margin: 0;
+  font:
+    700 clamp(1.65rem, 3vw, 2.4rem)/1.05 Georgia,
+    serif;
+}
+p {
+  margin: 0;
+}
+#location,
+#instructions {
+  color: #41535f;
+}
+.viewer {
+  border: 1px solid #aabac2;
+  background: #f9fbfc;
+}
+.toolbar,
+nav,
+.directions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.toolbar {
+  padding: 0.6rem;
+}
+.toolbar nav {
+  margin-inline-end: auto;
+}
+button,
+select {
+  min-height: 2.4rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #9daeb9;
+  border-radius: 4px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button[aria-pressed='true'] {
+  color: #fff;
+  background: #204a62;
+  border-color: #204a62;
+}
+button:focus-visible,
+select:focus-visible,
+canvas:focus-visible {
+  outline: 3px solid #1b7898;
+  outline-offset: -3px;
+}
+.stage {
+  position: relative;
+  background: #14212a;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: clamp(16rem, 67vh, 58rem);
+  touch-action: manipulation;
+  cursor: crosshair;
+}
+#error {
+  position: absolute;
+  inset: 1rem 1rem auto;
+  padding: 0.75rem;
+  background: #fff2db;
+  color: #482b15;
+}
+.directions {
+  margin-top: 0.6rem;
+  justify-content: center;
+}
+.directions button {
+  min-width: 2.75rem;
+  font-size: 1.2rem;
+}
+
+@media (max-width: 540px) {
+  main {
+    padding-block: 0.85rem;
+  }
+  canvas {
+    height: 54vh;
+  }
+  .toolbar nav {
+    width: 100%;
+  }
+}

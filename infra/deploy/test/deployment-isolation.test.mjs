@@ -7,6 +7,7 @@ import { afterEach, describe, it } from 'node:test';
 
 const root = resolve(import.meta.dirname, '../../..');
 const initEnv = join(root, 'infra/deploy/init-env.mjs');
+const normalizeIpv6 = join(root, 'infra/deploy/normalize-ipv6-addresses.py');
 const temporaryDirectories = [];
 
 async function temporaryDirectory() {
@@ -30,6 +31,25 @@ afterEach(async () => {
 });
 
 describe('isolated deployment configuration', () => {
+  it('ignores synthesized IPv4-mapped getent results but retains actual IPv6 answers', () => {
+    const result = spawnSync('python3', [normalizeIpv6], {
+      encoding: 'utf8',
+      input: '::ffff:135.181.204.97\n2a01:4f9:c012:6b4e::1\n',
+    });
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, '2a01:4f9:c012:6b4e::1\n');
+  });
+
+  it('rejects malformed IPv6 resolver output instead of treating it as no AAAA record', () => {
+    const result = spawnSync('python3', [normalizeIpv6], {
+      encoding: 'utf8',
+      input: 'not-an-ipv6-address\n',
+    });
+
+    assert.notEqual(result.status, 0);
+  });
+
   it('creates protected Test files with Test-only routing and networking values', async () => {
     const directory = await temporaryDirectory();
     const environmentDirectory = join(directory, 'test');

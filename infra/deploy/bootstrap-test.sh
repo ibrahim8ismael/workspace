@@ -66,7 +66,8 @@ if [[ "$resolved_v4" != "$public_ip" ]]; then
   echo "Test DNS A records must resolve only to the configured host IPv4 ($public_ip); found: ${resolved_v4:-none}." >&2
   exit 2
 fi
-resolved_v6="$(getent ahostsv6 "$expected_domain" | awk '{print $1}' | sort -u || true)"
+raw_resolved_v6="$(getent ahostsv6 "$expected_domain" | awk '{print $1}' | sort -u || true)"
+resolved_v6="$(printf '%s\n' "$raw_resolved_v6" | python3 "$deployment_tools_root/infra/deploy/normalize-ipv6-addresses.py")"
 if [[ -n "$resolved_v6" ]]; then
   host_v6="$(ip -6 -o addr show scope global | awk '{split($4, address, "/"); print address[1]}' | sort -u)"
   if ! ip -6 route show default | grep -q '^default '; then

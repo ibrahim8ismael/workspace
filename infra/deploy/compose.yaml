@@ -54,7 +54,7 @@ services:
       dockerfile: infra/Dockerfile
       target: api-runtime
     profiles: [setup]
-    env_file: [./api.env]
+    env_file: ['${GATHER_API_ENV_FILE:-./api.env}']
     environment:
       NODE_ENV: production
     command: [node, apps/api/dist/platform/database/create-indexes.js]
@@ -129,9 +129,11 @@ services:
       context: ../..
       dockerfile: infra/Dockerfile
       target: api-runtime
-    env_file: [./api.env]
+    env_file: ['${GATHER_API_ENV_FILE:-./api.env}']
     environment:
       NODE_ENV: production
+      GATHER_RELEASE_SHA: ${GATHER_RELEASE_SHA:-unknown}
+      GATHER_DEPLOY_ENV: ${GATHER_DEPLOY_ENV:-production}
       API_HOST: 0.0.0.0
       API_PORT: '3000'
       APP_ORIGIN: https://${APP_DOMAIN:?set APP_DOMAIN in infra/deploy/.env}
@@ -184,6 +186,8 @@ services:
         CADDYFILE: infra/deploy/Caddyfile
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN in infra/deploy/.env}
+      GATHER_RELEASE_SHA: ${GATHER_RELEASE_SHA:-unknown}
+      GATHER_DEPLOY_ENV: ${GATHER_DEPLOY_ENV:-production}
     user: '10001:10001'
     depends_on:
       api:
@@ -225,9 +229,11 @@ services:
       dockerfile: infra/Dockerfile
       target: worker-runtime
     profiles: [mail]
-    env_file: [./worker.env]
+    env_file: ['${GATHER_WORKER_ENV_FILE:-./worker.env}']
     environment:
       NODE_ENV: production
+      GATHER_RELEASE_SHA: ${GATHER_RELEASE_SHA:-unknown}
+      GATHER_DEPLOY_ENV: ${GATHER_DEPLOY_ENV:-production}
       REDIS_QUEUE_URL: redis://redis-queue:6379
     depends_on:
       mongo:
@@ -254,10 +260,16 @@ networks:
         - subnet: ${GATHER_EDGE_SUBNET:-172.26.0.0/16}
   data:
     internal: true
+    ipam:
+      config:
+        - subnet: ${GATHER_DATA_SUBNET:-172.25.0.0/16}
   egress:
     driver: bridge
   host-access:
     driver: bridge
+    ipam:
+      config:
+        - subnet: ${GATHER_HOST_ACCESS_SUBNET:-172.27.0.0/16}
 
 volumes:
   mongo-data:

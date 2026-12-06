@@ -56,16 +56,16 @@ services:
         log_level: info
         bind_addresses: [0.0.0.0]
         rtc:
-          tcp_port: 17881
-          udp_port: 17882-17889
+          tcp_port: ${MEDIA_RTC_TCP_PORT:-17881}
+          udp_port: ${MEDIA_RTC_UDP_START:-17882}-${MEDIA_RTC_UDP_END:-17889}
           node_ip: ${MEDIA_PUBLIC_IP:?set MEDIA_PUBLIC_IP in infra/deploy/.env}
           use_external_ip: false
         turn:
           enabled: true
           domain: ${APP_DOMAIN:?set APP_DOMAIN in infra/deploy/.env}
-          udp_port: 17890
-          relay_range_start: 17891
-          relay_range_end: 17954
+          udp_port: ${MEDIA_TURN_UDP_PORT:-17890}
+          relay_range_start: ${MEDIA_RELAY_UDP_START:-17891}
+          relay_range_end: ${MEDIA_RELAY_UDP_END:-17954}
         keys:
           "${LIVEKIT_API_KEY:?set LIVEKIT_API_KEY in infra/deploy/.env}": "${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET in infra/deploy/.env}"
         webhook:
@@ -77,10 +77,10 @@ services:
         condition: service_completed_successfully
     expose: ['7880']
     ports:
-      - ${MEDIA_PUBLIC_IP:?set MEDIA_PUBLIC_IP in infra/deploy/.env}:17881:17881/tcp
-      - ${MEDIA_PUBLIC_IP:?set MEDIA_PUBLIC_IP in infra/deploy/.env}:17882-17889:17882-17889/udp
-      - ${MEDIA_PUBLIC_IP:?set MEDIA_PUBLIC_IP in infra/deploy/.env}:17890:17890/udp
-      - ${MEDIA_PUBLIC_IP:?set MEDIA_PUBLIC_IP in infra/deploy/.env}:17891-17954:17891-17954/udp
+      - ${MEDIA_PUBLIC_IP:?set MEDIA_PUBLIC_IP in infra/deploy/.env}:${MEDIA_RTC_TCP_PORT:-17881}:${MEDIA_RTC_TCP_PORT:-17881}/tcp
+      - ${MEDIA_PUBLIC_IP:?set MEDIA_PUBLIC_IP in infra/deploy/.env}:${MEDIA_RTC_UDP_START:-17882}-${MEDIA_RTC_UDP_END:-17889}:${MEDIA_RTC_UDP_START:-17882}-${MEDIA_RTC_UDP_END:-17889}/udp
+      - ${MEDIA_PUBLIC_IP:?set MEDIA_PUBLIC_IP in infra/deploy/.env}:${MEDIA_TURN_UDP_PORT:-17890}:${MEDIA_TURN_UDP_PORT:-17890}/udp
+      - ${MEDIA_PUBLIC_IP:?set MEDIA_PUBLIC_IP in infra/deploy/.env}:${MEDIA_RELAY_UDP_START:-17891}-${MEDIA_RELAY_UDP_END:-17954}:${MEDIA_RELAY_UDP_START:-17891}-${MEDIA_RELAY_UDP_END:-17954}/udp
     volumes:
       - ../../spikes/media-enforcement/sfu-lease.sh:/sfu-lease.sh:ro
       - media-lease:/lease:ro
@@ -129,7 +129,7 @@ services:
         condition: service_completed_successfully
     expose: ['7885']
     ports:
-      - 127.0.0.1:18885:7885
+      - 127.0.0.1:${MEDIA_GUARD_BIND_PORT:-18885}:7885
     volumes:
       - media-retirements:/var/lib/gather/media-retirements
       - media-lease:/lease
@@ -166,3 +166,6 @@ volumes:
 networks:
   media-control:
     driver: bridge
+    ipam:
+      config:
+        - subnet: ${MEDIA_CONTROL_SUBNET:-172.28.0.0/16}

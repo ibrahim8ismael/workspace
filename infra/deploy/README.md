@@ -1,37 +1,59 @@
-# Gather Lite server deployment
+# Gather Lite deployment operations
 
-This Compose project is isolated from `infra/compose.yaml` and the media E2E overlay. It expects
-the host's existing Nginx to terminate public TLS and proxy to Caddy over a loopback HTTPS port.
-MongoDB and Redis have no published ports. The app and API bind only to Docker networks; the only
-public application listener is host Nginx. Caddy is bound to loopback port `18443`. The optional
-`media-pilot` overlay binds the media guard to loopback port `18885` for Nginx; its container port
-`7885` and LiveKit signaling/admin port `7880` are not public. Only bounded ICE/TURN transport ports
-are publicly published. Mailpit's web UI, when enabled, is loopback-only on `8025`.
+## Current branch-to-environment mapping
 
-The default profile includes MongoDB replica-set storage, persistent queue Redis, the NestJS API,
-and Caddy/static frontend. The `media-pilot` overlay routes LiveKit signaling over the existing
-`gather.imtelak.com` HTTPS origin. Enable the production `mail` profile after configuring TLS SMTP
-or the Resend API in `worker.env`. The optional `compose.mailpit.yaml` overlay captures mail
-internally for pilot testing.
+| Source branch | Environment | Domain                            | Compose project     |
+| ------------- | ----------- | --------------------------------- | ------------------- |
+| `master`      | Test        | `https://gather-test.imtelak.com` | `gather-lite-test`  |
+| `main`        | Production  | `https://gather.imtelak.com`      | `gather-lite-pilot` |
 
-Run exactly one API container per deployment. The API has a project-scoped container name so
-Compose rejects attempts to scale it beyond one. Office presence, capacity, and admission epochs
-are process-local. Each independent deployment must use its own database and media configuration.
+`main` retains the existing Production Compose identity and volumes. Test uses separate MongoDB,
+Redis, Caddy, media lease/retirement and Mailpit volumes, separate protected `.env`, `api.env` and
+`worker.env` files, and separate API, worker, LiveKit, encryption and media-machine credentials.
+Test captures outgoing mail with Mailpit. The environments use distinct networks and host ports;
+the Test RTC, TURN and relay ranges do not overlap Production.
 
-## Prepare protected settings
+The `CI` workflow checks pushes to both branches and pull requests. Only a successful push CI run
+can start the release workflow; pull requests never deploy. The release builds images from the exact
+CI-tested SHA and pins them by digest. A `master` push targets Test; a `main` push targets Production.
+Deployments serialize per environment, and each target has separate backup and last-successful-SHA
+state. The release workflow checks out application source at the triggering SHA and deployment
+scripts from the current default branch.
 
-Create all three files and generate a stable random outbox key without printing it:
+Test bootstrap requires the public A record to point to this host's IPv4 address. IPv6 is optional;
+if an AAAA record is published, it must resolve only to a global IPv6 address assigned to this host.
+The bootstrap verifies DNS before it creates Test services or requests the separate Let's Encrypt
+certificate. Nginx proxies Test web/Socket.IO traffic to Caddy on loopback `18444` and `/rtc` to the Test media guard on
+`18887`; Caddy's Test internal CA is installed separately from Production's. Do not copy the
+Production CA or environment files into Test.
+
+The first successful Test release runs `infra/deploy/bootstrap-test.sh`; later releases use
+`infra/deploy/rollout-release.sh test`. Production uses the same rollout script with the explicit
+`production` target. Both scripts validate the target, domain, Compose project, environment-file
+paths and release SHA before changing application image references. They back up the selected
+database and verify that the expected release SHA is serving through public HTTPS. Rollback
+restarts only that target's services and preserves its data volumes.
+
+Repository Actions secrets required for deployment are `VPS_HOST`, `VPS_USER` and `VPS_SSH_KEY`.
+Test also requires `TEST_MEDIA_PUBLIC_IP` and `TEST_ACME_EMAIL`. The first Test bootstrap must wait
+until the A record resolves correctly. No deployment should be used to configure DNS or TLS.
+
+The branch mapping and release workflow above are authoritative for current deployments.
+
+## Initialize a new environment
+
+Only initialize an environment when its protected directory does not already contain any of the
+three files. The helper refuses to overwrite existing files and writes them with mode `0600`:
 
 ```sh
-node infra/deploy/init-env.mjs approved.example.com
+node infra/deploy/init-env.mjs test gather-test.imtelak.com "$HOME/.config/gather-lite/test"
 ```
 
-For private loopback evaluation, pass the origin including the Caddy loopback port, such as
-`node infra/deploy/init-env.mjs localhost https://localhost:18443`. The helper refuses to overwrite
-existing files, writes all three with mode `0600`, tags images with the current commit, and never
-prints secret values. `.env` contains only Compose routing and image labels. `api.env` contains the
-stable outbox encryption key. The same key is written to `worker.env`, where you configure the
-selected mail transport. Never commit these files or print them to logs.
+The existing Production directory and its secrets must be retained. Do not initialize over
+`/tmp/gather-main-deploy/infra/deploy`. `.env` carries routing, image and Compose settings;
+`api.env` and `worker.env` contain application credentials and mail configuration. The helper
+generates the shared outbox key without printing it. Test's Mailpit profile overrides SMTP to an
+internal capture service and must not send customer mail.
 
 `APP_DOMAIN` must be the approved hostname and resolve to this server before certificate issuance.
 Set `APP_ORIGIN` to its exact HTTPS origin. Nginx uses the public Let's Encrypt certificate. Caddy

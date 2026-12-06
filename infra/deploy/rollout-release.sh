@@ -1,19 +1,45 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-manifest_file="${1:?usage: rollout-release.sh <release-images.env> <commit-sha> <registry-user>}"
-release_sha="${2:?usage: rollout-release.sh <release-images.env> <commit-sha> <registry-user>}"
-registry_user="${3:?usage: rollout-release.sh <release-images.env> <commit-sha> <registry-user>}"
-deploy_env="${GATHER_DEPLOY_ENV_FILE:-/tmp/gather-main-deploy/infra/deploy/.env}"
-project="${GATHER_COMPOSE_PROJECT:-gather-lite-pilot}"
+deploy_target="${1:?usage: rollout-release.sh <test|production> <release-images.env> <commit-sha> <registry-user>}"
+manifest_file="${2:?usage: rollout-release.sh <test|production> <release-images.env> <commit-sha> <registry-user>}"
+release_sha="${3:?usage: rollout-release.sh <test|production> <release-images.env> <commit-sha> <registry-user>}"
+registry_user="${4:?usage: rollout-release.sh <test|production> <release-images.env> <commit-sha> <registry-user>}"
+
+case "$deploy_target" in
+  test)
+    expected_project='gather-lite-test'
+    expected_domain='gather-test.imtelak.com'
+    deploy_env="${HOME}/.config/gather-lite/test/.env"
+    backup_dir="${HOME}/.local/backups/gather-lite-test"
+    state_dir="${HOME}/.local/state/gather-lite-test"
+    ;;
+  production)
+    expected_project='gather-lite-pilot'
+    expected_domain='gather.imtelak.com'
+    deploy_env="${GATHER_PRODUCTION_DEPLOY_ENV_FILE:-/tmp/gather-main-deploy/infra/deploy/.env}"
+    backup_dir="${GATHER_PRODUCTION_BACKUP_DIR:-/var/backups/gather-lite}"
+    state_dir="${HOME}/.local/state/gather-lite"
+    ;;
+  *)
+    echo 'Deployment target must be exactly test or production.' >&2
+    exit 2
+    ;;
+esac
+environment_dir="$(dirname "$deploy_env")"
+project="$expected_project"
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+deployment_tools_root="$(cd "$script_dir/../.." && pwd)"
 
 [[ "$release_sha" =~ ^[0-9a-f]{40}$ ]] || { echo 'Invalid release commit SHA.' >&2; exit 2; }
+[[ "$project" == "$expected_project" ]] || { echo 'Compose project does not match the deployment target.' >&2; exit 2; }
 [[ "$registry_user" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo 'Invalid registry user.' >&2; exit 2; }
 [[ -f "$manifest_file" && -r "$manifest_file" ]] || { echo 'Release manifest is missing or unreadable.' >&2; exit 2; }
 [[ -f "$deploy_env" && ! -L "$deploy_env" && -r "$deploy_env" && -w "$deploy_env" ]] || {
   echo 'Protected deployment .env is missing, linked, or inaccessible.' >&2
   exit 2
 }
+[[ "$environment_dir" == /* ]] || { echo 'Deployment environment path must be absolute.' >&2; exit 2; }
 
 env_mode="$(stat -c '%a' "$deploy_env")"
 if (( (8#$env_mode & 077) != 0 )); then
@@ -51,38 +77,66 @@ if set(values) != required:
     raise SystemExit("Release manifest does not contain the expected image set.")
 PY
 
-api_container="$(docker ps -aq --filter "label=com.docker.compose.project=$project" --filter 'label=com.docker.compose.service=api' | head -n 1)"
-[[ -n "$api_container" ]] || { echo 'Could not find the production API Compose container.' >&2; exit 2; }
+python3 - "$deploy_env" "$deploy_target" "$expected_project" "$expected_domain" "$environment_dir" <<'PY'
+import os
+import sys
 
-config_files="$(docker inspect --format '{{ index .Config.Labels "com.docker.compose.project.config_files" }}' "$api_container")"
-working_dir="$(docker inspect --format '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' "$api_container")"
-[[ -n "$config_files" && "$config_files" != '<no value>' ]] || {
-  echo 'The production API has no Compose configuration labels; refusing an untracked rollout.' >&2
-  exit 2
-}
+path, target, expected_project, expected_domain, environment_dir = sys.argv[1:]
+values = {}
+with open(path, encoding="utf-8") as stream:
+    for raw in stream:
+        line = raw.rstrip("\r\n")
+        if not line or line.lstrip().startswith("#"):
+            continue
+        key, separator, value = line.partition("=")
+        if separator and key in {"APP_DOMAIN", "COMPOSE_PROJECT_NAME", "GATHER_DEPLOY_ENV"}:
+            if key in values:
+                raise SystemExit(f"Duplicate {key} in protected deployment .env.")
+            values[key] = value
 
-IFS=',' read -r -a compose_files <<< "$config_files"
+if values.get("APP_DOMAIN") != expected_domain:
+    raise SystemExit("APP_DOMAIN does not match the explicit deployment target.")
+if values.get("COMPOSE_PROJECT_NAME", expected_project if target == "production" else None) != expected_project:
+    raise SystemExit("COMPOSE_PROJECT_NAME does not match the explicit deployment target.")
+if values.get("GATHER_DEPLOY_ENV") != target and not (target == "production" and "GATHER_DEPLOY_ENV" not in values):
+    raise SystemExit("GATHER_DEPLOY_ENV does not match the explicit deployment target.")
+for key, default_name in (
+    ("GATHER_API_ENV_FILE", "api.env"),
+    ("GATHER_WORKER_ENV_FILE", "worker.env"),
+):
+    configured = values.get(key, os.path.join(environment_dir, default_name))
+    if not os.path.isabs(configured):
+        configured = os.path.join(environment_dir, configured)
+    expected = os.path.join(environment_dir, default_name)
+    if os.path.realpath(configured) != os.path.realpath(expected):
+        raise SystemExit(f"{key} must point to this deployment's {default_name}.")
+    if os.path.islink(expected) or not os.path.isfile(expected):
+        raise SystemExit(f"This deployment's {default_name} is missing or is a symbolic link.")
+    if os.stat(expected).st_mode & 0o077:
+        raise SystemExit(f"This deployment's {default_name} must be mode 0600 or stricter.")
+PY
+
+export GATHER_API_ENV_FILE="$environment_dir/api.env"
+export GATHER_WORKER_ENV_FILE="$environment_dir/worker.env"
+
+compose_files=(
+  "$deployment_tools_root/infra/deploy/compose.yaml"
+  "$deployment_tools_root/infra/deploy/compose.media-pilot.yaml"
+  "$deployment_tools_root/infra/deploy/compose.mailpit.yaml"
+)
 for compose_file in "${compose_files[@]}"; do
-  compose_file="${compose_file# }"
-  [[ -f "$compose_file" ]] || { echo 'A Compose file from the active production project is missing.' >&2; exit 2; }
+  [[ -f "$compose_file" ]] || { echo 'A trusted deployment Compose file is missing.' >&2; exit 2; }
 done
-if [[ -z "$working_dir" || "$working_dir" == '<no value>' || ! -d "$working_dir" ]]; then
-  working_dir="$(dirname "${compose_files[0]}")"
-fi
-pushd "$working_dir" >/dev/null
 
-compose_args=(compose -p "$project" --env-file "$deploy_env" --profile media-pilot --profile mailpit --profile mail)
-for compose_file in "${compose_files[@]}"; do
-  compose_file="${compose_file# }"
-  compose_args+=(-f "$compose_file")
-done
+compose_args=(compose -p "$project" --project-directory "$deployment_tools_root/infra/deploy" --env-file "$deploy_env" --profile media-pilot --profile mailpit --profile mail)
+for compose_file in "${compose_files[@]}"; do compose_args+=(-f "$compose_file"); done
 compose() { docker "${compose_args[@]}" "$@"; }
 
 require_service_container() {
   local service="$1"
   local id
-  id="$(docker ps -aq --filter "label=com.docker.compose.project=$project" --filter "label=com.docker.compose.service=$service" | head -n 1)"
-  [[ -n "$id" ]] || { echo "Production Compose service '$service' is absent; refusing rollout." >&2; return 1; }
+  id="$(compose ps -aq "$service" | head -n 1)"
+  [[ -n "$id" ]] || { echo "$deploy_target Compose service '$service' is absent; refusing rollout." >&2; return 1; }
 }
 
 require_service_container api
@@ -92,22 +146,22 @@ require_service_container media-guard
 worker_running=()
 worker_existing=()
 for service in worker worker-mailpit; do
-  if [[ -n "$(docker ps -q --filter "label=com.docker.compose.project=$project" --filter "label=com.docker.compose.service=$service" | head -n 1)" ]]; then
+  if [[ -n "$(compose ps -q "$service" | head -n 1)" ]]; then
     worker_running+=("$service")
   fi
-  if [[ -n "$(docker ps -aq --filter "label=com.docker.compose.project=$project" --filter "label=com.docker.compose.service=$service" | head -n 1)" ]]; then
+  if [[ -n "$(compose ps -aq "$service" | head -n 1)" ]]; then
     worker_existing+=("$service")
   fi
 done
 if (( ${#worker_running[@]} > 1 )); then
-  echo 'Both production mail workers are running; refusing to change queue consumers.' >&2
+  echo "Both $deploy_target mail workers are running; refusing to change queue consumers." >&2
   exit 2
 elif (( ${#worker_running[@]} == 1 )); then
   worker_service="${worker_running[0]}"
 elif (( ${#worker_existing[@]} == 1 )); then
   worker_service="${worker_existing[0]}"
 else
-  echo 'Could not determine the active production mail worker; refusing to start a second queue consumer.' >&2
+  echo "Could not determine the active $deploy_target mail worker; refusing to start a second queue consumer." >&2
   exit 2
 fi
 deploy_services=(api caddy media-guard "$worker_service")
@@ -127,6 +181,7 @@ if value is None or re.fullmatch(r"[A-Za-z0-9.-]+", value) is None:
 print(value)
 PY
 )"
+[[ "$app_domain" == "$expected_domain" ]] || { echo 'APP_DOMAIN no longer matches the deployment target.' >&2; exit 2; }
 
 IFS= read -r registry_token || [[ -n "${registry_token:-}" ]]
 [[ -n "${registry_token:-}" ]] || { echo 'Temporary registry credential was not provided.' >&2; exit 2; }
@@ -150,12 +205,11 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 if ! printf '%s' "$registry_token" | docker login ghcr.io --username "$registry_user" --password-stdin; then
   unset registry_token
-  echo 'Temporary GHCR authentication failed; production was not changed.' >&2
+  echo "Temporary GHCR authentication failed; $deploy_target was not changed." >&2
   exit 1
 fi
 unset registry_token
 
-backup_dir="${GATHER_BACKUP_DIR:-/var/backups/gather-lite}"
 install -d -m 0700 "$backup_dir"
 umask 077
 backup_stamp="$(date -u +%Y%m%dT%H%M%SZ)"
@@ -163,12 +217,12 @@ database_backup="$backup_dir/gather-lite-${backup_stamp}-${release_sha:0:12}.arc
 temporary_backup="$database_backup.partial"
 if ! compose exec -T mongo mongodump --db gather_lite --archive --gzip > "$temporary_backup"; then
   rm -f -- "$temporary_backup"
-  echo 'MongoDB pre-deploy backup failed; production was not changed.' >&2
+  echo "MongoDB pre-deploy $deploy_target backup failed; no application image was changed." >&2
   exit 1
 fi
 if ! gzip -t "$temporary_backup"; then
   rm -f -- "$temporary_backup"
-  echo 'MongoDB backup validation failed; production was not changed.' >&2
+  echo "MongoDB $deploy_target backup validation failed; no application image was changed." >&2
   exit 1
 fi
 mv -- "$temporary_backup" "$database_backup"
@@ -178,19 +232,22 @@ env_backup="${deploy_env}.pre-${release_sha:0:12}-${backup_stamp}"
 cp -p -- "$deploy_env" "$env_backup"
 chmod 0600 "$env_backup"
 
-python3 - "$manifest_file" "$deploy_env" <<'PY'
+python3 - "$manifest_file" "$deploy_env" "$release_sha" "$deploy_target" <<'PY'
 import os
 import re
 import stat
 import sys
 import tempfile
 
-manifest_path, env_path = sys.argv[1:]
+manifest_path, env_path, _, _ = sys.argv[1:]
 keys = {
     "GATHER_API_IMAGE",
     "GATHER_WORKER_IMAGE",
     "GATHER_MEDIA_GUARD_IMAGE",
     "GATHER_WEB_IMAGE",
+    "GATHER_WEB_CORE_IMAGE",
+    "GATHER_RELEASE_SHA",
+    "GATHER_DEPLOY_ENV",
 }
 updates = {}
 with open(manifest_path, encoding="utf-8") as stream:
@@ -203,8 +260,11 @@ with open(manifest_path, encoding="utf-8") as stream:
             if key in updates:
                 raise SystemExit("Duplicate image key in release manifest.")
             updates[key] = value
-if set(updates) != keys:
-    raise SystemExit("Release manifest is missing a production image reference.")
+images = keys - {"GATHER_RELEASE_SHA", "GATHER_DEPLOY_ENV"}
+if set(updates) != images:
+    raise SystemExit("Release manifest is missing an application image reference.")
+updates["GATHER_RELEASE_SHA"] = sys.argv[3]
+updates["GATHER_DEPLOY_ENV"] = sys.argv[4]
 
 mode = stat.S_IMODE(os.stat(env_path, follow_symlinks=False).st_mode)
 with open(env_path, encoding="utf-8", newline="") as stream:
@@ -218,7 +278,7 @@ for line in lines:
     if separator and key in keys:
         counts[key] += 1
         if counts[key] > 1:
-            raise SystemExit("Duplicate production image key in protected .env.")
+            raise SystemExit("Duplicate managed key in protected .env.")
         updated.append(f"{key}={updates[key]}{ending}")
     else:
         updated.append(line)
@@ -261,7 +321,7 @@ wait_healthy() {
 
 rollback() {
   rollback_attempted=true
-  echo 'Deployment verification failed; restoring previous image references and restarting the same services.' >&2
+  echo "The $deploy_target deployment failed verification; restoring its previous image references and restarting only its services." >&2
   cp -p -- "$env_backup" "$deploy_env"
   if compose up -d --no-build --pull never "${deploy_services[@]}" \
     && wait_healthy api 60 \
@@ -274,11 +334,65 @@ rollback() {
   fi
 }
 
+verify_public_release() {
+  local payload headers
+  payload="$(curl --fail --silent --show-error --max-time 15 "https://${app_domain}/api/health/live")" || return 1
+  python3 - "$payload" "$release_sha" "$deploy_target" <<'PY' || return 1
+import json
+import sys
+
+payload, expected_sha, expected_env = sys.argv[1:]
+try:
+    result = json.loads(payload)
+except json.JSONDecodeError:
+    raise SystemExit(1)
+if result.get("status") != "ok" or result.get("releaseSha") != expected_sha or result.get("deployEnv") != expected_env:
+    raise SystemExit(1)
+PY
+  headers="$(curl --fail --silent --show-error --max-time 15 --head "https://${app_domain}/")" || return 1
+  python3 - "$headers" "$release_sha" "$deploy_target" <<'PY'
+import sys
+
+headers, expected_sha, expected_env = sys.argv[1:]
+values = {}
+for line in headers.splitlines():
+    key, separator, value = line.partition(":")
+    if separator:
+        values[key.lower().strip()] = value.strip()
+if values.get("x-gather-release-sha") != expected_sha or values.get("x-gather-deploy-env") != expected_env:
+    raise SystemExit(1)
+PY
+}
+
 if ! compose pull "${deploy_services[@]}"; then
   rollback
   exit 1
 fi
-if ! compose --profile setup run --rm --no-deps --pull never indexes; then
+for image_key in GATHER_API_IMAGE GATHER_WORKER_IMAGE GATHER_MEDIA_GUARD_IMAGE GATHER_WEB_IMAGE GATHER_WEB_CORE_IMAGE; do
+  image_ref="$(python3 - "$deploy_env" "$image_key" <<'PY'
+import sys
+
+path, requested = sys.argv[1:]
+values = []
+with open(path, encoding="utf-8") as stream:
+    for line in stream:
+        key, separator, value = line.rstrip("\r\n").partition("=")
+        if separator and key == requested:
+            values.append(value)
+if len(values) != 1:
+    raise SystemExit("Deployment image reference is missing or duplicated.")
+print(values[0])
+PY
+  )"
+  docker pull "$image_ref" >/dev/null
+  image_revision="$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$image_ref")"
+  if [[ "$image_revision" != "$release_sha" ]]; then
+    echo "Image $image_key was not built from the CI-verified commit." >&2
+    rollback
+    exit 1
+  fi
+done
+if ! compose --profile setup run --rm --no-deps --no-build --pull never indexes; then
   echo 'Index provisioning failed before the updated API was started.' >&2
   rollback
   exit 1
@@ -295,7 +409,7 @@ fi
 
 public_ok=false
 for attempt in {1..6}; do
-  if curl --fail --silent --show-error --max-time 15 "https://${app_domain}/api/health/live" >/dev/null; then
+  if verify_public_release; then
     public_ok=true
     break
   fi
@@ -307,7 +421,6 @@ if [[ "$public_ok" != true ]]; then
 fi
 deployment_verified=true
 
-state_dir="${HOME}/.local/state/gather-lite"
 if install -d -m 0700 "$state_dir" \
   && printf '%s\n' "$release_sha" > "$state_dir/last-successful-sha.tmp" \
   && chmod 0600 "$state_dir/last-successful-sha.tmp" \
@@ -316,4 +429,4 @@ if install -d -m 0700 "$state_dir" \
 else
   echo 'Warning: deployment succeeded but the local release marker could not be saved.' >&2
 fi
-echo "Production rollout verified for ${release_sha}; MongoDB backup: ${database_backup}"
+echo "$deploy_target rollout verified for ${release_sha}; MongoDB backup: ${database_backup}"

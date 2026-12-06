@@ -9,11 +9,34 @@ import {
   invitationsResponseSchema,
   updateWorkspaceMemberRoleSchema,
   updateWorkspaceMemberRoleResponseSchema,
+  livenessResponseSchema,
 } from '../dist/index.js';
 
 const id = '11111111-1111-4111-8111-111111111111';
 const date = '2026-11-08T12:00:00.000Z';
 const account = { id, email: 'person@example.com', displayName: 'Person', verifiedAt: date };
+
+describe('deployment liveness identity', () => {
+  it('accepts a SHA and an allowlisted deployment environment while keeping legacy fields optional', () => {
+    expect(livenessResponseSchema.safeParse({ status: 'ok', service: 'api' }).success).toBe(true);
+    expect(
+      livenessResponseSchema.safeParse({
+        status: 'ok',
+        service: 'api',
+        releaseSha: 'a'.repeat(40),
+        deployEnv: 'test',
+      }).success,
+    ).toBe(true);
+    expect(
+      livenessResponseSchema.safeParse({
+        status: 'ok',
+        service: 'api',
+        releaseSha: 'not-a-commit',
+        deployEnv: 'staging',
+      }).success,
+    ).toBe(false);
+  });
+});
 
 describe('existing HTTP public projections', () => {
   it('accepts safe account/auth responses while rejecting credentials at either nesting level', () => {

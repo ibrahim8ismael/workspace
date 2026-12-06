@@ -1,20 +1,21 @@
 import { randomBytes } from 'node:crypto';
-import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const directory = dirname(fileURLToPath(import.meta.url));
-const [hostname, origin = hostname ? `https://${hostname}` : undefined] = process.argv.slice(2);
-const validLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+const directory = new URL('.', import.meta.url);
+const [target, hostname, outputArgument, originArgument] = process.argv.slice(2);
+const targets = {
+  test: { hostname: 'gather-test.imtelak.com', composeProject: 'gather-lite-test' },
+  production: { hostname: 'gather.imtelak.com', composeProject: 'gather-lite-pilot' },
+};
+const config = targets[target];
+const origin = originArgument ?? (hostname ? `https://${hostname}` : undefined);
 
-if (
-  !hostname ||
-  hostname.length > 253 ||
-  !hostname.split('.').every((label) => validLabel.test(label)) ||
-  !origin
-) {
-  console.error('Usage: node infra/deploy/init-env.mjs <hostname> [https://origin[:port]]');
+if (!config || hostname !== config.hostname || !outputArgument || !origin) {
+  console.error(
+    'Usage: node infra/deploy/init-env.mjs <test|production> <approved-hostname> <environment-directory> [https://origin]',
+  );
   process.exit(2);
 }
 
@@ -31,42 +32,56 @@ if (
   parsedOrigin.origin !== origin ||
   parsedOrigin.hostname.toLowerCase() !== hostname.toLowerCase()
 ) {
-  console.error('Origin must be HTTPS and use the supplied hostname without a path.');
+  console.error('Origin must be HTTPS and use the approved hostname without a path.');
   process.exit(2);
 }
 
-const files = [
-  ['.env.example', '.env'],
+const outputDirectory = resolve(outputArgument);
+mkdirSync(outputDirectory, { recursive: true, mode: 0o700 });
+if (lstatSync(outputDirectory).isSymbolicLink()) {
+  console.error('Environment directory must not be a symbolic link.');
+  process.exit(2);
+}
+chmodSync(outputDirectory, 0o700);
+
+const templates = [
+  [target === 'test' ? '.env.test.example' : '.env.example', '.env'],
   ['api.env.example', 'api.env'],
   ['worker.env.example', 'worker.env'],
 ];
-const targets = files.map(([, destination]) => resolve(directory, destination));
-if (targets.some(existsSync)) {
-  console.error('A deployment env file already exists; refusing to overwrite it.');
+const paths = templates.map(([, destination]) => resolve(outputDirectory, destination));
+if (paths.some(existsSync)) {
+  console.error('An environment file already exists; refusing to overwrite it.');
   process.exit(1);
 }
 
-const release = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
-  cwd: resolve(directory, '../..'),
-  encoding: 'utf8',
-}).trim();
 const outboxKey = randomBytes(32).toString('base64');
-
-for (const [source, destination] of files) {
-  let content = readFileSync(resolve(directory, source), 'utf8');
-  content = content
+const imageRevision = 'pilot';
+for (const [source, destination] of templates) {
+  const sourcePath = fileURLToPath(new URL(source, directory));
+  let content = readFileSync(sourcePath, 'utf8')
     .replaceAll('replace-with-approved-hostname', hostname)
     .replaceAll(`APP_ORIGIN=https://${hostname}`, `APP_ORIGIN=${origin}`)
     .replaceAll('replace-with-32-random-bytes-base64', outboxKey)
     .replaceAll('replace-with-same-key-as-api', outboxKey)
-    .replaceAll('gather-lite-api:pilot', `gather-lite-api:${release}`)
-    .replaceAll('gather-lite-web:pilot', `gather-lite-web:${release}`)
-    .replaceAll('gather-lite-worker:pilot', `gather-lite-worker:${release}`);
-  const path = resolve(directory, destination);
+    .replaceAll('gather-lite-api:pilot', `gather-lite-api:${imageRevision}`)
+    .replaceAll('gather-lite-web:pilot', `gather-lite-web:${imageRevision}`)
+    .replaceAll('gather-lite-worker:pilot', `gather-lite-worker:${imageRevision}`)
+    .replaceAll('gather-lite-media-guard:pilot', `gather-lite-media-guard:${imageRevision}`)
+    .replaceAll('gather-lite-web-core:pilot', `gather-lite-web-core:${imageRevision}`);
+
+  if (destination === '.env') {
+    content = content
+      .replace(/^APP_DOMAIN=.*$/m, `APP_DOMAIN=${hostname}`)
+      .replace(/^COMPOSE_PROJECT_NAME=.*$/m, `COMPOSE_PROJECT_NAME=${config.composeProject}`)
+      .replace(/^GATHER_DEPLOY_ENV=.*$/m, `GATHER_DEPLOY_ENV=${target}`);
+    content += `GATHER_API_ENV_FILE=${resolve(outputDirectory, 'api.env')}\n`;
+    content += `GATHER_WORKER_ENV_FILE=${resolve(outputDirectory, 'worker.env')}\n`;
+  }
+
+  const path = resolve(outputDirectory, destination);
   writeFileSync(path, content, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
   chmodSync(path, 0o600);
 }
 
-console.log(
-  `Created protected deployment env files for revision ${release}; secret values were not displayed.`,
-);
+console.log(`Created protected ${target} environment files; secret values were not displayed.`);

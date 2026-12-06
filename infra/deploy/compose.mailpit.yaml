@@ -6,9 +6,9 @@ services:
       MP_DATABASE: /data/mailpit.db
       MP_DISABLE_VERSION_CHECK: 'true'
       MP_QUIET: 'true'
-      MP_ALLOWED_HOSTS: localhost:8025,127.0.0.1:8025
+      MP_ALLOWED_HOSTS: localhost:${MAILPIT_WEB_BIND_PORT:-8025},127.0.0.1:${MAILPIT_WEB_BIND_PORT:-8025}
     ports:
-      - 127.0.0.1:8025:8025
+      - 127.0.0.1:${MAILPIT_WEB_BIND_PORT:-8025}:8025
     healthcheck:
       test: [CMD, /mailpit, readyz]
       interval: 10s
@@ -32,9 +32,11 @@ services:
   worker-mailpit:
     image: ${GATHER_WORKER_IMAGE:?set GATHER_WORKER_IMAGE in infra/deploy/.env}
     profiles: [mailpit]
-    env_file: [./worker.env]
+    env_file: ['${GATHER_WORKER_ENV_FILE:-./worker.env}']
     environment:
       NODE_ENV: development
+      GATHER_RELEASE_SHA: ${GATHER_RELEASE_SHA:-unknown}
+      GATHER_DEPLOY_ENV: ${GATHER_DEPLOY_ENV:-production}
       REDIS_QUEUE_URL: redis://redis-queue:6379
       MAIL_PROVIDER: smtp
       RESEND_API_KEY: ''

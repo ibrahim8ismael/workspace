@@ -50,6 +50,7 @@ import {
   meetingScreenShareTrackName,
   meetingScreenShareUpdateSchema,
   meetingZonesSchema,
+  livenessResponseSchema,
   worldDeltaSchema,
   worldSnapshotSchema,
   takeoverReferenceResponseSchema,
@@ -1075,9 +1076,33 @@ describe('LiveKit webhook observations', () => {
 
 describe('backend account authentication', () => {
   it('keeps liveness public and rejects protected routes without authentication', async () => {
-    status(await request(app.getHttpServer()).get('/api/health/live'), 200);
+    const live = await request(app.getHttpServer()).get('/api/health/live');
+    status(live, 200);
+    expect(livenessResponseSchema.safeParse(live.body).success).toBe(true);
     status(await request(app.getHttpServer()).get('/api/auth/me'), 401);
     status(await request(app.getHttpServer()).get('/api/workspaces'), 401);
+  });
+  it('reports the configured deployment environment and exact release revision', async () => {
+    const previousSha = process.env['GATHER_RELEASE_SHA'];
+    const previousEnv = process.env['GATHER_DEPLOY_ENV'];
+    const releaseSha = 'a'.repeat(40);
+    process.env['GATHER_RELEASE_SHA'] = releaseSha;
+    process.env['GATHER_DEPLOY_ENV'] = 'test';
+    try {
+      const live = await request(app.getHttpServer()).get('/api/health/live');
+      status(live, 200);
+      expect(live.body).toEqual({
+        status: 'ok',
+        service: 'api',
+        releaseSha,
+        deployEnv: 'test',
+      });
+    } finally {
+      if (previousSha === undefined) delete process.env['GATHER_RELEASE_SHA'];
+      else process.env['GATHER_RELEASE_SHA'] = previousSha;
+      if (previousEnv === undefined) delete process.env['GATHER_DEPLOY_ENV'];
+      else process.env['GATHER_DEPLOY_ENV'] = previousEnv;
+    }
   });
   it('requires a safe CSRF bootstrap and preserves an existing authenticated cookie', async () => {
     status(await request(app.getHttpServer()).get('/api/auth/csrf'), 403);

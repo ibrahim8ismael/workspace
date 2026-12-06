@@ -105,6 +105,12 @@ canvas {
   font-size: 1.2rem;
 }
 
+.desk-summary {
+  padding: 0.5rem 0.6rem;
+  border-top: 1px solid #aabac2;
+  color: #41535f;
+}
+
 @media (max-width: 540px) {
   main {
     padding-block: 0.85rem;

@@ -21,9 +21,18 @@
   const overviewButton = document.querySelector('#overview');
   const portalButton = document.querySelector('#portal');
   const avatarSelect = document.querySelector('#avatar');
+  const deskCount = document.querySelector('#desk-count');
+  const deskSummary = document.querySelector('#desk-summary');
   const mapButtons = [...document.querySelectorAll('[data-map]')];
   const directionButtons = [...document.querySelectorAll('[data-direction]')];
-  const controls = [...mapButtons, ...directionButtons, overviewButton, portalButton, avatarSelect];
+  const controls = [
+    ...mapButtons,
+    ...directionButtons,
+    overviewButton,
+    portalButton,
+    avatarSelect,
+    deskCount,
+  ];
   const lookup = ({ x, y }) => x + ',' + y;
 
   const images = new Map();
@@ -32,6 +41,9 @@
   let avatars;
   let animations;
   let map;
+  let originalMain;
+  let deskLayouts;
+  let floorPattern;
   let player;
   let facing = 'south';
   let queuedDirection;
@@ -39,6 +51,7 @@
   let step;
   let camera;
   let overview = false;
+  let focusWing = false;
   let requestId = 0;
   let walkStartedAt;
   let avatar;
@@ -61,9 +74,14 @@
     );
   }
 
+  function canEnter({ x, y }) {
+    return walkable(x, y) || map.portalTiles.has(lookup({ x, y }));
+  }
+
   function enterMap(id, position = maps.get(id).spawns[0]) {
     map = maps.get(id);
     player = { x: position.x, y: position.y };
+    focusWing = false;
     step = undefined;
     route = [];
     queuedDirection = undefined;
@@ -93,7 +111,7 @@
       for (const [direction, [dx, dy]] of Object.entries(directions)) {
         const next = { x: current.x + dx, y: current.y + dy };
         const nextKey = lookup(next);
-        if (!walkable(next.x, next.y) || previous.has(nextKey)) continue;
+        if (!canEnter(next) || previous.has(nextKey)) continue;
         if (map.portalTiles.has(nextKey) && !targetTiles.has(nextKey)) continue;
         previous.set(nextKey, { from: key, direction });
         queue.push(next);
@@ -106,7 +124,7 @@
     facing = direction;
     const [dx, dy] = directions[direction];
     const to = { x: player.x + dx, y: player.y + dy };
-    if (!walkable(to.x, to.y)) return;
+    if (!canEnter(to)) return;
     step = { to, startedAt: now };
     walkStartedAt ??= now;
   }
@@ -119,6 +137,13 @@
       const portal = map.portalTiles.get(lookup(player));
       if (portal) {
         enterMap(portal.targetMap, { x: portal.targetX, y: portal.targetY });
+      } else if (focusWing) {
+        const { wing, connection } = map.deskLayout;
+        focusWing =
+          player.x >= wing.x &&
+          player.x < wing.x + wing.width &&
+          player.y >= wing.y &&
+          player.y <= connection.toY;
       }
     }
     if (!step) {
@@ -134,6 +159,17 @@
 
   function requestDraw() {
     if (!requestId) requestId = requestAnimationFrame(update);
+  }
+
+  function drawDeskWing({ connection, wing }) {
+    const { x, y, width, height } = wing;
+    const floor = (tx, ty, w, h) =>
+      ctx.fillRect(tx * tileSize, ty * tileSize, w * tileSize, h * tileSize);
+    ctx.fillStyle = '#322b36';
+    floor(x, y, width, height);
+    ctx.fillStyle = floorPattern;
+    floor(x + 1, y + 1, width - 2, height - 2);
+    floor(connection.x, connection.fromY, 1, connection.toY - connection.fromY + 1);
   }
 
   function draw(now) {
@@ -155,15 +191,27 @@
     const worldWidth = map.width * tileSize;
     const worldHeight = map.height * tileSize;
     const fit = Math.min(viewportWidth / worldWidth, viewportHeight / worldHeight);
-    const zoom = overview ? fit : Math.max(fit, 1.25);
+    const wing = focusWing && map.deskLayout?.wing;
+    const zoom = wing
+      ? Math.min(
+          viewportWidth / ((wing.width + 4) * tileSize),
+          viewportHeight / ((wing.height + 6) * tileSize),
+        )
+      : overview
+        ? fit
+        : Math.max(fit, 1.25);
     const clamp = (world, screen, at) =>
       world * zoom <= screen
         ? (screen - world * zoom) / 2
         : Math.max(screen - world * zoom, Math.min(0, screen / 2 - at * zoom));
     camera = {
       zoom,
-      left: clamp(worldWidth, viewportWidth, footX),
-      top: clamp(worldHeight, viewportHeight, footY),
+      left: clamp(worldWidth, viewportWidth, wing ? (wing.x + wing.width / 2) * tileSize : footX),
+      top: clamp(
+        worldHeight,
+        viewportHeight,
+        wing ? (wing.y + (wing.height + 4) / 2) * tileSize : footY,
+      ),
     };
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -172,6 +220,7 @@
     ctx.setTransform(zoom * dpr, 0, 0, zoom * dpr, camera.left * dpr, camera.top * dpr);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(images.get(map.background), 0, 0);
+    if (map.deskLayout?.wing) drawDeskWing(map.deskLayout);
 
     const animation = animations.walk[facing];
     const frame =
@@ -225,7 +274,13 @@
 
   function bindControls() {
     window.addEventListener('keydown', (event) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.target === avatarSelect) return;
+      if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.target instanceof HTMLSelectElement
+      )
+        return;
       const key = event.key.toLowerCase();
       const direction = keys[key];
       if (!direction) return;
@@ -261,15 +316,36 @@
       canvas.focus();
       requestDraw();
     });
+    deskCount.addEventListener('change', () => {
+      const deskLayout = deskLayouts.get(Number(deskCount.value));
+      held.clear();
+      maps.set(
+        'office-main',
+        deskLayout.wing
+          ? prepareFloor({
+              ...originalMain,
+              deskLayout,
+              collisions: deskLayout.collision,
+              objects: [...originalMain.objects, ...deskLayout.objects],
+            })
+          : prepareFloor(originalMain),
+      );
+      enterMap('office-main', deskLayout.entrance);
+      setOverview(false);
+      focusWing = Boolean(deskLayout.wing);
+      showDeskSummary(deskLayout);
+      canvas.focus();
+      requestDraw();
+    });
     overviewButton.addEventListener('click', () => {
-      overview = !overview;
-      overviewButton.setAttribute('aria-pressed', String(overview));
-      overviewButton.textContent = overview ? 'Follow avatar' : 'Show whole map';
+      focusWing = false;
+      setOverview(!overview);
       canvas.focus();
       requestDraw();
     });
     portalButton.addEventListener('click', () => {
       route = findRoute(map.portals) ?? [];
+      focusWing = false;
       canvas.focus();
       requestDraw();
     });
@@ -277,10 +353,51 @@
       const bounds = canvas.getBoundingClientRect();
       const x = Math.floor((event.clientX - bounds.left - camera.left) / (tileSize * camera.zoom));
       const y = Math.floor((event.clientY - bounds.top - camera.top) / (tileSize * camera.zoom));
-      if (walkable(x, y)) route = findRoute([{ x, y }]) ?? [];
+      if (canEnter({ x, y })) route = findRoute([{ x, y }]) ?? [];
       requestDraw();
     });
     new ResizeObserver(requestDraw).observe(canvas);
+  }
+
+  function setOverview(enabled) {
+    overview = enabled;
+    overviewButton.setAttribute('aria-pressed', String(overview));
+    overviewButton.textContent = overview ? 'Follow avatar' : 'Show whole map';
+  }
+
+  function showDeskSummary({ count, wing, addedDesks }) {
+    const floor = originalMain.dimensions.join(' × ') + ' tiles';
+    deskSummary.textContent = wing
+      ? 'Proposed · ' +
+        count +
+        ' desks · North wing ' +
+        wing.width +
+        ' × ' +
+        wing.height +
+        ' tiles (' +
+        addedDesks.length +
+        ' new) · Main floor ' +
+        floor
+      : 'Original · ' + count + ' desks · Main floor ' + floor;
+  }
+
+  function prepareFloor(floor) {
+    const [width, height] = floor.dimensions;
+    const collision = Uint8Array.from(atob(floor.collisions), (char) => char.charCodeAt(0));
+    const portalTiles = new Map(floor.portals.map((portal) => [lookup(portal), portal]));
+    const objects = floor.objects
+      .filter(({ image }) => image)
+      .map((object) => {
+        const image = images.get(object.image);
+        const left = object.x * tileSize + (object.offsetX ?? 0);
+        const top = object.y * tileSize + (object.offsetY ?? 0);
+        const drawWidth = object.width ? object.width * tileSize : image.naturalWidth;
+        const drawHeight = object.height ? object.height * tileSize : image.naturalHeight;
+        const bottom = object.depthY === undefined ? top + drawHeight : object.depthY * tileSize;
+        return { ...object, left, top, drawWidth, drawHeight, bottom };
+      });
+    objects.sort((a, b) => a.bottom - b.bottom || (a.zIndex ?? 0) - (b.zIndex ?? 0));
+    return { ...floor, width, height, collision, portalTiles, objects };
   }
 
   async function start() {
@@ -293,25 +410,32 @@
       }
     }
     await Promise.all([...paths].map(loadImage));
-    maps = new Map(
-      data.maps.map((floor) => {
-        const [width, height] = floor.dimensions;
-        const collision = Uint8Array.from(atob(floor.collisions), (char) => char.charCodeAt(0));
-        const portalTiles = new Map(floor.portals.map((portal) => [lookup(portal), portal]));
-        const objects = floor.objects
-          .filter(({ image }) => image)
-          .map((object) => {
-            const image = images.get(object.image);
-            const left = object.x * tileSize + (object.offsetX ?? 0);
-            const top = object.y * tileSize + (object.offsetY ?? 0);
-            const drawWidth = object.width ? object.width * tileSize : image.naturalWidth;
-            const drawHeight = object.height ? object.height * tileSize : image.naturalHeight;
-            return { ...object, left, top, drawWidth, drawHeight, bottom: top + drawHeight };
-          });
-        objects.sort((a, b) => a.bottom - b.bottom || (a.zIndex ?? 0) - (b.zIndex ?? 0));
-        return [floor.id, { ...floor, width, height, collision, portalTiles, objects }];
-      }),
+    originalMain = data.maps.find(({ id }) => id === 'office-main');
+    maps = new Map(data.maps.map((floor) => [floor.id, prepareFloor(floor)]));
+    deskLayouts = new Map(data.deskLayouts.map((layout) => [layout.count, layout]));
+    const floorSample = document.createElement('canvas');
+    floorSample.width = tileSize * 2;
+    floorSample.height = tileSize;
+    floorSample
+      .getContext('2d')
+      .drawImage(
+        images.get(originalMain.background),
+        20 * tileSize,
+        31 * tileSize,
+        floorSample.width,
+        floorSample.height,
+        0,
+        0,
+        floorSample.width,
+        floorSample.height,
+      );
+    floorPattern = ctx.createPattern(floorSample, 'repeat');
+    deskCount.replaceChildren(
+      ...data.deskLayouts.map(
+        ({ count, wing }) => new Option(wing ? String(count) : count + ' · Original', count),
+      ),
     );
+    showDeskSummary(data.deskLayouts[0]);
     avatars = new Map(data.avatars.map((entry) => [entry.file, entry]));
     animations = { idle: data.idle, walk: data.walk };
     avatar = avatars.get(avatarSelect.value);

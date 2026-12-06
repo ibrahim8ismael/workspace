@@ -26,6 +26,10 @@
             <option value="legacy-oldfemale-blue.png">Legacy blue avatar</option>
             <option value="gather-classic-fallback.png">Classic silhouette</option>
           </select>
+          <label for="desk-count">Workstations</label>
+          <select id="desk-count">
+            <option value="6">6 · Original</option>
+          </select>
         </div>
         <div class="stage">
           <canvas
@@ -43,6 +47,7 @@
             Use the arrow keys, WASD, or tap a floor tile. Blue tiles are portals.
           </p>
         </div>
+        <p class="desk-summary" id="desk-summary" aria-live="polite"></p>
       </section>
       <div class="directions" role="group" aria-label="Walk one tile">
         <button type="button" data-direction="north" aria-label="Walk north">↑</button>

@@ -2252,7 +2252,8 @@
         "appliance/food"
       ],
       "properties": {
-        "deterministicUrlPrefix": "https://cuckoo.team/"
+        "deterministicUrlPrefix": "https://cuckoo.team/",
+        "url": "https://cuckoo.team/SU2u9hE2Q84i4hh7table4"
       },
       "templateId": "TimerPomodoro - ZjUxD2D1ksT9RA3dvFdh-",
       "orientation": 0
@@ -2630,7 +2631,8 @@
       "width": 2,
       "y": 20,
       "properties": {
-        "deterministicUrlPrefix": "https://app.tryeraser.com/integration/gather/"
+        "deterministicUrlPrefix": "https://app.tryeraser.com/integration/gather/",
+        "url": "https://app.tryeraser.com/integration/gather/ZhfwNUmzDY49Bfsntable8"
       },
       "highlighted": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FUuPB6OLZDv1Bz7go?alt=media",
       "_tags": [

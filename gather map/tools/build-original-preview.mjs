@@ -1,47 +1,59 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { makeHelloWorldDeskLayouts } from './helloworld-desk-layout.mjs';
 
 const folder = join(import.meta.dirname, '..', 'gather-v1-originals');
 const readJson = async (path) => JSON.parse(await readFile(join(folder, path), 'utf8'));
 const mapIds = ['office-main', 'office-socials'];
+const sources = await Promise.all(mapIds.map((id) => readJson(id + '.json')));
+const renderObject = ({ x, y, offsetX, offsetY, width, height, zIndex, normal }) => ({
+  x,
+  y,
+  offsetX,
+  offsetY,
+  width,
+  height,
+  zIndex,
+  image: normal,
+});
 
-const maps = await Promise.all(
-  mapIds.map(async (id) => {
-    const {
-      name,
-      dimensions,
-      collisions,
-      spawns,
-      portals,
-      backgroundImagePath,
-      foregroundImagePath,
-      objects,
-    } = await readJson(id + '.json');
+const maps = sources.map((source, index) => {
+  const {
+    name,
+    dimensions,
+    collisions,
+    spawns,
+    portals,
+    backgroundImagePath,
+    foregroundImagePath,
+    objects,
+  } = source;
+  const objectsOnFloor = Object.values(objects);
+  const desks = objectsOnFloor.filter((object) => object._name === 'Desk with Drawers');
 
-    return {
-      id,
-      name,
-      dimensions,
-      collisions,
-      spawns,
-      portals,
-      background: backgroundImagePath,
-      foreground: foregroundImagePath,
-      objects: Object.values(objects).map(
-        ({ x, y, offsetX, offsetY, width, height, zIndex, normal }) => ({
-          x,
-          y,
-          offsetX,
-          offsetY,
-          width,
-          height,
-          zIndex,
-          image: normal,
-        }),
-      ),
-    };
-  }),
-);
+  return {
+    id: mapIds[index],
+    name,
+    dimensions,
+    collisions,
+    spawns,
+    portals,
+    background: backgroundImagePath,
+    foreground: foregroundImagePath,
+    objects: objectsOnFloor.map((object) => {
+      const desk =
+        object._name === 'Laptop'
+          ? desks.find(
+              (candidate) =>
+                candidate.y === object.y &&
+                candidate.x <= object.x &&
+                object.x < candidate.x + candidate.width,
+            )
+          : undefined;
+      return { ...renderObject(object), depthY: desk ? desk.y + desk.height : undefined };
+    }),
+  };
+});
 
 const { files, idle, walk } = await readJson('avatars/manifest.json');
 const preview = {
@@ -49,6 +61,7 @@ const preview = {
   avatars: files.map(({ file, frameSize }) => ({ file, frameSize })),
   idle,
   walk,
+  deskLayouts: makeHelloWorldDeskLayouts(sources[0], renderObject),
 };
 await writeFile(
   join(folder, 'preview-data.js'),

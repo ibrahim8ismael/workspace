@@ -392,7 +392,7 @@ PY
     exit 1
   fi
 done
-if ! compose --profile setup run --rm --no-deps --no-build --pull never indexes; then
+if ! compose --profile setup run --rm --no-deps --pull never indexes; then
   echo 'Index provisioning failed before the updated API was started.' >&2
   rollback
   exit 1

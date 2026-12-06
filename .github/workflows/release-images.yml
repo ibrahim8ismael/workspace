@@ -1,16 +1,16 @@
-name: CI/CD main deployment
+name: CI/CD branch deployment
 
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-    branches: [main]
+    branches: [main, master]
 
 permissions:
   contents: read
 
 concurrency:
-  group: gather-lite-production
+  group: gather-lite-${{ github.event.workflow_run.head_branch == 'main' && 'production' || 'test' }}
   cancel-in-progress: false
 
 jobs:
@@ -18,7 +18,7 @@ jobs:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch == 'main'
+      contains(fromJSON('["main","master"]'), github.event.workflow_run.head_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -27,10 +27,19 @@ jobs:
     env:
       IMAGE_OWNER: ${{ github.repository_owner }}
       RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+      DEPLOY_TARGET: ${{ github.event.workflow_run.head_branch == 'main' && 'production' || 'test' }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
+          path: source
+          persist-credentials: false
+
+      - name: Check out trusted deployment tooling
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: deployment-tools
           persist-credentials: false
 
       - uses: docker/setup-buildx-action@v3
@@ -45,8 +54,8 @@ jobs:
         id: api
         uses: docker/build-push-action@v6
         with:
-          context: .
-          file: infra/Dockerfile
+          context: ./source
+          file: source/infra/Dockerfile
           target: api-runtime
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/gather-lite-api:${{ github.event.workflow_run.head_sha }}
@@ -58,8 +67,8 @@ jobs:
         id: worker
         uses: docker/build-push-action@v6
         with:
-          context: .
-          file: infra/Dockerfile
+          context: ./source
+          file: source/infra/Dockerfile
           target: worker-runtime
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/gather-lite-worker:${{ github.event.workflow_run.head_sha }}
@@ -71,8 +80,8 @@ jobs:
         id: media_guard
         uses: docker/build-push-action@v6
         with:
-          context: .
-          file: infra/Dockerfile
+          context: ./source
+          file: source/infra/Dockerfile
           target: media-guard-runtime
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/gather-lite-media-guard:${{ github.event.workflow_run.head_sha }}
@@ -84,8 +93,8 @@ jobs:
         id: web_pilot
         uses: docker/build-push-action@v6
         with:
-          context: .
-          file: infra/Dockerfile
+          context: ./source
+          file: source/infra/Dockerfile
           target: web-runtime
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/gather-lite-web:${{ github.event.workflow_run.head_sha }}
@@ -100,8 +109,8 @@ jobs:
         id: web_core
         uses: docker/build-push-action@v6
         with:
-          context: .
-          file: infra/Dockerfile
+          context: ./source
+          file: source/infra/Dockerfile
           target: web-runtime
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/gather-lite-web-core:${{ github.event.workflow_run.head_sha }}
@@ -135,10 +144,34 @@ jobs:
           {
             echo "### Container images published"
             echo
-            echo "CI passed for commit `${RELEASE_SHA}`. Images carry the commit SHA tag; the manifest pins their immutable registry digests."
+            echo "CI passed for commit `${RELEASE_SHA}` from `${{ github.event.workflow_run.head_branch }}`. Images carry the commit SHA tag; the manifest pins their immutable registry digests."
+            echo "Target environment: `${DEPLOY_TARGET}`."
             echo "Download `release-images.env` from this workflow run to promote those digest-pinned references."
             echo "The following workflow step deploys this release to the configured VPS and restores the previous image references if health checks fail."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Package trusted deployment tooling
+        run: |
+          tar -C deployment-tools -czf deployment-tools.tar.gz \
+            infra/deploy/rollout-release.sh \
+            infra/deploy/bootstrap-test.sh \
+            infra/deploy/backup.sh \
+            infra/deploy/enable-media-host.sh \
+            infra/deploy/compose.yaml \
+            infra/deploy/compose.media-pilot.yaml \
+            infra/deploy/compose.mailpit.yaml \
+            infra/deploy/Caddyfile \
+            infra/Dockerfile \
+            infra/deploy/.env.test.example \
+            infra/deploy/.env.example \
+            infra/deploy/api.env.example \
+            infra/deploy/worker.env.example \
+            infra/deploy/init-env.mjs \
+            infra/deploy/init-media-env.mjs \
+            infra/deploy/gather-test.imtelak.com.nginx.conf \
+            infra/deploy/gather.imtelak.com.nginx.conf \
+            infra/mongodb/init-replica.js \
+            spikes/media-enforcement/sfu-lease.sh
 
       - uses: actions/upload-artifact@v4
         with:
@@ -147,7 +180,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Deploy release to the production VPS
+      - name: Deploy release to the branch's isolated environment
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -155,6 +188,9 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
           RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEPLOY_TARGET: ${{ env.DEPLOY_TARGET }}
+          TEST_MEDIA_PUBLIC_IP: ${{ secrets.TEST_MEDIA_PUBLIC_IP }}
+          TEST_ACME_EMAIL: ${{ secrets.TEST_ACME_EMAIL }}
         run: |
           set -euo pipefail
           : "${VPS_HOST:?Missing Actions secret VPS_HOST}"
@@ -162,6 +198,22 @@ jobs:
           : "${VPS_SSH_KEY:?Missing Actions secret VPS_SSH_KEY}"
           : "${GHCR_TOKEN:?Missing workflow package token}"
           [[ "$VPS_USER" =~ ^[A-Za-z0-9_.-]+$ ]]
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$DEPLOY_TARGET" == test ]]; then
+            : "${TEST_MEDIA_PUBLIC_IP:?Missing Actions secret TEST_MEDIA_PUBLIC_IP}"
+            : "${TEST_ACME_EMAIL:?Missing Actions secret TEST_ACME_EMAIL}"
+            python3 - "$TEST_MEDIA_PUBLIC_IP" "$TEST_ACME_EMAIL" <<'PY'
+          import ipaddress
+          import re
+          import sys
+          try:
+              ipaddress.IPv4Address(sys.argv[1])
+          except ipaddress.AddressValueError:
+              raise SystemExit("TEST_MEDIA_PUBLIC_IP must be an IPv4 address.")
+          if re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,63}", sys.argv[2]) is None:
+              raise SystemExit("TEST_ACME_EMAIL is not a valid contact email.")
+          PY
+          fi
 
           ssh_dir="$RUNNER_TEMP/gather-vps-ssh"
           install -d -m 700 "$ssh_dir"
@@ -178,12 +230,12 @@ jobs:
           target="$VPS_USER@$VPS_HOST"
           ssh_options=(-i "$key_file" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$known_hosts" -o ConnectTimeout=20)
           remote_dir="$(ssh "${ssh_options[@]}" "$target" "set -eu; d=\"\$HOME/.cache/gather-lite-deploy/$RELEASE_SHA\"; install -d -m 700 \"\$d\"; printf '%s' \"\$d\"")"
-          scp "${ssh_options[@]}" infra/deploy/rollout-release.sh "$target:$remote_dir/rollout-release.sh"
+          scp "${ssh_options[@]}" deployment-tools.tar.gz "$target:$remote_dir/deployment-tools.tar.gz"
           scp "${ssh_options[@]}" release-images.env "$target:$remote_dir/release-images.env"
 
-          printf '%s\n' "$GHCR_TOKEN" | ssh "${ssh_options[@]}" "$target" \
-            "bash \"\$HOME/.cache/gather-lite-deploy/$RELEASE_SHA/rollout-release.sh\" \"\$HOME/.cache/gather-lite-deploy/$RELEASE_SHA/release-images.env\" '$RELEASE_SHA' '$GHCR_USER'"
+          remote_command="set -eu; d=\"\$HOME/.cache/gather-lite-deploy/$RELEASE_SHA\"; mkdir -p \"\$d/deployment-tools\"; tar -xzf \"\$d/deployment-tools.tar.gz\" -C \"\$d/deployment-tools\"; rm -f \"\$d/deployment-tools.tar.gz\"; if [ '$DEPLOY_TARGET' = test ]; then if test -s \"\$HOME/.local/state/gather-lite-test/last-successful-sha\"; then bash \"\$d/deployment-tools/infra/deploy/rollout-release.sh\" test \"\$d/release-images.env\" '$RELEASE_SHA' '$GHCR_USER'; else bash \"\$d/deployment-tools/infra/deploy/bootstrap-test.sh\" \"\$d/release-images.env\" '$RELEASE_SHA' '$GHCR_USER' '$TEST_MEDIA_PUBLIC_IP' '$TEST_ACME_EMAIL'; fi; else bash \"\$d/deployment-tools/infra/deploy/rollout-release.sh\" production \"\$d/release-images.env\" '$RELEASE_SHA' '$GHCR_USER'; fi"
+          printf '%s\n' "$GHCR_TOKEN" | ssh "${ssh_options[@]}" "$target" "$remote_command"
           {
             echo
-            echo "Production deployment passed service and public HTTPS health checks for `${RELEASE_SHA}`."
+            echo "`${DEPLOY_TARGET}` deployment passed service and public HTTPS release-identity checks for `${RELEASE_SHA}`."
           } >> "$GITHUB_STEP_SUMMARY"

@@ -7,6 +7,8 @@
 https://{$APP_DOMAIN}:8443 {
 	tls internal
 	encode zstd gzip
+	header X-Gather-Release-Sha {env.GATHER_RELEASE_SHA}
+	header X-Gather-Deploy-Env {env.GATHER_DEPLOY_ENV}
 
 	@private_api path /api/internal /api/internal/* /api/media/internal /api/media/internal/*
 	handle @private_api {

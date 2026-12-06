@@ -17,7 +17,7 @@ const grant = {
   generation: 'a371c42a-aa7d-4082-ad22-74e1816af053',
 };
 
-function createRoom() {
+function createRoom(connect: () => Promise<void> = async () => {}) {
   let screenShareAllowed = false;
   let cameraEnabled = false;
   const localCameraTrack = {
@@ -50,7 +50,7 @@ function createRoom() {
     reconnected: undefined as (() => void) | undefined,
   };
   const room: ProximityRoom = {
-    connect: vi.fn(async () => undefined),
+    connect: vi.fn(connect),
     disconnect: vi.fn(async () => undefined),
     setMicrophoneEnabled: vi.fn(async () => undefined),
     setCameraEnabled: vi.fn(async (enabled: boolean) => {
@@ -253,6 +253,44 @@ describe('session-bound proximity audio client', () => {
     expect(fake.room.publishScreenShare).toHaveBeenCalledWith(track, 'share-identifier');
     await session.unpublishScreenShare(track);
     expect(fake.room.unpublishScreenShare).toHaveBeenCalledWith(track);
+    await session.stop();
+  });
+
+  it('waits through the existing media connection for screen permission without enabling capture', async () => {
+    let finishConnect!: () => void;
+    let status: ProximityAudioStatus = 'off';
+    const fake = createRoom(() => new Promise<void>((resolve) => (finishConnect = resolve)));
+    const session = new ProximityAudioSession(
+      (next) => {
+        status = next;
+      },
+      () => vi.fn(),
+      async () => fake.room,
+    );
+    const start = session.start(
+      async () => grant,
+      () => true,
+      2,
+      grant.generation,
+    );
+    await vi.waitFor(() => expect(fake.room.connect).toHaveBeenCalledOnce());
+
+    const controller = new AbortController();
+    let permissionResolved = false;
+    const waiting = session
+      .waitForScreenSharePermission(controller.signal)
+      .then(() => (permissionResolved = true));
+    fake.setScreenShareAllowed(true);
+    await Promise.resolve();
+    expect(permissionResolved).toBe(false);
+
+    finishConnect();
+    await start;
+    await waiting;
+    expect(status).toBe('muted');
+    expect(fake.room.setMicrophoneEnabled).toHaveBeenCalledWith(false);
+    expect(fake.room.setMicrophoneEnabled).not.toHaveBeenCalledWith(true);
+    expect(fake.room.setCameraEnabled).not.toHaveBeenCalled();
     await session.stop();
   });
 

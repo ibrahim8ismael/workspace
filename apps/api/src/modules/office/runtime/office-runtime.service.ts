@@ -163,6 +163,7 @@ interface OfficeRuntime {
   readonly meetingNotices: PrivateConversationNotice[];
   readonly meetingScreenShareNotices: MeetingScreenShareNotice[];
   readonly meetingGroups: Map<string, MeetingGroupState>;
+  readonly suppressedMeetingAdmissions: Map<string, Set<string>>;
   readonly meetingInvitationNotices: MeetingInvitationNotice[];
   readonly videoCalls: Map<string, VideoCallState>;
   readonly videoCallNotices: VideoCallNotice[];
@@ -558,6 +559,7 @@ export class OfficeRuntimeService {
             meetingNotices: [],
             meetingScreenShareNotices: [],
             meetingGroups: new Map(),
+            suppressedMeetingAdmissions: new Map(),
             meetingInvitationNotices: [],
             videoCalls: new Map(),
             videoCallNotices: [],
@@ -968,11 +970,9 @@ export class OfficeRuntimeService {
     }
     if (!zone || !containsTile(zone.bounds, pixelToTile(participant.publicState.position)))
       return 'zone_unavailable' as const;
-    if (
-      participant.publicState.availability !== 'available' ||
-      participant.publicState.seatId ||
-      participant.meetingInvitationId
-    )
+    if (office.suppressedMeetingAdmissions.get(zoneId)?.has(participationId))
+      return 'conflict' as const;
+    if (participant.publicState.availability !== 'available' || participant.meetingInvitationId)
       return 'conflict' as const;
     const prior = [...office.meetingGroups.values()].find((group) =>
       group.members.some((member) => member.participationId === participationId),
@@ -986,6 +986,7 @@ export class OfficeRuntimeService {
     const group = existing ?? this.createMeetingGroup(zoneId, participationId, false);
     if (group.members.length >= OFFICE_LIMITS.maxMeetingParticipants) return 'room_full' as const;
     office.meetingGroups.set(zoneId, group);
+    office.suppressedMeetingAdmissions.get(zoneId)?.delete(participationId);
     if (group.locked)
       office.roomAccess.useMeetingApproval(zoneId, participationId, performance.now());
     this.addMeetingMember(office, group, {
@@ -1315,22 +1316,16 @@ export class OfficeRuntimeService {
     officeEpoch: string,
     enabled: boolean,
     now = performance.now(),
-  ): PrivateConversationNotice[] | 'stale_epoch' | 'unauthorized' | 'participation_conflict' {
+  ): PrivateConversationNotice[] | 'stale_epoch' | 'unauthorized' {
     const office = this.offices.get(officeId);
     const participant = office?.participants.get(participationId);
     if (!office || office.workspaceId !== workspaceId || office.officeEpoch !== officeEpoch)
       return 'stale_epoch';
     if (!participant || participant.userId !== userId || participant.socketId !== socketId)
       return 'unauthorized';
-    if (
-      enabled &&
-      [...office.meetingGroups.values()].some(
-        (group) =>
-          !group.automatic &&
-          group.members.some((member) => member.participationId === participationId),
-      )
-    )
-      return 'participation_conflict';
+    // Legacy clients may still send this command. Proximity membership is presence-driven;
+    // accepting it is deliberately not a way to pause or grant media participation.
+    void enabled;
     return office.proximity.setOptIn(
       participationId,
       enabled,
@@ -1371,6 +1366,15 @@ export class OfficeRuntimeService {
         !group.members.some((member) => member.participationId === participationId)
       )
         return { error: 'stale_version' as const };
+      const zone = office.map.geometry.zones.find(
+        (item) => item.zoneId === group.zoneId && item.kind === 'meeting',
+      );
+      if (zone && this.isInMeetingZone(office, zone.zoneId, participant)) {
+        const suppressed =
+          office.suppressedMeetingAdmissions.get(group.zoneId) ?? new Set<string>();
+        suppressed.add(participationId);
+        office.suppressedMeetingAdmissions.set(group.zoneId, suppressed);
+      }
       this.removeMeetingMember(office, participationId);
       this.reconcileMeetingState(office, performance.now());
       return { notices: [] };
@@ -1994,7 +1998,7 @@ export class OfficeRuntimeService {
           bounds: zone.bounds,
           tileSize: office.map.geometry.tileSize,
           capacity: OFFICE_LIMITS.maxMeetingParticipants,
-          accessPolicy: 'explicit-admission' as const,
+          accessPolicy: 'presence-based' as const,
           occupancy,
           admittedMembers: (group?.members ?? [])
             .map(({ participationId }) => participationId)
@@ -2850,6 +2854,14 @@ export class OfficeRuntimeService {
   }
 
   private reconcileMeetingState(office: OfficeRuntime, now: number) {
+    for (const [zoneId, participationIds] of office.suppressedMeetingAdmissions) {
+      for (const participationId of participationIds) {
+        const participant = office.participants.get(participationId);
+        if (!participant || !this.isInMeetingZone(office, zoneId, participant))
+          participationIds.delete(participationId);
+      }
+      if (participationIds.size === 0) office.suppressedMeetingAdmissions.delete(zoneId);
+    }
     for (const [callId, call] of office.videoCalls) {
       if (call.state === 'ringing' && call.deadlineMonotonic <= now) {
         this.finishVideoCall(office, call, 'expired');
@@ -2928,41 +2940,93 @@ export class OfficeRuntimeService {
   }
 
   private reconcileAutomaticMeetings(office: OfficeRuntime) {
-    if (!office.map.layout?.some((room) => room.templateId === 'private-office')) return;
-    const occupants = new Map<
-      string,
-      Omit<MeetingGroupState['members'][number], 'mediaVersion'>[]
-    >();
-    for (const [participationId, participant] of office.participants) {
-      const zoneId = this.automaticMeetingZone(office, participant);
-      if (!zoneId) continue;
-      const member = {
-        participationId,
-        socketId: participant.socketId,
-        displayName: participant.publicState.displayName,
-      };
-      const members = occupants.get(zoneId);
-      if (members) members.push(member);
-      else occupants.set(zoneId, [member]);
+    if (office.map.layout?.some((room) => room.templateId === 'private-office')) {
+      const occupants = new Map<
+        string,
+        Omit<MeetingGroupState['members'][number], 'mediaVersion'>[]
+      >();
+      for (const [participationId, participant] of office.participants) {
+        const zoneId = this.automaticMeetingZone(office, participant);
+        if (!zoneId) continue;
+        const member = {
+          participationId,
+          socketId: participant.socketId,
+          displayName: participant.publicState.displayName,
+        };
+        const members = occupants.get(zoneId);
+        if (members) members.push(member);
+        else occupants.set(zoneId, [member]);
+      }
+
+      for (const group of office.meetingGroups.values()) {
+        if (!group.automatic || (occupants.get(group.zoneId)?.length ?? 0) >= 2) continue;
+        for (const member of [...group.members])
+          this.removeMeetingMember(office, member.participationId);
+      }
+
+      for (const [zoneId, members] of occupants) {
+        if (members.length < 2) continue;
+        const group =
+          office.meetingGroups.get(zoneId) ??
+          this.createMeetingGroup(zoneId, members[0]!.participationId, true);
+        if (!group.automatic) continue;
+        office.meetingGroups.set(zoneId, group);
+        const existing = new Set(group.members.map((member) => member.participationId));
+        for (const member of members) {
+          if (group.members.length >= OFFICE_LIMITS.maxMeetingParticipants) break;
+          if (!existing.has(member.participationId)) this.addMeetingMember(office, group, member);
+        }
+      }
     }
 
-    for (const group of office.meetingGroups.values()) {
-      if (!group.automatic || (occupants.get(group.zoneId)?.length ?? 0) >= 2) continue;
-      for (const member of [...group.members])
-        this.removeMeetingMember(office, member.participationId);
-    }
+    this.reconcilePresentMeetingZones(office);
+  }
 
-    for (const [zoneId, members] of occupants) {
-      if (members.length < 2) continue;
-      const group =
-        office.meetingGroups.get(zoneId) ??
-        this.createMeetingGroup(zoneId, members[0]!.participationId, true);
-      if (!group.automatic) continue;
-      office.meetingGroups.set(zoneId, group);
-      const existing = new Set(group.members.map((member) => member.participationId));
-      for (const member of members) {
-        if (group.members.length >= OFFICE_LIMITS.maxMeetingParticipants) break;
-        if (!existing.has(member.participationId)) this.addMeetingMember(office, group, member);
+  private reconcilePresentMeetingZones(office: OfficeRuntime) {
+    const now = performance.now();
+    for (const { zone } of meetingRoomsFor(office.map)) {
+      let group = office.meetingGroups.get(zone.zoneId);
+      const arrivingReservations = [...office.meetingInvitations.values()].filter(
+        (invite) => invite.zoneId === zone.zoneId && invite.status === 'arriving',
+      ).length;
+      const alreadyPresent = new Set(group?.members.map((member) => member.participationId) ?? []);
+      const eligible: Omit<MeetingGroupState['members'][number], 'mediaVersion'>[] = [];
+
+      for (const [participationId, participant] of [...office.participants.entries()].sort(
+        ([left], [right]) => left.localeCompare(right),
+      )) {
+        if (
+          alreadyPresent.has(participationId) ||
+          !this.isInMeetingZone(office, zone.zoneId, participant) ||
+          participant.publicState.availability !== 'available' ||
+          participant.meetingInvitationId ||
+          this.hasLiveVideoCall(office, participationId) ||
+          this.isMeetingMember(office, participationId) ||
+          office.suppressedMeetingAdmissions.get(zone.zoneId)?.has(participationId)
+        )
+          continue;
+
+        if (group?.locked && !office.roomAccess.mayJoinMeeting(zone.zoneId, participationId, now)) {
+          office.roomAccess.request(zone.zoneId, participant.publicState, now);
+          continue;
+        }
+        eligible.push({
+          participationId,
+          socketId: participant.socketId,
+          displayName: participant.publicState.displayName,
+        });
+      }
+
+      const slots = Math.max(
+        0,
+        OFFICE_LIMITS.maxMeetingParticipants - (group?.members.length ?? 0) - arrivingReservations,
+      );
+      for (const member of eligible.slice(0, slots)) {
+        group ??= this.createMeetingGroup(zone.zoneId, member.participationId, false);
+        office.meetingGroups.set(zone.zoneId, group);
+        if (group.locked)
+          office.roomAccess.useMeetingApproval(zone.zoneId, member.participationId, now);
+        this.addMeetingMember(office, group, member);
       }
     }
   }

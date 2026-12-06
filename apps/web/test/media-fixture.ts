@@ -8,6 +8,7 @@ import {
 type StartMessage = {
   kind: 'start';
   grant: MediaTokenResponse;
+  microphoneDesired?: boolean;
 };
 type StopMessage = { kind: 'stop' };
 type ToggleMicrophoneMessage = { kind: 'toggle-microphone' };
@@ -16,6 +17,7 @@ type FixtureMessage = StartMessage | StopMessage | ToggleMicrophoneMessage;
 declare global {
   interface Window {
     __mediaFixture: {
+      ready: boolean;
       status: string;
       statusHistory: string[];
       error: string;
@@ -36,6 +38,7 @@ declare global {
 }
 
 window.__mediaFixture = {
+  ready: false,
   status: 'off',
   statusHistory: [],
   error: '',
@@ -217,9 +220,9 @@ window.addEventListener('message', (event: MessageEvent<FixtureMessage>) => {
   if (message?.kind === 'start') {
     contextCurrent = true;
     window.__mediaFixture.startedAt = Date.now();
-    // The fixture's start command explicitly opts into publishing its synthetic microphone.
-    // Production sessions remain muted until a member chooses to enable their microphone.
-    void session.setMicrophoneEnabled(true);
+    // Ordinary media-fixture starts opt in explicitly; reconnect tests can verify that the
+    // refreshed connection remains muted until a separate microphone action.
+    void session.setMicrophoneEnabled(message.microphoneDesired ?? true);
     void session.start(
       async () => message.grant,
       () => contextCurrent,
@@ -233,3 +236,4 @@ window.addEventListener('message', (event: MessageEvent<FixtureMessage>) => {
     void session.toggleMicrophone();
   }
 });
+window.__mediaFixture.ready = true;

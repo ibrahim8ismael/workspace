@@ -31,6 +31,13 @@ const meetingGeneration = '10e9c483-bd4a-45af-a1d4-4bf419e86055';
 const meetingZoneId = 'vivo-e2e-meeting-room';
 const officeEpoch = '668bde07-cc48-4623-a58c-2efbc8ac21d5';
 const mapVersion = 'vivo-v1-0208da25a5cdc4cbb4036ae04a5bb8796962752a3d84de24961ebc15d8038e7b';
+const fixtureMeetingZone = VIVO_GEOMETRY.zones.find((zone) => zone.kind === 'meeting');
+if (!fixtureMeetingZone) throw new Error('Vivo map fixture needs a meeting room.');
+const fixtureMeetingBounds = fixtureMeetingZone.bounds;
+const fixtureMeetingCenter = {
+  x: (fixtureMeetingBounds.tx + fixtureMeetingBounds.width / 2) * VIVO_GEOMETRY.tileSize,
+  y: (fixtureMeetingBounds.ty + fixtureMeetingBounds.height / 2) * VIVO_GEOMETRY.tileSize,
+};
 const officeManifest = {
   formatVersion: 1,
   mapId: 'vivo',
@@ -121,6 +128,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   let deskState: OfficeDesk = { ...desk, status: 'available' };
   let failDeskAvailability = true;
   let setOfficePosition: ((position: { x: number; y: number }) => void) | undefined;
+  let setTeammateNearby: ((nearby: boolean) => void) | undefined;
   const unexpectedApiCalls: string[] = [];
   const officeEvents: string[] = [];
   const meetingInviteRequests: Array<{ targetParticipationId?: string; zoneId?: string }> = [];
@@ -146,7 +154,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     conversationVersion: number;
   }> = [];
   let liveKitSocketAttempts = 0;
-  let holdPair = true;
+  let teammateNearby = false;
   let failNextOfficeMessage = true;
   const officeHistory = [
     {
@@ -553,14 +561,22 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     let areaSequence = 0;
     let proximityVersion = 0;
     let proximityConversationActive = false;
+    let proximitySuppressed = false;
     let availability = 'available';
     let sittingAt: string | null = null;
-    let position = { x: 656, y: 1264 };
+    let position = officeManifest.spawn;
     let meetingActive = false;
+    let meetingSuppressed = false;
+    let meetingVersion = 0;
     const seatIds = ['24c48737:0', '52e00cff:0', 'd8fe8680:0', '88544309:0'];
     const emitMeetingZones = () => {
       const inside =
-        position.x >= 640 && position.x < 768 && position.y >= 1248 && position.y < 1312;
+        position.x >= fixtureMeetingBounds.tx * VIVO_GEOMETRY.tileSize &&
+        position.x <
+          (fixtureMeetingBounds.tx + fixtureMeetingBounds.width) * VIVO_GEOMETRY.tileSize &&
+        position.y >= fixtureMeetingBounds.ty * VIVO_GEOMETRY.tileSize &&
+        position.y <
+          (fixtureMeetingBounds.ty + fixtureMeetingBounds.height) * VIVO_GEOMETRY.tileSize;
       socket.send(
         `42/office,["meeting:zones",${JSON.stringify({
           workspaceId: fixtureWorkspaceId,
@@ -571,10 +587,10 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
             {
               zoneId: meetingZoneId,
               label: 'E2E meeting room',
-              bounds: { tx: 20, ty: 39, width: 4, height: 2 },
+              bounds: fixtureMeetingBounds,
               tileSize: 32,
               capacity: 6,
-              accessPolicy: 'explicit-admission',
+              accessPolicy: 'presence-based',
               occupancy: inside ? [participationId] : [],
               admittedMembers: meetingActive ? [participationId] : [],
               meeting: meetingActive
@@ -593,6 +609,119 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
           ],
         })}]`,
       );
+    };
+    const emitMeetingConversation = (state: 'joining' | 'active' | 'ended') => {
+      meetingVersion += 1;
+      socket.send(
+        `42/office,["conversation:update",${JSON.stringify({
+          officeEpoch,
+          conversationId: meetingConversationId,
+          kind: 'meeting',
+          zoneId: meetingZoneId,
+          state,
+          version: meetingVersion,
+          generation: meetingGeneration,
+          mediaReady: state === 'active',
+          participants:
+            state === 'ended'
+              ? []
+              : [{ participationId, displayName: signedInAccount.displayName }],
+        })}]`,
+      );
+    };
+    const reconcileMeetingPresence = () => {
+      const inside =
+        position.x >= fixtureMeetingBounds.tx * VIVO_GEOMETRY.tileSize &&
+        position.x <
+          (fixtureMeetingBounds.tx + fixtureMeetingBounds.width) * VIVO_GEOMETRY.tileSize &&
+        position.y >= fixtureMeetingBounds.ty * VIVO_GEOMETRY.tileSize &&
+        position.y <
+          (fixtureMeetingBounds.ty + fixtureMeetingBounds.height) * VIVO_GEOMETRY.tileSize;
+      if (!inside) meetingSuppressed = false;
+      const shouldParticipate = inside && availability === 'available' && !meetingSuppressed;
+      if (shouldParticipate === meetingActive) return false;
+      meetingActive = shouldParticipate;
+      if (meetingActive) {
+        emitMeetingZones();
+        emitMeetingConversation('joining');
+        emitMeetingConversation('active');
+      } else {
+        emitMeetingZones();
+        emitMeetingConversation('ended');
+      }
+      return true;
+    };
+    const reconcileProximityPresence = () => {
+      const partnerPosition = { x: officeManifest.spawn.x + 32, y: officeManifest.spawn.y };
+      const distance = Math.hypot(position.x - partnerPosition.x, position.y - partnerPosition.y);
+      if (distance > 64) proximitySuppressed = false;
+      const shouldPair =
+        teammateNearby && availability === 'available' && distance <= 64 && !proximitySuppressed;
+      if (shouldPair === proximityConversationActive) return;
+      proximityConversationActive = shouldPair;
+      if (!shouldPair) {
+        const endedVersion = ++proximityVersion;
+        areaSequence += 1;
+        socket.send(
+          `42/office,["conversation:areas",${JSON.stringify({ officeEpoch, sequence: areaSequence, areas: [] })}]`,
+        );
+        socket.send(
+          `42/office,["conversation:update",${JSON.stringify({
+            officeEpoch,
+            conversationId: proximityConversationId,
+            kind: 'proximity',
+            state: 'ended',
+            version: endedVersion,
+            generation: proximityGeneration,
+            mediaReady: false,
+            participants: [],
+          })}]`,
+        );
+        return;
+      }
+      const joiningVersion = ++proximityVersion;
+      const activeVersion = ++proximityVersion;
+      areaSequence += 1;
+      socket.send(
+        `42/office,["conversation:areas",${JSON.stringify({
+          officeEpoch,
+          sequence: areaSequence,
+          areas: [
+            {
+              areaId: proximityConversationId,
+              version: areaSequence,
+              shape: 'circle',
+              center: {
+                x: officeManifest.spawn.x + 16,
+                y: officeManifest.spawn.y,
+              },
+              radius: 64,
+              state: 'active',
+            },
+          ],
+        })}]`,
+      );
+      const participants = [
+        { participationId, displayName: signedInAccount.displayName },
+        { participationId: teammateParticipationId, displayName: 'Office Teammate' },
+      ];
+      for (const [state, version, mediaReady] of [
+        ['joining', joiningVersion, false],
+        ['active', activeVersion, true],
+      ] as const) {
+        socket.send(
+          `42/office,["conversation:update",${JSON.stringify({
+            officeEpoch,
+            conversationId: proximityConversationId,
+            kind: 'proximity',
+            state,
+            version,
+            generation: proximityGeneration,
+            mediaReady,
+            participants,
+          })}]`,
+        );
+      }
     };
     const emitWorldDelta = () => {
       const firstSeat = sittingAt === seatIds[0];
@@ -622,11 +751,17 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
           })),
         })}]`,
       );
-      emitMeetingZones();
+      const meetingChanged = reconcileMeetingPresence();
+      reconcileProximityPresence();
+      if (!meetingChanged) emitMeetingZones();
     };
     setOfficePosition = (nextPosition) => {
       position = nextPosition;
       emitWorldDelta();
+    };
+    setTeammateNearby = (nearby) => {
+      teammateNearby = nearby;
+      reconcileProximityPresence();
     };
     socket.onMessage((message) => {
       if (typeof message !== 'string') return;
@@ -651,7 +786,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
                   userId: signedInAccount.id,
                   displayName: signedInAccount.displayName,
                   appearance: { bodyId: 'commons-worker', paletteId: 'teal' },
-                  position: officeManifest.spawn,
+                  position,
                   facing: 'south',
                   availability: 'available',
                   seatId: null,
@@ -731,89 +866,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
           if (packet[0] === 'presence:update' && packet[1].payload?.availability) {
             availability = packet[1].payload.availability;
             emitWorldDelta();
-          } else if (
-            packet[0] === 'proximity:set-opt-in' &&
-            packet[1].payload?.enabled &&
-            !holdPair
-          ) {
-            proximityConversationActive = true;
-            const joiningVersion = proximityVersion + 1;
-            const activeVersion = joiningVersion + 1;
-            proximityVersion = activeVersion;
-            areaSequence += 1;
-            socket.send(
-              `42/office,["conversation:areas",${JSON.stringify({
-                officeEpoch,
-                sequence: areaSequence,
-                areas: [
-                  {
-                    areaId: proximityConversationId,
-                    version: areaSequence,
-                    shape: 'circle',
-                    center: { x: 656, y: 1264 },
-                    radius: 64,
-                    state: 'active',
-                  },
-                ],
-              })}]`,
-            );
-            const participants = [
-              { participationId, displayName: signedInAccount.displayName },
-              { participationId: teammateParticipationId, displayName: 'Office Teammate' },
-            ];
-            socket.send(
-              `42/office,["conversation:update",${JSON.stringify({
-                officeEpoch,
-                conversationId: proximityConversationId,
-                kind: 'proximity',
-                state: 'joining',
-                version: joiningVersion,
-                generation: proximityGeneration,
-                mediaReady: false,
-                participants,
-              })}]`,
-            );
-            socket.send(
-              `42/office,["conversation:update",${JSON.stringify({
-                officeEpoch,
-                conversationId: proximityConversationId,
-                kind: 'proximity',
-                state: 'active',
-                version: activeVersion,
-                generation: proximityGeneration,
-                mediaReady: true,
-                participants,
-              })}]`,
-            );
-          } else if (
-            packet[0] === 'proximity:set-opt-in' &&
-            !packet[1].payload?.enabled &&
-            proximityConversationActive &&
-            !holdPair
-          ) {
-            proximityConversationActive = false;
-            const endedVersion = ++proximityVersion;
-            areaSequence += 1;
-            socket.send(
-              `42/office,["conversation:areas",${JSON.stringify({
-                officeEpoch,
-                sequence: areaSequence,
-                areas: [],
-              })}]`,
-            );
-            socket.send(
-              `42/office,["conversation:update",${JSON.stringify({
-                officeEpoch,
-                conversationId: proximityConversationId,
-                kind: 'proximity',
-                state: 'ended',
-                version: endedVersion,
-                generation: proximityGeneration,
-                mediaReady: false,
-                participants: [],
-              })}]`,
-            );
           } else if (packet[0] === 'conversation:leave') {
+            proximitySuppressed = true;
             proximityConversationActive = false;
             const endedVersion = ++proximityVersion;
             areaSequence += 1;
@@ -836,29 +890,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
                 participants: [],
               })}]`,
             );
-          } else if (packet[0] === 'meeting:join' && packet[1].payload?.zoneId) {
-            meetingActive = true;
-            emitMeetingZones();
-            const participants = [{ participationId, displayName: signedInAccount.displayName }];
-            for (const [state, version, mediaReady] of [
-              ['joining', 1, false],
-              ['active', 2, true],
-            ] as const) {
-              socket.send(
-                `42/office,["conversation:update",${JSON.stringify({
-                  officeEpoch,
-                  conversationId: meetingConversationId,
-                  kind: 'meeting',
-                  zoneId: meetingZoneId,
-                  state,
-                  version,
-                  generation: meetingGeneration,
-                  mediaReady,
-                  participants,
-                })}]`,
-              );
-            }
           } else if (packet[0] === 'meeting:leave') {
+            meetingSuppressed = true;
             meetingActive = false;
             emitMeetingZones();
             socket.send(
@@ -892,10 +925,6 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
               expiresAt: Date.now() + 60_000,
             };
             socket.send(`42/office,["meeting:invitation",${JSON.stringify(response)}]`);
-            if (status === 'arriving')
-              socket.send(
-                `42/office,["meeting:invitation",${JSON.stringify({ ...response, status: 'joined' })}]`,
-              );
           } else if (packet[0] === 'seat:sit' && packet[1].payload?.seatId) {
             sittingAt = packet[1].payload.seatId;
             emitWorldDelta();
@@ -1023,7 +1052,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
           kind: undefined,
           tileSize: 32,
           capacity: 6,
-          accessPolicy: 'explicit-admission',
+          accessPolicy: 'presence-based',
           occupancy: index === roomIndex ? occupants : [],
           admittedMembers: [],
           meeting: null,
@@ -1056,8 +1085,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
       },
     );
   };
-  // The initial fixture room surrounds spawn. A new shared-area projection clears it.
-  await expect(lighting).toHaveCount(1);
+  // The real VIVO spawn is outside this room; only server-reported occupancy lights it.
+  await expect(lighting).toHaveCount(0);
   sendRoomOccupancy([]);
   await expect(lighting).toHaveCount(0);
   await expect(mediaRoomDoors).toHaveCount(2);
@@ -1130,7 +1159,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page.getByText('Office Teammate invited you to E2E meeting room.')).toBeVisible();
   expect(mediaTokenRequests).toHaveLength(0);
   await page.getByRole('button', { name: 'Accept', exact: true }).click();
-  await expect(page.getByText('You arrived at E2E meeting room.')).toBeVisible();
+  await expect(page.getByText(/Walking to E2E meeting room/)).toBeVisible();
   expect(mediaTokenRequests).toHaveLength(0);
   sendMeetingInvitation('346a6c3e-e1df-491b-a63d-8bb1c48df701');
   await expect(page.getByText('Office Teammate invited you to E2E meeting room.')).toBeVisible();
@@ -1168,11 +1197,13 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page.locator('#office-map')).toBeFocused();
   await expect(page.getByRole('group', { name: 'Office controls' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Your availability' })).toBeVisible();
-  const optInButton = page.getByRole('button', { name: 'Opt in to nearby voice' });
   const microphoneButton = page.locator('button[aria-describedby="office-microphone-help"]');
-  await expect(optInButton).toBeEnabled();
-  await expect.poll(() => liveKitSocketAttempts).toBe(0);
-  // A microphone click requests browser access even while pairing is held and no token exists.
+  await expect(page.getByRole('button', { name: /opt (in|out) of nearby voice/i })).toHaveCount(0);
+  // The accepted invitation fixture reports arrival into a meeting. Preserve whatever media
+  // session that created, then verify microphone permission does not create another one.
+  const mediaConnectionsBeforeMicrophone = liveKitSocketAttempts;
+  await expect.poll(() => liveKitSocketAttempts).toBe(mediaConnectionsBeforeMicrophone);
+  // A microphone click requests browser access independently of nearby pairing or media readiness.
   const captureRequestsBeforePermission = await page.evaluate(() => {
     const controls = (
       window as Window & {
@@ -1195,7 +1226,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     'Waiting for browser microphone access',
   );
   expect(mediaTokenRequests).toHaveLength(0);
-  expect(liveKitSocketAttempts).toBe(0);
+  expect(liveKitSocketAttempts).toBe(mediaConnectionsBeforeMicrophone);
   await expect(page.locator('#office-microphone-help')).toContainText('check site permissions', {
     timeout: 7000,
   });
@@ -1223,7 +1254,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     .toBe(true);
   await expect(microphoneButton).toHaveAttribute('aria-pressed', 'false');
   expect(mediaTokenRequests).toHaveLength(0);
-  expect(liveKitSocketAttempts).toBe(0);
+  expect(liveKitSocketAttempts).toBe(mediaConnectionsBeforeMicrophone);
   // Denial is actionable, does not opt in or authorize media, and permits a fresh retry.
   await page.evaluate(() => {
     (window as Window & { __microphoneTest: { denyNext: boolean } }).__microphoneTest.denyNext =
@@ -1234,11 +1265,11 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     'Microphone access was denied',
   );
   expect(mediaTokenRequests).toHaveLength(0);
-  expect(liveKitSocketAttempts).toBe(0);
+  expect(liveKitSocketAttempts).toBe(mediaConnectionsBeforeMicrophone);
   // Permission is granted from the explicit click; the probe stream is stopped while waiting.
   await microphoneButton.click();
   await expect(page.locator('#office-microphone-help')).toContainText(
-    'no microphone audio is being captured',
+    'will turn on when a nearby coworker joins a conversation',
   );
   expect(
     await page.evaluate(() =>
@@ -1248,14 +1279,13 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     ),
   ).toBe(true);
   expect(mediaTokenRequests).toHaveLength(0);
-  await expect(page.getByRole('button', { name: 'Opt out of nearby voice' })).toBeVisible();
-  // Cancel the pending publish intent. This turns proximity opt-in off while there is no group.
+  await expect(page.getByRole('button', { name: /opt (in|out) of nearby voice/i })).toHaveCount(0);
+  // Cancel the microphone intent while there is no nearby participant. No media session is created.
   await microphoneButton.click();
   expect(mediaTokenRequests).toHaveLength(0);
-  await expect(page.getByRole('button', { name: 'Opt in to nearby voice' })).toBeVisible();
-  holdPair = false;
-  await page.getByRole('button', { name: 'Opt in to nearby voice' }).click();
-  // The office creates a group on opt-in; its authorized member connects as a muted listener.
+  await expect(page.getByRole('button', { name: /opt (in|out) of nearby voice/i })).toHaveCount(0);
+  setTeammateNearby?.(true);
+  // Presence alone creates the group; the authorized member connects as a muted listener.
   await expect
     .poll(() => mediaTokenRequests)
     .toEqual([{ participationId, conversationVersion: 2 }]);
@@ -1284,8 +1314,12 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await page.keyboard.down('ArrowRight');
   await postConversationMovement;
   await page.keyboard.up('ArrowRight');
+  setOfficePosition?.(fixtureMeetingCenter);
   const meetingGroup = page.getByRole('group', { name: 'Meeting room' });
-  await expect(meetingGroup).toContainText('You are inside E2E meeting room');
+  await expect(meetingGroup).toContainText('In E2E meeting room');
+  await expect(meetingGroup).toContainText('1/6 participants');
+  await expect(page.getByRole('button', { name: 'Leave meeting' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Join meeting' })).toHaveCount(0);
   setInvitationTeammate?.('available');
   const teammateAvatar = page.getByRole('button', { name: /^Office Teammate\./ });
   const memberCard = page.getByRole('dialog', { name: 'Member actions' });
@@ -1293,13 +1327,9 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await teammateAvatar.press('Enter');
   await expect(memberCard.getByRole('button', { name: 'Go to', exact: true })).toBeVisible();
   await expect(memberCard.getByRole('button', { name: 'Wave to Office Teammate' })).toBeVisible();
-  await expect(invitationAction).toBeDisabled();
-  await expect(invitationAction).toHaveAccessibleDescription(
-    'Join a meeting to send an invitation.',
-  );
+  await expect(invitationAction).toBeEnabled();
   expect(meetingInviteRequests).toHaveLength(0);
   await memberCard.getByRole('button', { name: 'Close member actions' }).click();
-  await page.getByRole('button', { name: 'Join meeting' }).click();
   await expect(meetingGroup).toContainText('1/6 participants');
   await expect(meetingGroup).toContainText('E2E Person (you)');
   await expect(page.getByRole('button', { name: 'Share screen' })).toHaveCount(0);
@@ -1328,11 +1358,15 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   setInvitationTeammate?.(null);
   await page.getByRole('button', { name: 'Leave meeting' }).click();
   await expect.poll(() => officeEvents.includes('meeting:leave')).toBe(true);
-  await expect(page.getByRole('button', { name: 'Join meeting' })).toBeVisible();
-  await page.getByRole('button', { name: 'Opt out of nearby voice' }).click();
+  await expect(page.getByRole('button', { name: 'Leave meeting' })).toHaveCount(0);
+  await expect(meetingGroup).not.toContainText('1/6 participants');
   await expect(
-    page.getByText('Nearby voice is off. Your microphone will stay off until you turn it on.'),
+    page.getByText(
+      'Nearby conversations connect automatically when available coworkers are close. Your microphone is off.',
+    ),
   ).toBeVisible();
+  teammateNearby = false;
+  setOfficePosition?.(officeManifest.spawn);
   await expect(page.getByRole('group', { name: 'Seats' })).toHaveCount(0);
   await expect(page.locator('#office-member-sidebar').getByText(account.displayName)).toBeVisible();
   await expect(page.locator('.sidebar-foot .connection')).toHaveText('Connected');
@@ -1489,7 +1523,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   ).toBe(true);
 
   holdNextMediaSocket = true;
-  await page.getByRole('button', { name: 'Opt in to nearby voice' }).click();
+  setOfficePosition?.(officeManifest.spawn);
+  setTeammateNearby?.(true);
   await expect(
     page.getByText(
       'In a 2-person conversation with Office Teammate. Turn on your microphone when ready.',
@@ -1529,7 +1564,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect.poll(() => officeEvents.filter((event) => event === 'disconnect').length).toBe(3);
 
   // An explicit microphone choice at entry carries into nearby voice after admission.
-  holdPair = true;
+  teammateNearby = false;
   await page.getByRole('button', { name: 'Turn microphone on', exact: true }).click();
   await expect(
     page.getByRole('button', { name: 'Turn microphone off', exact: true }),
@@ -1539,7 +1574,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     page.getByRole('button', { name: 'Mute proximity microphone', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#office-microphone-help')).toContainText(
-    'waiting for a nearby coworker',
+    'will turn on when a nearby coworker joins a conversation',
   );
   expect(
     await page.evaluate(() =>
@@ -1556,7 +1591,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await page.reload();
   await expect(page).toHaveURL(`/companies/${workspace.id}/offices/${officeId}`);
   await expect(page.getByText('1 person in the office')).toBeVisible();
-  await expect(lighting).toHaveCount(1);
+  await expect(lighting).toHaveCount(0);
   await expect(
     page.getByRole('button', { name: 'Activate proximity microphone', exact: true }),
   ).toHaveAttribute('aria-pressed', 'false');

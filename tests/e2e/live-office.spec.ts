@@ -2199,7 +2199,6 @@ test('two office clients can decline and accept an avatar meeting invitation', a
     await expect(invite).toBeDisabled();
     await expect(invite).toHaveAccessibleDescription('Join a meeting to send an invitation.');
     await card.getByRole('button', { name: 'Close member actions' }).click();
-    await sender.page.getByRole('button', { name: 'Join meeting', exact: true }).click();
     await expect(
       sender.page.getByRole('button', { name: 'Leave meeting', exact: true }),
     ).toBeVisible();
@@ -2278,8 +2277,6 @@ test('Studio carries decoded LiveKit audio and cuts it off at room boundaries', 
     await expect(studioMap(first)).toHaveAttribute('data-local-tile', '6,28');
     await studioClick(second, 7, 28);
     await expect(studioMap(second)).toHaveAttribute('data-local-tile', '7,28');
-    for (const page of pages)
-      await page.getByRole('button', { name: 'Opt in to nearby voice' }).click();
     for (const page of pages) {
       await expect(page.locator('.office-voice-status')).toContainText(
         'In a 2-person conversation',
@@ -2317,15 +2314,10 @@ test('Studio carries decoded LiveKit audio and cuts it off at room boundaries', 
       .poll(async () => (await readRemoteAudioProbe(first)).activeSamples)
       .toBeGreaterThan(beforeUnmute + 5);
     await Promise.all(pages.map(stopRemoteAudioProbe));
-    for (const page of pages)
-      await page.getByRole('button', { name: 'Opt out of nearby voice' }).click();
-
     await studioClick(first, 4, 20);
     await expect(studioMap(first)).toHaveAttribute('data-local-tile', '4,20', { timeout: 12_000 });
     await studioClick(second, 5, 21);
     await expect(studioMap(second)).toHaveAttribute('data-local-tile', '5,21', { timeout: 12_000 });
-    for (const page of pages)
-      await page.getByRole('button', { name: 'Opt in to nearby voice' }).click();
     // The two avatars are within 2 tiles but on opposite sides of a private-office opening.
     await second.waitForTimeout(650);
     for (const page of pages) {
@@ -2333,7 +2325,6 @@ test('Studio carries decoded LiveKit audio and cuts it off at room boundaries', 
         'In a 2-person conversation',
       );
       await expect(audio(page)).toHaveCount(0);
-      await page.getByRole('button', { name: 'Opt out of nearby voice' }).click();
     }
 
     await studioClick(first, 12, 20);
@@ -2344,8 +2335,6 @@ test('Studio carries decoded LiveKit audio and cuts it off at room boundaries', 
     await expect(second.getByText(/You are inside Small meeting room\./)).toBeVisible({
       timeout: 12_000,
     });
-    for (const page of pages)
-      await page.getByRole('button', { name: 'Join meeting', exact: true }).click();
     for (const page of pages) {
       const microphone = page.locator('button[aria-describedby="office-microphone-help"]');
       if ((await microphone.getAttribute('aria-pressed')) !== 'true') await microphone.click();
@@ -3437,15 +3426,6 @@ test('Published office load converges for twenty and isolates three decoded audi
     }
     const inPrivateCall = (index: number) =>
       (campusHall && (index === 2 || index === 3)) || (orthogonal && index >= 2 && index < 6);
-    for (let index = meetingCount; index < pages.length; index++) {
-      if (!inPrivateCall(index))
-        await pages[index]!.getByRole('button', { name: 'Opt in to nearby voice' }).click();
-    }
-    await Promise.all(
-      pages
-        .slice(0, meetingCount)
-        .map((page) => page.getByRole('button', { name: 'Join meeting', exact: true }).click()),
-    );
     for (let index = meetingCount; index < 6; index++) {
       const page = pages[index]!;
       if (inPrivateCall(index)) {
@@ -3638,7 +3618,7 @@ test('Published office load converges for twenty and isolates three decoded audi
     const walker = pages[4]!;
     await walker
       .getByRole('button', {
-        name: inPrivateCall(4) ? 'Mute proximity microphone' : 'Opt out of nearby voice',
+        name: inPrivateCall(4) ? 'Mute proximity microphone' : 'Leave conversation',
       })
       .click();
     const collisionProbe = campusHall
@@ -4154,7 +4134,6 @@ test('Vivo opens both Media room doors after the last person walks out', async (
     }
 
     if (mediaEnabled) {
-      await ownerPage.getByRole('button', { name: 'Join meeting', exact: true }).click();
       const lock = ownerPage.getByRole('button', { name: 'Lock meeting room', exact: true });
       const unlock = ownerPage.getByRole('button', { name: 'Unlock meeting room', exact: true });
       await lock.click();
@@ -4534,11 +4513,15 @@ test('mounted Vivo office carries and cuts off live nearby audio on conversation
       }
     }
 
-    // Proximity opt-in controls membership; the separate microphone action grants capture.
-    await ownerPage.getByRole('button', { name: 'Opt in to nearby voice' }).click();
-    await memberPage.getByRole('button', { name: 'Opt in to nearby voice' }).click();
-    await expect(ownerPage.getByRole('button', { name: 'Opt out of nearby voice' })).toBeVisible();
-    await expect(memberPage.getByRole('button', { name: 'Opt out of nearby voice' })).toBeVisible();
+    // Proximity membership follows presence; microphone capture remains an explicit action.
+    await expect(ownerPage.locator('.office-voice-status')).toContainText(
+      'In a 2-person conversation',
+      { timeout: 15_000 },
+    );
+    await expect(memberPage.locator('.office-voice-status')).toContainText(
+      'In a 2-person conversation',
+      { timeout: 15_000 },
+    );
     await ownerPage.getByRole('button', { name: 'Activate proximity microphone' }).click();
     await memberPage.getByRole('button', { name: 'Activate proximity microphone' }).click();
     try {
@@ -4786,8 +4769,6 @@ test('mounted Vivo nearby audio ends outside and resumes after proximity re-entr
     await expect(ownerPage.getByText('2 people in the office')).toBeVisible();
     await expect(memberPage.getByText('2 people in the office')).toBeVisible();
     const memberMap = memberPage.locator('.office-scene svg.office-map');
-    await ownerPage.getByRole('button', { name: 'Opt in to nearby voice' }).click();
-    await memberPage.getByRole('button', { name: 'Opt in to nearby voice' }).click();
     await expect(ownerPage.locator('.office-voice-status')).toContainText(
       'In a 2-person conversation',
       { timeout: 15_000 },
@@ -5057,8 +5038,6 @@ test('mounted Vivo office keeps the map and office socket live after microphone 
     await memberPage.getByRole('button', { name: 'Join' }).click();
     await expect(ownerPage.getByText('2 people in the office')).toBeVisible();
     await expect(memberPage.getByText('2 people in the office')).toBeVisible();
-    await ownerPage.getByRole('button', { name: 'Opt in to nearby voice' }).click();
-    await memberPage.getByRole('button', { name: 'Opt in to nearby voice' }).click();
     await expect(
       ownerPage.getByText(
         `Paired with ${member.account.displayName}. Turn on your microphone when ready.`,
@@ -5166,9 +5145,6 @@ test('mounted Vivo office cuts off active audio when company membership is revok
     await expect(ownerPage.locator('.office-map-heading strong')).toHaveText('Live Vivo office');
     await expect(ownerMap).toHaveCount(1);
     await expect(memberMap).toHaveCount(1);
-
-    await ownerPage.getByRole('button', { name: 'Opt in to nearby voice' }).click();
-    await memberPage.getByRole('button', { name: 'Opt in to nearby voice' }).click();
     await expect(
       ownerPage.getByText(`Paired with ${memberName}. Turn on your microphone when ready.`),
     ).toBeVisible({ timeout: 15_000 });
@@ -5334,8 +5310,6 @@ test('mounted Vivo office cuts off active audio when the member session logs out
     await memberPage.getByRole('button', { name: 'Join' }).click();
     await expect(ownerPage.getByText('2 people in the office')).toBeVisible();
     await expect(memberPage.getByText('2 people in the office')).toBeVisible();
-    await ownerPage.getByRole('button', { name: 'Opt in to nearby voice' }).click();
-    await memberPage.getByRole('button', { name: 'Opt in to nearby voice' }).click();
     await expect(
       ownerPage.getByText(
         `Paired with ${member.account.displayName}. Turn on your microphone when ready.`,
@@ -5536,9 +5510,6 @@ test('mounted Vivo joins an established pair into a three-person guarded audio g
     for (const page of pages) await page.getByRole('button', { name: 'Join' }).click();
     for (const page of pages)
       await expect(page.getByText('3 people in the office')).toBeVisible({ timeout: 20_000 });
-
-    await pages[0]!.getByRole('button', { name: 'Opt in to nearby voice' }).click();
-    await pages[1]!.getByRole('button', { name: 'Opt in to nearby voice' }).click();
     for (const index of [0, 1]) {
       await expect(pages[index]!.locator('.office-voice-status')).toContainText(
         '2-person conversation',
@@ -5568,7 +5539,6 @@ test('mounted Vivo joins an established pair into a three-person guarded audio g
     audioProbePages.length = 0;
 
     const thirdJoinStartedAt = Date.now();
-    await pages[2]!.getByRole('button', { name: 'Opt in to nearby voice' }).click();
     for (let index = 0; index < pages.length; index += 1) {
       const page = pages[index]!;
       await expect(page.locator('.office-voice-status')).toContainText('3-person conversation', {

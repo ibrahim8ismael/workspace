@@ -77,6 +77,7 @@ export async function startApplicationMediaClient({
       });
     }
     const browserErrors = [];
+    const mediaFixtureUrl = new URL(fixtureUrl);
     for (const page of pages) {
       page.on('pageerror', (error) => browserErrors.push(error.message));
       page.on('console', (message) => {
@@ -84,8 +85,10 @@ export async function startApplicationMediaClient({
       });
       page.on('requestfailed', (request) => {
         const url = new URL(request.url());
-        if (url.pathname.startsWith('/rtc'))
-          browserErrors.push(`request failed ${url.pathname}: ${request.failure()?.errorText}`);
+        if (url.origin === mediaFixtureUrl.origin || url.pathname.startsWith('/rtc'))
+          browserErrors.push(
+            `request failed ${url.origin}${url.pathname}: ${request.failure()?.errorText}`,
+          );
       });
       page.on('websocket', (socket) => {
         const path = new URL(socket.url()).pathname;
@@ -93,9 +96,15 @@ export async function startApplicationMediaClient({
         socket.on('close', () => browserErrors.push(`websocket closed ${path}`));
       });
     }
-    const mediaFixtureUrl = new URL(fixtureUrl);
     if (forceRelay) mediaFixtureUrl.searchParams.set('ice', 'relay');
     await Promise.all(pages.map((page) => page.goto(mediaFixtureUrl.toString())));
+    await Promise.all(
+      pages.map((page) =>
+        page.waitForFunction(() => window.__mediaFixture?.ready === true, null, {
+          timeout: 10000,
+        }),
+      ),
+    );
     await Promise.all(
       pages.map((page, index) =>
         page.evaluate(
@@ -139,6 +148,32 @@ export async function startApplicationMediaClient({
         throw new Error(
           `microphone denial did not isolate the affected session: ${JSON.stringify({ initial: initial.map(withoutRefreshedToken), browserErrors })}`,
         );
+      const listeningPage = pages[denyMicrophoneIndex];
+      const expectedPeerIdentities = grants
+        .filter((_, index) => index !== denyMicrophoneIndex)
+        .map(({ identity }) => identity);
+      try {
+        await listeningPage.waitForFunction(
+          ({ identities }) =>
+            window.__mediaFixture.status === 'muted' &&
+            identities.every((identity) =>
+              window.__mediaFixture.remoteTrackIdentities.includes(identity),
+            ) &&
+            window.__mediaFixture.activeAudioSamples >= 10,
+          { identities: expectedPeerIdentities },
+          { timeout: 15000 },
+        );
+      } catch (error) {
+        const observations = await Promise.all(pages.map(readObservations));
+        throw new Error(
+          `muted participant did not receive authorized LiveKit audio: ${JSON.stringify({
+            observations: observations.map(withoutRefreshedToken),
+            expectedPeerIdentities,
+            browserErrors: browserErrors.map(safeDiagnostic),
+          })}`,
+          { cause: error },
+        );
+      }
     } else if (initial.some(({ status }) => status !== 'live'))
       throw new Error(
         `application grant failed to join LiveKit: ${JSON.stringify({ initial: initial.map(withoutRefreshedToken), browserErrors })}`,
@@ -666,8 +701,9 @@ export async function runApplicationMediaCutoffCli() {
           timeout: 5000,
         });
         await receiver.evaluate(
-          (grant) => window.postMessage({ kind: 'start', grant }, location.origin),
-          { ...client.grants[1], token: command.token },
+          ({ grant, microphoneDesired }) =>
+            window.postMessage({ kind: 'start', grant, microphoneDesired }, location.origin),
+          { grant: { ...client.grants[1], token: command.token }, microphoneDesired: false },
         );
         try {
           await receiver.waitForFunction(

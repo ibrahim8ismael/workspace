@@ -50,7 +50,7 @@ describe('future profile and private conversation shapes', () => {
           bounds: { tx: 2, ty: 3, width: 4, height: 5 },
           tileSize: 32,
           capacity: OFFICE_LIMITS.maxMeetingParticipants,
-          accessPolicy: 'explicit-admission',
+          accessPolicy: 'presence-based',
           occupancy: [a],
           admittedMembers: [],
           meeting: null,

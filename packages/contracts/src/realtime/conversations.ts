@@ -120,7 +120,7 @@ export const meetingZonesSchema = z
               .strict(),
             tileSize: z.number().int().positive().max(256),
             capacity: z.number().int().min(1).max(OFFICE_LIMITS.maxMeetingParticipants),
-            accessPolicy: z.literal('explicit-admission'),
+            accessPolicy: z.literal('presence-based'),
             occupancy: z.array(idSchema).max(OFFICE_LIMITS.maxParticipants),
             admittedMembers: z.array(idSchema).max(OFFICE_LIMITS.maxMeetingParticipants),
             meeting: z

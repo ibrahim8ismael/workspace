@@ -2,7 +2,7 @@
 
 Backend-only BullMQ dispatcher/processor for encrypted Mongo outbox messages. It is separate from the API and is never started by `pnpm dev` or installation.
 
-Configure `MONGODB_URI`, `REDIS_QUEUE_URL`, `OUTBOX_ENCRYPTION_KEY`, and the selected mail transport. Use the same encryption key as the API. Queue Redis must be a dedicated persistent instance configured with `maxmemory-policy=noeviction`. The worker verifies that setting and needs permission to read it. Provision outbox indexes using `pnpm db:indexes` first.
+Configure `MONGODB_URI`, `REDIS_QUEUE_URL`, `OUTBOX_ENCRYPTION_KEY`, and the selected mail transport. Use the same encryption key and `APP_ORIGIN` as the API. The worker uses the origin to build workspace invitation links. Queue Redis must be a dedicated persistent instance configured with `maxmemory-policy=noeviction`. The worker verifies that setting and needs permission to read it. Provision outbox indexes using `pnpm db:indexes` first.
 
 ```sh
 pnpm dev:worker

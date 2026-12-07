@@ -89,7 +89,7 @@ async function mailToken(email: string, subject: string, notBefore: number) {
         if (detailResponse.ok) {
           const detail = (await detailResponse.json()) as { Text?: string; HTML?: string };
           const code = `${detail.Text ?? ''}\n${detail.HTML ?? ''}`.match(
-            /One-time code:\s*([A-Za-z0-9_-]{43}|[A-Za-z0-9]{8}|[0-9]{6})\b/,
+            /(?:One-time code:\s*|\/invitations\/accept\?token=)([A-Za-z0-9_-]{43}|[A-Za-z0-9]{8}|[0-9]{6})\b/,
           );
           if (code?.[1]) return code[1];
         }

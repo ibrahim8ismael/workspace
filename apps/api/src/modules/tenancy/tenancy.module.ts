@@ -9,11 +9,17 @@ import {
   WorkspacesController,
   WorkspaceController,
   InvitationAcceptanceController,
+  WorkspaceInviteLinksController,
 } from './tenancy.controller.js';
 @Module({
   imports: [IdentityModule, AuditModule],
   providers: [TenancyModels, TenancyService, WorkspaceGuard, WorkspaceDeletionCleanup],
-  controllers: [WorkspacesController, WorkspaceController, InvitationAcceptanceController],
+  controllers: [
+    WorkspacesController,
+    WorkspaceController,
+    InvitationAcceptanceController,
+    WorkspaceInviteLinksController,
+  ],
   exports: [TenancyModels, TenancyService],
 })
 export class TenancyModule {}

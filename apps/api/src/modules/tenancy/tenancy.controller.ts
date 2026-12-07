@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Put,
   Patch,
   Delete,
   Body,
@@ -12,6 +13,7 @@ import {
   UseGuards,
   HttpCode,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   createWorkspaceSchema,
   createInvitationSchema,
@@ -22,6 +24,9 @@ import {
   renameWorkspaceSchema,
   updateWorkspaceMemberRoleSchema,
   workspaceListAfterSchema,
+  changeWorkspaceInviteLinkSchema,
+  workspaceInviteTokenBodySchema,
+  removedWorkspaceMembersSchema,
 } from '@gather/contracts';
 import type { CreateWorkspaceInput } from '@gather/contracts';
 import type { AuthRequest } from '../identity/security/guards.js';
@@ -31,6 +36,8 @@ import { ValidationPipe } from '../../platform/http/validation.pipe.js';
 import { invariant } from '../../platform/http/errors.js';
 import { TenancyService } from './tenancy.service.js';
 import { WorkspaceGuard, OwnerOnly, WorkspaceRoles } from './policies/workspace.guard.js';
+import type { ApiEnvironment } from '../../platform/config/environment.js';
+import { clientIp } from '../../platform/http/client-ip.js';
 
 function key(request: AuthRequest) {
   const value = request.get('idempotency-key');
@@ -89,12 +96,74 @@ export class WorkspaceController {
   constructor(
     @Inject(TenancyService) private readonly tenancy: TenancyService,
     @Inject(AbuseService) private readonly abuse: AbuseService,
+    @Inject(ConfigService) private readonly config: ConfigService<ApiEnvironment, true>,
   ) {}
   @Get() get(
     @Param('workspaceId', new ValidationPipe(idSchema)) id: string,
     @Req() request: AuthRequest,
   ) {
     return this.tenancy.get(actor(request.authContext), id);
+  }
+  @WorkspaceRoles('owner', 'admin')
+  @Get('invite-link')
+  inviteLink(
+    @Param('workspaceId', new ValidationPipe(idSchema)) id: string,
+    @Req() request: AuthRequest,
+  ) {
+    return this.tenancy.workspaceInviteLink(actor(request.authContext), id);
+  }
+  @WorkspaceRoles('owner', 'admin')
+  @Put('invite-link')
+  issueInviteLink(
+    @Param('workspaceId', new ValidationPipe(idSchema)) id: string,
+    @Body(new ValidationPipe(changeWorkspaceInviteLinkSchema))
+    body: { expectedGeneration: string | null },
+    @Req() request: AuthRequest,
+  ) {
+    return this.tenancy.changeWorkspaceInviteLink(
+      actor(request.authContext),
+      id,
+      body.expectedGeneration,
+      'issue',
+      key(request),
+    );
+  }
+  @WorkspaceRoles('owner', 'admin')
+  @Delete('invite-link')
+  disableInviteLink(
+    @Param('workspaceId', new ValidationPipe(idSchema)) id: string,
+    @Body(new ValidationPipe(changeWorkspaceInviteLinkSchema))
+    body: { expectedGeneration: string | null },
+    @Req() request: AuthRequest,
+  ) {
+    return this.tenancy.changeWorkspaceInviteLink(
+      actor(request.authContext),
+      id,
+      body.expectedGeneration,
+      'disable',
+      key(request),
+    );
+  }
+  @WorkspaceRoles('owner', 'admin')
+  @Get('removed-members')
+  removedMembers(
+    @Param('workspaceId', new ValidationPipe(idSchema)) id: string,
+    @Query('after', new ValidationPipe(removedWorkspaceMembersSchema.shape.next))
+    after: string | undefined,
+    @Req() request: AuthRequest,
+  ) {
+    return this.tenancy.removedMembers(actor(request.authContext), id, after);
+  }
+  @WorkspaceRoles('owner', 'admin')
+  @Post('removed-members/:userId/restore')
+  @HttpCode(200)
+  restoreMember(
+    @Param('workspaceId', new ValidationPipe(idSchema)) id: string,
+    @Param('userId', new ValidationPipe(idSchema)) userId: string,
+    @Body(new ValidationPipe(emptyBodySchema)) _body: Record<string, never>,
+    @Req() request: AuthRequest,
+  ) {
+    return this.tenancy.restoreMember(actor(request.authContext), id, userId, key(request));
   }
   @OwnerOnly()
   @Patch()
@@ -127,6 +196,13 @@ export class WorkspaceController {
     @Body(new ValidationPipe(createInvitationSchema)) body: { email: string },
     @Req() request: AuthRequest,
   ) {
+    const legacy = this.config.get('LEGACY_WORKSPACE_INVITE_ISSUANCE', { infer: true });
+    invariant(
+      legacy === 'true' ||
+        (legacy === undefined && this.config.get('NODE_ENV', { infer: true }) !== 'production'),
+      404,
+      'not_found',
+    );
     const context = actor(request.authContext);
     await this.abuse.consume('invitation-create', id, 30, 3600_000);
     return this.tenancy.invite(context, id, body.email, key(request));
@@ -201,5 +277,51 @@ export class InvitationAcceptanceController {
     @Req() request: AuthRequest,
   ) {
     return this.tenancy.accept(actor(request.authContext), body.token, key(request));
+  }
+}
+
+@Controller('invite-links')
+export class WorkspaceInviteLinksController {
+  constructor(
+    @Inject(TenancyService) private readonly tenancy: TenancyService,
+    @Inject(AbuseService) private readonly abuse: AbuseService,
+    @Inject(ConfigService) private readonly config: ConfigService<ApiEnvironment, true>,
+  ) {}
+
+  private async checkBudget(request: AuthRequest, action: 'preview' | 'accept') {
+    const context = actor(request.authContext);
+    const ip = clientIp(
+      request.socket.remoteAddress,
+      request.get('x-forwarded-for'),
+      this.config.get('TRUSTED_PROXY_IPS', { infer: true }),
+    );
+    await this.abuse.consume(`invite-link-${action}-actor`, context.user._id, 30, 60_000);
+    await this.abuse.consume(`invite-link-${action}-ip`, ip, 120, 60_000);
+    return context;
+  }
+
+  @Post('preview')
+  @HttpCode(200)
+  async preview(
+    @Body(new ValidationPipe(workspaceInviteTokenBodySchema)) body: { token: string },
+    @Req() request: AuthRequest,
+  ) {
+    return this.tenancy.previewWorkspaceInviteLink(
+      await this.checkBudget(request, 'preview'),
+      body.token,
+    );
+  }
+
+  @Post('accept')
+  @HttpCode(200)
+  async accept(
+    @Body(new ValidationPipe(workspaceInviteTokenBodySchema)) body: { token: string },
+    @Req() request: AuthRequest,
+  ) {
+    return this.tenancy.acceptWorkspaceInviteLink(
+      await this.checkBudget(request, 'accept'),
+      body.token,
+      key(request),
+    );
   }
 }

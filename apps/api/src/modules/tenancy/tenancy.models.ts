@@ -41,6 +41,16 @@ export interface InvitationRecord {
   revokedAt: Date | null;
   createdAt: Date;
 }
+export interface WorkspaceInviteLinkRecord {
+  _id: string;
+  generation: string;
+  tokenDigest: string;
+  sealedToken?: string;
+  createdBy: string;
+  createdAt: Date;
+  expiresAt: Date;
+  disabledAt: Date | null;
+}
 export interface OperationRecord {
   _id: string;
   fingerprint: string;
@@ -121,6 +131,24 @@ const invitationSchema = new Schema<InvitationRecord>(
     createdAt: { type: Date, required: true },
   },
   schemaOptions,
+);
+const inviteLinkSchema = new Schema<WorkspaceInviteLinkRecord>(
+  {
+    _id: { type: String, required: true },
+    generation: { type: String, required: true },
+    tokenDigest: { type: String, required: true, select: false },
+    sealedToken: { type: String, select: false },
+    createdBy: { type: String, required: true },
+    createdAt: { type: Date, required: true },
+    expiresAt: { type: Date, required: true },
+    disabledAt: { type: Date, default: null },
+  },
+  { ...schemaOptions, collection: 'workspace_invite_links' },
+);
+inviteLinkSchema.index({ tokenDigest: 1 }, { unique: true });
+inviteLinkSchema.index(
+  { expiresAt: 1 },
+  { partialFilterExpression: { sealedToken: { $exists: true } } },
 );
 invitationSchema.index({ tokenDigest: 1 }, { unique: true });
 invitationSchema.index({ workspaceId: 1, email: 1 });
@@ -244,6 +272,7 @@ export class TenancyModels {
   readonly workspaces: Model<WorkspaceRecord>;
   readonly memberships: Model<MembershipRecord>;
   readonly invitations: Model<InvitationRecord>;
+  readonly inviteLinks: Model<WorkspaceInviteLinkRecord>;
   readonly operations: Model<OperationRecord>;
   readonly offices: Model<OfficeRecord>;
   readonly deskClaims: Model<DeskClaimRecord>;
@@ -252,6 +281,7 @@ export class TenancyModels {
     this.workspaces = registerModel(connection, 'Workspace', workspaceSchema);
     this.memberships = registerModel(connection, 'Membership', membershipSchema);
     this.invitations = registerModel(connection, 'Invitation', invitationSchema);
+    this.inviteLinks = registerModel(connection, 'WorkspaceInviteLink', inviteLinkSchema);
     this.operations = registerModel(connection, 'Operation', operationSchema);
     this.offices = registerModel(connection, 'Office', officeSchema);
     this.deskClaims = registerModel(connection, 'DeskClaim', deskClaimSchema);
@@ -262,6 +292,7 @@ export class TenancyModels {
       this.workspaces,
       this.memberships,
       this.invitations,
+      this.inviteLinks,
       this.operations,
       this.offices,
       this.deskClaims,

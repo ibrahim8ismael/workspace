@@ -54,6 +54,7 @@ export class IndexesService implements OnApplicationBootstrap {
       { model: this.identity.tokens, key: 'tokenDigest' },
       { model: this.tenancy.workspaces, key: 'slug' },
       { model: this.tenancy.invitations, key: 'tokenDigest' },
+      { model: this.tenancy.inviteLinks, key: 'tokenDigest' },
       { model: this.tenancy.offices, key: 'workspaceId' },
       { model: this.tenancy.deletions, key: 'workspaceId' },
     ];

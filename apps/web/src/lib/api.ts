@@ -1,5 +1,10 @@
 import {
   acceptInvitationSchema,
+  changeWorkspaceInviteLinkSchema,
+  workspaceInviteLinkSchema,
+  workspaceInvitePreviewSchema,
+  workspaceInviteTokenBodySchema,
+  removedWorkspaceMembersSchema,
   accountResponseSchema,
   apiErrorResponseSchema,
   authenticatedResponseSchema,
@@ -199,7 +204,7 @@ export class ApiClient {
     responseSchema: z.ZodType<T>,
     idempotencyKey?: string,
     signal?: AbortSignal,
-    method: 'POST' | 'PATCH' | 'DELETE' = 'POST',
+    method: 'POST' | 'PUT' | 'PATCH' | 'DELETE' = 'POST',
   ): Promise<T> {
     const parsedInput = requestSchema.safeParse(input);
     if (!parsedInput.success) throw new ApiError('validation_failed', 400);
@@ -297,6 +302,74 @@ export class ApiClient {
         signal,
       )
     ).invitations;
+  }
+
+  workspaceInviteLink(workspaceId: string, signal?: AbortSignal) {
+    return this.get(
+      `/workspaces/${encodeURIComponent(workspaceId)}/invite-link`,
+      workspaceInviteLinkSchema,
+      signal,
+    );
+  }
+
+  changeWorkspaceInviteLink(
+    workspaceId: string,
+    expectedGeneration: string | null,
+    action: 'issue' | 'disable',
+    key: string,
+    signal?: AbortSignal,
+  ) {
+    return this.mutate(
+      `/workspaces/${encodeURIComponent(workspaceId)}/invite-link`,
+      { expectedGeneration },
+      changeWorkspaceInviteLinkSchema,
+      workspaceInviteLinkSchema,
+      key,
+      signal,
+      action === 'issue' ? 'PUT' : 'DELETE',
+    );
+  }
+
+  removedWorkspaceMembers(workspaceId: string, after?: string, signal?: AbortSignal) {
+    const query = after ? `?${new URLSearchParams({ after })}` : '';
+    return this.get(
+      `/workspaces/${encodeURIComponent(workspaceId)}/removed-members${query}`,
+      removedWorkspaceMembersSchema,
+      signal,
+    );
+  }
+
+  restoreWorkspaceMember(workspaceId: string, userId: string, key: string, signal?: AbortSignal) {
+    return this.mutate(
+      `/workspaces/${encodeURIComponent(workspaceId)}/removed-members/${encodeURIComponent(userId)}/restore`,
+      {},
+      emptyBodySchema,
+      messageResponseSchema,
+      key,
+      signal,
+    );
+  }
+
+  previewWorkspaceInviteLink(token: string, signal?: AbortSignal) {
+    return this.mutate(
+      '/invite-links/preview',
+      { token },
+      workspaceInviteTokenBodySchema,
+      workspaceInvitePreviewSchema,
+      undefined,
+      signal,
+    );
+  }
+
+  acceptWorkspaceInviteLink(token: string, key: string, signal?: AbortSignal) {
+    return this.mutate(
+      '/invite-links/accept',
+      { token },
+      workspaceInviteTokenBodySchema,
+      workspaceResponseSchema,
+      key,
+      signal,
+    );
   }
 
   async createWorkspaceInvitation(

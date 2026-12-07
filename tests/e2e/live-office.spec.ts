@@ -101,7 +101,7 @@ async function mailToken(email: string, subject: string, previousToken?: string)
         if (detailResponse.ok) {
           const detail = (await detailResponse.json()) as { Text?: string; HTML?: string };
           const code = `${detail.Text ?? ''}\n${detail.HTML ?? ''}`.match(
-            /One-time code:\s*([0-9]{6}|[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8})/i,
+            /(?:One-time code:\s*|\/invitations\/accept\?token=)([A-Za-z0-9_-]{43}|[A-Za-z0-9]{8}|[0-9]{6})\b/,
           );
           if (code?.[1] && code[1] !== previousToken) return code[1];
         }
@@ -652,7 +652,7 @@ async function companyPage(
   await expect(page.getByRole('button', { name: 'Join' })).toBeVisible();
   await expect(page.getByText('SIGN-IN STATUS', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Company details' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Employee invitations' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Workspace invitation link' })).toHaveCount(0);
   return { context, page, gapProbe };
 }
 

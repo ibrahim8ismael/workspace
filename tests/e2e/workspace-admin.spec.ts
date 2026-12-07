@@ -28,12 +28,8 @@ async function mockWorkspaceApi(page: Page) {
   let adminRole: 'admin' | 'member' = 'member';
   let memberActive = true;
   let deletionId = '';
-  let invitations: Array<{
-    id: string;
-    email: string;
-    expiresAt: string;
-    status: 'pending' | 'revoked';
-  }> = [];
+  const generation = '6d840413-15ee-4d57-91ed-a8d667873bc6';
+  let inviteLinkActive = false;
   await page.route('**/api/**', async (route) => {
     const { pathname } = new URL(route.request().url());
     const method = route.request().method();
@@ -146,34 +142,36 @@ async function mockWorkspaceApi(page: Page) {
       memberActive = false;
       return json({ message: 'Membership removed.' });
     }
-    if (pathname === `/api/workspaces/${workspaceId}/invitations` && method === 'GET')
-      return json({ invitations });
-    if (pathname === `/api/workspaces/${workspaceId}/invitations` && method === 'POST') {
-      const input = route.request().postDataJSON() as { email: string };
-      const invitation = {
-        id: '6d840413-15ee-4d57-91ed-a8d667873bc6',
-        email: input.email,
-        expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
-        status: 'pending' as const,
-      };
-      invitations = [invitation, ...invitations.filter((row) => row.email !== invitation.email)];
+    if (
+      pathname === `/api/workspaces/${workspaceId}/invite-link` &&
+      ['GET', 'PUT'].includes(method)
+    ) {
+      if (method === 'PUT') {
+        expect(route.request().postDataJSON()).toEqual({ expectedGeneration: null });
+        inviteLinkActive = true;
+      }
       return json(
-        {
-          invitation: {
-            id: invitation.id,
-            email: invitation.email,
-            expiresAt: invitation.expiresAt,
-          },
-        },
-        201,
+        inviteLinkActive
+          ? {
+              status: 'active',
+              generation,
+              url: 'http://127.0.0.1:4175/invitations/join#token=' + 'A'.repeat(43),
+              expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+            }
+          : { status: 'inactive', generation: null },
       );
     }
+    if (pathname === `/api/workspaces/${workspaceId}/removed-members`) {
+      return json({
+        members: memberActive ? [] : [{ userId: member.id, displayName: member.displayName }],
+      });
+    }
     if (
-      pathname.endsWith('/invitations/6d840413-15ee-4d57-91ed-a8d667873bc6') &&
-      method === 'DELETE'
+      pathname === `/api/workspaces/${workspaceId}/removed-members/${member.id}/restore` &&
+      method === 'POST'
     ) {
-      invitations = invitations.map((row) => ({ ...row, status: 'revoked' }));
-      return json({ message: 'Invitation revoked.' });
+      memberActive = true;
+      return json({ message: 'Workspace access restored.' });
     }
     return json(
       { error: { code: 'not_found', message: 'not_found', requestId: workspaceId } },
@@ -214,6 +212,11 @@ test('approved login design renders on direct navigation and survives refresh', 
 test('Owner promotes a Member, then the Admin manages invites and removes a Member', async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.clipboard, 'writeText', {
+      value: async (value: string) => sessionStorage.setItem('test:copiedInviteLink', value),
+    });
+  });
   await mockWorkspaceApi(page);
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill(owner.email);
@@ -264,17 +267,29 @@ test('Owner promotes a Member, then the Admin manages invites and removes a Memb
   await expect(page.getByRole('button', { name: 'Promote to Admin' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Transfer ownership' })).toHaveCount(0);
   await expect(page.getByLabel('Display name')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Employee invitations' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Workspace invitation link' })).toBeVisible();
 
-  await page.getByLabel('Employee email').fill('invitee@example.test');
-  await page.getByRole('button', { name: 'Send invitation' }).click();
-  await expect(page.getByText('Invitation created for invitee@example.test.')).toBeVisible();
-  await page.getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('button', { name: 'Create link', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Invitation link', exact: true })).toHaveValue(
+    /#token=/,
+  );
+  await page.getByRole('button', { name: 'Copy link', exact: true }).click();
+  await expect(page.getByText('Invitation link copied.', { exact: true })).toBeVisible();
+  const copied = await page.evaluate(() => sessionStorage.getItem('test:copiedInviteLink'));
+  await expect(page.getByRole('textbox', { name: 'Invitation link', exact: true })).toHaveValue(
+    copied!,
+  );
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm remove' }).click();
   await expect(page.locator('.space-settings-feedback[role="status"]')).toContainText(
     'Workspace Member was removed.',
   );
   await expect(page.locator('.space-member-list').getByText('Workspace Member')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Manage removed members' }).click();
+  await page.getByRole('button', { name: 'Restore access for Workspace Member' }).click();
+  await page.getByRole('button', { name: 'Confirm restore' }).click();
+  await expect(page.getByText('Workspace Member can access the workspace again.')).toBeVisible();
+  await expect(page.locator('.space-member-list').getByText('Workspace Member')).toBeVisible();
   await page.screenshot({ path: '/tmp/gather-admin-settings.png', fullPage: true });
 });
 

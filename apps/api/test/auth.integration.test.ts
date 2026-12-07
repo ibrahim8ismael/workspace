@@ -802,7 +802,7 @@ class Client {
     return response;
   }
   async send(
-    method: 'post' | 'patch' | 'delete',
+    method: 'post' | 'put' | 'patch' | 'delete',
     path: string,
     body: Record<string, unknown> = {},
     key = randomUUID(),
@@ -2045,6 +2045,152 @@ describe('personal desk claims', () => {
     expect(retired.projection.desks.map(({ seatId }) => seatId)).not.toContain(removed.seatId);
     expect(await tenancy.deskClaims.countDocuments({ workspaceId })).toBe(1);
     status(await expanded.list(owner), 409);
+  });
+});
+
+describe('shareable workspace invitation links', () => {
+  const issuePath = (id: string) => `/api/workspaces/${id}/invite-link`;
+  const acceptPath = '/api/invite-links/accept';
+  const tokenFor = (url: string) => new URLSearchParams(new URL(url).hash.slice(1)).get('token')!;
+
+  it('lets authorized admins manage one URL, preserves roles and prevents public re-entry after removal', async () => {
+    const owner = await account();
+    const one = await account();
+    const two = await account();
+    const id = await workspace(owner);
+    const path = issuePath(id);
+    status(await one.client.get(path), 403);
+    expect((await owner.client.get(path)).body).toEqual({ status: 'inactive', generation: null });
+    const key = randomUUID();
+    const issue = { expectedGeneration: null };
+    const created = await owner.client.send('put', path, issue, key);
+    status(created, 200);
+    expect((await owner.client.send('put', path, issue, key)).body).toEqual(created.body);
+    expect((await owner.client.get(path)).body).toEqual(created.body);
+    expect(created.headers['cache-control']).toBe('no-store');
+    const { url, generation } = created.body;
+    const token = tokenFor(url);
+    expect(new URL(url)).toMatchObject({ origin, pathname: '/invitations/join', search: '' });
+    const stored = await tenancy.inviteLinks
+      .findById(id)
+      .select('+sealedToken +tokenDigest')
+      .lean();
+    expect(JSON.stringify(stored)).not.toContain(token);
+    const preview = await one.client.send('post', '/api/invite-links/preview', { token });
+    status(preview, 200);
+    expect(preview.body).toEqual({ workspaceName: expect.any(String) });
+    expect(await tenancy.memberships.exists({ workspaceId: id, userId: one.id })).toBeNull();
+    const requestKey = randomUUID();
+    const admitted = await one.client.send('post', acceptPath, { token }, requestKey);
+    status(admitted, 200);
+    expect(admitted.body.workspace).toMatchObject({ id, role: 'member', memberCount: 2 });
+    status(await two.client.send('post', acceptPath, { token }), 200);
+    expect((await owner.client.send('post', acceptPath, { token })).body.workspace).toMatchObject({
+      role: 'owner',
+      memberCount: 3,
+    });
+    status(await one.client.get(path), 403);
+    status(
+      await owner.client.send('patch', `/api/workspaces/${id}/members/${two.id}/role`, {
+        role: 'admin',
+      }),
+      200,
+    );
+    expect((await two.client.get(path)).body).toEqual(created.body);
+    const replacement = await two.client.send('put', path, { expectedGeneration: generation });
+    status(replacement, 200);
+    expect(replacement.body.url).not.toBe(url);
+    status(await owner.client.send('delete', path, { expectedGeneration: generation }), 409);
+    status(await one.client.send('post', acceptPath, { token }), 400);
+    status(await one.client.send('post', acceptPath, { token }, requestKey), 200);
+    status(await two.client.send('delete', `/api/workspaces/${id}/members/${one.id}`), 200);
+    const current = tokenFor(replacement.body.url);
+    const removed = await one.client.send('post', acceptPath, { token: current });
+    status(removed, 403);
+    expect(removed.body.error.code).toBe('workspace_membership_revoked');
+    status(await one.client.send('post', acceptPath, { token }, requestKey), 400);
+    expect(
+      (await two.client.get(`/api/workspaces/${id}/removed-members`)).body.members,
+    ).toMatchObject([{ userId: one.id }]);
+    status(
+      await two.client.send('post', `/api/workspaces/${id}/removed-members/${one.id}/restore`),
+      200,
+    );
+    expect(
+      (await one.client.send('post', acceptPath, { token: current })).body.workspace,
+    ).toMatchObject({ role: 'member', memberCount: 3 });
+    const disabled = await owner.client.send('delete', path, {
+      expectedGeneration: replacement.body.generation,
+    });
+    status(disabled, 200);
+    expect(disabled.body).toEqual({ status: 'disabled', generation: replacement.body.generation });
+    expect(
+      (await tenancy.inviteLinks.findById(id).select('+sealedToken').lean())?.sealedToken,
+    ).toBeUndefined();
+    status(await one.client.send('post', acceptPath, { token: current }), 400);
+    status(
+      await owner.client.send('patch', `/api/workspaces/${id}/members/${two.id}/role`, {
+        role: 'member',
+      }),
+      200,
+    );
+    status(await two.client.send('put', path, { expectedGeneration: generation }), 403);
+  });
+
+  it('serializes admission at the workspace capacity limit and rejects an expired link', async () => {
+    const owner = await account();
+    const one = await account();
+    const two = await account();
+    const id = await workspace(owner);
+    const created = await owner.client.send('put', issuePath(id), { expectedGeneration: null });
+    status(created, 200);
+    const token = tokenFor(created.body.url);
+    await tenancy.workspaces.updateOne({ _id: id }, { $set: { memberCount: 29 } });
+    const race = await Promise.all(
+      [one.client, two.client].map((client) => client.send('post', acceptPath, { token })),
+    );
+    expect(race.map(({ status }) => status).sort()).toEqual([200, 409]);
+    expect(race.find(({ status }) => status === 409)?.body.error.code).toBe('workspace_full');
+    expect((await tenancy.workspaces.findById(id).lean())?.memberCount).toBe(30);
+    expect(await tenancy.memberships.countDocuments({ workspaceId: id, status: 'active' })).toBe(2);
+    await tenancy.inviteLinks.updateOne(
+      { _id: id },
+      { $set: { expiresAt: new Date(Date.now() - 1000) } },
+    );
+    status(await one.client.send('post', '/api/invite-links/preview', { token }), 400);
+    expect((await owner.client.get(issuePath(id))).body).toEqual({
+      status: 'expired',
+      generation: created.body.generation,
+    });
+  });
+
+  it('does not double-count simultaneous admissions and stops new joins after disable', async () => {
+    const owner = await account();
+    const one = await account();
+    const two = await account();
+    const id = await workspace(owner);
+    const path = issuePath(id);
+    const created = await owner.client.send('put', path, { expectedGeneration: null });
+    status(created, 200);
+    const token = tokenFor(created.body.url);
+    const duplicate = await Promise.all([
+      one.client.send('post', acceptPath, { token }),
+      one.client.send('post', acceptPath, { token }),
+    ]);
+    expect(duplicate.map((response) => response.status)).toEqual([200, 200]);
+    expect((await tenancy.workspaces.findById(id).lean())?.memberCount).toBe(2);
+    const [disabled, admission] = await Promise.all([
+      owner.client.send('delete', path, { expectedGeneration: created.body.generation }),
+      two.client.send('post', acceptPath, { token }),
+    ]);
+    status(disabled, 200);
+    expect([200, 400]).toContain(admission.status);
+    const count = admission.status === 200 ? 3 : 2;
+    expect((await tenancy.workspaces.findById(id).lean())?.memberCount).toBe(count);
+    expect(await tenancy.memberships.countDocuments({ workspaceId: id, status: 'active' })).toBe(
+      count,
+    );
+    status(await two.client.send('post', acceptPath, { token }), 400);
   });
 });
 

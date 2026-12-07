@@ -1,4 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { ClientSession } from 'mongoose';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -12,12 +13,14 @@ import type {
   WorkspaceMemberRole,
   WorkspaceRole,
   WorkspaceLayoutSnapshot,
+  WorkspaceInviteLink,
 } from '@gather/contracts';
 import {
   idSchema,
   officeWorkspaceDetailResponseSchema,
   WORKSPACE_LIST_PAGE_SIZE,
   workspaceLayoutSnapshotSchema,
+  workspaceInviteLinkPath,
 } from '@gather/contracts';
 import {
   DEFAULT_WORKSPACE_LAYOUT,
@@ -25,14 +28,21 @@ import {
   validateWorkspaceLayout,
 } from '@gather/world';
 import { TenancyModels } from './tenancy.models.js';
-import type { OfficeRecord, WorkspaceRecord, MembershipRecord } from './tenancy.models.js';
+import type {
+  OfficeRecord,
+  WorkspaceRecord,
+  MembershipRecord,
+  WorkspaceInviteLinkRecord,
+} from './tenancy.models.js';
 import { IdentityModels } from '../identity/identity.models.js';
 import { SessionService } from '../identity/sessions/session.service.js';
 import type { ActorContext } from '../identity/sessions/session.service.js';
 import { OutboxService } from '../identity/delivery/outbox.service.js';
 import { DatabaseService } from '../../platform/database/database.service.js';
 import { AuditService } from '../audit/audit.service.js';
-import { digest, newInvitationCode } from '../identity/security/secrets.js';
+import { digest, newInvitationCode, newSecret } from '../identity/security/secrets.js';
+import type { ApiEnvironment } from '../../platform/config/environment.js';
+import { inviteLinkKey, openInviteLink, sealInviteLink } from './invite-link-secret.js';
 import { invariant } from '../../platform/http/errors.js';
 import {
   APPROVED_OFFICE_MAP_VERSION,
@@ -45,6 +55,9 @@ import {
 const starterLayout = [...DEFAULT_WORKSPACE_LAYOUT];
 const starterMapVersion = workspaceLayoutOfficeMap(starterLayout).manifest.mapVersion;
 const workspaceListPositionSchema = z.tuple([z.iso.datetime({ precision: 3 }), idSchema]);
+const workspaceMemberLimit = 30;
+const invitationLifetimeMs = 7 * 86400_000;
+const removedMembersPageSize = 30;
 
 function workspaceListPosition(after: string | undefined) {
   if (after === undefined || after === 'first') return {};
@@ -110,6 +123,9 @@ export async function retryInvitationTokenCollision<T>(work: () => Promise<T>): 
 }
 @Injectable()
 export class TenancyService {
+  private readonly linkKey: Buffer;
+  private readonly appOrigin: string;
+
   constructor(
     @Inject(TenancyModels) readonly models: TenancyModels,
     @Inject(IdentityModels) private readonly identities: IdentityModels,
@@ -117,7 +133,11 @@ export class TenancyService {
     @Inject(DatabaseService) private readonly db: DatabaseService,
     @Inject(OutboxService) private readonly outbox: OutboxService,
     @Inject(AuditService) private readonly audit: AuditService,
-  ) {}
+    @Inject(ConfigService) config: ConfigService<ApiEnvironment, true>,
+  ) {
+    this.linkKey = inviteLinkKey(config.get('OUTBOX_ENCRYPTION_KEY', { infer: true }));
+    this.appOrigin = config.get('APP_ORIGIN', { infer: true });
+  }
   async access(
     context: ActorContext,
     workspaceId: string,
@@ -380,6 +400,7 @@ export class TenancyService {
         { $set: { status: 'revoked' }, $inc: { policyVersion: 1 } },
         { session: tx },
       );
+      await this.models.inviteLinks.deleteOne({ _id: id }, { session: tx });
       const invitations = await this.models.invitations
         .find({ workspaceId: id, revokedAt: null })
         .session(tx)
@@ -876,7 +897,7 @@ export class TenancyService {
         .find({ workspaceId: id, status: 'active' })
         .session(tx)
         .sort({ joinedAt: 1 })
-        .limit(30)
+        .limit(workspaceMemberLimit)
         .lean();
       const users = await this.identities.users
         .find({ _id: { $in: memberships.map((m) => m.userId) } })
@@ -890,6 +911,272 @@ export class TenancyService {
           joinedAt: m.joinedAt.toISOString(),
         })),
       };
+    });
+  }
+  private inviteLinkDto(record: WorkspaceInviteLinkRecord | null): WorkspaceInviteLink {
+    if (!record) return { status: 'inactive', generation: null };
+    const { generation, expiresAt } = record;
+    if (record.disabledAt) return { status: 'disabled', generation };
+    if (expiresAt.getTime() <= Date.now()) return { status: 'expired', generation };
+    invariant(record.sealedToken, 503, 'service_unavailable');
+    const token = openInviteLink(record.sealedToken, this.linkKey, `${record._id}:${generation}`);
+    const url = new URL(workspaceInviteLinkPath, this.appOrigin);
+    url.hash = `token=${token}`;
+    return { status: 'active', generation, url: url.href, expiresAt: expiresAt.toISOString() };
+  }
+
+  async workspaceInviteLink(context: ActorContext, id: string) {
+    return this.db.transaction(async (tx) => {
+      await this.lockAccess(context, id, tx, ['owner', 'admin']);
+      return this.inviteLinkDto(
+        await this.models.inviteLinks.findById(id).select('+sealedToken').session(tx).lean(),
+      );
+    });
+  }
+
+  async changeWorkspaceInviteLink(
+    context: ActorContext,
+    id: string,
+    expectedGeneration: string | null,
+    action: 'issue' | 'disable',
+    key: string,
+  ) {
+    return retryInvitationTokenCollision(() =>
+      this.db.transaction(async (tx) => {
+        await this.lockAccess(context, id, tx, ['owner', 'admin']);
+        const receipt = await this.operation(
+          context,
+          [`invite_link.${action}`, id],
+          key,
+          { expectedGeneration },
+          tx,
+          async () => {
+            const current = await this.models.inviteLinks.findById(id).session(tx).lean();
+            invariant(
+              (current?.generation ?? null) === expectedGeneration,
+              409,
+              'invite_link_changed',
+            );
+            const now = new Date();
+            if (action === 'disable') {
+              if (current && !current.disabledAt) {
+                await this.models.inviteLinks.updateOne(
+                  { _id: id },
+                  {
+                    $set: { disabledAt: now },
+                    $unset: { sealedToken: 1 },
+                  },
+                  { session: tx },
+                );
+                await this.audit.record(
+                  context.user._id,
+                  'invite_link.disabled',
+                  current.generation,
+                  tx,
+                  id,
+                );
+              }
+              return { generation: expectedGeneration };
+            }
+
+            const token = newSecret();
+            const generation = randomUUID();
+            await this.models.inviteLinks.updateOne(
+              { _id: id },
+              {
+                $set: {
+                  generation,
+                  tokenDigest: digest(token),
+                  sealedToken: sealInviteLink(token, this.linkKey, `${id}:${generation}`),
+                  createdBy: context.user._id,
+                  createdAt: now,
+                  expiresAt: new Date(now.getTime() + invitationLifetimeMs),
+                  disabledAt: null,
+                },
+              },
+              { upsert: true, session: tx },
+            );
+            await this.audit.record(
+              context.user._id,
+              current ? 'invite_link.replaced' : 'invite_link.created',
+              generation,
+              tx,
+              id,
+            );
+            return { generation };
+          },
+        );
+        const record = await this.models.inviteLinks
+          .findById(id)
+          .select('+sealedToken')
+          .session(tx)
+          .lean();
+        invariant((record?.generation ?? null) === receipt.generation, 409, 'invite_link_changed');
+        return this.inviteLinkDto(record);
+      }),
+    );
+  }
+
+  private async activeInviteLink(tokenDigest: string, tx: ClientSession) {
+    const record = await this.models.inviteLinks
+      .findOne({
+        tokenDigest,
+        disabledAt: null,
+        expiresAt: { $gt: new Date() },
+      })
+      .session(tx)
+      .lean();
+    invariant(record, 400, 'invalid_invite_link');
+    return record;
+  }
+
+  async previewWorkspaceInviteLink(context: ActorContext, token: string) {
+    return this.db.transaction(async (tx) => {
+      await this.sessions.lockActor(context, tx);
+      const record = await this.activeInviteLink(digest(token), tx);
+      const workspace = await this.models.workspaces
+        .findOne({ _id: record._id, status: 'active' })
+        .session(tx)
+        .lean();
+      invariant(workspace, 400, 'invalid_invite_link');
+      return { workspaceName: workspace.name };
+    });
+  }
+
+  private async grantMember(workspaceId: string, userId: string, tx: ClientSession) {
+    await this.models.memberships.updateOne(
+      { workspaceId, userId },
+      {
+        $set: {
+          role: 'member',
+          status: 'active',
+          joinedAt: new Date(),
+          membershipGrantId: randomUUID(),
+        },
+        $inc: { policyVersion: 1 },
+        $setOnInsert: { _id: randomUUID() },
+      },
+      { session: tx, upsert: true },
+    );
+  }
+
+  private async reserveMemberSlot(id: string, tx: ClientSession) {
+    const updated = await this.models.workspaces.updateOne(
+      { _id: id, status: 'active', memberCount: { $lt: workspaceMemberLimit } },
+      { $inc: { memberCount: 1, policyVersion: 1 } },
+      { session: tx },
+    );
+    invariant(updated.modifiedCount === 1, 409, 'workspace_full');
+  }
+
+  async acceptWorkspaceInviteLink(context: ActorContext, token: string, key: string) {
+    return this.db.transaction(async (tx) => {
+      await this.sessions.lockActor(context, tx);
+      const userId = context.user._id;
+      const tokenDigest = digest(token);
+      const receipt = await this.operation(
+        context,
+        'invite_link.accept',
+        key,
+        { tokenDigest },
+        tx,
+        async () => {
+          const link = await this.activeInviteLink(tokenDigest, tx);
+          const locked = await this.models.workspaces.updateOne(
+            { _id: link._id, status: 'active' },
+            { $inc: { policyVersion: 1 } },
+            { session: tx },
+          );
+          invariant(
+            locked.matchedCount === 1 && link.expiresAt.getTime() > Date.now(),
+            400,
+            'invalid_invite_link',
+          );
+          const member = await this.models.memberships
+            .findOne({ workspaceId: link._id, userId })
+            .session(tx)
+            .lean();
+          invariant(member?.status !== 'revoked', 403, 'workspace_membership_revoked');
+          if (!member) {
+            await this.reserveMemberSlot(link._id, tx);
+            await this.grantMember(link._id, userId, tx);
+            await this.audit.record(userId, 'invite_link.accepted', link.generation, tx, link._id);
+          }
+          return { workspace: { id: link._id } };
+        },
+      );
+      const { id } = receipt.workspace;
+      const member = await this.models.memberships
+        .findOne({ workspaceId: id, userId, status: 'active' })
+        .session(tx)
+        .lean();
+      const workspace = await this.models.workspaces
+        .findOne({ _id: id, status: 'active' })
+        .session(tx)
+        .lean();
+      invariant(member && workspace, 400, 'invalid_invite_link');
+      return { workspace: dto(workspace, member.role) };
+    });
+  }
+
+  async removedMembers(context: ActorContext, id: string, after?: string) {
+    return this.db.transaction(async (tx) => {
+      const { member } = await this.lockAccess(context, id, tx, ['owner', 'admin']);
+      const rows = await this.models.memberships
+        .find({
+          workspaceId: id,
+          status: 'revoked',
+          ...(member.role === 'admin' && { role: 'member' }),
+          ...(after && { userId: { $gt: after } }),
+        })
+        .sort({ userId: 1 })
+        .limit(removedMembersPageSize + 1)
+        .session(tx)
+        .lean();
+      const page = rows.slice(0, removedMembersPageSize);
+      const users = await this.identities.users
+        .find({
+          _id: { $in: page.map(({ userId }) => userId) },
+          status: 'active',
+          verifiedAt: { $ne: null },
+        })
+        .select('displayName')
+        .session(tx)
+        .lean();
+      const names = new Map(users.map((user) => [user._id, user.displayName]));
+      return {
+        members: page.flatMap(({ userId }) => {
+          const displayName = names.get(userId);
+          return displayName ? [{ userId, displayName }] : [];
+        }),
+        ...(rows.length > removedMembersPageSize && { next: page.at(-1)!.userId }),
+      };
+    });
+  }
+
+  async restoreMember(context: ActorContext, id: string, userId: string, key: string) {
+    return this.db.transaction(async (tx) => {
+      const { member: actorMember } = await this.lockAccess(context, id, tx, ['owner', 'admin']);
+      return this.operation(context, ['membership.restore', id], key, { userId }, tx, async () => {
+        const revoked = await this.models.memberships
+          .findOne({ workspaceId: id, userId, status: 'revoked' })
+          .session(tx)
+          .lean();
+        invariant(revoked, 404, 'not_found');
+        invariant(
+          actorMember.role === 'owner' || revoked.role === 'member',
+          403,
+          'role_management_forbidden',
+        );
+        const user = await this.identities.users
+          .exists({ _id: userId, status: 'active', verifiedAt: { $ne: null } })
+          .session(tx);
+        invariant(user, 404, 'not_found');
+        await this.reserveMemberSlot(id, tx);
+        await this.grantMember(id, userId, tx);
+        await this.audit.record(context.user._id, 'membership.restored', userId, tx, id);
+        return { message: 'Workspace access restored.' };
+      });
     });
   }
   async invite(context: ActorContext, id: string, email: string, key: string) {
@@ -942,7 +1229,7 @@ export class TenancyService {
           raw = newInvitationCode();
           tokenDigest = digest(`${email}:${raw}`);
         }
-        const expiresAt = new Date(Date.now() + 7 * 86400_000);
+        const expiresAt = new Date(Date.now() + invitationLifetimeMs);
         const invitationId = randomUUID();
         await this.models.invitations.create(
           [
@@ -1072,7 +1359,9 @@ export class TenancyService {
               {
                 _id: invitation.workspaceId,
                 status: 'active',
-                ...(!existing || existing.status !== 'active' ? { memberCount: { $lt: 30 } } : {}),
+                ...(!existing || existing.status !== 'active'
+                  ? { memberCount: { $lt: workspaceMemberLimit } }
+                  : {}),
               },
               {
                 $inc: {
@@ -1085,20 +1374,7 @@ export class TenancyService {
             .lean();
           invariant(workspace, 409, 'workspace_full_or_unavailable');
           if (!existing || existing.status !== 'active')
-            await this.models.memberships.updateOne(
-              { workspaceId: workspace._id, userId: context.user._id },
-              {
-                $set: {
-                  role: 'member',
-                  status: 'active',
-                  joinedAt: new Date(),
-                  membershipGrantId: randomUUID(),
-                },
-                $inc: { policyVersion: 1 },
-                $setOnInsert: { _id: randomUUID() },
-              },
-              { session: tx, upsert: true },
-            );
+            await this.grantMember(workspace._id, context.user._id, tx);
           const consumed = await this.models.invitations.updateOne(
             {
               _id: invitation._id,

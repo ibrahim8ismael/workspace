@@ -356,12 +356,20 @@ test('protected links return to the intended company, survive refresh, and suppo
   await expect(page.getByRole('alert')).toContainText('Company not found or access denied.');
 });
 
-test('company invitation entry normalizes a lowercase spaced code', async ({ page }) => {
+test('company invitations can only be entered through a link', async ({ page }) => {
   await mockApi(page, true);
   await page.goto('/companies');
   await expect(page.getByRole('heading', { name: 'Your companies' })).toBeVisible();
-  await page.getByRole('button', { name: 'Join with invitation' }).first().click();
-  await page.getByLabel('Invitation code', { exact: true }).fill('abcd efgh');
+  await expect(page.getByRole('button', { name: 'Join with invitation' })).toHaveCount(0);
+
+  await page.goto('/invitations/accept');
+  const dialog = page.getByRole('dialog', { name: 'Join a company' });
+  await expect(dialog.getByText('This invitation link is invalid.')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Join company' })).toHaveCount(0);
+
+  await page.goto('/invitations/accept?token=ABCDEFGH');
+  await expect(dialog.getByRole('textbox')).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
   await page.getByRole('button', { name: 'Join company', exact: true }).click();
   await expect(page).toHaveURL('/companies');
   await expect(page.getByRole('status')).toContainText('You joined Routing Company.');
@@ -376,7 +384,7 @@ test('invitation tokens survive login and unknown routes have a useful destinati
   await login(page);
   await expect(page).toHaveURL('/invitations/accept?token=' + code);
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.locator('input[name="token"]')).toHaveValue(code);
+  await expect(page.getByRole('dialog').getByRole('textbox')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL('/companies');
   await page.goto('/not-a-page');
@@ -386,6 +394,50 @@ test('invitation tokens survive login and unknown routes have a useful destinati
   await page.goto('/companies/invalid-id');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 });
+
+for (const auth of ['sign in', 'register']) {
+  test(`shared invitation survives ${auth} and joins only after confirmation`, async ({ page }) => {
+    await mockApi(page);
+    const token = 'A'.repeat(43);
+    let acceptCount = 0;
+    await page.route('**/api/invite-links/preview', async (route) => {
+      expect(route.request().postDataJSON()).toEqual({ token });
+      await route.fulfill({ json: { workspaceName: company.name } });
+    });
+    await page.route('**/api/invite-links/accept', async (route) => {
+      expect(route.request().postDataJSON()).toEqual({ token });
+      expect(route.request().headers()['idempotency-key']).toBeTruthy();
+      acceptCount += 1;
+      await route.fulfill({ json: { workspace: { ...company, role: 'member' } } });
+    });
+    await page.goto(`/invitations/join#token=${token}`);
+    await expect(page).toHaveURL('/login?returnTo=%2Finvitations%2Fjoin');
+    if (auth === 'sign in') await login(page);
+    else {
+      await page.getByRole('link', { name: 'Create an account', exact: true }).click();
+      await page.getByLabel('Name', { exact: true }).fill(account.displayName);
+      await page.getByLabel('Email', { exact: true }).fill(account.email);
+      await page.getByLabel('Password', { exact: true }).fill('a long routing password');
+      await page.getByRole('button', { name: 'Create account', exact: true }).click();
+      await page.getByLabel('Verification code', { exact: true }).fill('123456');
+      await page.getByRole('button', { name: 'Verify email', exact: true }).click();
+    }
+    await expect(page).toHaveURL('/invitations/join');
+    await expect(
+      page.getByRole('heading', { name: 'Join Routing Company', exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { name: 'Join Routing Company', exact: true }),
+    ).toBeVisible();
+    expect(acceptCount).toBe(0);
+    await page.getByRole('button', { name: 'Join workspace', exact: true }).click();
+    await expect(page).toHaveURL(entryPath);
+    expect(acceptCount).toBe(1);
+    await page.goto('/invitations/join');
+    await expect(page.getByRole('alert')).toContainText('This invitation link is unavailable.');
+  });
+}
 
 test('Back during an auth request does not let a stale response change the destination', async ({
   page,
@@ -448,7 +500,7 @@ test('office invitation URLs reject members and mismatched company responses sta
   await expect(
     page.getByRole('heading', { name: 'Office not found or access denied' }),
   ).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Employee invitations' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Workspace invitation link' })).toHaveCount(0);
   await page.route(`**/api/workspaces/${workspaceId}`, (route) =>
     route.fulfill({
       status: 200,
@@ -545,7 +597,6 @@ test('branded dashboard and company details handle navigation, keyboard dialogs,
   await retry.click();
   await expect(page.getByText('You have not joined a company yet.')).toBeVisible();
   const create = page.getByRole('button', { name: 'Create company', exact: true });
-  const invite = page.getByRole('button', { name: 'Join with invitation' });
   await expect(create).toHaveCSS('background-color', 'rgb(10, 10, 10)');
   await create.focus();
   await page.keyboard.press('Enter');
@@ -556,11 +607,6 @@ test('branded dashboard and company details handle navigation, keyboard dialogs,
   await expect(createDialog.getByRole('combobox', { name: 'Office floor plan' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(create).toBeFocused();
-  await invite.click();
-  const invitation = page.getByRole('dialog', { name: 'Join a company' });
-  await expect(invitation.getByRole('textbox', { name: 'Invitation code' })).toBeFocused();
-  await invitation.getByRole('button', { name: 'Cancel' }).click();
-  await expect(invite).toBeFocused();
 
   emptyList = false;
   await page.reload();

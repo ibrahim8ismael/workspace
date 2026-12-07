@@ -12,7 +12,6 @@ import { CompanyOverview } from '../workspaces/CompanyOverview';
 import { AccountSecurity } from './AccountSecurity';
 import { AccountProfile } from './AccountProfile';
 import { useSessionGuard } from './use-session-guard';
-import { useSessionExpiry } from './use-session-expiry';
 import './account.css';
 import './auth-flow.css';
 import { AuthShell } from './AuthShell';
@@ -71,6 +70,7 @@ function RoutedApp() {
   const [bootAttempt, setBootAttempt] = useState(0);
   const [canRetryBoot, setCanRetryBoot] = useState(false);
   const [mutationPending, setMutationPending] = useState(false);
+  const [officeConnected, setOfficeConnected] = useState(false);
   const mutationLock = useRef(false);
   const mutationGeneration = useRef(0);
   const sessionGuard = useSessionGuard(
@@ -79,10 +79,7 @@ function RoutedApp() {
     api,
     (notice) => signedOut(notice),
     mutationLock,
-  );
-
-  useSessionExpiry(sessionGuard.currentSession, () =>
-    signedOut('Your session has expired. Sign in again to continue.'),
+    officeConnected,
   );
 
   useEffect(
@@ -454,6 +451,7 @@ function RoutedApp() {
           backToCompanies();
         }}
         onUnauthorized={signedOut}
+        onOfficeConnectionChange={setOfficeConnected}
       />
     );
 

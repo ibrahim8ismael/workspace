@@ -107,6 +107,7 @@ type Props = {
   mutationPending: boolean;
   runMutation: <T>(action: () => Promise<T>) => Promise<T>;
   onUnauthorized: (notice?: string) => void;
+  onOfficeConnectionChange: (connected: boolean) => void;
   onBack: () => void;
   onOpenSecurity: () => void;
 };
@@ -120,6 +121,7 @@ export function CompanyOfficePreview({
   mutationPending,
   runMutation,
   onUnauthorized,
+  onOfficeConnectionChange,
   onBack,
   onOpenSecurity,
 }: Props) {
@@ -146,6 +148,11 @@ export function CompanyOfficePreview({
   const [waveSound] = useState(() => new WaveNotificationSound());
   const seenWaveNotifications = useRef(new Set<string>());
   const connected = state.status === 'connected';
+  useEffect(() => {
+    if (!connected) return;
+    onOfficeConnectionChange(true);
+    return () => onOfficeConnectionChange(false);
+  }, [connected, onOfficeConnectionChange]);
   const [entryMicrophone] = useState(() => new LocalMediaPreview('microphone'));
   const [microphonePermission] = useState(() => new MicrophonePermission());
   const permissionState = useSyncExternalStore(

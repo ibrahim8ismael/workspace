@@ -3,7 +3,9 @@ import type { RefObject } from 'react';
 import type { ApiClient, SessionDto } from '../../lib/api';
 import { ApiError } from '../../lib/api';
 import { messageForApi } from './messages';
-import { resolveCurrentSession } from './session-clock';
+import { effectiveSessionDeadline, resolveCurrentSession } from './session-clock';
+import { useSessionExpiry } from './use-session-expiry';
+import { useSessionRenewal } from './use-session-renewal';
 
 type OnUnauthorized = (notice?: string) => void;
 type Snapshot = {
@@ -20,6 +22,7 @@ export function useSessionGuard(
   api: ApiClient,
   onUnauthorized: OnUnauthorized,
   mutationLock: RefObject<boolean>,
+  officeConnected: boolean,
 ) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const expectedSessionId = useRef<string | null>(null);
@@ -44,7 +47,7 @@ export function useSessionGuard(
   }, [cancelPendingReads]);
 
   const refresh = useCallback(
-    async (options?: { deferLoading?: boolean }): Promise<boolean> => {
+    async (options?: { deferLoading?: boolean; checkExpiry?: boolean }): Promise<boolean> => {
       if (!active || !accountId) return false;
       const generation = ++readGeneration.current;
       readController.current?.abort();
@@ -96,20 +99,37 @@ export function useSessionGuard(
           return false;
         } else {
           expectedSessionId.current = resolution.session.id;
-          setSnapshot({
-            accountId,
-            sessions: rows,
-            currentSession: resolution.session,
-            loading: false,
-            error: '',
+          setSnapshot((current) => {
+            const previous = current?.currentSession;
+            const received = resolution.session;
+            const session =
+              previous?.id === received.id && previous.idleExpiresAt > received.idleExpiresAt
+                ? previous
+                : received;
+            return {
+              accountId,
+              sessions: rows.map((row) => (row.id === session.id ? session : row)),
+              currentSession: session,
+              loading: false,
+              error: '',
+            };
           });
+          if (
+            options?.checkExpiry &&
+            (effectiveSessionDeadline(resolution.session) ?? Infinity) <= Date.now()
+          )
+            unauthorizedRef.current('Your session has expired. Sign in again to continue.');
           return true;
         }
       } catch (caught) {
         if (generation !== readGeneration.current || controller.signal.aborted) return false;
         if (caught instanceof ApiError && caught.code === 'stale_response') return false;
         if (caught instanceof ApiError && caught.status === 401) {
-          unauthorizedRef.current('Your session has ended. Sign in again to continue.');
+          unauthorizedRef.current(
+            options?.checkExpiry
+              ? 'Your session has expired. Sign in again to continue.'
+              : 'Your session has ended. Sign in again to continue.',
+          );
           return false;
         } else {
           setSnapshot((current) => ({
@@ -174,9 +194,35 @@ export function useSessionGuard(
 
   const visibleSnapshot =
     active && accountId && snapshot?.accountId === accountId ? snapshot : null;
+  const currentSession = visibleSnapshot?.currentSession ?? null;
+  useSessionExpiry(currentSession, () => {
+    if (!mutationLock.current) void refresh({ deferLoading: true, checkExpiry: true });
+  });
+  useSessionRenewal(currentSession, officeConnected, async (id, signal) => {
+    if (mutationLock.current || expectedSessionId.current !== id) return false;
+    try {
+      const idleExpiresAt = await api.extendSession(signal);
+      if (signal.aborted || expectedSessionId.current !== id) return false;
+      setSnapshot((current) => {
+        const session = current?.currentSession;
+        if (!session || session.id !== id || session.idleExpiresAt >= idleExpiresAt) return current;
+        const updated = { ...session, idleExpiresAt };
+        return {
+          ...current,
+          currentSession: updated,
+          sessions: current.sessions.map((row) => (row.id === id ? updated : row)),
+        };
+      });
+      return true;
+    } catch (error) {
+      if (!signal.aborted && error instanceof ApiError && error.status === 401)
+        void refresh({ deferLoading: true });
+      return false;
+    }
+  });
   return {
     sessions: visibleSnapshot?.sessions ?? [],
-    currentSession: visibleSnapshot?.currentSession ?? null,
+    currentSession,
     loading: Boolean(active && accountId && (!visibleSnapshot || visibleSnapshot.loading)),
     error: visibleSnapshot?.error ?? '',
     refresh,

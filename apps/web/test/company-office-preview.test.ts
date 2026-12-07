@@ -246,6 +246,7 @@ describe('company office preview selection', () => {
         onUnauthorized: () => undefined,
         onBack: () => undefined,
         onOpenSecurity: () => undefined,
+        onOfficeConnectionChange: () => undefined,
       }),
     );
     expect(html).toContain('Example Company');

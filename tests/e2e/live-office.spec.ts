@@ -8,6 +8,7 @@ import {
   getWorkspaceLayoutProfile,
   getWorkspaceLayoutTemplate,
   pixelToTile,
+  type OfficeGeometry,
   type WorkspaceLayoutPlacement,
 } from '../../packages/world/dist/index.js';
 import {
@@ -1050,16 +1051,16 @@ test('Startup and Corporate presets render and publish with two real office acco
     await walkUntil('ArrowUp', /^6,23$/);
     await walkUntil('ArrowRight', /^(13|14),2[2-4]$/);
     await walkUntil('ArrowUp', /^(13|14),20$/);
-    await page
-      .getByRole('button', { name: 'Sit · private-office-6-furniture:0', exact: true })
-      .click();
+    const chair = (published.geometry as OfficeGeometry).objects
+      .flatMap(({ seats }) => seats)
+      .find(({ seatId }) => seatId === 'private-office-6-furniture:0');
+    if (!chair) throw new Error('The startup private office must have a chair.');
+    await studioClick(page, chair.tile.tx, chair.tile.ty);
     await expect(page.getByRole('button', { name: 'Stand up' })).toBeVisible();
-    await expect(
-      startupMember.getByRole('button', {
-        name: 'Sit · private-office-6-furniture:0',
-        exact: true,
-      }),
-    ).toHaveCount(0);
+    await expect(scene(page)).toHaveAttribute(
+      'data-local-tile',
+      `${chair.tile.tx},${chair.tile.ty}`,
+    );
     await page.screenshot({ path: testInfo.outputPath('startup-follow.png') });
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
@@ -2131,9 +2132,7 @@ test('Studio grows six to eight without moving or resetting the open office', as
     }
     await studioClick(page, 22, 17);
     await expect(page.getByRole('button', { name: 'Stand up' })).toBeVisible({ timeout: 12_000 });
-    await expect(
-      activeMember.page.getByRole('button', { name: 'Sit · team-studio-furniture:0', exact: true }),
-    ).toHaveCount(0);
+    await expect(studioMap(page)).toHaveAttribute('data-local-tile', '22,17');
     await page.getByRole('button', { name: 'Follow me' }).click();
     await page.screenshot({ path: testInfo.outputPath('studio-seated.png') });
     await page.keyboard.press('e');
@@ -2278,7 +2277,7 @@ test('Studio carries decoded LiveKit audio and cuts it off at room boundaries', 
     await studioClick(second, 7, 28);
     await expect(studioMap(second)).toHaveAttribute('data-local-tile', '7,28');
     for (const page of pages) {
-      await expect(page.locator('.office-voice-status')).toContainText(
+      await expect(page.locator('#office-nearby-voice-status')).toContainText(
         'In a 2-person conversation',
       );
     }
@@ -2321,7 +2320,7 @@ test('Studio carries decoded LiveKit audio and cuts it off at room boundaries', 
     // The two avatars are within 2 tiles but on opposite sides of a private-office opening.
     await second.waitForTimeout(650);
     for (const page of pages) {
-      await expect(page.locator('.office-voice-status')).not.toContainText(
+      await expect(page.locator('#office-nearby-voice-status')).not.toContainText(
         'In a 2-person conversation',
       );
       await expect(audio(page)).toHaveCount(0);
@@ -3431,7 +3430,7 @@ test('Published office load converges for twenty and isolates three decoded audi
       if (inPrivateCall(index)) {
         await expect(page.getByRole('group', { name: 'Office view' })).toBeVisible();
       } else {
-        await expect(page.locator('.office-voice-status')).toContainText(
+        await expect(page.locator('#office-nearby-voice-status')).toContainText(
           'In a 2-person conversation',
           { timeout: 20_000 },
         );
@@ -3513,7 +3512,7 @@ test('Published office load converges for twenty and isolates three decoded audi
         expect(activeSamples - audioBefore[0]!.decoded[index]!.activeSamples).toBeGreaterThan(8);
     });
     for (const page of pages.slice(6)) {
-      await expect(page.locator('.office-voice-status')).not.toContainText(
+      await expect(page.locator('#office-nearby-voice-status')).not.toContainText(
         'In a 2-person conversation',
       );
       await expect(audio(page)).toHaveCount(0);
@@ -4350,6 +4349,7 @@ test('live two-browser Vivo admission, movement, seats, recovery, and company is
     await expect(memberMap.locator('.scene-avatar.is-self.is-seated')).toHaveCount(0);
 
     gapProbe.arm();
+    await ownerPage.getByRole('button', { name: 'Set availability' }).click();
     await ownerPage.getByRole('button', { name: 'Busy', exact: true }).click();
     await expect.poll(() => gapProbe.state.droppedDelta).toBe(true);
     await expect(memberOwnerRow.locator('small')).toHaveText('Active');
@@ -4514,11 +4514,11 @@ test('mounted Vivo office carries and cuts off live nearby audio on conversation
     }
 
     // Proximity membership follows presence; microphone capture remains an explicit action.
-    await expect(ownerPage.locator('.office-voice-status')).toContainText(
+    await expect(ownerPage.locator('#office-nearby-voice-status')).toContainText(
       'In a 2-person conversation',
       { timeout: 15_000 },
     );
-    await expect(memberPage.locator('.office-voice-status')).toContainText(
+    await expect(memberPage.locator('#office-nearby-voice-status')).toContainText(
       'In a 2-person conversation',
       { timeout: 15_000 },
     );
@@ -4769,11 +4769,11 @@ test('mounted Vivo nearby audio ends outside and resumes after proximity re-entr
     await expect(ownerPage.getByText('2 people in the office')).toBeVisible();
     await expect(memberPage.getByText('2 people in the office')).toBeVisible();
     const memberMap = memberPage.locator('.office-scene svg.office-map');
-    await expect(ownerPage.locator('.office-voice-status')).toContainText(
+    await expect(ownerPage.locator('#office-nearby-voice-status')).toContainText(
       'In a 2-person conversation',
       { timeout: 15_000 },
     );
-    await expect(memberPage.locator('.office-voice-status')).toContainText(
+    await expect(memberPage.locator('#office-nearby-voice-status')).toContainText(
       'In a 2-person conversation',
       { timeout: 15_000 },
     );
@@ -5511,7 +5511,7 @@ test('mounted Vivo joins an established pair into a three-person guarded audio g
     for (const page of pages)
       await expect(page.getByText('3 people in the office')).toBeVisible({ timeout: 20_000 });
     for (const index of [0, 1]) {
-      await expect(pages[index]!.locator('.office-voice-status')).toContainText(
+      await expect(pages[index]!.locator('#office-nearby-voice-status')).toContainText(
         '2-person conversation',
         { timeout: 30_000 },
       );
@@ -5541,16 +5541,18 @@ test('mounted Vivo joins an established pair into a three-person guarded audio g
     const thirdJoinStartedAt = Date.now();
     for (let index = 0; index < pages.length; index += 1) {
       const page = pages[index]!;
-      await expect(page.locator('.office-voice-status')).toContainText('3-person conversation', {
-        timeout: 30_000,
-      });
+      await expect(page.locator('#office-nearby-voice-status')).toContainText(
+        '3-person conversation',
+        {
+          timeout: 30_000,
+        },
+      );
       await expect(page.locator('.office-proximity-audio-output audio')).toHaveCount(
         index === 2 ? 2 : 1,
         {
           timeout: 20_000,
         },
       );
-      await expect(page.locator('.office-voice-members')).toContainText('3 participants');
     }
     await expect(pages[2]!.locator('#office-microphone-help')).toContainText(
       'Your microphone is off',
@@ -5624,7 +5626,7 @@ test('mounted Vivo joins an established pair into a three-person guarded audio g
     });
     const removedAudioElementMs = Date.now() - removalStartedAt;
     for (const index of [0, 1]) {
-      await expect(pages[index]!.locator('.office-voice-status')).toContainText(
+      await expect(pages[index]!.locator('#office-nearby-voice-status')).toContainText(
         '2-person conversation',
         { timeout: 30_000 },
       );

@@ -562,6 +562,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     let sittingAt: string | null = null;
     let position = officeManifest.spawn;
     let meetingActive = false;
+    let meetingLocked = false;
+    let meetingLockVersion = 0;
     let meetingSuppressed = false;
     let meetingVersion = 0;
     const seatIds = ['24c48737:0', '52e00cff:0', 'd8fe8680:0', '88544309:0'];
@@ -596,8 +598,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
                     state: 'active',
                     hostParticipationId: participationId,
                     hostActive: true,
-                    locked: false,
-                    lockVersion: 0,
+                    locked: meetingLocked,
+                    lockVersion: meetingLockVersion,
                   }
                 : null,
               entrances: [{ side: 'north', at: 21, state: inside ? 'occupied' : 'open' }],
@@ -886,6 +888,13 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
                 participants: [],
               })}]`,
             );
+          } else if (
+            packet[0] === 'meeting:lock:set' &&
+            packet[1].payload?.expectedLockVersion === meetingLockVersion
+          ) {
+            meetingLocked = packet[1].payload.locked;
+            meetingLockVersion += 1;
+            emitMeetingZones();
           } else if (packet[0] === 'meeting:leave') {
             meetingSuppressed = true;
             meetingActive = false;
@@ -1192,8 +1201,23 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await officeSkipLink.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#office-map')).toBeFocused();
-  await expect(page.getByRole('group', { name: 'Office controls' })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Your availability' })).toBeVisible();
+  const officeSidebar = page.locator('#office-member-sidebar');
+  await expect(officeSidebar.getByRole('region', { name: 'People in the office' })).toBeVisible();
+  await expect(officeSidebar).not.toContainText(
+    /Your availability|Nearby voice|Meeting room|Seats|Click a chair/,
+  );
+  await officeSidebar.getByRole('button', { name: 'Close member sidebar' }).click();
+  await expect(officeSidebar).toHaveAttribute('aria-hidden', 'true');
+  const availabilityButton = page.getByRole('button', { name: 'Set availability' });
+  const desktopViewport = page.viewportSize()!;
+  await page.setViewportSize({ width: 375, height: 812 });
+  await availabilityButton.click();
+  await expect(page.getByRole('button', { name: 'Busy', exact: true })).toBeInViewport();
+  await availabilityButton.press('Escape');
+  await expect(availabilityButton).toBeFocused();
+  await expect(availabilityButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('button[aria-describedby="office-microphone-help"]')).toBeInViewport();
+  await page.setViewportSize(desktopViewport);
   const microphoneButton = page.locator('button[aria-describedby="office-microphone-help"]');
   await expect(page.getByRole('button', { name: /opt (in|out) of nearby voice/i })).toHaveCount(0);
   // The accepted invitation fixture reports arrival into a meeting. Preserve whatever media
@@ -1329,6 +1353,10 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await memberCard.getByRole('button', { name: 'Close member actions' }).click();
   await expect(meetingGroup).toContainText('1/6 participants');
   await expect(meetingGroup).toContainText('E2E Person (you)');
+  await meetingGroup.getByRole('button', { name: 'Lock meeting room', exact: true }).click();
+  await expect(meetingGroup.getByRole('status')).toHaveText('Meeting room is locked');
+  await meetingGroup.getByRole('button', { name: 'Unlock meeting room', exact: true }).click();
+  await expect(meetingGroup.getByRole('status')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Share screen' })).toHaveCount(0);
   await expect
     .poll(() => meetingMediaTokenRequests)
@@ -1364,8 +1392,9 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   ).toBeVisible();
   teammateNearby = false;
   setOfficePosition?.(officeManifest.spawn);
-  await expect(page.getByRole('group', { name: 'Seats' })).toHaveCount(0);
-  await expect(page.locator('#office-member-sidebar').getByText(account.displayName)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Choose a seat' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Open member sidebar' }).click();
+  await expect(officeSidebar.getByText(account.displayName)).toBeVisible();
   await expect(page.locator('.sidebar-foot .connection')).toHaveText('Connected');
   await page.getByRole('link', { name: 'Messages', exact: true }).click();
   await expect(page).toHaveURL(`/companies/${workspace.id}/offices/${officeId}/chat`);
@@ -1442,6 +1471,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await page.getByRole('button', { name: 'General', exact: true }).click();
   await page.getByRole('link', { name: 'Office', exact: true }).click();
   await expect(page.locator('.office-scene .office-map')).toHaveCount(1);
+  await availabilityButton.press('Enter');
   const busyButton = page.getByRole('button', { name: 'Busy', exact: true });
   await busyButton.focus();
   await page.keyboard.press('Tab');
@@ -1491,6 +1521,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   expect(officeBootstrapRequests).toBe(2);
   expect(officeTicketRequests).toBe(2);
   expect(officeConnections).toBe(2);
+  await officeSidebar.getByRole('button', { name: 'Close member sidebar' }).click();
   const seatTarget = page.locator('.office-scene [data-seat-id="24c48737:0"]');
   const movementCountBeforeSeat = movementInputs.length;
   await seatTarget.click();
@@ -1501,7 +1532,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     .toBe(true);
   await expect.poll(() => officeEvents.includes('seat:sit')).toBe(true);
   await expect.poll(() => seatTarget.getAttribute('aria-label')).toContain('Stand up');
-  await seatTarget.click();
+  await page.getByRole('button', { name: 'Stand up', exact: true }).click();
   await expect.poll(() => officeEvents.filter((event) => event === 'seat:stand').length).toBe(1);
   const map = page.locator('.office-scene svg.office-map');
   await map.focus();
@@ -1510,6 +1541,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect.poll(() => officeEvents.includes('world:input')).toBe(true);
   await page.keyboard.up('ArrowRight');
   await expect.poll(() => movementInputs.at(-1)).toEqual({ dx: 0, dy: 0 });
+  await availabilityButton.click();
   await page.getByRole('button', { name: 'Away', exact: true }).focus();
   const inputsBeforeControlKey = movementInputs.length;
   await page.keyboard.down('ArrowRight');
@@ -1518,6 +1550,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   expect(
     movementInputs.slice(inputsBeforeControlKey).every(({ dx, dy }) => dx === 0 && dy === 0),
   ).toBe(true);
+
+  await page.getByRole('button', { name: 'Open member sidebar' }).click();
 
   holdNextMediaSocket = true;
   setOfficePosition?.(officeManifest.spawn);
@@ -1548,7 +1582,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page.getByText('Office access ended. Re-enter to reconnect.')).toBeVisible();
   // Access loss must tear down the pending media attempt owned by the mounted office preview.
   await expect.poll(() => heldLiveKitSocketClosed).toBe(true);
-  await expect(page.locator('.office-action-error')).toHaveCount(0);
+  await expect(page.locator('.office-call-feedback').getByRole('alert')).toHaveCount(0);
   await expect(page.locator('.office-scene svg.office-map')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Join' })).toBeVisible();
   await page.getByRole('button', { name: 'Join' }).click();

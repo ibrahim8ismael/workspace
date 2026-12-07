@@ -33,7 +33,40 @@ export const smtpEnvironment = z
       env.SMTP_REQUIRE_TLS !== 'true'
     )
       ctx.addIssue({ code: 'custom', message: 'Production SMTP requires TLS' });
+    if (Boolean(env.SMTP_USER) !== Boolean(env.SMTP_PASSWORD)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Configure SMTP_USER and SMTP_PASSWORD together',
+      });
+    }
   });
+
+function createSmtpTransport(env: z.infer<typeof smtpEnvironment>) {
+  return nodemailer.createTransport({
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_SECURE === 'true',
+    requireTLS: env.SMTP_REQUIRE_TLS === 'true',
+    ...(env.SMTP_USER ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } } : {}),
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+    logger: false,
+    debug: false,
+  });
+}
+
+export async function verifySmtpConnection(value: unknown): Promise<void> {
+  const { MAIL_PROVIDER: provider } = mailProviderEnvironment.parse(value);
+  if (provider !== 'smtp') throw new Error('Set MAIL_PROVIDER=smtp for the SMTP check');
+  const transport = createSmtpTransport(smtpEnvironment.parse(value));
+  try {
+    await transport.verify();
+  } finally {
+    transport.close();
+  }
+}
+
 export function mailContent(payload: MailPayload, expiresAt: Date) {
   const action =
     payload.kind === 'verify-email'
@@ -94,17 +127,7 @@ export function createMailSender(value: unknown, request: typeof fetch = fetch):
     };
   }
   const env = smtpEnvironment.parse(value);
-  const transport = nodemailer.createTransport({
-    host: env.SMTP_HOST,
-    port: env.SMTP_PORT,
-    secure: env.SMTP_SECURE === 'true',
-    requireTLS: env.SMTP_REQUIRE_TLS === 'true',
-    ...(env.SMTP_USER ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } } : {}),
-    connectionTimeout: 10_000,
-    socketTimeout: 15_000,
-    logger: false,
-    debug: false,
-  });
+  const transport = createSmtpTransport(env);
   return {
     provider,
     async send(payload, expiresAt, outboxId) {

@@ -116,12 +116,11 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   let workspaceRevision = 0;
   let conflictNextRename = false;
   let workspaceRoomCount = 5;
-  const invitation = {
-    id: '16ab92cd-cbd4-44b6-b827-196ae6044937',
-    email: 'coworker@example.test',
-    expiresAt: '2026-11-16T12:00:00.000Z',
-  };
-  let invitationStatus: 'pending' | 'revoked' | null = null;
+  let inviteLink: { status: string; generation: string | null; url?: string; expiresAt?: string } =
+    {
+      status: 'inactive',
+      generation: null,
+    };
   const { seatId, label, tile, claimArea } = VIVO_DESK_SEATS[0]!;
   const desk = { seatId, label, tile, claimArea };
   const claimId = 'abe80cf0-a5ea-4ff2-8c02-6665486e041a';
@@ -203,25 +202,22 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
         body: JSON.stringify(body),
       });
 
-    if (path === `/api/workspaces/${fixtureWorkspaceId}/invitations`) {
-      if (method === 'GET')
-        return json({
-          invitations: invitationStatus ? [{ ...invitation, status: invitationStatus }] : [],
-        });
-      if (method === 'POST') {
-        expect(request.postDataJSON()).toEqual({ email: invitation.email });
-        expect(request.headers()['idempotency-key']).toBeTruthy();
-        invitationStatus = 'pending';
-        return json({ invitation }, 201);
-      }
-    }
-    if (
-      method === 'DELETE' &&
-      path === `/api/workspaces/${fixtureWorkspaceId}/invitations/${invitation.id}`
-    ) {
+    if (path === `/api/workspaces/${fixtureWorkspaceId}/invite-link`) {
+      if (method === 'GET') return json(inviteLink);
       expect(request.headers()['idempotency-key']).toBeTruthy();
-      invitationStatus = 'revoked';
-      return json({ message: 'Invitation revoked.' });
+      expect(request.postDataJSON()).toEqual({ expectedGeneration: inviteLink.generation });
+      if (method === 'PUT') {
+        const generation = crypto.randomUUID();
+        inviteLink = {
+          status: 'active',
+          generation,
+          url: `http://127.0.0.1:4175/invitations/join#token=${generation.replaceAll('-', '').padEnd(43, 'A')}`,
+          expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+        };
+      } else if (method === 'DELETE') {
+        inviteLink = { status: 'disabled', generation: inviteLink.generation };
+      }
+      return json(inviteLink);
     }
     if (method === 'PATCH' && path === `/api/workspaces/${fixtureWorkspaceId}`) {
       expect(request.headers()['idempotency-key']).toBeTruthy();
@@ -977,7 +973,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page.getByText('SIGN-IN STATUS', { exact: true })).toHaveCount(0);
   await page.getByRole('link', { name: 'Open office', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Company details' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Employee invitations' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Workspace invitation link' })).toHaveCount(0);
   await expect(page.getByText('SIGN-IN STATUS', { exact: true })).toHaveCount(0);
   await expect(page.getByText('Audio preview', { exact: true })).toBeVisible();
   await expect(page.getByText('Joining as', { exact: true })).toHaveCount(0);
@@ -1174,20 +1170,21 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   ).toBe(invitationMicrophoneRequests);
   await page.getByRole('link', { name: 'Invite people', exact: true }).click();
   await expect(page).toHaveURL(`/companies/${workspace.id}/offices/${officeId}/invitations`);
-  await expect(page.getByRole('heading', { name: 'Employee invitations' })).toBeVisible();
-  await expect(page.getByText('No invitations have been created for this company.')).toBeVisible();
-  await page.getByRole('textbox', { name: 'Employee email' }).fill(invitation.email);
-  await page.getByRole('button', { name: 'Send invitation' }).click();
-  await expect(
-    page.getByRole('status').filter({ hasText: `Invitation created for ${invitation.email}.` }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Workspace invitation link' })).toBeVisible();
+  await expect(page.getByText('This workspace has no active invitation link.')).toBeVisible();
+  await page.getByRole('button', { name: 'Create link', exact: true }).click();
+  const link = page.getByRole('textbox', { name: 'Invitation link', exact: true });
+  await expect(link).toHaveValue(/\/invitations\/join#token=/);
+  const firstUrl = await link.inputValue();
   await page.getByRole('button', { name: 'Refresh', exact: true }).click();
-  await expect(page.getByRole('list', { name: 'Company invitations' })).toContainText(
-    invitation.email,
-  );
-  await page.getByRole('button', { name: `Revoke invitation for ${invitation.email}` }).click();
-  await page.getByRole('button', { name: 'Confirm revoke' }).click();
-  await expect(page.getByRole('list', { name: 'Company invitations' })).toContainText('Revoked');
+  await expect(link).toHaveValue(firstUrl);
+  await page.getByRole('button', { name: 'Replace link', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm replacement', exact: true }).click();
+  await expect(link).not.toHaveValue(firstUrl);
+  await page.getByRole('button', { name: 'Disable link', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm disable', exact: true }).click();
+  await expect(page.getByText('Invitation link disabled.')).toBeVisible();
+  await expect(link).toHaveCount(0);
   await page.getByRole('link', { name: 'Return to office', exact: true }).click();
   await expect(page.getByText('1 person in the office')).toBeVisible();
   expect(officeConnections).toBe(1);
@@ -1787,7 +1784,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(
     page.locator('.space-member-list').getByText('Office Teammate', { exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Employee invitations' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Workspace invitation link' })).toBeVisible();
   await page.getByLabel('Display name').fill('E2E Updated Company');
   await page.getByRole('button', { name: 'Save name' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Space name updated.' })).toBeVisible();

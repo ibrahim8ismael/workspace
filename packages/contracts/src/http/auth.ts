@@ -115,6 +115,36 @@ export const updateWorkspaceRoomCountResponseSchema = z
   .strict();
 export const createInvitationSchema = z.object({ email: emailSchema }).strict();
 export const acceptInvitationSchema = z.object({ token: invitationCodeSchema }).strict();
+export const workspaceInviteLinkPath = '/invitations/join';
+export const workspaceInviteTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/);
+export const workspaceInviteTokenBodySchema = z
+  .object({ token: workspaceInviteTokenSchema })
+  .strict();
+export const changeWorkspaceInviteLinkSchema = z
+  .object({ expectedGeneration: idSchema.nullable() })
+  .strict();
+export const workspaceInviteLinkSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('inactive'), generation: z.null() }).strict(),
+  z
+    .object({
+      status: z.literal('active'),
+      generation: idSchema,
+      url: z.url(),
+      expiresAt: z.iso.datetime(),
+    })
+    .strict(),
+  z.object({ status: z.enum(['expired', 'disabled']), generation: idSchema }).strict(),
+]);
+export const workspaceInvitePreviewSchema = z
+  .object({ workspaceName: z.string().min(1).max(80) })
+  .strict();
+export const removedWorkspaceMembersSchema = z
+  .object({
+    members: z.array(z.object({ userId: idSchema, displayName: displayNameSchema }).strict()),
+    next: idSchema.optional(),
+  })
+  .strict();
+export type WorkspaceInviteLink = z.infer<typeof workspaceInviteLinkSchema>;
 export const transferOwnershipSchema = z.object({ userId: idSchema }).strict();
 export const updateWorkspaceMemberRoleSchema = z
   .object({ role: workspaceMemberRoleSchema })

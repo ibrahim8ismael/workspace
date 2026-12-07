@@ -1,5 +1,7 @@
 # Invitations
 
+The [shareable workspace invitation link plan](WORKSPACE_INVITE_LINK_PLAN.md) describes the current reusable admin link and how to roll it out. The remainder of this page documents recipient-bound invitations during the compatibility window.
+
 Status: API and account UI integration implemented; real provider/release checks remain · Updated: 2026-11-10 · Target: M1
 
 
@@ -28,7 +30,7 @@ Source: [owning model](../../../apps/api/src/modules/tenancy/tenancy.models.ts).
 - `revokedAt`
 - `createdAt`
 
-`email` and `consumedAt` implement the proposed intendedNormalizedEmail/acceptedAt concepts. Durable command idempotency is in operations, not an invitation operationId field. Current defaults are seven-day expiry, fifty pending invites and no slot reservation. The account UI supports member code acceptance. Owner invitation listing, creation and revocation were removed from the active UI by owner request on 2026-11-10; their API and unmounted component remain. Local browser evidence uses Mailpit; external-provider delivery and outage acceptance remain separate.
+`email` and `consumedAt` implement the proposed intendedNormalizedEmail/acceptedAt concepts. Durable command idempotency is in operations. The defaults are seven-day expiry, fifty pending invitations and no slot reservation. The account UI still accepts previously issued recipient-bound invitation links. Local delivery uses Mailpit.
 
 ## Relationships
 
@@ -43,7 +45,7 @@ Source: [owning model](../../../apps/api/src/modules/tenancy/tenancy.models.ts).
 - Current expiry is seven days; pending quota is fifty/workspace; invitations do not reserve member slots.
 - Accept only with matching verified active account and current workspace policy.
 - Consume invite, create/reactivate membership and increment count in one transaction; idempotent retries return the same outcome.
-- Secrets stay outside URLs in logs, queue bodies and workspace listings.
+- The invitation URL carries the token in the recipient email. Keep the token out of logs, plaintext queue bodies and workspace listings.
 
 ## Interface outline
 
@@ -52,7 +54,7 @@ Source: [owning model](../../../apps/api/src/modules/tenancy/tenancy.models.ts).
 
 ## Planning question
 
-Current lifetime/quota/reservation behavior is recorded above. Member invitation acceptance is integrated; the owner panel is deliberately unmounted; verify real provider delivery and outage behavior under the remaining CP04 work.
+Verify real provider delivery and outage behavior under the remaining CP04 work.
 
 ## Next work
 

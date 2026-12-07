@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import type { WorkspaceDto, WorkspaceLayoutPreset } from '@gather/contracts';
+import { invitationCodeSchema } from '@gather/contracts';
 import {
   DEFAULT_WORKSPACE_LAYOUT,
   TILE_SIZE_PX,
@@ -97,7 +98,8 @@ export function WorkspaceHome({
   const [privateOfficeCount, setPrivateOfficeCount] = useState<number>(
     WORKSPACE_LAYOUT_PRESETS['repo-campus-hall'].defaultPrivateOffices,
   );
-  const [inviteCode, setInviteCode] = useState(invitationToken);
+  const validInvitationLink =
+    invitationRoute && invitationCodeSchema.safeParse(invitationToken).success;
   const [companyQuery, setCompanyQuery] = useState('');
   const [dialog, setDialog] = useState<'create' | 'join' | 'delete' | null>(
     invitationRoute ? 'join' : null,
@@ -294,7 +296,8 @@ export function WorkspaceHome({
 
   async function acceptInvite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const input = { token: inviteCode };
+    if (!validInvitationLink || mutating) return;
+    const input = { token: invitationToken };
     const key = acceptKey.current.forPayload(input);
     const current = lifecycle.current;
     const controller = new AbortController();
@@ -310,7 +313,6 @@ export function WorkspaceHome({
       if (current !== lifecycle.current) return;
       acceptKey.current.clear();
       setAcceptUncertain(false);
-      setInviteCode('');
       closeDialog();
       onWorkspaces((rows) => [
         result.workspace,
@@ -330,7 +332,6 @@ export function WorkspaceHome({
         setAcceptUncertain(uncertain);
         if (!uncertain) acceptKey.current.clear();
         onError(displayError(caught));
-        dialogElement.current?.querySelector<HTMLInputElement>('input')?.focus();
       }
     } finally {
       controllers.current.delete(controller);
@@ -443,17 +444,7 @@ export function WorkspaceHome({
               <h1 tabIndex={-1}>
                 {invitationRoute ? 'Accept a company invitation' : 'Your companies'}
               </h1>
-              <p>Choose a company office or join a team with an invitation.</p>
-            </div>
-            <div className="dashboard-heading-actions">
-              <button
-                type="button"
-                className="dashboard-secondary"
-                disabled={mutating}
-                onClick={() => setDialog('join')}
-              >
-                Join with invitation
-              </button>
+              <p>Choose a company office or open an invitation link to join a team.</p>
             </div>
           </section>
         )}
@@ -756,31 +747,15 @@ export function WorkspaceHome({
           ) : dialog === 'join' ? (
             <>
               <h2 id="company-action-title">Join a company</h2>
-              <p className="dashboard-dialog-lead">Enter the invitation code sent to your email.</p>
+              <p className="dashboard-dialog-lead">
+                {validInvitationLink
+                  ? 'Accept this invitation to join the company with your signed-in account.'
+                  : 'This invitation link is invalid. Ask a workspace admin for a new link.'}
+              </p>
               <form
                 className="dashboard-company-form"
                 onSubmit={(event) => void acceptInvite(event)}
               >
-                <label className="dashboard-label">
-                  Invitation code
-                  <input
-                    data-initial-focus
-                    autoComplete="one-time-code"
-                    placeholder="8-character code"
-                    maxLength={43}
-                    minLength={8}
-                    name="token"
-                    inputMode="text"
-                    spellCheck={false}
-                    disabled={mutating}
-                    onChange={(event) => {
-                      setInviteCode(event.target.value);
-                      setAcceptUncertain(false);
-                    }}
-                    required
-                    value={inviteCode}
-                  />
-                </label>
                 {error && !loadError && (
                   <p className="form-error" role="alert">
                     {error}
@@ -790,14 +765,17 @@ export function WorkspaceHome({
                   <button
                     className="dashboard-secondary"
                     type="button"
+                    data-initial-focus
                     disabled={accepting || mutationPending}
                     onClick={closeDialog}
                   >
                     Cancel
                   </button>
-                  <button className="dashboard-create" disabled={mutating} type="submit">
-                    {accepting ? 'Joining…' : acceptUncertain ? 'Retry joining' : 'Join company'}
-                  </button>
+                  {validInvitationLink && (
+                    <button className="dashboard-create" disabled={mutating} type="submit">
+                      {accepting ? 'Joining…' : acceptUncertain ? 'Retry joining' : 'Join company'}
+                    </button>
+                  )}
                 </div>
               </form>
             </>

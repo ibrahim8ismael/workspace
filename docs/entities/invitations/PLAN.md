@@ -1,5 +1,7 @@
 # Invitations implementation plan
 
+The [shareable workspace invitation link plan](WORKSPACE_INVITE_LINK_PLAN.md) covers the replacement flow and migration from recipient-bound invitations. The checklist below records the earlier implementation.
+
 Status: API and account UI integrated; release checks remain open · Updated: 2026-11-10 · Target: M1
 
 Implementation boundary: [current API and limitations](../../contracts/AUTH_AND_ROLES_API.md), [completion plan](../../planning/PROJECT_COMPLETION_PLAN.md) and [CP00 progress](../../planning/IMPLEMENTATION_PROGRESS.md). Checked implementation tasks describe existing code, not production acceptance.

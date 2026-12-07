@@ -8,8 +8,17 @@ export function messageForApi(error: unknown) {
     case 'invalid_credentials':
       return 'That email and password do not match. Check them and try again.';
     case 'invalid_token':
-    case 'invalid_invitation':
       return 'That code is invalid, expired, or has already been used. Check it or request a new one.';
+    case 'invalid_invitation':
+      return 'This invitation link is unavailable for your account. Check that you signed in with the invited email or ask a workspace admin for a new link.';
+    case 'invalid_invite_link':
+      return 'This invitation link is unavailable. Ask a workspace admin for a new link.';
+    case 'invite_link_changed':
+      return 'The invitation link changed. Refresh to see the current link.';
+    case 'workspace_full':
+      return 'This workspace has reached its member limit.';
+    case 'workspace_membership_revoked':
+      return 'Ask a workspace admin to restore your access.';
     case 'validation_failed':
       return 'Check the entered details and try again.';
     case 'rate_limited':

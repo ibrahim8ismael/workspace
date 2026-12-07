@@ -1600,7 +1600,7 @@ export function CompanyOfficePreview({
           ) : section === 'invitations' ? (
             <div className="office-nav-placeholder">
               <strong>Invite people</strong>
-              <p>Invite coworkers to {detail.name} and manage pending invitations.</p>
+              <p>Manage the invitation link for {detail.name}.</p>
               <AppLink
                 to={officePath(detail.id, detail.officeId, 'office')}
                 className="dashboard-secondary"

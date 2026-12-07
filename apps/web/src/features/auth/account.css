@@ -517,6 +517,13 @@
 .invitation-create-form {
   max-width: 560px;
 }
+.invitation-create-form .dashboard-label {
+  width: 100%;
+}
+.invitation-create-form .dashboard-label input {
+  width: 100%;
+  min-width: 0;
+}
 .invitation-create-form .form-error {
   margin: 0;
 }

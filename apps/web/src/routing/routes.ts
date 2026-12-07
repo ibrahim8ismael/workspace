@@ -1,3 +1,5 @@
+import { workspaceInviteLinkPath } from '@gather/contracts';
+
 export type AuthView = 'login' | 'register' | 'verify' | 'resend' | 'forgot' | 'reset';
 export type OfficePage =
   'entry' | 'office' | 'chat' | 'calendar' | 'activity' | 'invitations' | 'settings';
@@ -10,7 +12,10 @@ export const authPaths: Record<AuthView, string> = {
   reset: '/reset-password',
 };
 export type AppRoute =
-  | { kind: 'home' | 'companies' | 'security' | 'invitation' | 'not-found' }
+  | {
+      kind:
+        'home' | 'companies' | 'security' | 'invitation' | 'workspace-invite-link' | 'not-found';
+    }
   | { kind: 'auth'; view: AuthView }
   | { kind: 'profile' }
   | { kind: 'company'; workspaceId: string }
@@ -44,6 +49,7 @@ export function parseRoute(path: string): AppRoute {
   if (path === '/account/security') return { kind: 'security' };
   if (path === '/account/profile') return { kind: 'profile' };
   if (path === '/invitations/accept') return { kind: 'invitation' };
+  if (path === workspaceInviteLinkPath) return { kind: 'workspace-invite-link' };
   const settings = path.match(new RegExp(`^/companies/(${id})/settings$`));
   if (settings) return { kind: 'company-settings', workspaceId: settings[1]! };
   const company = path.match(new RegExp(`^/companies/(${id})(/office)?$`));
@@ -72,6 +78,7 @@ export function isProtected(route: AppRoute) {
     'security',
     'profile',
     'invitation',
+    'workspace-invite-link',
   ].includes(route.kind);
 }
 /** Only known internal destinations may survive a login. Never redirect to another origin. */
@@ -85,6 +92,8 @@ export function safeReturnTo(value: string | null): string {
   )
     return '/companies';
   const url = new URL(value, 'https://app.invalid');
+  if (url.origin === 'https://app.invalid' && url.pathname === workspaceInviteLinkPath)
+    return workspaceInviteLinkPath;
   return url.origin === 'https://app.invalid' && isProtected(parseRoute(url.pathname))
     ? url.pathname + url.search
     : '/companies';

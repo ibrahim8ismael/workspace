@@ -186,10 +186,7 @@ describe('isolated deployment configuration', () => {
       rolloutReplicaInit > rolloutMongoWait,
       'Rollout verifies the Mongo primary before backup',
     );
-    assert.ok(
-      rolloutBackup > rolloutReplicaInit,
-      'Rollout backs up only after Mongo is primary',
-    );
+    assert.ok(rolloutBackup > rolloutReplicaInit, 'Rollout backs up only after Mongo is primary');
     assert.ok(
       rolloutIndexSetup > rolloutBackup,
       'Rollout provisions indexes after the verified backup',

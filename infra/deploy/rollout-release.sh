@@ -392,7 +392,24 @@ PY
     exit 1
   fi
 done
-if ! compose --profile setup run --rm --no-deps --no-build --pull never indexes; then
+if ! compose up -d --no-build --pull never mongo redis-queue; then
+  echo "Could not reconcile $deploy_target database and queue services before index provisioning." >&2
+  rollback
+  exit 1
+fi
+for service in mongo redis-queue; do
+  if ! wait_healthy "$service"; then
+    echo "$deploy_target service '$service' is not healthy before index provisioning." >&2
+    rollback
+    exit 1
+  fi
+done
+if ! compose --profile setup run --rm --no-deps --pull never mongo-init; then
+  echo 'Replica-set initialization failed before the updated API was started.' >&2
+  rollback
+  exit 1
+fi
+if ! compose --profile setup run --rm --no-deps --pull never indexes; then
   echo 'Index provisioning failed before the updated API was started.' >&2
   rollback
   exit 1

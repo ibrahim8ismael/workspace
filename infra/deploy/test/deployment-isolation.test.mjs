@@ -136,15 +136,69 @@ describe('isolated deployment configuration', () => {
   });
 
   it('uses supported Compose run options for index setup and keeps builds disabled for rollout', async () => {
+    const bootstrap = await readFile(join(root, 'infra/deploy/bootstrap-test.sh'), 'utf8');
     const rollout = await readFile(join(root, 'infra/deploy/rollout-release.sh'), 'utf8');
+    const compose = await readFile(join(root, 'infra/deploy/compose.yaml'), 'utf8');
 
-    const indexSetup = rollout
-      .split('\n')
-      .find((line) => line.includes('compose --profile setup run'));
-    assert.equal(
-      indexSetup,
-      'if ! compose --profile setup run --rm --no-deps --pull never indexes; then',
+    const bootstrapDatabaseStart = bootstrap.indexOf('compose up -d mongo redis-queue');
+    const bootstrapMongoWait = bootstrap.indexOf('wait_healthy "$service"', bootstrapDatabaseStart);
+    const bootstrapReplicaInit = bootstrap.indexOf(
+      'compose --profile setup run --rm --no-deps --pull never mongo-init',
+      bootstrapDatabaseStart,
     );
+    const bootstrapIndexSetup = bootstrap.indexOf(
+      'compose --profile setup run --rm --no-deps --pull never indexes',
+      bootstrapDatabaseStart,
+    );
+    assert.ok(bootstrapDatabaseStart >= 0, 'Test starts its isolated database and queue first');
+    assert.ok(bootstrapMongoWait > bootstrapDatabaseStart, 'Test waits for database health');
+    assert.ok(
+      bootstrapReplicaInit > bootstrapMongoWait,
+      'Test initializes the replica set after Mongo is healthy',
+    );
+    assert.ok(
+      bootstrapIndexSetup > bootstrapReplicaInit,
+      'Test creates indexes after replica-set initialization',
+    );
+
+    const rolloutDatabaseStart = rollout.indexOf(
+      'compose up -d --no-build --pull never mongo redis-queue',
+    );
+    const rolloutReplicaInit = rollout.indexOf(
+      'compose --profile setup run --rm --no-deps --pull never mongo-init',
+      rolloutDatabaseStart,
+    );
+    const rolloutIndexSetup = rollout.indexOf(
+      'compose --profile setup run --rm --no-deps --pull never indexes',
+      rolloutDatabaseStart,
+    );
+    assert.ok(
+      rolloutDatabaseStart >= 0,
+      'Rollout reconciles database/queue networking before setup',
+    );
+    assert.ok(
+      rolloutReplicaInit > rolloutDatabaseStart,
+      'Rollout initializes Mongo before indexes',
+    );
+    assert.ok(rolloutIndexSetup > rolloutReplicaInit, 'Rollout provisions indexes last');
     assert.match(rollout, /compose up -d --no-build --pull never/);
+
+    assert.match(compose, /mongo:[\s\S]*?aliases: \[mongo\]/);
+    assert.match(compose, /redis-queue:[\s\S]*?aliases: \[redis-queue\]/);
+
+    assert.match(
+      bootstrap,
+      /node_runtime_image='node:24\.18\.0-bookworm-slim@sha256:[0-9a-f]{64}'/,
+      'Test bootstrap uses the pinned Node runtime image',
+    );
+    assert.match(bootstrap, /docker run --rm --network none --read-only/);
+    assert.match(
+      bootstrap,
+      /run_deployment_node "\$deployment_tools_root\/infra\/deploy\/init-env\.mjs"/,
+    );
+    assert.doesNotMatch(
+      bootstrap,
+      /^\s*node "\$deployment_tools_root\/infra\/deploy\/init-env\.mjs"/m,
+    );
   });
 });

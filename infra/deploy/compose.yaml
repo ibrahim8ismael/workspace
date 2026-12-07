@@ -23,7 +23,9 @@ services:
       start_period: 10s
     volumes:
       - mongo-data:/data/db
-    networks: [data]
+    networks:
+      data:
+        aliases: [mongo]
     restart: unless-stopped
     read_only: true
     tmpfs: [/tmp]
@@ -91,7 +93,9 @@ services:
       retries: 12
     volumes:
       - queue-data:/data
-    networks: [data]
+    networks:
+      data:
+        aliases: [redis-queue]
     restart: unless-stopped
     read_only: true
     tmpfs: [/tmp]

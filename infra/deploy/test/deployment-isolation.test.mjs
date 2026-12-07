@@ -164,23 +164,33 @@ describe('isolated deployment configuration', () => {
     const rolloutDatabaseStart = rollout.indexOf(
       'compose up -d --no-build --pull never mongo redis-queue',
     );
+    const rolloutMongoWait = rollout.indexOf('wait_healthy "$service"', rolloutDatabaseStart);
     const rolloutReplicaInit = rollout.indexOf(
       'compose --profile setup run --rm --no-deps --pull never mongo-init',
       rolloutDatabaseStart,
     );
+    const rolloutBackup = rollout.indexOf('compose exec -T mongo mongodump', rolloutDatabaseStart);
     const rolloutIndexSetup = rollout.indexOf(
       'compose --profile setup run --rm --no-deps --pull never indexes',
-      rolloutDatabaseStart,
+      rolloutBackup,
     );
     assert.ok(
       rolloutDatabaseStart >= 0,
       'Rollout reconciles database/queue networking before setup',
     );
     assert.ok(
-      rolloutReplicaInit > rolloutDatabaseStart,
-      'Rollout initializes Mongo before indexes',
+      rolloutMongoWait > rolloutDatabaseStart,
+      'Rollout waits for database health before backup',
     );
-    assert.ok(rolloutIndexSetup > rolloutReplicaInit, 'Rollout provisions indexes last');
+    assert.ok(
+      rolloutReplicaInit > rolloutMongoWait,
+      'Rollout verifies the Mongo primary before backup',
+    );
+    assert.ok(rolloutBackup > rolloutReplicaInit, 'Rollout backs up only after Mongo is primary');
+    assert.ok(
+      rolloutIndexSetup > rolloutBackup,
+      'Rollout provisions indexes after the verified backup',
+    );
     assert.match(rollout, /compose up -d --no-build --pull never/);
 
     assert.match(compose, /mongo:[\s\S]*?aliases: \[mongo\]/);

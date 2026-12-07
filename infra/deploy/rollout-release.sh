@@ -132,6 +132,22 @@ compose_args=(compose -p "$project" --project-directory "$deployment_tools_root/
 for compose_file in "${compose_files[@]}"; do compose_args+=(-f "$compose_file"); done
 compose() { docker "${compose_args[@]}" "$@"; }
 
+wait_healthy() {
+  local service="$1"
+  local attempts="${2:-60}"
+  local id status
+  for ((attempt = 0; attempt < attempts; attempt++)); do
+    id="$(compose ps -q "$service" 2>/dev/null | head -n 1 || true)"
+    if [[ -n "$id" ]]; then
+      status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}no-healthcheck{{end}}' "$id" 2>/dev/null || true)"
+      [[ "$status" == healthy ]] && return 0
+      [[ "$status" == unhealthy ]] && return 1
+    fi
+    sleep 5
+  done
+  return 1
+}
+
 require_service_container() {
   local service="$1"
   local id
@@ -209,6 +225,25 @@ if ! printf '%s' "$registry_token" | docker login ghcr.io --username "$registry_
   exit 1
 fi
 unset registry_token
+
+# A successful MongoDB ping does not mean the single-node replica set has
+# elected a writable primary. Reconcile this environment's data-plane
+# networking, wait for the services, then verify/elect the replica-set
+# primary before taking the pre-deploy backup.
+if ! compose up -d --no-build --pull never mongo redis-queue; then
+  echo "Could not reconcile $deploy_target database and queue services before backup." >&2
+  exit 1
+fi
+for service in mongo redis-queue; do
+  if ! wait_healthy "$service"; then
+    echo "$deploy_target service '$service' is not healthy before backup." >&2
+    exit 1
+  fi
+done
+if ! compose --profile setup run --rm --no-deps --pull never mongo-init; then
+  echo "Replica-set primary was not ready for the $deploy_target pre-deploy backup." >&2
+  exit 1
+fi
 
 install -d -m 0700 "$backup_dir"
 umask 077
@@ -303,22 +338,6 @@ finally:
 PY
 promotion_applied=true
 
-wait_healthy() {
-  local service="$1"
-  local attempts="${2:-60}"
-  local id status
-  for ((attempt = 0; attempt < attempts; attempt++)); do
-    id="$(compose ps -q "$service" 2>/dev/null | head -n 1 || true)"
-    if [[ -n "$id" ]]; then
-      status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}no-healthcheck{{end}}' "$id" 2>/dev/null || true)"
-      [[ "$status" == healthy ]] && return 0
-      [[ "$status" == unhealthy ]] && return 1
-    fi
-    sleep 5
-  done
-  return 1
-}
-
 rollback() {
   rollback_attempted=true
   echo "The $deploy_target deployment failed verification; restoring its previous image references and restarting only its services." >&2
@@ -392,23 +411,6 @@ PY
     exit 1
   fi
 done
-if ! compose up -d --no-build --pull never mongo redis-queue; then
-  echo "Could not reconcile $deploy_target database and queue services before index provisioning." >&2
-  rollback
-  exit 1
-fi
-for service in mongo redis-queue; do
-  if ! wait_healthy "$service"; then
-    echo "$deploy_target service '$service' is not healthy before index provisioning." >&2
-    rollback
-    exit 1
-  fi
-done
-if ! compose --profile setup run --rm --no-deps --pull never mongo-init; then
-  echo 'Replica-set initialization failed before the updated API was started.' >&2
-  rollback
-  exit 1
-fi
 if ! compose --profile setup run --rm --no-deps --pull never indexes; then
   echo 'Index provisioning failed before the updated API was started.' >&2
   rollback

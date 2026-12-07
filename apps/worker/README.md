@@ -8,7 +8,7 @@ Configure `MONGODB_URI`, `REDIS_QUEUE_URL`, `OUTBOX_ENCRYPTION_KEY`, and the sel
 pnpm dev:worker
 ```
 
-For default SMTP, set `SMTP_HOST`, `SMTP_FROM` and a valid TLS arrangement. Port 587/STARTTLS is the default. Use `SMTP_SECURE=true` for implicit TLS (typically port 465). Production requires implicit TLS or required STARTTLS. Set `SMTP_USER` and `SMTP_PASSWORD` if the provider requires authentication. For the optional Resend API, set `MAIL_PROVIDER=resend`, `RESEND_FROM` and `RESEND_API_KEY`.
+Local and Test Compose route mail to Mailpit. The Production worker uses Nodemailer over SMTP by default. Set `SMTP_HOST` and `SMTP_FROM`, and supply both `SMTP_USER` and `SMTP_PASSWORD` when required by the provider. Use required STARTTLS on port 587 or set `SMTP_SECURE=true` for implicit TLS (typically port 465). See the [production SMTP setup and connection check](../../infra/deploy/README.md#production-email-via-nodemailer). For the optional Resend API, set `MAIL_PROVIDER=resend`, `RESEND_FROM` and `RESEND_API_KEY`.
 
 The dispatcher polls committed outbox records and enqueues stable record IDs only. The processor checks expiry, authenticates/decrypts the payload, sends a plain-text one-time code with backend API instructions, and purges the encrypted secret after delivery. Expired payloads are purged without sending. Failed jobs use bounded retry/backoff; final delivery failure is visible in outbox state. Shutdown closes the worker, queue, Redis, Mongo and SMTP resources.
 

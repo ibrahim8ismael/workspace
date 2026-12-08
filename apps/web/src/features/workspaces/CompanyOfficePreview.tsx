@@ -2350,10 +2350,6 @@ export function CompanyOfficePreview({
                 role="group"
                 aria-label="Office connection controls"
               >
-                <span
-                  className={`status-dot ${connected ? 'available' : 'away'}`}
-                  aria-hidden="true"
-                />
                 <span className="office-control-status" role="status" aria-live="polite">
                   <span>{connectionMessage}</span>
                   <small>
@@ -2368,13 +2364,8 @@ export function CompanyOfficePreview({
                       {nearbyVoiceSummary}
                     </small>
                   )}
-                  {connected && (
-                    <small id="office-microphone-help" className="office-microphone-help">
-                      {microphoneHelp}
-                    </small>
-                  )}
+                  {connected && <small id="office-microphone-help">{microphoneHelp}</small>}
                 </span>
-                <span className="control-separator" />
                 {connected ? (
                   <>
                     {audioPlaybackBlocked && (
@@ -2487,7 +2478,7 @@ export function CompanyOfficePreview({
                           .then(() => proximityAudio.current?.stop())
                           .finally(() => {
                             client.close();
-                            onNavigatePage?.('entry');
+                            onBack();
                           })
                       }
                     >

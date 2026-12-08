@@ -1377,7 +1377,7 @@
   min-height: 48px;
   max-width: calc(100% - 24px);
   gap: 10px;
-  padding: 6px 8px 6px 12px;
+  padding: 6px 8px;
 }
 
 .office-controlbar > :is(.media-control, .icon-button, .office-camera-control) {
@@ -1387,39 +1387,6 @@
 .office-controlbar button:focus-visible {
   outline: 2px solid #a1ddc6;
   outline-offset: 2px;
-}
-
-.office-controlbar > .status-dot {
-  position: static;
-  width: 9px;
-  height: 9px;
-  flex: 0 0 auto;
-  border: 0;
-}
-
-.office-control-status {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-  color: #ffffffe6;
-  font-size: 11px;
-  line-height: 1.25;
-}
-
-.office-control-status > span,
-.office-control-status small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.office-control-status small {
-  color: #ffffff99;
-  font-size: 9px;
-}
-
-.office-controlbar .control-separator {
-  margin: 0 1px;
 }
 
 .office-controlbar .primary {
@@ -1818,7 +1785,7 @@
   gap: 12px;
 }
 
-.office-controlbar .office-microphone-help,
+.controlbar.office-controlbar > .office-control-status,
 .office-entry-title {
   position: absolute;
   width: 1px;

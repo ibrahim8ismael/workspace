@@ -1011,6 +1011,9 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
 
   await page.getByRole('button', { name: 'Join' }).click();
   await expect(page.getByText('1 person in the office')).toBeVisible();
+  const officeControls = page.getByRole('group', { name: 'Office connection controls' });
+  await expect(officeControls.getByRole('status')).toHaveCSS('clip-path', 'inset(50%)');
+  await expect(officeControls.getByRole('button', { name: 'Leave office' })).toBeVisible();
   await expect(page).toHaveURL(`/companies/${workspace.id}/offices/${officeId}`);
   await expect(page.getByText('Live Vivo office', { exact: true })).toBeVisible();
   await expect(page.locator('.office-scene .office-map')).toHaveCount(1);
@@ -1590,12 +1593,14 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect(page.locator('.office-map-heading strong')).toHaveText('Live Vivo office');
 
   await page.getByRole('button', { name: 'Leave office' }).click();
-  await expect(page.getByText('Audio preview', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL('/companies');
+  await expect(page.getByRole('heading', { name: 'Your companies' })).toBeVisible();
   await expect(page.locator('.office-scene .office-map')).toHaveCount(0);
   await expect.poll(() => officeEvents.filter((event) => event === 'disconnect').length).toBe(3);
 
   // An explicit microphone choice at entry carries into nearby voice after admission.
   teammateNearby = false;
+  await page.getByRole('link', { name: 'Open office', exact: true }).click();
   await page.getByRole('button', { name: 'Turn microphone on', exact: true }).click();
   await expect(
     page.getByRole('button', { name: 'Turn microphone off', exact: true }),
@@ -1615,7 +1620,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
     ),
   ).toBe(true);
   await page.getByRole('button', { name: 'Leave office' }).click();
-  await expect(page).toHaveURL(`/companies/${workspace.id}/offices/${officeId}/entry`);
+  await expect(page).toHaveURL('/companies');
   await page.goBack();
   await expect(page).toHaveURL(`/companies/${workspace.id}/offices/${officeId}`);
   await expect(page.getByText('1 person in the office')).toBeVisible();
@@ -1798,6 +1803,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
 
   await page.getByRole('button', { name: 'Leave office', exact: true }).click();
   // Leaving the entry screen also releases a microphone that was explicitly opened there.
+  await expect(page).toHaveURL('/companies');
+  await page.getByRole('link', { name: 'Open office', exact: true }).click();
   await page.getByRole('button', { name: 'Turn microphone on', exact: true }).click();
   await expect(
     page.getByRole('button', { name: 'Turn microphone off', exact: true }),

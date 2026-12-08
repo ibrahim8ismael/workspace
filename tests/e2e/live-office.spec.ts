@@ -771,7 +771,7 @@ test('owner publishes an edited SVG office that two accounts can join', async ({
     const firstScene = ownerPage.getByRole('img', { name: /^Live workspace floor plan/ });
     await expect(firstScene).toHaveAttribute('data-map-version', String(initial.mapVersion));
     await ownerPage.getByRole('button', { name: 'Leave office', exact: true }).click();
-    await expect(ownerPage.getByRole('button', { name: 'Join', exact: true })).toBeVisible();
+    await expect(ownerPage).toHaveURL(`${appOrigin}/companies`);
 
     const invitation = await postJson(
       owner.client,
@@ -837,9 +837,7 @@ test('owner publishes an edited SVG office that two accounts can join', async ({
     expect((await json(await member.client.get(officePath))).mapVersion).toBe(initial.mapVersion);
 
     await memberOffice.page.getByRole('button', { name: 'Leave office', exact: true }).click();
-    await expect(
-      memberOffice.page.getByRole('button', { name: 'Join', exact: true }),
-    ).toBeVisible();
+    await expect(memberOffice.page).toHaveURL(`${appOrigin}/companies`);
     await editor.getByRole('button', { name: 'Publish map' }).click();
     await expect(editor.getByRole('status')).toContainText('Map published.');
     const published = await json(await member.client.get(officePath));
@@ -855,6 +853,7 @@ test('owner publishes an edited SVG office that two accounts can join', async ({
 
     await editor.getByRole('link', { name: 'Open office' }).click();
     await ownerPage.getByRole('button', { name: 'Join', exact: true }).click();
+    await memberOffice.page.goto(`${appOrigin}/companies/${workspaceId}/office`);
     await memberOffice.page.getByRole('button', { name: 'Join', exact: true }).click();
     for (const page of [ownerPage, memberOffice.page]) {
       const scene = page.getByRole('img', { name: /^Live workspace floor plan/ });
@@ -1017,7 +1016,7 @@ test('Startup and Corporate presets render and publish with two real office acco
     await expect(editor.getByRole('alert')).toContainText('Everyone must leave');
 
     await startupMember.getByRole('button', { name: 'Leave office', exact: true }).click();
-    await expect(startupMember.getByRole('button', { name: 'Join', exact: true })).toBeVisible();
+    await expect(startupMember).toHaveURL(`${appOrigin}/companies`);
     await editor.getByRole('button', { name: 'Publish map' }).click();
     await expect(editor.getByRole('status')).toContainText('Map published.');
     const published = await json(await member.client.get(startup.officePath));
@@ -1030,6 +1029,7 @@ test('Startup and Corporate presets render and publish with two real office acco
     expect(published.mapVersion).not.toBe(startup.bootstrap.mapVersion);
     await editor.getByRole('link', { name: 'Open office' }).click();
     await joinOffice(page, published.mapVersion, 12);
+    await startupMember.goto(`${appOrigin}/companies/${startup.id}/office`);
     await joinOffice(startupMember, published.mapVersion, 12);
     await expect(page.getByText('2 people in the office', { exact: true })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('startup-live.png') });
@@ -2091,9 +2091,7 @@ test('Studio grows six to eight without moving or resetting the open office', as
       String(old.mapVersion),
     );
     await activeMember.page.getByRole('button', { name: 'Leave office', exact: true }).click();
-    await expect(
-      activeMember.page.getByRole('button', { name: 'Join', exact: true }),
-    ).toBeVisible();
+    await expect(activeMember.page).toHaveURL(`${appOrigin}/companies`);
     await editor.getByRole('button', { name: 'Publish map' }).click();
     await expect(editor.getByRole('status')).toContainText('Map published.');
     const published = await json(await member.client.get(officePath));
@@ -2111,6 +2109,7 @@ test('Studio grows six to eight without moving or resetting the open office', as
     expect(newRows.slice(-2).map(({ id }) => id)).toEqual(['private-office-7', 'private-office-8']);
     await editor.getByRole('link', { name: 'Open office' }).click();
     await enterStudio(page, 8);
+    await activeMember.page.goto(`${appOrigin}/companies/${workspace.id}/office`);
     await enterStudio(activeMember.page, 8);
     for (const office of [page, activeMember.page]) {
       await expect(office.getByText('2 people in the office', { exact: true })).toBeVisible();
@@ -4025,6 +4024,8 @@ test('Campus Hall desk popup follows availability between two live browsers', as
     expect(await status(owner.client)).toBe('yours');
 
     await first.page.getByRole('button', { name: 'Leave office', exact: true }).click();
+    await expect(first.page).toHaveURL(`${appOrigin}/companies`);
+    await first.page.goto(`${appOrigin}/companies/${workspace.id}/office`);
     await joinMap(first.page);
     await expect(release(first.page)).toBeVisible();
 
@@ -4377,10 +4378,10 @@ test('live two-browser Vivo admission, movement, seats, recovery, and company is
     ).toHaveText('Away');
 
     await ownerPage.getByRole('button', { name: 'Leave office' }).click();
-    await expect(ownerPage.getByRole('button', { name: 'Join' })).toBeVisible();
+    await expect(ownerPage).toHaveURL(`${appOrigin}/companies`);
     await expect(memberPage.getByText('1 person in the office')).toBeVisible();
     await memberPage.getByRole('button', { name: 'Leave office' }).click();
-    await expect(memberPage.getByRole('button', { name: 'Join' })).toBeVisible();
+    await expect(memberPage).toHaveURL(`${appOrigin}/companies`);
 
     const secondWorkspaceResponse = await postJson(
       owner.client,
@@ -5757,11 +5758,16 @@ test('mounted Vivo entry microphone opens and closes capture and preserves the c
     for (const { page } of offices)
       await page.getByRole('button', { name: 'Leave office', exact: true }).click();
     for (const { page } of offices) {
-      await expect(
-        page.getByRole('button', { name: 'Turn microphone on', exact: true }),
-      ).toHaveAttribute('aria-pressed', 'false');
+      await expect(page).toHaveURL(`${appOrigin}/companies`);
       await expect.poll(async () => (await captureState(page)).live).toBe(0);
     }
+    await ownerPage
+      .getByRole('link', { name: 'Open office', exact: true })
+      .and(ownerPage.locator(`[href="/companies/${workspaceId}/office"]`))
+      .click();
+    await expect(
+      ownerPage.getByRole('button', { name: 'Turn microphone on', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'false');
     await ownerPage.getByRole('button', { name: 'Turn microphone on', exact: true }).click();
     await expect(
       ownerPage.getByRole('button', { name: 'Turn microphone off', exact: true }),

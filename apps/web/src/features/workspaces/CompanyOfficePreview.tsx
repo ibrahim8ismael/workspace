@@ -2364,9 +2364,7 @@ export function CompanyOfficePreview({
                       {nearbyVoiceSummary}
                     </small>
                   )}
-                  {connected && (
-                    <small id="office-microphone-help">{microphoneHelp}</small>
-                  )}
+                  {connected && <small id="office-microphone-help">{microphoneHelp}</small>}
                 </span>
                 {connected ? (
                   <>

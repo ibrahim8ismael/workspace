@@ -133,7 +133,17 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   const unexpectedApiCalls: string[] = [];
   const officeEvents: string[] = [];
   const meetingInviteRequests: Array<{ targetParticipationId?: string; zoneId?: string }> = [];
-  const movementInputs: Array<{ dx: number; dy: number }> = [];
+  type MovementInput = { dx: number; dy: number; waypoint?: { tx: number; ty: number } };
+  const movementInputs: MovementInput[] = [];
+  const isStopInput = ({ dx, dy, waypoint }: MovementInput) => dx === 0 && dy === 0 && !waypoint;
+  const waitForStopAfter = async (inputCount: number) => {
+    const stopIndex = () =>
+      movementInputs.findIndex((input, index) => index >= inputCount && isStopInput(input));
+    await expect
+      .poll(stopIndex, { message: 'Opening the dialog should stop movement' })
+      .toBeGreaterThanOrEqual(inputCount);
+    return stopIndex();
+  };
   const movementInputWaiters: Array<() => void> = [];
   const waitForMovementInput = () =>
     new Promise<void>((resolve, reject) => {
@@ -824,6 +834,7 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
                 seatId?: string;
                 dx?: number;
                 dy?: number;
+                waypoint?: MovementInput['waypoint'];
                 enabled?: boolean;
                 zoneId?: string;
                 targetParticipationId?: string;
@@ -840,8 +851,8 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
             packet[1].payload?.dx !== undefined &&
             packet[1].payload.dy !== undefined
           ) {
-            movementInputs.push({ dx: packet[1].payload.dx, dy: packet[1].payload.dy });
-            const { dx, dy } = packet[1].payload;
+            const { dx, dy, waypoint } = packet[1].payload;
+            movementInputs.push({ dx, dy, ...(waypoint && { waypoint }) });
             if (dx !== 0 || dy !== 0) {
               movementInputWaiters.shift()?.();
               const scale = 19.2 / Math.hypot(dx, dy);
@@ -1434,17 +1445,17 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   await expect
     .poll(() => movementInputs.slice(movementBeforeMessages).some(({ dx }) => dx > 0))
     .toBe(true);
+  const inputsBeforeMessagesOpened = movementInputs.length;
   await messagesButton.click();
   await expect(page).toHaveURL(`${livePath}?panel=messages`);
-  await expect.poll(() => movementInputs.at(-1)).toEqual({ dx: 0, dy: 0 });
-  const inputCountInMessages = movementInputs.length;
+  await expect(page.getByRole('dialog', { name: 'Messages' })).toBeVisible();
+  const vivoStop = await waitForStopAfter(inputsBeforeMessagesOpened);
   const seatActionsInMessages = officeEvents.filter((event) => event.startsWith('seat:')).length;
   await page.keyboard.down('ArrowRight');
   await page.keyboard.up('ArrowRight');
   await page.keyboard.press('w');
   await page.keyboard.press('e');
-  await expect(page.getByRole('dialog', { name: 'Messages' })).toBeVisible();
-  expect(movementInputs).toHaveLength(inputCountInMessages);
+  expect(movementInputs.slice(vivoStop + 1).filter((input) => !isStopInput(input))).toEqual([]);
   expect(officeEvents.filter((event) => event.startsWith('seat:'))).toHaveLength(
     seatActionsInMessages,
   );
@@ -1983,21 +1994,29 @@ test('mocked-API UI E2E: sign in, open the company preview, and return cleanly',
   const commonsConnections = officeConnections;
   await page.keyboard.down('ArrowRight');
   await expect.poll(() => movementInputs.slice(previousInputs).some(({ dx }) => dx > 0)).toBe(true);
+  const inputsBeforeActivityOpened = movementInputs.length;
   await page.getByRole('button', { name: 'Activity', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Activity' })).toBeVisible();
-  await expect.poll(() => movementInputs.at(-1)).toEqual({ dx: 0, dy: 0 });
-  const stoppedAt = movementInputs.length;
+  const commonsStop = await waitForStopAfter(inputsBeforeActivityOpened);
+  const seatActionsInActivity = officeEvents.filter((event) => event.startsWith('seat:')).length;
   await page.keyboard.down('ArrowRight');
   await page.keyboard.up('ArrowRight');
   await page.keyboard.press('w');
+  await page.keyboard.press('e');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Activity' })).toHaveCount(0);
   await expect(canvas).toBeVisible();
-  expect(movementInputs).toHaveLength(stoppedAt);
+  expect(movementInputs.slice(commonsStop + 1).filter((input) => !isStopInput(input))).toEqual([]);
+  expect(officeEvents.filter((event) => event.startsWith('seat:'))).toHaveLength(
+    seatActionsInActivity,
+  );
   expect(officeConnections).toBe(commonsConnections);
   await commonsMap.focus();
+  const inputsBeforeResuming = movementInputs.length;
   await page.keyboard.down('ArrowLeft');
-  await expect.poll(() => movementInputs.slice(stoppedAt).some(({ dx }) => dx < 0)).toBe(true);
+  await expect
+    .poll(() => movementInputs.slice(inputsBeforeResuming).some(({ dx }) => dx < 0))
+    .toBe(true);
   await page.keyboard.up('ArrowLeft');
 
   expect(unexpectedApiCalls).toEqual([]);

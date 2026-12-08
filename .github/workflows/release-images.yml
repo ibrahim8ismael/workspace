@@ -60,8 +60,8 @@ jobs:
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/gather-lite-api:${{ github.event.workflow_run.head_sha }}
           labels: org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}
-          cache-from: type=gha,scope=gather-lite-api
-          cache-to: type=gha,mode=max,scope=gather-lite-api
+          cache-from: type=gha,scope=gather-lite-api-${{ github.event.workflow_run.head_branch }}
+          cache-to: type=gha,mode=max,scope=gather-lite-api-${{ github.event.workflow_run.head_branch }}
 
       - name: Publish worker image
         id: worker
@@ -73,8 +73,8 @@ jobs:
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/gather-lite-worker:${{ github.event.workflow_run.head_sha }}
           labels: org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}
-          cache-from: type=gha,scope=gather-lite-worker
-          cache-to: type=gha,mode=max,scope=gather-lite-worker
+          cache-from: type=gha,scope=gather-lite-worker-${{ github.event.workflow_run.head_branch }}
+          cache-to: type=gha,mode=max,scope=gather-lite-worker-${{ github.event.workflow_run.head_branch }}
 
       - name: Publish media guard image
         id: media_guard
@@ -86,8 +86,8 @@ jobs:
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/gather-lite-media-guard:${{ github.event.workflow_run.head_sha }}
           labels: org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}
-          cache-from: type=gha,scope=gather-lite-media-guard
-          cache-to: type=gha,mode=max,scope=gather-lite-media-guard
+          cache-from: type=gha,scope=gather-lite-media-guard-${{ github.event.workflow_run.head_branch }}
+          cache-to: type=gha,mode=max,scope=gather-lite-media-guard-${{ github.event.workflow_run.head_branch }}
 
       - name: Publish pilot web image
         id: web_pilot
@@ -102,8 +102,8 @@ jobs:
           build-args: |
             VITE_PROXIMITY_VOICE_ENABLED=true
             CADDYFILE=infra/deploy/Caddyfile
-          cache-from: type=gha,scope=gather-lite-web-pilot
-          cache-to: type=gha,mode=max,scope=gather-lite-web-pilot
+          cache-from: type=gha,scope=gather-lite-web-pilot-${{ github.event.workflow_run.head_branch }}
+          cache-to: type=gha,mode=max,scope=gather-lite-web-pilot-${{ github.event.workflow_run.head_branch }}
 
       - name: Publish core web image
         id: web_core
@@ -118,8 +118,8 @@ jobs:
           build-args: |
             VITE_PROXIMITY_VOICE_ENABLED=false
             CADDYFILE=infra/deploy/Caddyfile
-          cache-from: type=gha,scope=gather-lite-web-core
-          cache-to: type=gha,mode=max,scope=gather-lite-web-core
+          cache-from: type=gha,scope=gather-lite-web-core-${{ github.event.workflow_run.head_branch }}
+          cache-to: type=gha,mode=max,scope=gather-lite-web-core-${{ github.event.workflow_run.head_branch }}
 
       - name: Create deployment image manifest
         env:
@@ -144,9 +144,9 @@ jobs:
           {
             echo "### Container images published"
             echo
-            echo "CI passed for commit `${RELEASE_SHA}` from `${{ github.event.workflow_run.head_branch }}`. Images carry the commit SHA tag; the manifest pins their immutable registry digests."
-            echo "Target environment: `${DEPLOY_TARGET}`."
-            echo "Download `release-images.env` from this workflow run to promote those digest-pinned references."
+            echo "CI passed for commit ${RELEASE_SHA} from ${{ github.event.workflow_run.head_branch }}. Images carry the commit SHA tag; the manifest pins their immutable registry digests."
+            echo "Target environment: ${DEPLOY_TARGET}."
+            echo "Download release-images.env from this workflow run to promote those digest-pinned references."
             echo "The following workflow step deploys this release to the configured VPS and restores the previous image references if health checks fail."
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -157,6 +157,7 @@ jobs:
             infra/deploy/bootstrap-test.sh \
             infra/deploy/backup.sh \
             infra/deploy/enable-media-host.sh \
+            infra/deploy/normalize-ipv6-addresses.py \
             infra/deploy/compose.yaml \
             infra/deploy/compose.media-pilot.yaml \
             infra/deploy/compose.mailpit.yaml \
@@ -207,9 +208,11 @@ jobs:
           import re
           import sys
           try:
-              ipaddress.IPv4Address(sys.argv[1])
+              address = ipaddress.IPv4Address(sys.argv[1])
           except ipaddress.AddressValueError:
               raise SystemExit("TEST_MEDIA_PUBLIC_IP must be an IPv4 address.")
+          if not address.is_global:
+              raise SystemExit("TEST_MEDIA_PUBLIC_IP must be the public server address.")
           if re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,63}", sys.argv[2]) is None:
               raise SystemExit("TEST_ACME_EMAIL is not a valid contact email.")
           PY

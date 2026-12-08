@@ -54,9 +54,9 @@ with open(path, encoding="utf-8") as stream:
             values[key] = value
 if values.get("APP_DOMAIN") != expected_domain:
     raise SystemExit("APP_DOMAIN does not match the backup target.")
-if values.get("COMPOSE_PROJECT_NAME") != expected_project:
+if values.get("COMPOSE_PROJECT_NAME", expected_project if target == "production" else None) != expected_project:
     raise SystemExit("COMPOSE_PROJECT_NAME does not match the backup target.")
-if values.get("GATHER_DEPLOY_ENV") != target:
+if values.get("GATHER_DEPLOY_ENV") != target and not (target == "production" and "GATHER_DEPLOY_ENV" not in values):
     raise SystemExit("GATHER_DEPLOY_ENV does not match the backup target.")
 for key, default_name in (
     ("GATHER_API_ENV_FILE", "api.env"),

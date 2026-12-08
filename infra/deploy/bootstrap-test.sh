@@ -23,6 +23,17 @@ backup_dir="${HOME}/.local/backups/gather-lite-test"
 state_dir="${HOME}/.local/state/gather-lite-test"
 expected_domain='gather-test.imtelak.com'
 expected_project='gather-lite-test'
+node_runtime_image='node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d'
+
+run_deployment_node() {
+  docker run --rm --network none --read-only \
+    --tmpfs /tmp:rw,noexec,nosuid,size=16m \
+    --cap-drop ALL --security-opt no-new-privileges:true \
+    --user "$(id -u):$(id -g)" \
+    --mount "type=bind,src=$deployment_tools_root/infra/deploy,dst=$deployment_tools_root/infra/deploy,readonly" \
+    --mount "type=bind,src=$environment_dir,dst=$environment_dir" \
+    "$node_runtime_image" node "$@"
+}
 
 python3 - "$manifest_file" "$release_sha" "$public_ip" <<'PY'
 import ipaddress
@@ -33,9 +44,11 @@ path, sha, public_ip = sys.argv[1:]
 if re.fullmatch(r"[0-9a-f]{40}", sha) is None:
     raise SystemExit("Invalid release commit SHA.")
 try:
-    ipaddress.IPv4Address(public_ip)
+    address = ipaddress.IPv4Address(public_ip)
 except ipaddress.AddressValueError:
     raise SystemExit("The Test media host must be an IPv4 address.")
+if not address.is_global:
+    raise SystemExit("The Test media host must use its public IPv4 address.")
 patterns = {
     "GATHER_API_IMAGE": r"ghcr\.io/ibrahim8ismael/gather-lite-api@sha256:[0-9a-f]{64}",
     "GATHER_WORKER_IMAGE": r"ghcr\.io/ibrahim8ismael/gather-lite-worker@sha256:[0-9a-f]{64}",
@@ -64,17 +77,15 @@ if [[ "$resolved_v4" != "$public_ip" ]]; then
   echo "Test DNS A records must resolve only to the configured host IPv4 ($public_ip); found: ${resolved_v4:-none}." >&2
   exit 2
 fi
-resolved_v6="$(getent ahostsv6 "$expected_domain" | awk '{print $1}' | sort -u || true)"
-if [[ -z "$resolved_v6" ]]; then
-  echo "Test DNS must publish an AAAA record for $expected_domain before bootstrap." >&2
-  exit 2
-fi
-host_v6="$(ip -6 -o addr show scope global | awk '{split($4, address, "/"); print address[1]}' | sort -u)"
-if ! ip -6 route show default | grep -q '^default '; then
-  echo 'Test DNS has an AAAA record, but the host has no IPv6 default route.' >&2
-  exit 2
-fi
-python3 - "$resolved_v6" "$host_v6" <<'PY'
+raw_resolved_v6="$(getent ahostsv6 "$expected_domain" | awk '{print $1}' | sort -u || true)"
+resolved_v6="$(printf '%s\n' "$raw_resolved_v6" | python3 "$deployment_tools_root/infra/deploy/normalize-ipv6-addresses.py")"
+if [[ -n "$resolved_v6" ]]; then
+  host_v6="$(ip -6 -o addr show scope global | awk '{split($4, address, "/"); print address[1]}' | sort -u)"
+  if ! ip -6 route show default | grep -q '^default '; then
+    echo 'Test DNS has an AAAA record, but the host has no IPv6 default route.' >&2
+    exit 2
+  fi
+  python3 - "$resolved_v6" "$host_v6" <<'PY'
 import ipaddress
 import sys
 
@@ -87,6 +98,7 @@ except ipaddress.AddressValueError:
 if not valid:
     raise SystemExit("Test AAAA records must resolve only to global IPv6 addresses assigned to this host.")
 PY
+fi
 
 if [[ -L "$environment_dir" ]]; then
   echo 'Test environment directory must not be a symbolic link.' >&2
@@ -108,8 +120,9 @@ fi
 mkdir -p "$environment_dir"
 chmod 0700 "$environment_dir"
 if [[ ! -e "$deploy_env" && ! -e "$environment_dir/api.env" && ! -e "$environment_dir/worker.env" ]]; then
-  node "$deployment_tools_root/infra/deploy/init-env.mjs" test "$expected_domain" "$environment_dir"
-  node "$deployment_tools_root/infra/deploy/init-media-env.mjs" test "$deploy_env" "$public_ip"
+  docker pull "$node_runtime_image" >/dev/null
+  run_deployment_node "$deployment_tools_root/infra/deploy/init-env.mjs" test "$expected_domain" "$environment_dir"
+  run_deployment_node "$deployment_tools_root/infra/deploy/init-media-env.mjs" test "$deploy_env" "$public_ip"
 elif [[ ! -f "$deploy_env" || ! -f "$environment_dir/api.env" || ! -f "$environment_dir/worker.env" ]]; then
   echo 'Test environment files are only partially initialized; refusing to overwrite them.' >&2
   exit 2
@@ -165,6 +178,20 @@ done
 compose_args=(compose -p "$expected_project" --project-directory "$deployment_tools_root/infra/deploy" --env-file "$deploy_env" --profile setup --profile media-pilot --profile mailpit --profile mail)
 for compose_file in "${compose_files[@]}"; do compose_args+=(-f "$compose_file"); done
 compose() { docker "${compose_args[@]}" "$@"; }
+
+wait_healthy() {
+  local service="$1" attempts="${2:-60}" id status
+  for ((attempt = 0; attempt < attempts; attempt++)); do
+    id="$(compose ps -q "$service" | head -n 1)"
+    if [[ -n "$id" ]]; then
+      status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}no-healthcheck{{end}}' "$id" 2>/dev/null || true)"
+      [[ "$status" == healthy ]] && return 0
+      [[ "$status" == unhealthy ]] && return 1
+    fi
+    sleep 5
+  done
+  return 1
+}
 
 IFS= read -r registry_token || [[ -n "${registry_token:-}" ]]
 [[ -n "${registry_token:-}" ]] || { echo 'Temporary registry credential was not provided.' >&2; exit 1; }
@@ -256,27 +283,21 @@ finally:
 PY
 
 compose config --quiet
-if ! compose pull mongo redis-queue mailpit api caddy media-livekit media-guard worker-mailpit; then
+if ! compose pull mongo redis-queue mailpit api caddy media-livekit media-guard media-state-init worker-mailpit; then
   echo 'A Test image could not be pulled; persistent Test volumes were left untouched.' >&2
   exit 1
 fi
-compose --profile setup run --rm --no-deps --pull never caddy-data-init
+compose up -d mongo redis-queue
+for service in mongo redis-queue; do
+  if ! wait_healthy "$service"; then
+    echo "Test bootstrap could not start '$service' before database setup. Persistent Test data was left untouched." >&2
+    exit 1
+  fi
+done
+compose --profile setup run --rm --no-deps --pull never mongo-init
 compose --profile setup run --rm --no-deps --pull never indexes
+compose --profile setup run --rm --no-deps --pull never caddy-data-init
 compose up -d mongo redis-queue mailpit media-livekit media-guard api caddy worker-mailpit
-
-wait_healthy() {
-  local service="$1" attempts="${2:-60}" id status
-  for ((attempt = 0; attempt < attempts; attempt++)); do
-    id="$(compose ps -q "$service" | head -n 1)"
-    if [[ -n "$id" ]]; then
-      status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}no-healthcheck{{end}}' "$id" 2>/dev/null || true)"
-      [[ "$status" == healthy ]] && return 0
-      [[ "$status" == unhealthy ]] && return 1
-    fi
-    sleep 5
-  done
-  return 1
-}
 
 for service in api media-guard caddy mailpit; do
   if ! wait_healthy "$service"; then

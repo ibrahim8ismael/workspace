@@ -42,6 +42,8 @@ case "$target" in
     ;;
 esac
 
+script_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
 [[ "$env_file" == /* && -f "$env_file" && ! -L "$env_file" ]] || {
   echo 'Deployment .env must be an absolute regular file, not a symbolic link.' >&2
   exit 2
@@ -82,9 +84,9 @@ with open(path, encoding="utf-8") as stream:
             if key in values:
                 raise SystemExit(f"Duplicate {key} in deployment configuration.")
             values[key] = value
-if values.get("APP_DOMAIN") != domain or values.get("COMPOSE_PROJECT_NAME") != project:
+if values.get("APP_DOMAIN") != domain or values.get("COMPOSE_PROJECT_NAME", project if target == "production" else None) != project:
     raise SystemExit("The domain or Compose project does not match the selected host target.")
-if values.get("GATHER_DEPLOY_ENV") != target:
+if values.get("GATHER_DEPLOY_ENV") != target and not (target == "production" and "GATHER_DEPLOY_ENV" not in values):
     raise SystemExit("GATHER_DEPLOY_ENV does not match the selected host target.")
 PY
 
@@ -100,13 +102,13 @@ for pair in \
   key="${pair%%:*}"
   expected="${pair#*:}"
   actual="$(read_env "$key")"
+  if [[ -z "$actual" && "$target" == production ]]; then actual="$expected"; fi
   [[ "$actual" == "$expected" ]] || {
     echo "$key does not match the isolated allowlisted host assignment for $target." >&2
     exit 2
   }
 done
 
-script_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source_file="$script_root/infra/deploy/$source_name"
 target_file="/etc/nginx/sites-available/$expected_domain"
 enabled_file="/etc/nginx/sites-enabled/$expected_domain"
@@ -120,8 +122,10 @@ import ipaddress
 import re
 import sys
 try:
-    ipaddress.IPv4Address(sys.argv[1])
+    address = ipaddress.IPv4Address(sys.argv[1])
 except ipaddress.AddressValueError:
+    raise SystemExit("Test MEDIA_PUBLIC_IP must be a public IPv4 address.")
+if not address.is_global:
     raise SystemExit("Test MEDIA_PUBLIC_IP must be a public IPv4 address.")
 if re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", sys.argv[2]) is None:
     raise SystemExit("A valid ACME contact email is required for the Test certificate.")
@@ -131,17 +135,15 @@ PY
     echo "Test A records must resolve to MEDIA_PUBLIC_IP ($public_ip); found: ${dns_ipv4:-none}." >&2
     exit 2
   }
-  dns_ipv6="$(getent ahostsv6 "$expected_domain" | awk '{print $1}' | sort -u || true)"
-  if [[ -z "$dns_ipv6" ]]; then
-    echo "Test DNS must publish an AAAA record for $expected_domain before host configuration." >&2
-    exit 2
-  fi
-  host_ipv6="$(ip -6 -o addr show scope global | awk '{split($4, address, "/"); print address[1]}' | sort -u)"
-  if ! ip -6 route show default | grep -q '^default '; then
-    echo 'Test has an AAAA record, but the host has no IPv6 default route.' >&2
-    exit 2
-  fi
-  python3 - "$dns_ipv6" "$host_ipv6" <<'PY'
+  raw_dns_ipv6="$(getent ahostsv6 "$expected_domain" | awk '{print $1}' | sort -u || true)"
+  dns_ipv6="$(printf '%s\n' "$raw_dns_ipv6" | python3 "$script_root/infra/deploy/normalize-ipv6-addresses.py")"
+  if [[ -n "$dns_ipv6" ]]; then
+    host_ipv6="$(ip -6 -o addr show scope global | awk '{split($4, address, "/"); print address[1]}' | sort -u)"
+    if ! ip -6 route show default | grep -q '^default '; then
+      echo 'Test has an AAAA record, but the host has no IPv6 default route.' >&2
+      exit 2
+    fi
+    python3 - "$dns_ipv6" "$host_ipv6" <<'PY'
 import ipaddress
 import sys
 
@@ -154,6 +156,7 @@ except ipaddress.AddressValueError:
 if not valid:
     raise SystemExit("Test AAAA records must resolve only to global IPv6 addresses assigned to this host.")
 PY
+  fi
 fi
 
 [[ -s "/etc/letsencrypt/live/$expected_domain/fullchain.pem" \

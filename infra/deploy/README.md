@@ -20,10 +20,10 @@ Deployments serialize per environment, and each target has separate backup and l
 state. The release workflow checks out application source at the triggering SHA and deployment
 scripts from the current default branch.
 
-Test bootstrap requires both public DNS records to point to this host: an A record for its public
-IPv4 address and an AAAA record for its assigned global IPv6 address. The bootstrap verifies both
-before it creates Test services or requests the separate Let's Encrypt certificate. Nginx proxies
-Test web/Socket.IO traffic to Caddy on loopback `18444` and `/rtc` to the Test media guard on
+Test bootstrap requires the public A record to point to this host's IPv4 address. IPv6 is optional;
+if an AAAA record is published, it must resolve only to a global IPv6 address assigned to this host.
+The bootstrap verifies DNS before it creates Test services or requests the separate Let's Encrypt
+certificate. Nginx proxies Test web/Socket.IO traffic to Caddy on loopback `18444` and `/rtc` to the Test media guard on
 `18887`; Caddy's Test internal CA is installed separately from Production's. Do not copy the
 Production CA or environment files into Test.
 
@@ -36,25 +36,24 @@ restarts only that target's services and preserves its data volumes.
 
 Repository Actions secrets required for deployment are `VPS_HOST`, `VPS_USER` and `VPS_SSH_KEY`.
 Test also requires `TEST_MEDIA_PUBLIC_IP` and `TEST_ACME_EMAIL`. The first Test bootstrap must wait
-until A and AAAA resolve correctly. No deployment should be used to configure DNS or TLS.
+until the A record resolves correctly. No deployment should be used to configure DNS or TLS.
 
-The sections below contain the earlier single-environment pilot setup and dated verification
-records. The branch mapping and release workflow above are authoritative for current deployments.
+The branch mapping and release workflow above are authoritative for current deployments.
 
-## Legacy single-environment pilot setup
+## Initialize a new environment
 
-Create all three files and generate a stable random outbox key without printing it:
+Only initialize an environment when its protected directory does not already contain any of the
+three files. The helper refuses to overwrite existing files and writes them with mode `0600`:
 
 ```sh
-node infra/deploy/init-env.mjs approved.example.com
+node infra/deploy/init-env.mjs test gather-test.imtelak.com "$HOME/.config/gather-lite/test"
 ```
 
-For private loopback evaluation, pass the origin including the Caddy loopback port, such as
-`node infra/deploy/init-env.mjs localhost https://localhost:18443`. The helper refuses to overwrite
-existing files, writes all three with mode `0600`, tags images with the current commit, and never
-prints secret values. `.env` contains only Compose routing and image labels. `api.env` contains the
-stable outbox encryption key. The same key is written to `worker.env`, where you configure the
-selected mail transport. Never commit these files or print them to logs.
+The existing Production directory and its secrets must be retained. Do not initialize over
+`/tmp/gather-main-deploy/infra/deploy`. `.env` carries routing, image and Compose settings;
+`api.env` and `worker.env` contain application credentials and mail configuration. The helper
+generates the shared outbox key without printing it. Test's Mailpit profile overrides SMTP to an
+internal capture service and must not send customer mail.
 
 `APP_DOMAIN` must be the approved hostname and resolve to this server before certificate issuance.
 Set `APP_ORIGIN` to its exact HTTPS origin. Nginx uses the public Let's Encrypt certificate. Caddy

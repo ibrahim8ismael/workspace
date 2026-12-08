@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -237,17 +238,22 @@ describe('company office preview selection', () => {
 
   it('renders the authenticated company in the supplied office shell', () => {
     const html = renderToStaticMarkup(
-      createElement(CompanyOfficePreview, {
-        account,
-        api,
-        detail,
-        mutationPending: false,
-        runMutation: async (action) => action(),
-        onUnauthorized: () => undefined,
-        onBack: () => undefined,
-        onOpenSecurity: () => undefined,
-        onOfficeConnectionChange: () => undefined,
-      }),
+      createElement(
+        MemoryRouter,
+        null,
+        createElement(CompanyOfficePreview, {
+          account,
+          api,
+          detail,
+          mutationPending: false,
+          runMutation: async (action) => action(),
+          onUnauthorized: () => undefined,
+          onBack: () => undefined,
+          renderAccountSettings: () => null,
+          renderWorkspaceSettings: () => null,
+          onOfficeConnectionChange: () => undefined,
+        }),
+      ),
     );
     expect(html).toContain('Example Company');
     expect(html).not.toContain('Company slug:');

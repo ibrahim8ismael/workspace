@@ -483,7 +483,7 @@ test('Back during an auth request does not let a stale response change the desti
   await expect(page).toHaveURL('/login');
 });
 
-test('office invitation URLs reject members and mismatched company responses stay hidden', async ({
+test('legacy office invitation URLs hide settings from members and mismatched company responses stay hidden', async ({
   page,
 }) => {
   await mockApi(page, true);
@@ -496,11 +496,16 @@ test('office invitation URLs reject members and mismatched company responses sta
       }),
     }),
   );
-  await page.goto(`/companies/${workspaceId}/offices/${officeId}/invitations`);
-  await expect(
-    page.getByRole('heading', { name: 'Office not found or access denied' }),
-  ).toBeVisible();
+  const office = `/companies/${workspaceId}/offices/${officeId}`;
+  await page.goto(`${office}/invitations`);
+  await expect(page).toHaveURL(`${office}/entry?panel=profile`);
+  await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Workspace invitation link' })).toHaveCount(0);
+  await page.goto(`${office}/calendar`);
+  await expect(page).toHaveURL(`${office}/entry`);
+  await page.goto(`/companies/${workspaceId}/settings`);
+  await expect(page.getByRole('heading', { name: 'Leave space', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Office rooms', exact: true })).toHaveCount(0);
   await page.route(`**/api/workspaces/${workspaceId}`, (route) =>
     route.fulfill({
       status: 200,

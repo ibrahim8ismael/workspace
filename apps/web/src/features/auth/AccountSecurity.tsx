@@ -7,6 +7,7 @@ import { messageForApi } from './messages';
 import { PRODUCT_NAME } from '../../brand';
 
 type Props = {
+  embedded?: boolean;
   account: AccountDto;
   api: ApiClient;
   sessions: SessionDto[];
@@ -29,6 +30,7 @@ function formatTimestamp(value: string) {
 }
 
 export function AccountSecurity({
+  embedded = false,
   account,
   api,
   sessions,
@@ -51,11 +53,11 @@ export function AccountSecurity({
     mutationPending || sessionsLoading || !currentSession || Boolean(sessionsError);
 
   useEffect(() => {
-    titleRef.current?.focus();
+    if (!embedded) titleRef.current?.focus();
     return () => {
       lifecycle.current += 1;
     };
-  }, []);
+  }, [embedded]);
 
   function handleMutationError(caught: unknown, current: number) {
     if (current !== lifecycle.current) return;
@@ -140,36 +142,49 @@ export function AccountSecurity({
     }
   }
 
+  const Container = embedded ? 'div' : 'main';
   return (
-    <main className="dashboard">
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
-      <header className="dashboard-bar">
-        <AppLink className="dashboard-brand" to="/companies" aria-label={`${PRODUCT_NAME} home`}>
-          <span className="workspace-logo" aria-hidden="true">
-            <LayoutGrid size={18} />
-          </span>
-          <strong>{PRODUCT_NAME}</strong>
-        </AppLink>
-        <div className="dashboard-account-actions">
-          <span className="dashboard-account-name">{account.displayName}</span>
-          <AppLink to="/account/profile" className="dashboard-secondary">
-            Profile
-          </AppLink>
-          <AppLink
-            to="/companies"
-            className="dashboard-secondary"
-            disabled={mutationPending}
-            onNavigate={onBack}
-          >
-            <ArrowLeft size={15} aria-hidden="true" />
-            Back to companies
-          </AppLink>
-        </div>
-      </header>
+    <Container className={embedded ? 'office-popup-account' : 'dashboard'}>
+      {!embedded && (
+        <>
+          <a className="skip-link" href="#main-content">
+            Skip to main content
+          </a>
+          <header className="dashboard-bar">
+            <AppLink
+              className="dashboard-brand"
+              to="/companies"
+              aria-label={`${PRODUCT_NAME} home`}
+            >
+              <span className="workspace-logo" aria-hidden="true">
+                <LayoutGrid size={18} />
+              </span>
+              <strong>{PRODUCT_NAME}</strong>
+            </AppLink>
+            <div className="dashboard-account-actions">
+              <span className="dashboard-account-name">{account.displayName}</span>
+              <AppLink to="/account/profile" className="dashboard-secondary">
+                Profile
+              </AppLink>
+              <AppLink
+                to="/companies"
+                className="dashboard-secondary"
+                disabled={mutationPending}
+                onNavigate={onBack}
+              >
+                <ArrowLeft size={15} aria-hidden="true" />
+                Back to companies
+              </AppLink>
+            </div>
+          </header>
+        </>
+      )}
 
-      <div id="main-content" className="dashboard-body dashboard-security-body" tabIndex={-1}>
+      <div
+        id={embedded ? undefined : 'main-content'}
+        className="dashboard-body dashboard-security-body"
+        tabIndex={-1}
+      >
         <section className="dashboard-heading">
           <div>
             <h1 ref={titleRef} tabIndex={-1}>
@@ -339,6 +354,6 @@ export function AccountSecurity({
           </button>
         </section>
       </div>
-    </main>
+    </Container>
   );
 }

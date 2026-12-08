@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DoorOpen, Headphones, Sofa } from 'lucide-react';
 import { floorMaterial, playStep } from './footsteps';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
@@ -78,6 +78,7 @@ type Props = {
   onMove: (x: number, y: number) => void;
   /** Render this participant from accepted office snapshots rather than a local simulation. */
   authoritativeMovement?: boolean;
+  inputPaused?: boolean;
   authoritativeRevision?: { epoch: string; version: number };
   /** Server-authoritative movement intent, emitted for each local navigation step. */
   onMovementIntent?: (dx: -1 | 0 | 1, dy: -1 | 0 | 1) => void;
@@ -809,6 +810,7 @@ export default function VivoScene({
   resetViewKey,
   onMove,
   authoritativeMovement = false,
+  inputPaused = false,
   authoritativeRevision,
   onMovementIntent,
   onPlace,
@@ -1129,8 +1131,24 @@ export default function VivoScene({
     if (roomEntryRequestId && route.current.length) cancelRoute();
   }, [roomEntryRequestId]);
 
+  const inputPausedRef = useRef(inputPaused);
+  useLayoutEffect(() => {
+    inputPausedRef.current = inputPaused;
+    if (!inputPaused) return;
+    drag.current = null;
+    keys.current.clear();
+    cancelRoute();
+    pendingNavigation.current = null;
+  }, [inputPaused]);
+
   const navigateTo = (goal: Tile, seatId?: string) => {
-    if (!currentSelf.current || currentSelf.current.status === 'away' || editing.current) return;
+    if (
+      inputPausedRef.current ||
+      !currentSelf.current ||
+      currentSelf.current.status === 'away' ||
+      editing.current
+    )
+      return;
     const lockedDestination = lockedMeetingRooms.current.find((area) => tileInsideArea(goal, area));
     if (lockedDestination && !authoritativeMovement) {
       cancelRoute();
@@ -1213,7 +1231,7 @@ export default function VivoScene({
     if (!navigationTarget && activeGoTo.current) cancelRoute();
   }, [navigationTarget?.nonce]);
   useEffect(() => {
-    if (!navigationTarget) return;
+    if (!navigationTarget || inputPausedRef.current) return;
     const target = navigationTarget.participantId
       ? currentParticipants.current.find(
           (person) => person.id === navigationTarget.participantId && person.status !== 'away',
@@ -1315,6 +1333,7 @@ export default function VivoScene({
       const focusedAvatar =
         event.target instanceof Element && event.target.closest('.scene-avatar') !== null;
       if (
+        inputPausedRef.current ||
         (typing(event.target) && !(movementKey && focusedAvatar)) ||
         event.metaKey ||
         event.ctrlKey ||
@@ -1342,9 +1361,8 @@ export default function VivoScene({
         if (nearest) requestSeat(nearest);
         return;
       }
-      if (KEY_DIRECTION[key] || key === 'shift') {
+      if ((KEY_DIRECTION[key] || key === 'shift') && !event.repeat) {
         event.preventDefault();
-        if (event.repeat) return;
         keys.current.add(key);
         if (key !== 'shift') {
           cancelRoute();

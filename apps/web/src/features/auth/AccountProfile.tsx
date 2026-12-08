@@ -7,8 +7,9 @@ import { PRODUCT_NAME } from '../../brand';
 import { messageForApi } from './messages';
 
 type Props = {
+  embedded?: boolean;
   account: AccountDto;
-  children: ReactNode;
+  children?: ReactNode;
   api: ApiClient;
   mutationPending: boolean;
   runMutation: <T>(action: () => Promise<T>) => Promise<T>;
@@ -23,6 +24,7 @@ function formatVerifiedDate(value: string) {
 }
 
 export function AccountProfile({
+  embedded = false,
   account,
   children,
   api,
@@ -74,31 +76,44 @@ export function AccountProfile({
     }
   }
 
+  const Container = embedded ? 'div' : 'main';
   return (
-    <main className="dashboard">
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
-      <header className="dashboard-bar">
-        <AppLink className="dashboard-brand" to="/companies" aria-label={`${PRODUCT_NAME} home`}>
-          <span className="workspace-logo" aria-hidden="true">
-            <CircleUserRound size={19} />
-          </span>
-          <strong>{PRODUCT_NAME}</strong>
-        </AppLink>
-        <div className="dashboard-account-actions">
-          <AppLink to="/account/security" className="dashboard-secondary">
-            <Shield size={15} aria-hidden="true" />
-            Account security
-          </AppLink>
-          <AppLink to="/companies" className="dashboard-secondary" onNavigate={onBack}>
-            <ArrowLeft size={15} aria-hidden="true" />
-            Back to companies
-          </AppLink>
-        </div>
-      </header>
+    <Container className={embedded ? 'office-popup-account' : 'dashboard'}>
+      {!embedded && (
+        <>
+          <a className="skip-link" href="#main-content">
+            Skip to main content
+          </a>
+          <header className="dashboard-bar">
+            <AppLink
+              className="dashboard-brand"
+              to="/companies"
+              aria-label={`${PRODUCT_NAME} home`}
+            >
+              <span className="workspace-logo" aria-hidden="true">
+                <CircleUserRound size={19} />
+              </span>
+              <strong>{PRODUCT_NAME}</strong>
+            </AppLink>
+            <div className="dashboard-account-actions">
+              <AppLink to="/account/security" className="dashboard-secondary">
+                <Shield size={15} aria-hidden="true" />
+                Account security
+              </AppLink>
+              <AppLink to="/companies" className="dashboard-secondary" onNavigate={onBack}>
+                <ArrowLeft size={15} aria-hidden="true" />
+                Back to companies
+              </AppLink>
+            </div>
+          </header>
+        </>
+      )}
 
-      <div id="main-content" className="dashboard-body account-profile-body" tabIndex={-1}>
+      <div
+        id={embedded ? undefined : 'main-content'}
+        className="dashboard-body account-profile-body"
+        tabIndex={-1}
+      >
         <section className="dashboard-heading">
           <div>
             <h1>Your profile</h1>
@@ -217,6 +232,6 @@ export function AccountProfile({
         </section>
       </div>
       {children}
-    </main>
+    </Container>
   );
 }

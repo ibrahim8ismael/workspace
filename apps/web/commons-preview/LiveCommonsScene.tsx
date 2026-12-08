@@ -130,6 +130,7 @@ function mountScene(
   ready: () => void,
   failed: () => void,
   onMovement: Movement,
+  isInputPaused: () => boolean,
   initialAreas: ConversationAreas['areas'],
   initialMeetingZones: MeetingZones['zones'],
   initialCurrentMeetingZone: MeetingZones['zones'][number] | null,
@@ -828,6 +829,7 @@ function mountScene(
           lastEntryId = entry?.requestId;
         };
         const startRoute = (target: TilePoint, memberId?: string, seatId?: string) => {
+          if (isInputPaused()) return;
           const self = currentSelf();
           if (!self || self.seatId || self.availability === 'away') return;
           const occupied = new Set(
@@ -973,6 +975,7 @@ function mountScene(
           parent.parentElement?.focus({ preventScroll: true });
           startRoute(pixelToTile(target), target.participantId);
         };
+        let dragStart: { x: number; y: number } | undefined;
         if (svgLayout) {
           const pointerOnCanvas = (pointer: Phaser.Input.Pointer) => {
             const event = pointer.event;
@@ -987,7 +990,6 @@ function mountScene(
             }
             return { x: pointer.x, y: pointer.y };
           };
-          let dragStart: { x: number; y: number } | undefined;
           let dragged = false;
           const stopFollowing = () => {
             if (!follow) return;
@@ -1045,11 +1047,12 @@ function mountScene(
             cameraChanged();
           };
           this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+            if (isInputPaused()) return;
             dragStart = pointerOnCanvas(pointer);
             dragged = false;
           });
           this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
-            if (!dragStart || !pointer.isDown || zoomLevel <= 1) return;
+            if (isInputPaused() || !dragStart || !pointer.isDown || zoomLevel <= 1) return;
             const point = pointerOnCanvas(pointer);
             const dx = dragStart.x - point.x;
             const dy = dragStart.y - point.y;
@@ -1065,7 +1068,7 @@ function mountScene(
           this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
             const startedInside = Boolean(dragStart);
             dragStart = undefined;
-            if (!startedInside || dragged || pointer.button !== 0) return;
+            if (isInputPaused() || !startedInside || dragged || pointer.button !== 0) return;
             parent.parentElement?.focus({ preventScroll: true });
             const point = pointerOnCanvas(pointer);
             if (point.x < 0 || point.y < 0 || point.x >= viewportWidth || point.y >= viewportHeight)
@@ -1093,7 +1096,7 @@ function mountScene(
             startRoute(tile, undefined, seat?.seatId);
           });
           this.input.keyboard?.on('keydown-E', () => {
-            if (!parent.parentElement?.contains(document.activeElement)) return;
+            if (isInputPaused() || !parent.parentElement?.contains(document.activeElement)) return;
             const self = currentSelf();
             if (!self) return;
             if (self.seatId) {
@@ -1314,22 +1317,35 @@ function mountScene(
         applySnapshot = drawSnapshot;
         ready();
 
-        const keys = this.input.keyboard?.createCursorKeys();
-        const wasd = this.input.keyboard?.addKeys('W,A,S,D') as
-          Record<string, Phaser.Input.Keyboard.Key> | undefined;
+        const keyboard = this.input.keyboard;
+        const held = new Map<string, Phaser.Input.Keyboard.Key>();
+        for (const code of ['LEFT', 'RIGHT', 'UP', 'DOWN', 'W', 'A', 'S', 'D']) {
+          const key = keyboard?.addKey(code, false);
+          key?.on('down', (_key: Phaser.Input.Keyboard.Key, event: KeyboardEvent) => {
+            if (
+              isInputPaused() ||
+              event.repeat ||
+              !parent.parentElement?.contains(document.activeElement)
+            )
+              return;
+            event.preventDefault();
+            held.set(code, _key);
+          });
+          key?.on('up', () => held.delete(code));
+        }
+        const isHeld = (code: string) => Boolean(held.get(code)?.isDown);
         let lastInputAt = 0;
         let lastDx = 0;
         let lastDy = 0;
         this.events.on('update', (time: number) => {
-          const focused = parent.parentElement?.contains(document.activeElement);
-          const dx = !focused
-            ? 0
-            : Number(Boolean(keys?.right?.isDown || wasd?.['D']?.isDown)) -
-              Number(Boolean(keys?.left?.isDown || wasd?.['A']?.isDown));
-          const dy = !focused
-            ? 0
-            : Number(Boolean(keys?.down?.isDown || wasd?.['S']?.isDown)) -
-              Number(Boolean(keys?.up?.isDown || wasd?.['W']?.isDown));
+          const paused = isInputPaused();
+          const focused = !paused && parent.parentElement?.contains(document.activeElement);
+          const dx = focused
+            ? Number(isHeld('RIGHT') || isHeld('D')) - Number(isHeld('LEFT') || isHeld('A'))
+            : 0;
+          const dy = focused
+            ? Number(isHeld('DOWN') || isHeld('S')) - Number(isHeld('UP') || isHeld('W'))
+            : 0;
           if (studio) {
             const now = performance.now();
             for (const [id, view] of avatars) {
@@ -1375,6 +1391,15 @@ function mountScene(
             }
           }
           if (speakerIds.size) drawSpeakers(time);
+          if (paused) {
+            held.clear();
+            dragStart = undefined;
+            if (route) stopRoute('stopped');
+            if (lastDx || lastDy) onMovement(0, 0);
+            lastDx = 0;
+            lastDy = 0;
+            return;
+          }
           if ((dx || dy) && route) stopRoute('stopped');
           const self = currentSelf();
           if (route && self && !self.seatId) {
@@ -1465,6 +1490,7 @@ type Props = {
   speakingIds: readonly string[];
   localParticipationId: string;
   onMovement: Movement;
+  inputPaused?: boolean;
   conversationAreas: ConversationAreas['areas'];
   meetingZones: MeetingZones['zones'];
   roomAccess?: RoomAccess | null;
@@ -1481,6 +1507,7 @@ export function LiveCommonsScene({
   speakingIds,
   localParticipationId,
   onMovement,
+  inputPaused = false,
   conversationAreas,
   meetingZones,
   roomAccess,
@@ -1517,6 +1544,8 @@ export function LiveCommonsScene({
   latestSnapshot.current = snapshot;
   latestSpeakers.current = speakingIds;
   movement.current = onMovement;
+  const paused = useRef(inputPaused);
+  paused.current = inputPaused;
   latestAreas.current = conversationAreas;
   latestMeetingZones.current = meetingZones;
   latestCurrentMeetingZone.current = currentMeetingZone;
@@ -1548,6 +1577,7 @@ export function LiveCommonsScene({
         },
         () => setStatus('error'),
         (dx, dy, waypoint) => movement.current(dx, dy, waypoint),
+        () => paused.current,
         firstAreas.current,
         firstMeetingZones.current,
         firstCurrentMeetingZone.current,

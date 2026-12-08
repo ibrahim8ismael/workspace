@@ -14,6 +14,7 @@ import './space-settings.css';
 
 type Props = {
   account: AccountDto;
+  embedded?: boolean;
   api: ApiClient;
   workspace: OfficeWorkspaceDetail;
   mutationPending: boolean;
@@ -38,6 +39,7 @@ function initials(name: string) {
 
 export function SpaceSettings({
   account,
+  embedded = false,
   api,
   workspace,
   mutationPending,
@@ -82,6 +84,7 @@ export function SpaceSettings({
   }, [onLeft, onUnauthorized, onUpdated]);
 
   useEffect(() => {
+    if (!canManageMembers) return;
     const controller = new AbortController();
     let current = true;
     void Promise.all([
@@ -108,7 +111,11 @@ export function SpaceSettings({
           (caught.status === 401 || caught.code === 'csrf_rejected')
         )
           onUnauthorizedRef.current('Your access to this space changed. Sign in again if needed.');
-        else if (caught instanceof ApiError && (caught.status === 403 || caught.status === 404))
+        else if (
+          !embedded &&
+          caught instanceof ApiError &&
+          (caught.status === 403 || caught.status === 404)
+        )
           onLeftRef.current();
         else setMembersError(messageForApi(caught));
       })
@@ -119,15 +126,17 @@ export function SpaceSettings({
       current = false;
       controller.abort();
     };
-  }, [api, workspace.id, refreshId]);
+  }, [api, workspace.id, refreshId, canManageMembers, embedded]);
 
   useEffect(() => {
-    titleRef.current?.focus();
-  }, []);
+    if (!embedded) titleRef.current?.focus();
+  }, [embedded]);
 
   useEffect(() => {
-    document.title = `${workspace.name} · Space settings · ${PRODUCT_NAME}`;
-  }, [workspace.name]);
+    if (!embedded) {
+      document.title = `${workspace.name} · ${canManageMembers ? 'Space settings' : 'Membership'} · ${PRODUCT_NAME}`;
+    }
+  }, [canManageMembers, embedded, workspace.name]);
 
   function reportError(caught: unknown, preserveDraft?: { name?: string; roomCount?: number }) {
     if (
@@ -352,44 +361,62 @@ export function SpaceSettings({
     }
   }
 
+  const Container = embedded ? 'div' : 'main';
   return (
-    <main className="dashboard space-settings-page" data-workspace-id={workspace.id}>
-      <a className="skip-link" href="#space-settings-main">
-        Skip to space settings
-      </a>
-      <header className="dashboard-bar">
-        <AppLink className="dashboard-brand space-settings-brand" to="/companies">
-          <span className="space-settings-brand-mark" aria-hidden="true">
-            OO
-          </span>
-          <strong>{PRODUCT_NAME}</strong>
-        </AppLink>
-        <div className="dashboard-account-actions">
-          <span className="dashboard-account-name">{account.displayName}</span>
-          <AppLink to="/account/security" className="dashboard-secondary">
-            <Shield size={15} aria-hidden="true" /> Account security
-          </AppLink>
-        </div>
-      </header>
+    <Container
+      className={
+        embedded ? 'space-settings-page office-popup-workspace' : 'dashboard space-settings-page'
+      }
+      data-workspace-id={workspace.id}
+    >
+      {!embedded && (
+        <>
+          <a className="skip-link" href="#space-settings-main">
+            Skip to space settings
+          </a>
+          <header className="dashboard-bar">
+            <AppLink className="dashboard-brand space-settings-brand" to="/companies">
+              <span className="space-settings-brand-mark" aria-hidden="true">
+                OO
+              </span>
+              <strong>{PRODUCT_NAME}</strong>
+            </AppLink>
+            <div className="dashboard-account-actions">
+              <span className="dashboard-account-name">{account.displayName}</span>
+              <AppLink to="/account/security" className="dashboard-secondary">
+                <Shield size={15} aria-hidden="true" /> Account security
+              </AppLink>
+            </div>
+          </header>
+        </>
+      )}
       <section
         className="space-settings-content"
         id="space-settings-main"
         aria-labelledby="space-settings-title"
       >
-        <AppLink to={companyPath(workspace.id)} className="space-settings-back" onNavigate={onBack}>
-          <ArrowLeft size={15} aria-hidden="true" /> Back to {workspace.name}
-        </AppLink>
+        {!embedded && (
+          <AppLink
+            to={companyPath(workspace.id)}
+            className="space-settings-back"
+            onNavigate={onBack}
+          >
+            <ArrowLeft size={15} aria-hidden="true" /> Back to {workspace.name}
+          </AppLink>
+        )}
         <header className="space-settings-hero">
           <div className="space-settings-hero-icon" aria-hidden="true">
             <Building2 size={25} />
           </div>
           <div className="space-settings-hero-copy">
-            <p className="account-eyebrow">SPACE SETTINGS</p>
+            <p className="account-eyebrow">{canManageMembers ? 'SPACE SETTINGS' : 'MEMBERSHIP'}</p>
             <h1 id="space-settings-title" ref={titleRef} tabIndex={-1}>
               {workspace.name}
             </h1>
             <p className="space-settings-lead">
-              Manage the people, office, and access for this space.
+              {canManageMembers
+                ? 'Manage the people, office, and access for this space.'
+                : 'Manage your membership in this space.'}
             </p>
             <div className="space-settings-summary" aria-label="Space summary">
               <span className="space-settings-role">
@@ -400,16 +427,18 @@ export function SpaceSettings({
             </div>
           </div>
         </header>
-        <nav className="space-settings-jump-nav" aria-label="Space settings sections">
-          <a href="#space-settings-general" className="is-current">
-            General
-          </a>
-          <a href="#space-settings-rooms">Office rooms</a>
-          <a href="#members-title">Members</a>
-          {canManageMembers && <a href="#invitations-title">Invitations</a>}
-          {owner && <a href="#transfer-title">Ownership</a>}
-          <a href="#leave-title">Leave space</a>
-        </nav>
+        {!embedded && canManageMembers && (
+          <nav className="space-settings-jump-nav" aria-label="Space settings sections">
+            <a href="#space-settings-general" className="is-current">
+              General
+            </a>
+            <a href="#space-settings-rooms">Office rooms</a>
+            <a href="#members-title">Members</a>
+            {canManageMembers && <a href="#invitations-title">Invitations</a>}
+            {owner && <a href="#transfer-title">Ownership</a>}
+            <a href="#leave-title">Leave space</a>
+          </nav>
+        )}
         {status && (
           <p className="account-message space-settings-feedback" role="status">
             <Check size={16} aria-hidden="true" />
@@ -422,311 +451,318 @@ export function SpaceSettings({
           </p>
         )}
 
-        <section
-          className="space-settings-card space-settings-primary-card"
-          id="space-settings-general"
-          aria-labelledby="space-details-title"
-        >
-          <div className="space-settings-card-heading">
-            <div>
-              <span className="space-settings-step">01</span>
-              <h2 id="space-details-title">General</h2>
-            </div>
-            <p>Set the name people see when they enter this space.</p>
-          </div>
-          {owner ? (
-            <form className="dashboard-company-form" onSubmit={(event) => void saveName(event)}>
-              <label className="dashboard-label">
-                Display name
-                <input
-                  value={name}
-                  minLength={2}
-                  maxLength={80}
-                  required
-                  disabled={busy || mutationPending}
-                  onChange={(event) => setName(event.target.value)}
-                />
-              </label>
-              <button
-                className="dashboard-create"
-                type="submit"
-                disabled={busy || mutationPending || name.trim() === workspace.name}
-              >
-                <Save size={15} aria-hidden="true" /> {busy ? 'Saving…' : 'Save name'}
-              </button>
-            </form>
-          ) : (
-            <div className="space-settings-readonly">
-              <span>Space name</span>
-              <strong>{workspace.name}</strong>
-            </div>
-          )}
-        </section>
-
-        <section
-          className="space-settings-card"
-          id="space-settings-rooms"
-          aria-labelledby="room-count-title"
-        >
-          <div className="space-settings-card-heading">
-            <div>
-              <span className="space-settings-step">02</span>
-              <h2 id="room-count-title">Office rooms</h2>
-            </div>
-            <p>Choose how many rooms are available in the office.</p>
-          </div>
-          {owner && !workspace.usesMapEditor ? (
-            <form className="dashboard-company-form" onSubmit={(event) => void saveRooms(event)}>
-              <label className="dashboard-label">
-                Meeting room count
-                <input
-                  type="number"
-                  min={1}
-                  max={100}
-                  step={1}
-                  required
-                  value={roomCount}
-                  disabled={busy || mutationPending}
-                  onChange={(event) => setRoomCount(Number(event.target.value))}
-                />
-              </label>
-              <p className="space-settings-note">
-                Room identities stay stable when rooms are added or removed. Everyone must leave the
-                office before the layout can change.
-              </p>
-              <button
-                className="dashboard-create"
-                type="submit"
-                disabled={busy || mutationPending || roomCount === workspace.roomCount}
-              >
-                <Save size={15} aria-hidden="true" /> {busy ? 'Saving…' : 'Save room count'}
-              </button>
-            </form>
-          ) : (
-            <div className="space-settings-readonly">
-              <span>Meeting rooms</span>
-              <strong>{workspace.roomCount}</strong>
-            </div>
-          )}
-          {owner && (
-            <button
-              type="button"
-              className="dashboard-secondary workspace-map-entry"
-              aria-expanded={mapEditorOpen}
-              onClick={() => setMapEditorOpen((open) => !open)}
-            >
-              {mapEditorOpen ? 'Close map editor' : 'Edit office map'}
-            </button>
-          )}
-          {owner && mapEditorOpen && (
-            <WorkspaceMapEditor
-              api={api}
-              workspace={workspace}
-              onPublished={() => setRefreshId((value) => value + 1)}
-            />
-          )}
-        </section>
-
-        <section className="space-settings-card" aria-labelledby="members-title">
-          <div className="space-settings-heading">
-            <div className="space-settings-members-title">
-              <span className="space-settings-step">03</span>
-              <div>
-                <h2 id="members-title">
-                  <Users size={18} aria-hidden="true" /> Members
-                </h2>
-                <p>
-                  {membersLoading
-                    ? 'Loading the current roster…'
-                    : `${members.length} people in this space`}
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="dashboard-secondary"
-              disabled={membersLoading || busy || mutationPending}
-              onClick={() => {
-                setMembersLoading(true);
-                setMembersError('');
-                setRefreshId((value) => value + 1);
-              }}
-            >
-              <RefreshCw size={14} aria-hidden="true" /> Refresh
-            </button>
-          </div>
-          {membersLoading ? (
-            <p className="space-settings-list-state" role="status">
-              Loading members…
-            </p>
-          ) : membersError ? (
-            <p className="space-settings-list-state is-error" role="alert">
-              {membersError}
-            </p>
-          ) : members.length === 0 ? (
-            <p className="space-settings-list-state">No active members.</p>
-          ) : (
-            <ul className="space-member-list">
-              {members.map((member) => (
-                <li key={member.userId}>
-                  <div className="space-member-identity">
-                    <span
-                      className={`space-member-avatar${member.role === 'owner' ? ' is-owner' : ''}`}
-                      aria-hidden="true"
-                    >
-                      {initials(member.displayName)}
-                    </span>
-                    <span className="space-member-copy">
-                      <strong>
-                        {member.displayName}
-                        {member.userId === account.id && (
-                          <span className="space-member-you">You</span>
-                        )}
-                      </strong>
-                      <small>{workspaceRoleLabel(member.role)} of this space</small>
-                    </span>
-                  </div>
-                  <div className="space-member-actions">
-                    <span
-                      className={`space-member-role${member.role === 'owner' ? ' is-owner' : ''}`}
-                    >
-                      {workspaceRoleLabel(member.role)}
-                    </span>
-                    {owner && member.role !== 'owner' && (
-                      <button
-                        type="button"
-                        className="space-role-button"
-                        disabled={busy || mutationPending}
-                        onClick={() =>
-                          void changeMemberRole(
-                            member,
-                            member.role === 'admin' ? 'member' : 'admin',
-                          )
-                        }
-                      >
-                        {member.role === 'admin' ? 'Demote to Member' : 'Promote to Admin'}
-                      </button>
-                    )}
-                    {canManageMembers &&
-                      member.role !== 'owner' &&
-                      (owner || member.role === 'member') &&
-                      (confirmRemoveId === member.userId ? (
-                        <div
-                          className="space-member-confirm"
-                          role="group"
-                          aria-label={`Confirm removal of ${member.displayName}`}
-                        >
-                          <span>They will lose access to this space.</span>
-                          <button
-                            type="button"
-                            className="space-danger-button"
-                            disabled={busy || mutationPending}
-                            onClick={() => void removeMember(member)}
-                          >
-                            {busy ? 'Removing…' : 'Confirm remove'}
-                          </button>
-                          <button
-                            type="button"
-                            className="space-cancel-button"
-                            disabled={busy || mutationPending}
-                            onClick={() => setConfirmRemoveId('')}
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          className="space-remove-button"
-                          disabled={busy || mutationPending}
-                          onClick={() => setConfirmRemoveId(member.userId)}
-                        >
-                          Remove
-                        </button>
-                      ))}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
         {canManageMembers && (
-          <CompanyInvitationManager
-            api={api}
-            company={workspace}
-            mutationPending={mutationPending || busy}
-            runMutation={runMutation}
-            onUnauthorized={onUnauthorized}
-            onMemberRestored={() => {
-              draftsToPreserve.current = {
-                ...(name !== workspace.name && { name }),
-                ...(roomCount !== workspace.roomCount && { roomCount }),
-              };
-              setStatus('');
-              setMembersError('');
-              setMembersLoading(true);
-              setRefreshId((value) => value + 1);
-            }}
-          />
-        )}
-
-        {owner && (
-          <section className="space-settings-card" aria-labelledby="transfer-title">
-            <div className="space-settings-card-heading">
-              <div>
-                <span className="space-settings-step">05</span>
-                <h2 id="transfer-title">Transfer ownership</h2>
-              </div>
-              <p>Give another active member full control of this space.</p>
-            </div>
-            <p className="space-settings-note">
-              You will become a member after the transfer. Confirm with your password to continue.
-            </p>
-            <form
-              className="dashboard-company-form"
-              onSubmit={(event) => void transferOwnership(event)}
+          <>
+            <section
+              className="space-settings-card space-settings-primary-card"
+              id="space-settings-general"
+              aria-labelledby="space-details-title"
             >
-              <label className="dashboard-label">
-                New owner
-                <select
-                  value={transferTarget}
-                  required
-                  disabled={busy || mutationPending}
-                  onChange={(event) => setTransferTarget(event.target.value)}
-                >
-                  <option value="">Choose a member</option>
-                  {members
-                    .filter((member) => member.role !== 'owner')
-                    .map((member) => (
-                      <option key={member.userId} value={member.userId}>
-                        {member.displayName}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              <label className="dashboard-label">
-                Confirm your password
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={transferPassword}
-                  disabled={busy || mutationPending}
-                  onChange={(event) => setTransferPassword(event.target.value)}
-                />
-              </label>
-              <button
-                className="dashboard-secondary"
-                type="submit"
-                disabled={busy || mutationPending || !transferTarget}
-              >
-                {busy ? 'Transferring…' : 'Transfer ownership'}
-              </button>
-            </form>
-          </section>
-        )}
+              <div className="space-settings-card-heading">
+                <div>
+                  <span className="space-settings-step">01</span>
+                  <h2 id="space-details-title">General</h2>
+                </div>
+                <p>Set the name people see when they enter this space.</p>
+              </div>
+              {owner ? (
+                <form className="dashboard-company-form" onSubmit={(event) => void saveName(event)}>
+                  <label className="dashboard-label">
+                    Display name
+                    <input
+                      value={name}
+                      minLength={2}
+                      maxLength={80}
+                      required
+                      disabled={busy || mutationPending}
+                      onChange={(event) => setName(event.target.value)}
+                    />
+                  </label>
+                  <button
+                    className="dashboard-create"
+                    type="submit"
+                    disabled={busy || mutationPending || name.trim() === workspace.name}
+                  >
+                    <Save size={15} aria-hidden="true" /> {busy ? 'Saving…' : 'Save name'}
+                  </button>
+                </form>
+              ) : (
+                <div className="space-settings-readonly">
+                  <span>Space name</span>
+                  <strong>{workspace.name}</strong>
+                </div>
+              )}
+            </section>
 
+            <section
+              className="space-settings-card"
+              id="space-settings-rooms"
+              aria-labelledby="room-count-title"
+            >
+              <div className="space-settings-card-heading">
+                <div>
+                  <span className="space-settings-step">02</span>
+                  <h2 id="room-count-title">Office rooms</h2>
+                </div>
+                <p>Choose how many rooms are available in the office.</p>
+              </div>
+              {owner && !workspace.usesMapEditor ? (
+                <form
+                  className="dashboard-company-form"
+                  onSubmit={(event) => void saveRooms(event)}
+                >
+                  <label className="dashboard-label">
+                    Meeting room count
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      step={1}
+                      required
+                      value={roomCount}
+                      disabled={busy || mutationPending}
+                      onChange={(event) => setRoomCount(Number(event.target.value))}
+                    />
+                  </label>
+                  <p className="space-settings-note">
+                    Room identities stay stable when rooms are added or removed. Everyone must leave
+                    the office before the layout can change.
+                  </p>
+                  <button
+                    className="dashboard-create"
+                    type="submit"
+                    disabled={busy || mutationPending || roomCount === workspace.roomCount}
+                  >
+                    <Save size={15} aria-hidden="true" /> {busy ? 'Saving…' : 'Save room count'}
+                  </button>
+                </form>
+              ) : (
+                <div className="space-settings-readonly">
+                  <span>Meeting rooms</span>
+                  <strong>{workspace.roomCount}</strong>
+                </div>
+              )}
+              {owner && (
+                <button
+                  type="button"
+                  className="dashboard-secondary workspace-map-entry"
+                  aria-expanded={mapEditorOpen}
+                  onClick={() => setMapEditorOpen((open) => !open)}
+                >
+                  {mapEditorOpen ? 'Close map editor' : 'Edit office map'}
+                </button>
+              )}
+              {owner && mapEditorOpen && (
+                <WorkspaceMapEditor
+                  api={api}
+                  workspace={workspace}
+                  onPublished={() => setRefreshId((value) => value + 1)}
+                />
+              )}
+            </section>
+
+            <section className="space-settings-card" aria-labelledby="members-title">
+              <div className="space-settings-heading">
+                <div className="space-settings-members-title">
+                  <span className="space-settings-step">03</span>
+                  <div>
+                    <h2 id="members-title">
+                      <Users size={18} aria-hidden="true" /> Members
+                    </h2>
+                    <p>
+                      {membersLoading
+                        ? 'Loading the current roster…'
+                        : `${members.length} people in this space`}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="dashboard-secondary"
+                  disabled={membersLoading || busy || mutationPending}
+                  onClick={() => {
+                    setMembersLoading(true);
+                    setMembersError('');
+                    setRefreshId((value) => value + 1);
+                  }}
+                >
+                  <RefreshCw size={14} aria-hidden="true" /> Refresh
+                </button>
+              </div>
+              {membersLoading ? (
+                <p className="space-settings-list-state" role="status">
+                  Loading members…
+                </p>
+              ) : membersError ? (
+                <p className="space-settings-list-state is-error" role="alert">
+                  {membersError}
+                </p>
+              ) : members.length === 0 ? (
+                <p className="space-settings-list-state">No active members.</p>
+              ) : (
+                <ul className="space-member-list">
+                  {members.map((member) => (
+                    <li key={member.userId}>
+                      <div className="space-member-identity">
+                        <span
+                          className={`space-member-avatar${member.role === 'owner' ? ' is-owner' : ''}`}
+                          aria-hidden="true"
+                        >
+                          {initials(member.displayName)}
+                        </span>
+                        <span className="space-member-copy">
+                          <strong>
+                            {member.displayName}
+                            {member.userId === account.id && (
+                              <span className="space-member-you">You</span>
+                            )}
+                          </strong>
+                          <small>{workspaceRoleLabel(member.role)} of this space</small>
+                        </span>
+                      </div>
+                      <div className="space-member-actions">
+                        <span
+                          className={`space-member-role${member.role === 'owner' ? ' is-owner' : ''}`}
+                        >
+                          {workspaceRoleLabel(member.role)}
+                        </span>
+                        {owner && member.role !== 'owner' && (
+                          <button
+                            type="button"
+                            className="space-role-button"
+                            disabled={busy || mutationPending}
+                            onClick={() =>
+                              void changeMemberRole(
+                                member,
+                                member.role === 'admin' ? 'member' : 'admin',
+                              )
+                            }
+                          >
+                            {member.role === 'admin' ? 'Demote to Member' : 'Promote to Admin'}
+                          </button>
+                        )}
+                        {canManageMembers &&
+                          member.role !== 'owner' &&
+                          (owner || member.role === 'member') &&
+                          (confirmRemoveId === member.userId ? (
+                            <div
+                              className="space-member-confirm"
+                              role="group"
+                              aria-label={`Confirm removal of ${member.displayName}`}
+                            >
+                              <span>They will lose access to this space.</span>
+                              <button
+                                type="button"
+                                className="space-danger-button"
+                                disabled={busy || mutationPending}
+                                onClick={() => void removeMember(member)}
+                              >
+                                {busy ? 'Removing…' : 'Confirm remove'}
+                              </button>
+                              <button
+                                type="button"
+                                className="space-cancel-button"
+                                disabled={busy || mutationPending}
+                                onClick={() => setConfirmRemoveId('')}
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              className="space-remove-button"
+                              disabled={busy || mutationPending}
+                              onClick={() => setConfirmRemoveId(member.userId)}
+                            >
+                              Remove
+                            </button>
+                          ))}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            {!embedded && (
+              <CompanyInvitationManager
+                api={api}
+                company={workspace}
+                mutationPending={mutationPending || busy}
+                runMutation={runMutation}
+                onUnauthorized={onUnauthorized}
+                onMemberRestored={() => {
+                  draftsToPreserve.current = {
+                    ...(name !== workspace.name && { name }),
+                    ...(roomCount !== workspace.roomCount && { roomCount }),
+                  };
+                  setStatus('');
+                  setMembersError('');
+                  setMembersLoading(true);
+                  setRefreshId((value) => value + 1);
+                }}
+              />
+            )}
+
+            {owner && (
+              <section className="space-settings-card" aria-labelledby="transfer-title">
+                <div className="space-settings-card-heading">
+                  <div>
+                    <span className="space-settings-step">05</span>
+                    <h2 id="transfer-title">Transfer ownership</h2>
+                  </div>
+                  <p>Give another active member full control of this space.</p>
+                </div>
+                <p className="space-settings-note">
+                  You will become a member after the transfer. Confirm with your password to
+                  continue.
+                </p>
+                <form
+                  className="dashboard-company-form"
+                  onSubmit={(event) => void transferOwnership(event)}
+                >
+                  <label className="dashboard-label">
+                    New owner
+                    <select
+                      value={transferTarget}
+                      required
+                      disabled={busy || mutationPending}
+                      onChange={(event) => setTransferTarget(event.target.value)}
+                    >
+                      <option value="">Choose a member</option>
+                      {members
+                        .filter((member) => member.role !== 'owner')
+                        .map((member) => (
+                          <option key={member.userId} value={member.userId}>
+                            {member.displayName}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <label className="dashboard-label">
+                    Confirm your password
+                    <input
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                      value={transferPassword}
+                      disabled={busy || mutationPending}
+                      onChange={(event) => setTransferPassword(event.target.value)}
+                    />
+                  </label>
+                  <button
+                    className="dashboard-secondary"
+                    type="submit"
+                    disabled={busy || mutationPending || !transferTarget}
+                  >
+                    {busy ? 'Transferring…' : 'Transfer ownership'}
+                  </button>
+                </form>
+              </section>
+            )}
+          </>
+        )}
         <section className="space-settings-card space-leave-card" aria-labelledby="leave-title">
           <div className="space-settings-card-heading">
             <div>
@@ -755,6 +791,6 @@ export function SpaceSettings({
           </button>
         </section>
       </section>
-    </main>
+    </Container>
   );
 }

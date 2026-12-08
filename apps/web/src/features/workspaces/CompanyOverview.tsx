@@ -1,14 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import { AppLink } from '../../routing/AppLink';
 import { companySettingsPath, officePath, type OfficePage } from '../../routing/routes';
 import { ArrowLeft, ArrowRight, Building2, LayoutGrid, Settings, Users } from 'lucide-react';
 import type { AccountDto } from '@gather/contracts';
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { ApiClient, ApiError, type OfficeWorkspaceDetail } from '../../lib/api';
 import { messageForApi } from '../auth/messages';
 import { canOpenOfficePreview } from './company-overview-view';
 import { PRODUCT_NAME } from '../../brand';
+import type { AccountSettingsTab, OfficePanel } from './use-office-panel';
 import { SpaceSettings } from './SpaceSettings';
 import { workspaceRoleLabel } from './workspace-role';
 
@@ -36,6 +37,7 @@ type Props = {
   runMutation: <T>(action: () => Promise<T>) => Promise<T>;
   onBackToCompanies: () => void;
   onOpenSecurity: () => void;
+  renderAccountSettings: (tab: AccountSettingsTab) => ReactNode;
   onReauthenticate: (password: string) => Promise<AccountDto | null>;
   onWorkspaceUpdated: (workspace: OfficeWorkspaceDetail) => void;
   onLeft: () => void;
@@ -54,6 +56,7 @@ export function CompanyOverview({
   runMutation,
   onBackToCompanies,
   onOpenSecurity,
+  renderAccountSettings,
   onReauthenticate,
   onWorkspaceUpdated,
   onLeft,
@@ -61,6 +64,7 @@ export function CompanyOverview({
   onOfficeConnectionChange,
 }: Props) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [snapshot, setSnapshot] = useState<DetailSnapshot | null>(null);
   const requestGeneration = useRef(0);
   const requestController = useRef<AbortController | null>(null);
@@ -70,6 +74,7 @@ export function CompanyOverview({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const visibleSnapshot = snapshot?.workspaceId === workspaceId ? snapshot : null;
   const detail = visibleSnapshot?.detail ?? null;
+  const canManageWorkspace = detail?.role === 'owner' || detail?.role === 'admin';
   const loading = visibleSnapshot?.loading ?? true;
   const error = visibleSnapshot?.error ?? '';
   useEffect(() => {
@@ -161,11 +166,7 @@ export function CompanyOverview({
   useEffect(() => {
     titleRef.current?.focus();
   }, [loading, error, page]);
-  if (
-    detail &&
-    ((requestedOfficeId && requestedOfficeId !== detail.officeId) ||
-      (page === 'invitations' && !['owner', 'admin'].includes(detail.role)))
-  ) {
+  if (detail && requestedOfficeId && requestedOfficeId !== detail.officeId) {
     return (
       <main className="dashboard">
         <section id="main-content" className="dashboard-body">
@@ -177,18 +178,33 @@ export function CompanyOverview({
   }
   if (detail && page === 'alias')
     return <Navigate replace to={officePath(workspaceId, detail.officeId, 'entry')} />;
-  if (detail && page === 'settings')
+  const legacyPanels: Partial<Record<OfficePage, OfficePanel>> = {
+    chat: 'messages',
+    activity: 'activity',
+    invitations: canManageWorkspace ? 'invitations' : 'profile',
+    settings: canManageWorkspace ? 'workspace' : 'profile',
+  };
+  if (detail && requestedOfficeId && page !== 'overview' && page !== 'alias') {
+    const panel = legacyPanels[page];
+    if (panel || page === 'calendar') {
+      const entry = officePath(workspaceId, detail.officeId, 'entry');
+      return <Navigate replace to={panel ? `${entry}?panel=${panel}` : entry} />;
+    }
+  }
+
+  function renderWorkspaceSettings(workspace: OfficeWorkspaceDetail, embedded = false) {
     return (
       <SpaceSettings
         key={workspaceId}
+        embedded={embedded}
         account={account}
         api={api}
-        workspace={detail}
+        workspace={workspace}
         mutationPending={mutationPending}
         runMutation={runMutation}
         onReauthenticate={onReauthenticate}
         onUnauthorized={onUnauthorized}
-        onBack={() => navigate(officePath(workspaceId, detail.officeId, 'entry'))}
+        onBack={() => navigate(officePath(workspaceId, workspace.officeId, 'entry'))}
         onLeft={onLeft}
         onUpdated={(updated) => {
           setSnapshot((current) =>
@@ -198,6 +214,9 @@ export function CompanyOverview({
         }}
       />
     );
+  }
+
+  if (detail && page === 'settings') return renderWorkspaceSettings(detail);
   if (detail && page !== 'overview' && canOpenOfficePreview(detail, workspaceId, false, error)) {
     return (
       <Suspense
@@ -211,7 +230,13 @@ export function CompanyOverview({
           key={`${account.id}:${detail.id}`}
           routePage={page === 'alias' ? 'entry' : page}
           onNavigatePage={(next, replace = false) =>
-            navigate(officePath(workspaceId, detail.officeId, next), { replace })
+            navigate(
+              {
+                pathname: officePath(workspaceId, detail.officeId, next),
+                search: page === 'entry' && next === 'office' ? location.search : '',
+              },
+              { replace },
+            )
           }
           account={account}
           api={api}
@@ -221,7 +246,8 @@ export function CompanyOverview({
           onUnauthorized={onUnauthorized}
           onOfficeConnectionChange={onOfficeConnectionChange}
           onBack={onBackToCompanies}
-          onOpenSecurity={onOpenSecurity}
+          renderAccountSettings={renderAccountSettings}
+          renderWorkspaceSettings={() => renderWorkspaceSettings(detail, true)}
         />
       </Suspense>
     );
@@ -299,7 +325,8 @@ export function CompanyOverview({
                 disabled={mutationPending}
                 to={companySettingsPath(workspaceId)}
               >
-                <Settings size={16} aria-hidden="true" /> Space settings
+                <Settings size={16} aria-hidden="true" />
+                {canManageWorkspace ? 'Space settings' : 'Membership'}
               </AppLink>
             </div>
           </section>

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Navigate, useLocation, useNavigate } from 'react-router';
 import { AppLink } from '../../routing/AppLink';
@@ -458,6 +459,51 @@ function RoutedApp() {
       />
     );
 
+  function renderSecurity(currentAccount: AccountDto, embedded = false) {
+    return (
+      <AccountSecurity
+        account={currentAccount}
+        embedded={embedded}
+        api={api}
+        sessions={sessionGuard.sessions}
+        currentSession={sessionGuard.currentSession}
+        sessionsLoading={sessionGuard.loading}
+        sessionsError={sessionGuard.error}
+        mutationPending={mutationPending}
+        runMutation={runMutation}
+        onRefreshSessions={() => void sessionGuard.refresh()}
+        onBack={backToCompanies}
+        onReauthenticate={reauthenticate}
+        onSignedOut={(notice) => {
+          signedOut(notice);
+          navigate('/login', { replace: true });
+        }}
+        onUnauthorized={() => signedOut('Your session changed. Sign in again to continue.')}
+      />
+    );
+  }
+
+  function renderProfile(currentAccount: AccountDto, embedded = false, children?: ReactNode) {
+    return (
+      <AccountProfile
+        account={currentAccount}
+        embedded={embedded}
+        api={api}
+        mutationPending={mutationPending}
+        runMutation={runMutation}
+        onBack={backToCompanies}
+        onAccountUpdated={setAccount}
+        onSignedOut={(notice) => {
+          setExplicitSignOut(true);
+          signedOut(notice);
+        }}
+        onUnauthorized={() => signedOut('Your session changed. Sign in again to continue.')}
+      >
+        {children}
+      </AccountProfile>
+    );
+  }
+
   if (screen === 'company' && selectedCompanyId)
     return (
       <CompanyOverview
@@ -482,6 +528,9 @@ function RoutedApp() {
         runMutation={runMutation}
         onBackToCompanies={backToCompanies}
         onOpenSecurity={openSecurity}
+        renderAccountSettings={(tab) =>
+          tab === 'profile' ? renderProfile(account, true) : renderSecurity(account, true)
+        }
         onReauthenticate={reauthenticate}
         onWorkspaceUpdated={(updated) =>
           setWorkspaces((rows) =>
@@ -497,27 +546,7 @@ function RoutedApp() {
       />
     );
 
-  if (screen === 'security')
-    return (
-      <AccountSecurity
-        account={account}
-        api={api}
-        sessions={sessionGuard.sessions}
-        currentSession={sessionGuard.currentSession}
-        sessionsLoading={sessionGuard.loading}
-        sessionsError={sessionGuard.error}
-        mutationPending={mutationPending}
-        runMutation={runMutation}
-        onRefreshSessions={() => void sessionGuard.refresh()}
-        onBack={backToCompanies}
-        onReauthenticate={reauthenticate}
-        onSignedOut={(notice) => {
-          signedOut(notice);
-          navigate('/login', { replace: true });
-        }}
-        onUnauthorized={() => signedOut('Your session changed. Sign in again to continue.')}
-      />
-    );
+  if (screen === 'security') return renderSecurity(account);
 
   const workspaceHome = (
     <WorkspaceHome
@@ -546,23 +575,5 @@ function RoutedApp() {
       runMutation={runMutation}
     />
   );
-  return screen === 'profile' ? (
-    <AccountProfile
-      account={account}
-      api={api}
-      mutationPending={mutationPending}
-      runMutation={runMutation}
-      onBack={backToCompanies}
-      onAccountUpdated={setAccount}
-      onSignedOut={(notice) => {
-        setExplicitSignOut(true);
-        signedOut(notice);
-      }}
-      onUnauthorized={() => signedOut('Your session changed. Sign in again to continue.')}
-    >
-      {workspaceHome}
-    </AccountProfile>
-  ) : (
-    workspaceHome
-  );
+  return screen === 'profile' ? renderProfile(account, false, workspaceHome) : workspaceHome;
 }

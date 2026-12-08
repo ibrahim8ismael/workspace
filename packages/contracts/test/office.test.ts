@@ -74,7 +74,7 @@ const command = { eventId: id, officeEpoch: other, payload: { sequence: 1, dx: 1
 
 describe('office protocol contracts (fixtures do not approve a map or grant access)', () => {
   it('versions meeting locks and validates actor-free lock commands', () => {
-    expect(OFFICE_PROTOCOL_VERSION).toBe(9);
+    expect(OFFICE_PROTOCOL_VERSION).toBe(10);
     const schema = officeClientEventSchemas['meeting:lock:set'];
     const payload = { conversationId: id, locked: true, expectedLockVersion: 0 };
     const envelope = { eventId: other, officeEpoch: other };

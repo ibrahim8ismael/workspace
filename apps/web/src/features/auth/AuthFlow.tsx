@@ -172,6 +172,7 @@ export default function AuthFlow({
   initialNotice,
   initialRetry,
   onRetry,
+  onCancelInvitation,
 }: {
   api: ApiClient;
   onLogin: (account: AccountDto) => Promise<void>;
@@ -179,6 +180,7 @@ export default function AuthFlow({
   initialNotice: string;
   initialRetry: boolean;
   onRetry: () => void;
+  onCancelInvitation?: (() => void) | undefined;
 }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -441,6 +443,16 @@ export default function AuthFlow({
                   </AppLink>
                 ))}
               </nav>
+              {onCancelInvitation && (
+                <Button
+                  className="auth-retry"
+                  variant="secondary"
+                  isDisabled={busy}
+                  onPress={onCancelInvitation}
+                >
+                  Cancel invitation
+                </Button>
+              )}
               {initialRetry && view === 'login' && (
                 <Button
                   className="auth-retry"

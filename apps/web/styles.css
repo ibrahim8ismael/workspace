@@ -5027,11 +5027,9 @@ button .avatar {
     align-items: flex-start;
     flex-direction: column;
   }
-  .dashboard-heading-actions,
   .company-overview-actions {
     width: 100%;
   }
-  .dashboard-heading-actions > *,
   .company-overview-actions > * {
     flex: 1 0 auto;
     justify-content: center;

@@ -406,7 +406,7 @@ export function SpaceSettings({
           </a>
           <a href="#space-settings-rooms">Office rooms</a>
           <a href="#members-title">Members</a>
-          {owner && <a href="#invitations-title">Invitations</a>}
+          {canManageMembers && <a href="#invitations-title">Invitations</a>}
           {owner && <a href="#transfer-title">Ownership</a>}
           <a href="#leave-title">Leave space</a>
         </nav>
@@ -658,6 +658,16 @@ export function SpaceSettings({
             mutationPending={mutationPending || busy}
             runMutation={runMutation}
             onUnauthorized={onUnauthorized}
+            onMemberRestored={() => {
+              draftsToPreserve.current = {
+                ...(name !== workspace.name && { name }),
+                ...(roomCount !== workspace.roomCount && { roomCount }),
+              };
+              setStatus('');
+              setMembersError('');
+              setMembersLoading(true);
+              setRefreshId((value) => value + 1);
+            }}
           />
         )}
 

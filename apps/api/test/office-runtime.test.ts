@@ -54,18 +54,10 @@ function meetingFixture(count = 3, screenSharingEnabled = true) {
     x: (room.bounds.tx + 0.5) * COMMONS_GEOMETRY.tileSize,
     y: (room.bounds.ty + 0.5) * COMMONS_GEOMETRY.tileSize,
   };
-  for (const reservation of reservations)
-    office.participants.get(reservation.participationId)!.publicState.position = position;
-  const join = (index: number) =>
-    runtime.joinMeetingZone(
-      actors[index]!.officeId,
-      actors[index]!.workspaceId,
-      actors[index]!.userId,
-      `screen-share-socket-${index + 1}`,
-      reservations[index]!.participationId,
-      actors[index]!.officeEpoch,
-      room.zoneId,
-    );
+  const join = (index: number) => {
+    office.participants.get(reservations[index]!.participationId)!.publicState.position = position;
+    return runtime.reconcileProximity(actors[index]!.officeId);
+  };
   const currentMeeting = () =>
     runtime.meetingZones(actors[0]!.officeId)!.zones.find((zone) => zone.zoneId === room.zoneId)!
       .meeting!;
@@ -199,7 +191,10 @@ describe('personal office entry', () => {
       runtime as unknown as {
         offices: Map<
           string,
-          { participants: Map<string, { publicState: WorldSnapshot['participants'][number] }> }
+          {
+            participants: Map<string, { publicState: WorldSnapshot['participants'][number] }>;
+            meetingGroups: Map<string, { members: Array<{ participationId: string }> }>;
+          }
         >;
       }
     ).offices.get(officeId)!;
@@ -310,12 +305,17 @@ describe('personal office entry', () => {
     expect(respond(next, 'approve')).toBeNull();
     expect(pixelToTile(guestState.position)).toEqual(outside);
     expect(
-      runtime.conversationMediaPermits().some(({ identity }) => identity === guest.participationId),
-    ).toBe(false);
+      office.meetingGroups
+        .get(placement.id)
+        ?.members.map(({ participationId }) => participationId) ?? [],
+    ).not.toContain(guest.participationId);
 
     expect(move(third, observer.userId, 'third', inside)).toBeNull();
     for (let tick = 0; tick < 4; tick++) step();
     expect(pixelToTile(guestState.position)).toEqual(inside);
+    expect(
+      office.meetingGroups.get(placement.id)?.members.map(({ participationId }) => participationId),
+    ).toContain(guest.participationId);
     expect(pixelToTile(thirdState.position)).toEqual(outside);
     expect(room().locked).toBe(true);
     expect(
@@ -441,7 +441,7 @@ describe('office runtime reservations', () => {
       runtime as unknown as {
         offices: Map<
           string,
-          { participants: Map<string, { publicState: { position: { x: number; y: number } } }> }
+          { participants: Map<string, { publicState: WorldSnapshot['participants'][number] }> }
         >;
       }
     ).offices.get(active.officeId)!;
@@ -449,6 +449,7 @@ describe('office runtime reservations', () => {
       x: 2 * COMMONS_GEOMETRY.tileSize + 16,
       y: 4 * COMMONS_GEOMETRY.tileSize + 16,
     };
+    office.participants.get(reservation.participationId)!.publicState.seatId = 'seat-inside-room';
     const rooms = runtime.meetingZones(active.officeId);
     expect(rooms?.zones.map((zone) => zone.zoneId)).toEqual([
       'commons-northwest-meeting',
@@ -457,24 +458,18 @@ describe('office runtime reservations', () => {
     expect(rooms?.zones[0]).toMatchObject({
       occupancy: [reservation.participationId],
       admittedMembers: [],
-      accessPolicy: 'explicit-admission',
+      accessPolicy: 'presence-based',
       meeting: null,
       entrances: [{ side: 'south', at: 4, state: 'occupied' }],
     });
-    expect(
-      runtime.joinMeetingZone(
-        active.officeId,
-        active.workspaceId,
-        active.userId,
-        'socket-1',
-        reservation.participationId,
-        active.officeEpoch,
-        'commons-northwest-meeting',
-      ),
-    ).toMatchObject({ notices: [] });
+    runtime.reconcileProximity(active.officeId);
     expect(runtime.meetingZones(active.officeId)?.zones[0]?.admittedMembers).toEqual([
       reservation.participationId,
     ]);
+    expect(runtime.meetingZones(active.officeId)?.zones[0]?.meeting).toMatchObject({
+      hostParticipationId: reservation.participationId,
+      state: 'joining',
+    });
     office.participants.get(reservation.participationId)!.publicState.position = {
       ...COMMONS_GEOMETRY.spawn,
     };
@@ -500,18 +495,11 @@ describe('office runtime reservations', () => {
       x: 2 * COMMONS_GEOMETRY.tileSize + 16,
       y: 4 * COMMONS_GEOMETRY.tileSize + 16,
     };
-    expect(runtime.proximityMediaPermits()).toEqual([]);
-    const joined = runtime.joinMeetingZone(
-      active.officeId,
-      active.workspaceId,
-      active.userId,
-      'socket-1',
-      reservation.participationId,
-      active.officeEpoch,
-      'commons-northwest-meeting',
-    );
-    if (typeof joined === 'string') throw new Error(joined);
-    // First member has no prior proximity group; meeting state is queued separately.
+    expect(runtime.proximityMediaPermits()).toMatchObject([
+      { identity: reservation.participationId, sources: ['microphone', 'camera'] },
+    ]);
+    runtime.reconcileProximity(active.officeId);
+    // The presence read admitted the occupant and meeting state is queued separately.
     const meetingRuntime = (
       runtime as unknown as {
         offices: Map<string, { meetingGroups: Map<string, { generation: string }> }>;
@@ -531,11 +519,12 @@ describe('office runtime reservations', () => {
         meeting.version,
       ),
     ).toBeNull();
+    runtime.reconcileProximity(active.officeId);
     expect(runtime.proximityMediaPermits()).toEqual([]);
     expect(runtime.meetingZones(active.officeId)?.zones[0]?.admittedMembers).toEqual([]);
   });
 
-  it('keeps one meeting room identity through joins, departures, re-entry, and creates a new one after end', () => {
+  it('admits by presence, suppresses re-entry after manual leave, and keeps stable room identity', () => {
     const runtime = new OfficeRuntimeService();
     const actors = [ticket(1), ticket(2), ticket(3)];
     const reservations = actors.map((actor, index) =>
@@ -551,23 +540,20 @@ describe('office runtime reservations', () => {
         >;
       }
     ).offices.get(actors[0]!.officeId)!;
+    office.participants.get(reservations[2]!.participationId)!.publicState.position = {
+      x: 1200,
+      y: 1200,
+    };
     const roomPosition = {
       x: 2 * COMMONS_GEOMETRY.tileSize + 16,
       y: 4 * COMMONS_GEOMETRY.tileSize + 16,
     };
-    for (const reservation of reservations)
-      office.participants.get(reservation.participationId)!.publicState.position = roomPosition;
-
-    const join = (index: number) =>
-      runtime.joinMeetingZone(
-        actors[index]!.officeId,
-        actors[index]!.workspaceId,
-        actors[index]!.userId,
-        `meeting-socket-${index + 1}`,
-        reservations[index]!.participationId,
-        actors[index]!.officeEpoch,
-        'commons-northwest-meeting',
-      );
+    const position = (index: number, inside: boolean) => {
+      office.participants.get(reservations[index]!.participationId)!.publicState.position = inside
+        ? roomPosition
+        : COMMONS_GEOMETRY.spawn;
+      return runtime.reconcileProximity(actors[0]!.officeId);
+    };
     const currentMeeting = () =>
       runtime
         .meetingZones(actors[0]!.officeId)!
@@ -580,25 +566,30 @@ describe('office runtime reservations', () => {
           .map((p) => p.identity),
       );
 
-    expect(typeof join(0)).toBe('object');
-    runtime.reconcileProximity(actors[0]!.officeId);
+    const firstJoin = position(0, true);
+    expect(firstJoin[0]?.socketIds).toEqual(['meeting-socket-1']);
     const first = currentMeeting();
-    const firstGeneration = permits()[0]!.generation;
+    const firstGeneration = permits().find(
+      (permit) => permit.identity === reservations[0]!.participationId,
+    )!.generation;
     expect(
       runtime.activateProximityGeneration(firstGeneration, identitiesFor(firstGeneration))[0]
         ?.update.state,
     ).toBe('active');
 
-    expect(typeof join(1)).toBe('object');
-    const secondJoinNotices = runtime.reconcileProximity(actors[0]!.officeId);
-    expect(secondJoinNotices).toHaveLength(1);
-    expect(secondJoinNotices[0]!.socketIds).toEqual(['meeting-socket-2']);
-    expect(secondJoinNotices[0]!.update).toMatchObject({
+    const secondJoinNotices = position(1, true);
+    const secondJoinNotice = secondJoinNotices.find(
+      (notice) =>
+        notice.socketIds.includes('meeting-socket-2') && notice.update.state === 'joining',
+    );
+    expect(secondJoinNotice).toBeDefined();
+    expect(secondJoinNotice!.socketIds).toContain('meeting-socket-2');
+    expect(secondJoinNotice!.update).toMatchObject({
       state: 'joining',
       conversationId: first.conversationId,
       generation: firstGeneration,
     });
-    expect(secondJoinNotices[0]!.update.participants.map((p) => p.participationId).sort()).toEqual(
+    expect(secondJoinNotice!.update.participants.map((p) => p.participationId).sort()).toEqual(
       [reservations[0]!.participationId, reservations[1]!.participationId].sort(),
     );
     expect(currentMeeting()).toMatchObject({
@@ -656,8 +647,25 @@ describe('office runtime reservations', () => {
       ),
     ).toBeNull();
 
-    expect(typeof join(1)).toBe('object');
-    const reentryNotice = runtime.reconcileProximity(actors[0]!.officeId)[0]!;
+    const suppressedNotices = runtime.reconcileProximity(actors[0]!.officeId);
+    expect(suppressedNotices).toEqual([]);
+    expect(
+      runtime.joinMeetingZone(
+        actors[1]!.officeId,
+        actors[1]!.workspaceId,
+        actors[1]!.userId,
+        'meeting-socket-2',
+        reservations[1]!.participationId,
+        actors[1]!.officeEpoch,
+        'commons-northwest-meeting',
+      ),
+    ).toBe('conflict');
+
+    expect(position(1, false)).toEqual([]);
+    const reentryNotices = position(1, true);
+    const reentryNotice = reentryNotices.find((notice) =>
+      notice.socketIds.includes('meeting-socket-2'),
+    )!;
     expect(reentryNotice.socketIds).toEqual(['meeting-socket-2']);
     expect(reentryNotice.update).toMatchObject({
       state: 'joining',
@@ -673,29 +681,121 @@ describe('office runtime reservations', () => {
     expect(reentryReady.participants).toHaveLength(2);
     expect(reentryReady.generation).toBe(firstGeneration);
 
-    for (const index of [0, 1]) {
-      const activeMeeting = currentMeeting();
-      const leaving = runtime.leaveProximityConversation(
-        actors[index]!.officeId,
-        actors[index]!.workspaceId,
-        actors[index]!.userId,
-        `meeting-socket-${index + 1}`,
-        reservations[index]!.participationId,
-        actors[index]!.officeEpoch,
-        activeMeeting.conversationId,
-        activeMeeting.version,
-      );
-      expect(typeof leaving).toBe('object');
-      runtime.reconcileProximity(actors[0]!.officeId);
-    }
+    position(0, false);
+    position(1, false);
     expect(currentMeeting()).toBeNull();
 
-    expect(typeof join(2)).toBe('object');
-    runtime.reconcileProximity(actors[0]!.officeId);
+    position(2, true);
     const newMeeting = currentMeeting();
-    const newGeneration = permits()[0]!.generation;
+    const newGeneration = permits().find(
+      (permit) => permit.identity === reservations[2]!.participationId,
+    )!.generation;
     expect(newMeeting.conversationId).not.toBe(first.conversationId);
     expect(newGeneration).not.toBe(firstGeneration);
+  });
+
+  it('excludes unavailable occupants and retains locked-room approval before automatic admission', () => {
+    const fixture = meetingFixture(3);
+    fixture.join(0);
+    const host = fixture.actors[0]!;
+    const hostId = fixture.reservations[0]!.participationId;
+    const meeting = fixture.currentMeeting();
+    const generation = fixture.runtime
+      .proximityMediaPermits()
+      .find((permit) => permit.identity === hostId)!.generation;
+    fixture.runtime.activateProximityGeneration(generation);
+    expect(
+      fixture.runtime.setMeetingLock(
+        host.officeId,
+        host.workspaceId,
+        host.userId,
+        'screen-share-socket-1',
+        hostId,
+        host.officeEpoch,
+        {
+          conversationId: meeting.conversationId,
+          locked: true,
+          expectedLockVersion: meeting.lockVersion,
+        },
+      ),
+    ).toBeNull();
+
+    const office = (
+      fixture.runtime as unknown as {
+        offices: Map<
+          string,
+          { participants: Map<string, { publicState: WorldSnapshot['participants'][number] }> }
+        >;
+      }
+    ).offices.get(host.officeId)!;
+    const roomPosition = {
+      x: (fixture.room.bounds.tx + 0.5) * COMMONS_GEOMETRY.tileSize,
+      y: (fixture.room.bounds.ty + 0.5) * COMMONS_GEOMETRY.tileSize,
+    };
+    const invitedId = fixture.reservations[1]!.participationId;
+    const busyId = fixture.reservations[2]!.participationId;
+    office.participants.get(invitedId)!.publicState.position = roomPosition;
+    office.participants.get(busyId)!.publicState.position = roomPosition;
+    office.participants.get(busyId)!.publicState.availability = 'busy';
+    fixture.runtime.reconcileProximity(host.officeId);
+
+    expect(fixture.currentMeeting().conversationId).toBe(meeting.conversationId);
+    expect(fixture.runtime.meetingZones(host.officeId)!.zones[0]!.admittedMembers).toEqual([
+      hostId,
+    ]);
+    expect(fixture.runtime.roomEntryNotices(host.officeId, busyId)).toEqual([]);
+    const pending = fixture.runtime.roomEntryNotices(host.officeId, invitedId)[0]!.update;
+    expect(pending.status).toBe('pending');
+    expect(
+      fixture.runtime.respondToRoomEntry(
+        host.officeId,
+        host.workspaceId,
+        'screen-share-socket-1',
+        hostId,
+        host.officeEpoch,
+        { requestId: pending.requestId, decision: 'approve' },
+      ),
+    ).toBeNull();
+    fixture.runtime.reconcileProximity(host.officeId);
+    expect(fixture.runtime.meetingZones(host.officeId)!.zones[0]!.admittedMembers).toEqual(
+      [hostId, invitedId].sort(),
+    );
+
+    office.participants.get(busyId)!.publicState.availability = 'available';
+    fixture.runtime.reconcileProximity(host.officeId);
+    expect(fixture.runtime.meetingZones(host.officeId)!.zones[0]!.admittedMembers).toEqual(
+      [hostId, invitedId].sort(),
+    );
+    expect(fixture.runtime.roomEntryNotices(host.officeId, busyId)[0]!.update.status).toBe(
+      'pending',
+    );
+
+    const lockedMeeting = fixture.currentMeeting();
+    expect(
+      fixture.runtime.setMeetingLock(
+        host.officeId,
+        host.workspaceId,
+        host.userId,
+        'screen-share-socket-1',
+        hostId,
+        host.officeEpoch,
+        {
+          conversationId: lockedMeeting.conversationId,
+          locked: false,
+          expectedLockVersion: lockedMeeting.lockVersion,
+        },
+      ),
+    ).toBeNull();
+    fixture.runtime.reconcileProximity(host.officeId);
+    expect(fixture.runtime.meetingZones(host.officeId)!.zones[0]!.admittedMembers).toEqual(
+      [hostId, invitedId, busyId].sort(),
+    );
+    expect(
+      fixture.runtime
+        .proximityMediaPermits()
+        .filter((permit) => permit.generation === generation)
+        .map((permit) => permit.generation),
+    ).toEqual([generation, generation, generation]);
   });
 
   it('runs Vivo offices against the registered 52 by 50 map and its seat layout', () => {
@@ -1586,15 +1686,7 @@ describe('authoritative meeting screen-share state', () => {
     fixture.runtime.drainMeetingScreenShareNotices();
     const reconnect = fixture.runtime.reserve(viewer, 'screen-share-reconnected');
     office.participants.get(reconnect.participationId)!.publicState.position = roomPosition;
-    fixture.runtime.joinMeetingZone(
-      viewer.officeId,
-      viewer.workspaceId,
-      viewer.userId,
-      'screen-share-reconnected',
-      reconnect.participationId,
-      viewer.officeEpoch,
-      fixture.room.zoneId,
-    );
+    fixture.runtime.reconcileProximity(viewer.officeId);
     const restored = fixture.runtime.drainMeetingScreenShareNotices();
     expect(restored).toHaveLength(1);
     expect(restored[0]!.socketIds).toEqual(['screen-share-reconnected']);
@@ -1733,15 +1825,22 @@ describe('authoritative two-person video call state', () => {
         callId,
       ),
     ).toBeNull();
-    expect(fixture.runtime.proximityMediaPermits()).toEqual([]);
+    const resumedProximity = fixture.runtime.proximityMediaPermits();
+    expect(resumedProximity.map((permit) => permit.identity).sort()).toEqual(
+      [callerId, targetId, outsiderId].sort(),
+    );
+    expect(resumedProximity.every((permit) => permit.sources.length === 1)).toBe(true);
+    expect(resumedProximity.every((permit) => permit.sources[0] === 'microphone')).toBe(true);
     const ended = fixture.runtime.drainMeetingNotices();
-    expect(
-      ended
-        .map((notice) => notice.socketIds)
-        .flat()
-        .sort(),
-    ).toEqual(['video-call-socket-1', 'video-call-socket-2']);
-    expect(ended.at(-1)?.update).toMatchObject({
+    const endedCall = ended.find(
+      (notice) => notice.update.kind === 'video-call' && notice.update.state === 'ended',
+    );
+    expect(endedCall).toBeDefined();
+    expect([...endedCall!.socketIds].sort()).toEqual([
+      'video-call-socket-1',
+      'video-call-socket-2',
+    ]);
+    expect(endedCall?.update).toMatchObject({
       kind: 'video-call',
       state: 'ended',
       mediaReady: false,
@@ -1808,7 +1907,13 @@ describe('authoritative two-person video call state', () => {
         'decline',
       ),
     ).toBeNull();
-    expect(fixture.runtime.proximityMediaPermits()).toEqual([]);
+    const resumedProximity = fixture.runtime.proximityMediaPermits();
+    expect(resumedProximity.map((permit) => permit.identity).sort()).toEqual(
+      [callerId, targetId].sort(),
+    );
+    expect(resumedProximity.map((permit) => permit.sources)).toEqual(
+      Array.from({ length: resumedProximity.length }, () => ['microphone']),
+    );
     expect(
       fixture.runtime.respondVideoCall(
         target.officeId,

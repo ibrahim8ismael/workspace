@@ -49,3 +49,4 @@ test-results
 .DS_Store
 **/.DS_Store
 apps/web/sprites/reference
+workspace_*.md

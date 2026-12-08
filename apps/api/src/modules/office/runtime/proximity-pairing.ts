@@ -74,7 +74,6 @@ interface GroupCandidate {
 
 /** One office's deterministic, server-owned proximity conversations and circles. */
 export class ProximityPairing {
-  private readonly optedIn = new Set<string>();
   private readonly blocked = new Set<string>();
   private readonly groups = new Map<string, VoiceGroup>();
   private readonly groupByParticipant = new Map<string, string>();
@@ -91,13 +90,14 @@ export class ProximityPairing {
 
   setOptIn(
     participationId: string,
-    enabled: boolean,
+    _enabled: boolean,
     candidates: readonly ProximityCandidate[],
     _now?: number,
   ): PrivateConversationNotice[] {
+    // Kept as a compatibility command for clients that predate automatic proximity presence.
+    // Participation is derived from server-authoritative presence and is never toggled here.
+    void participationId;
     void _now;
-    if (enabled) this.optedIn.add(participationId);
-    else this.optedIn.delete(participationId);
     return this.reconcile(candidates);
   }
 
@@ -117,18 +117,8 @@ export class ProximityPairing {
   }
 
   reconcile(candidates: readonly ProximityCandidate[]): PrivateConversationNotice[] {
-    if (
-      this.optedIn.size === 0 &&
-      this.groups.size === 0 &&
-      this.blocked.size === 0 &&
-      this.suppressedPairs.size === 0
-    )
-      return [];
     const byId = new Map(candidates.map((candidate) => [candidate.participationId, candidate]));
     const notices: PrivateConversationNotice[] = [];
-    for (const participationId of this.optedIn) {
-      if (!byId.has(participationId)) this.optedIn.delete(participationId);
-    }
     for (const participationId of this.blocked) {
       if (!byId.has(participationId)) this.blocked.delete(participationId);
     }
@@ -210,6 +200,30 @@ export class ProximityPairing {
       }
       this.areaSequence += 1;
       notices.push(this.notice(group, 'joining', group.version));
+
+      // Reconcile all co-located arrivals into the newly created group before considering
+      // another founder pair. Otherwise seven people in one spot become several overlapping
+      // conversations and bypass the intended six-member group cap.
+      for (const candidate of available) {
+        if (
+          busy.has(candidate.participationId) ||
+          group.members.length >= PROXIMITY_MAX_PARTICIPANTS ||
+          group.roomId !== (candidate.roomId ?? null) ||
+          this.distanceToCenter(candidate, group.center) > this.radiusWorld(group.radiusTiles) ||
+          group.members.some((member) =>
+            this.suppressedPairs.has(this.key(candidate.participationId, member.participationId)),
+          )
+        )
+          continue;
+        notices.push(
+          ...this.reconfigureGroup(
+            group,
+            [...group.members, this.toGroupMember(candidate)],
+            Math.min(PROXIMITY_MAX_RADIUS_TILES, group.radiusTiles + 1),
+          ),
+        );
+        busy.add(candidate.participationId);
+      }
     }
 
     // A candidate is assigned to at most one overlapping area. Nearest fixed center wins, then ID.
@@ -643,11 +657,7 @@ export class ProximityPairing {
   }
 
   private isEligible(candidate: ProximityCandidate) {
-    return (
-      this.optedIn.has(candidate.participationId) &&
-      !this.blocked.has(candidate.participationId) &&
-      candidate.availability === 'available'
-    );
+    return !this.blocked.has(candidate.participationId) && candidate.availability === 'available';
   }
 
   private distanceTiles(left: ProximityCandidate, right: ProximityCandidate) {

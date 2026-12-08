@@ -5,7 +5,7 @@ Status: implementation and gated actual media acceptance complete in this checko
 ## Implemented
 
 - [x] Use trusted map meeting-zone rectangles as the authoritative room identity and geometry.
-- [x] Publish a protocol v4 room projection scoped to workspace, office and epoch with bounded occupancy, admitted roster, explicit-admission policy, current conversation ID/version/state, and walkable entrances.
+- [x] Publish a protocol v4 room projection scoped to workspace, office and epoch with bounded occupancy, admitted roster, presence-based admission policy, current conversation ID/version/state, and walkable entrances.
 - [x] Keep occupancy independent from explicit membership. Occupancy alone does not grant a meeting permit or media token.
 - [x] Prevent proximity pairing from forming or expanding across room domains; retire the old generation and retain eligible same-domain survivors after a boundary crossing.
 - [x] Revalidate room/proximity membership when media permits and token participation are read so a stale generation stops authorizing new media.

@@ -50,7 +50,6 @@ import {
   meetingScreenShareTrackName,
   meetingScreenShareUpdateSchema,
   meetingZonesSchema,
-  livenessResponseSchema,
   worldDeltaSchema,
   worldSnapshotSchema,
   takeoverReferenceResponseSchema,
@@ -67,13 +66,19 @@ import {
   videoCallUpdateSchema,
   mediaPolicySnapshotSchema,
   mediaTokenResponseSchema,
+  livenessResponseSchema,
 } from '@gather/contracts';
 import { IdentityModels } from '../dist/modules/identity/identity.models.js';
 import {
   OPERATION_RETRY_WINDOW_SECONDS,
   TenancyModels,
 } from '../dist/modules/tenancy/tenancy.models.js';
-import { SessionService, actor } from '../dist/modules/identity/sessions/session.service.js';
+import {
+  AUTHENTICATED_SESSION_ABSOLUTE_LIFETIME_MS,
+  AUTHENTICATED_SESSION_IDLE_LIFETIME_MS,
+  SessionService,
+  actor,
+} from '../dist/modules/identity/sessions/session.service.js';
 import { TenancyService } from '../dist/modules/tenancy/tenancy.service.js';
 import { OfficeAdmissionService } from '../dist/modules/office/office-admission.service.js';
 import { OfficeEpochRegistry } from '../dist/modules/office/office-epoch.registry.js';
@@ -144,15 +149,19 @@ declare const window: {
   __meetingScreenPublishingFixture: {
     status: string;
     identity: string;
+    connectionRequested: boolean;
+    holdConnection: boolean;
     captureRequests: Array<{ audio?: boolean }>;
     cancelNextCapture: boolean;
     shareState: string;
     screenPublished: boolean;
     localMicrophonePublished: boolean;
+    microphoneEnableCalls: number;
     remoteAudioSamples: number;
     screenPublishAttempts: number;
     shareId: string;
   };
+  __releaseMeetingScreenConnection?: () => void;
   __videoCallFixture: {
     status: string;
     error: string;
@@ -184,9 +193,7 @@ const runMediaCrossCompany = process.env['CP08_MEDIA_CROSS_COMPANY'] === '1';
 const runMeetingReadiness = process.env['CP08_MEETING_READINESS'] === '1';
 const configuredMediaEnd = process.env['CP08_MEDIA_END'] ?? 'leave';
 const mediaEndScenario = runLiveMediaFixture
-  ? ['opt-out', 'away', 'session-revoke', 'membership-revoke', 'workspace-delete'].includes(
-      configuredMediaEnd,
-    )
+  ? ['away', 'session-revoke', 'membership-revoke', 'workspace-delete'].includes(configuredMediaEnd)
     ? configuredMediaEnd
     : 'leave'
   : 'leave';
@@ -599,18 +606,23 @@ function nextSocketEvent<T>(socket: Socket, event: string) {
 function socketEventQueue(socket: Socket, event: string) {
   const queued: unknown[] = [];
   socket.on(event, (payload: unknown) => queued.push(payload));
-  return async (predicate: (payload: unknown) => boolean) => {
+  const take = async (predicate: (payload: unknown) => boolean) => {
     let matched: unknown;
     await vi.waitFor(
       () => {
         const index = queued.findIndex(predicate);
-        if (index < 0) throw new Error(`waiting for ${event}`);
+        if (index < 0)
+          throw new Error(`waiting for ${event}; queued tail: ${JSON.stringify(queued.slice(-3))}`);
         matched = queued.splice(index, 1)[0];
       },
       { timeout: 10000, interval: 20 },
     );
     return matched;
   };
+  take.clear = () => {
+    queued.length = 0;
+  };
+  return take;
 }
 type GuardOutput = {
   kind?: string;
@@ -626,6 +638,8 @@ type ApplicationGuard = {
   getStderr: () => string;
 };
 
+let activeMediaPolicyEpoch: string | null = null;
+
 function startApplicationGuard(options: {
   apiBaseUrl: string;
   epoch: string;
@@ -635,6 +649,7 @@ function startApplicationGuard(options: {
   sfuUpstream: string;
   origin?: string;
 }): ApplicationGuard {
+  activeMediaPolicyEpoch = options.epoch;
   const root = resolve(process.cwd(), '../..');
   const script = resolve(root, 'spikes/media-enforcement/guard-process.mjs');
   const child = spawn(process.execPath, [script], {
@@ -787,7 +802,7 @@ class Client {
     return response;
   }
   async send(
-    method: 'post' | 'patch' | 'delete',
+    method: 'post' | 'put' | 'patch' | 'delete',
     path: string,
     body: Record<string, unknown> = {},
     key = randomUUID(),
@@ -1076,33 +1091,35 @@ describe('LiveKit webhook observations', () => {
 
 describe('backend account authentication', () => {
   it('keeps liveness public and rejects protected routes without authentication', async () => {
-    const live = await request(app.getHttpServer()).get('/api/health/live');
-    status(live, 200);
-    expect(livenessResponseSchema.safeParse(live.body).success).toBe(true);
-    status(await request(app.getHttpServer()).get('/api/auth/me'), 401);
-    status(await request(app.getHttpServer()).get('/api/workspaces'), 401);
-  });
-  it('reports the configured deployment environment and exact release revision', async () => {
-    const previousSha = process.env['GATHER_RELEASE_SHA'];
-    const previousEnv = process.env['GATHER_DEPLOY_ENV'];
-    const releaseSha = 'a'.repeat(40);
-    process.env['GATHER_RELEASE_SHA'] = releaseSha;
+    const previousReleaseSha = process.env['GATHER_RELEASE_SHA'];
+    const previousDeployEnv = process.env['GATHER_DEPLOY_ENV'];
+    process.env['GATHER_RELEASE_SHA'] = 'unknown';
     process.env['GATHER_DEPLOY_ENV'] = 'test';
     try {
       const live = await request(app.getHttpServer()).get('/api/health/live');
       status(live, 200);
-      expect(live.body).toEqual({
+      expect(livenessResponseSchema.parse(live.body)).toEqual({
         status: 'ok',
         service: 'api',
-        releaseSha,
+        deployEnv: 'test',
+      });
+      process.env['GATHER_RELEASE_SHA'] = 'a'.repeat(40);
+      const released = await request(app.getHttpServer()).get('/api/health/live');
+      status(released, 200);
+      expect(livenessResponseSchema.parse(released.body)).toEqual({
+        status: 'ok',
+        service: 'api',
+        releaseSha: 'a'.repeat(40),
         deployEnv: 'test',
       });
     } finally {
-      if (previousSha === undefined) delete process.env['GATHER_RELEASE_SHA'];
-      else process.env['GATHER_RELEASE_SHA'] = previousSha;
-      if (previousEnv === undefined) delete process.env['GATHER_DEPLOY_ENV'];
-      else process.env['GATHER_DEPLOY_ENV'] = previousEnv;
+      if (previousReleaseSha === undefined) delete process.env['GATHER_RELEASE_SHA'];
+      else process.env['GATHER_RELEASE_SHA'] = previousReleaseSha;
+      if (previousDeployEnv === undefined) delete process.env['GATHER_DEPLOY_ENV'];
+      else process.env['GATHER_DEPLOY_ENV'] = previousDeployEnv;
     }
+    status(await request(app.getHttpServer()).get('/api/auth/me'), 401);
+    status(await request(app.getHttpServer()).get('/api/workspaces'), 401);
   });
   it('requires a safe CSRF bootstrap and preserves an existing authenticated cookie', async () => {
     status(await request(app.getHttpServer()).get('/api/auth/csrf'), 403);
@@ -1444,6 +1461,88 @@ describe('backend account authentication', () => {
     ]);
     expect(me.headers['cache-control']).toBe('no-store');
   });
+  it('keeps authenticated sessions usable through a full workday of inactivity', async () => {
+    const user = await account();
+    const raw = user.client.cookieValue('__Host-gather_session')!;
+    const created = await identities.sessions.findOne({ tokenDigest: digest(raw) }).lean();
+    expect(created).toBeTruthy();
+    expect(created!.idleExpiresAt.getTime() - created!.createdAt.getTime()).toBe(
+      AUTHENTICATED_SESSION_IDLE_LIFETIME_MS,
+    );
+    expect(created!.absoluteExpiresAt.getTime() - created!.createdAt.getTime()).toBe(
+      AUTHENTICATED_SESSION_ABSOLUTE_LIFETIME_MS,
+    );
+    expect(AUTHENTICATED_SESSION_IDLE_LIFETIME_MS).toBeGreaterThanOrEqual(10 * 60 * 60_000);
+
+    // Move the persisted timestamps forward by eleven hours to exercise the real auth guard
+    // without waiting for wall-clock time in the integration suite.
+    const simulatedLoginAt = new Date(Date.now() - 11 * 60 * 60_000);
+    await identities.sessions.updateOne(
+      { _id: created!._id },
+      {
+        $set: {
+          createdAt: simulatedLoginAt,
+          idleExpiresAt: new Date(
+            simulatedLoginAt.getTime() + AUTHENTICATED_SESSION_IDLE_LIFETIME_MS,
+          ),
+          absoluteExpiresAt: new Date(
+            simulatedLoginAt.getTime() + AUTHENTICATED_SESSION_ABSOLUTE_LIFETIME_MS,
+          ),
+        },
+      },
+    );
+    status(await user.client.get('/api/auth/me'), 200);
+    status(await user.client.send('post', '/api/auth/session/extend'), 200);
+
+    const workspaceId = await workspace(user);
+    const { ticket } = await issueTicket(user, workspaceId);
+    const socket = officeSocket({ ticket, protocolVersion: OFFICE_PROTOCOL_VERSION });
+    try {
+      const readyEvent = nextSocketEvent<unknown>(socket, 'office:ready');
+      await connectSocket(socket);
+      const ready = officeReadySchema.parse(await readyEvent);
+      const simulatedLoginAt = new Date(Date.now() - 11 * 60 * 60_000);
+      await identities.sessions.updateOne(
+        { _id: created!._id },
+        {
+          $set: {
+            createdAt: simulatedLoginAt,
+            idleExpiresAt: new Date(
+              simulatedLoginAt.getTime() + AUTHENTICATED_SESSION_IDLE_LIFETIME_MS,
+            ),
+            absoluteExpiresAt: new Date(
+              simulatedLoginAt.getTime() + AUTHENTICATED_SESSION_ABSOLUTE_LIFETIME_MS,
+            ),
+          },
+        },
+      );
+      await new Promise((resolve) =>
+        setTimeout(resolve, OFFICE_LIMITS.socketPolicyCheckIntervalMs + 500),
+      );
+      expect(socket.connected).toBe(true);
+      const current = app
+        .get(OfficeRuntimeService)
+        .resync(
+          ready.officeId,
+          ready.workspaceId,
+          user.id,
+          socket.id!,
+          ready.participationId,
+          ready.snapshot.officeEpoch,
+          ready.snapshot.stateVersion,
+        );
+      expect(current).toMatchObject({
+        roomId: `office:${workspaceId}:${ready.officeId}`,
+        snapshot: {
+          participants: expect.arrayContaining([
+            expect.objectContaining({ participationId: ready.participationId }),
+          ]),
+        },
+      });
+    } finally {
+      socket.disconnect();
+    }
+  });
   it('enforces idle expiry before TTL deletion', async () => {
     const user = await account();
     const raw = user.client.cookieValue('__Host-gather_session')!;
@@ -1692,6 +1791,8 @@ describe('personal desk claims', () => {
     const spawn = local.position;
     return {
       socket,
+      ready,
+      local,
       moveTo(seatId?: string) {
         const desk = desks.projection.desks.find((desk) => desk.seatId === seatId);
         local.position = desk
@@ -1828,6 +1929,51 @@ describe('personal desk claims', () => {
     expect(await tenancy.deskClaims.countDocuments({ workspaceId, userId: owner.id })).toBe(1);
   });
 
+  it('re-enters at a valid claimed desk after signing into a new session', async () => {
+    const owner = await account();
+    const workspaceId = await workspace(owner);
+    const desks = await desksFor(owner, workspaceId);
+    const desk = desks.projection.desks[0]!;
+    const firstEntry = await enter(owner, desks);
+    firstEntry.moveTo(desk.seatId);
+    const claim = deskClaimSchema.parse((await desks.claim(owner, desk.seatId)).body);
+
+    const runtime = app.get(OfficeRuntimeService);
+    firstEntry.socket.disconnect();
+    await vi.waitFor(() => expect(runtime.hasOffice(desks.office._id)).toBe(false));
+    status(await owner.client.send('post', '/api/auth/logout', {}), 200);
+    await owner.client.bootstrap();
+    status(
+      await owner.client.send('post', '/api/auth/login', { email: owner.email, password }),
+      200,
+    );
+
+    const nextEntry = await enter(owner, desks);
+    const expectedPosition = {
+      x: (desk.tile.tx + 0.5) * 32,
+      y: (desk.tile.ty + 0.5) * 32,
+    };
+    expect(nextEntry.local).toMatchObject({ seatId: desk.seatId, position: expectedPosition });
+    expect(nextEntry.ready.snapshot.seats).toContainEqual({
+      seatId: desk.seatId,
+      occupantParticipationId: nextEntry.ready.participationId,
+    });
+    expect(officeDesksSchema.parse((await desks.list(owner)).body).desks).toContainEqual(
+      expect.objectContaining({ seatId: desk.seatId, status: 'yours', claimId: claim.claimId }),
+    );
+
+    const visitor = await account();
+    await join(owner, workspaceId, visitor);
+    const visitorEntry = await enter(visitor, desks);
+    const map = trustedOfficeMap(
+      desks.office.mapVersion,
+      desks.office.publishedLayout,
+      desks.office.publishedPreset,
+    )!;
+    expect(visitorEntry.local.seatId).toBeNull();
+    expect(pixelToTile(visitorEntry.local.position)).toEqual(pixelToTile(map.manifest.spawn));
+  });
+
   it('keeps retained seat IDs and clears retired desks only when a new layout is published', async () => {
     const owner = await account();
     const member = await account();
@@ -1899,6 +2045,152 @@ describe('personal desk claims', () => {
     expect(retired.projection.desks.map(({ seatId }) => seatId)).not.toContain(removed.seatId);
     expect(await tenancy.deskClaims.countDocuments({ workspaceId })).toBe(1);
     status(await expanded.list(owner), 409);
+  });
+});
+
+describe('shareable workspace invitation links', () => {
+  const issuePath = (id: string) => `/api/workspaces/${id}/invite-link`;
+  const acceptPath = '/api/invite-links/accept';
+  const tokenFor = (url: string) => new URLSearchParams(new URL(url).hash.slice(1)).get('token')!;
+
+  it('lets authorized admins manage one URL, preserves roles and prevents public re-entry after removal', async () => {
+    const owner = await account();
+    const one = await account();
+    const two = await account();
+    const id = await workspace(owner);
+    const path = issuePath(id);
+    status(await one.client.get(path), 403);
+    expect((await owner.client.get(path)).body).toEqual({ status: 'inactive', generation: null });
+    const key = randomUUID();
+    const issue = { expectedGeneration: null };
+    const created = await owner.client.send('put', path, issue, key);
+    status(created, 200);
+    expect((await owner.client.send('put', path, issue, key)).body).toEqual(created.body);
+    expect((await owner.client.get(path)).body).toEqual(created.body);
+    expect(created.headers['cache-control']).toBe('no-store');
+    const { url, generation } = created.body;
+    const token = tokenFor(url);
+    expect(new URL(url)).toMatchObject({ origin, pathname: '/invitations/join', search: '' });
+    const stored = await tenancy.inviteLinks
+      .findById(id)
+      .select('+sealedToken +tokenDigest')
+      .lean();
+    expect(JSON.stringify(stored)).not.toContain(token);
+    const preview = await one.client.send('post', '/api/invite-links/preview', { token });
+    status(preview, 200);
+    expect(preview.body).toEqual({ workspaceName: expect.any(String) });
+    expect(await tenancy.memberships.exists({ workspaceId: id, userId: one.id })).toBeNull();
+    const requestKey = randomUUID();
+    const admitted = await one.client.send('post', acceptPath, { token }, requestKey);
+    status(admitted, 200);
+    expect(admitted.body.workspace).toMatchObject({ id, role: 'member', memberCount: 2 });
+    status(await two.client.send('post', acceptPath, { token }), 200);
+    expect((await owner.client.send('post', acceptPath, { token })).body.workspace).toMatchObject({
+      role: 'owner',
+      memberCount: 3,
+    });
+    status(await one.client.get(path), 403);
+    status(
+      await owner.client.send('patch', `/api/workspaces/${id}/members/${two.id}/role`, {
+        role: 'admin',
+      }),
+      200,
+    );
+    expect((await two.client.get(path)).body).toEqual(created.body);
+    const replacement = await two.client.send('put', path, { expectedGeneration: generation });
+    status(replacement, 200);
+    expect(replacement.body.url).not.toBe(url);
+    status(await owner.client.send('delete', path, { expectedGeneration: generation }), 409);
+    status(await one.client.send('post', acceptPath, { token }), 400);
+    status(await one.client.send('post', acceptPath, { token }, requestKey), 200);
+    status(await two.client.send('delete', `/api/workspaces/${id}/members/${one.id}`), 200);
+    const current = tokenFor(replacement.body.url);
+    const removed = await one.client.send('post', acceptPath, { token: current });
+    status(removed, 403);
+    expect(removed.body.error.code).toBe('workspace_membership_revoked');
+    status(await one.client.send('post', acceptPath, { token }, requestKey), 400);
+    expect(
+      (await two.client.get(`/api/workspaces/${id}/removed-members`)).body.members,
+    ).toMatchObject([{ userId: one.id }]);
+    status(
+      await two.client.send('post', `/api/workspaces/${id}/removed-members/${one.id}/restore`),
+      200,
+    );
+    expect(
+      (await one.client.send('post', acceptPath, { token: current })).body.workspace,
+    ).toMatchObject({ role: 'member', memberCount: 3 });
+    const disabled = await owner.client.send('delete', path, {
+      expectedGeneration: replacement.body.generation,
+    });
+    status(disabled, 200);
+    expect(disabled.body).toEqual({ status: 'disabled', generation: replacement.body.generation });
+    expect(
+      (await tenancy.inviteLinks.findById(id).select('+sealedToken').lean())?.sealedToken,
+    ).toBeUndefined();
+    status(await one.client.send('post', acceptPath, { token: current }), 400);
+    status(
+      await owner.client.send('patch', `/api/workspaces/${id}/members/${two.id}/role`, {
+        role: 'member',
+      }),
+      200,
+    );
+    status(await two.client.send('put', path, { expectedGeneration: generation }), 403);
+  });
+
+  it('serializes admission at the workspace capacity limit and rejects an expired link', async () => {
+    const owner = await account();
+    const one = await account();
+    const two = await account();
+    const id = await workspace(owner);
+    const created = await owner.client.send('put', issuePath(id), { expectedGeneration: null });
+    status(created, 200);
+    const token = tokenFor(created.body.url);
+    await tenancy.workspaces.updateOne({ _id: id }, { $set: { memberCount: 29 } });
+    const race = await Promise.all(
+      [one.client, two.client].map((client) => client.send('post', acceptPath, { token })),
+    );
+    expect(race.map(({ status }) => status).sort()).toEqual([200, 409]);
+    expect(race.find(({ status }) => status === 409)?.body.error.code).toBe('workspace_full');
+    expect((await tenancy.workspaces.findById(id).lean())?.memberCount).toBe(30);
+    expect(await tenancy.memberships.countDocuments({ workspaceId: id, status: 'active' })).toBe(2);
+    await tenancy.inviteLinks.updateOne(
+      { _id: id },
+      { $set: { expiresAt: new Date(Date.now() - 1000) } },
+    );
+    status(await one.client.send('post', '/api/invite-links/preview', { token }), 400);
+    expect((await owner.client.get(issuePath(id))).body).toEqual({
+      status: 'expired',
+      generation: created.body.generation,
+    });
+  });
+
+  it('does not double-count simultaneous admissions and stops new joins after disable', async () => {
+    const owner = await account();
+    const one = await account();
+    const two = await account();
+    const id = await workspace(owner);
+    const path = issuePath(id);
+    const created = await owner.client.send('put', path, { expectedGeneration: null });
+    status(created, 200);
+    const token = tokenFor(created.body.url);
+    const duplicate = await Promise.all([
+      one.client.send('post', acceptPath, { token }),
+      one.client.send('post', acceptPath, { token }),
+    ]);
+    expect(duplicate.map((response) => response.status)).toEqual([200, 200]);
+    expect((await tenancy.workspaces.findById(id).lean())?.memberCount).toBe(2);
+    const [disabled, admission] = await Promise.all([
+      owner.client.send('delete', path, { expectedGeneration: created.body.generation }),
+      two.client.send('post', acceptPath, { token }),
+    ]);
+    status(disabled, 200);
+    expect([200, 400]).toContain(admission.status);
+    const count = admission.status === 200 ? 3 : 2;
+    expect((await tenancy.workspaces.findById(id).lean())?.memberCount).toBe(count);
+    expect(await tenancy.memberships.countDocuments({ workspaceId: id, status: 'active' })).toBe(
+      count,
+    );
+    status(await two.client.send('post', acceptPath, { token }), 400);
   });
 });
 
@@ -4759,6 +5051,8 @@ describe('office socket admission', () => {
         ticket: observerTicket,
         protocolVersion: OFFICE_PROTOCOL_VERSION,
       });
+      const firstConversationUpdates = socketEventQueue(firstSocket, 'conversation:update');
+      const secondConversationUpdates = socketEventQueue(secondSocket, 'conversation:update');
       const observerNotices: unknown[] = [];
       let applicationGuard: ApplicationGuard | undefined;
       let mediaUpstream: ReturnType<typeof createServer> | undefined;
@@ -4772,6 +5066,8 @@ describe('office socket admission', () => {
       let crossCompanyWorkspaceId: string | undefined;
       let crossCompanyOwnerSocket: Socket | undefined;
       let crossCompanyMemberSocket: Socket | undefined;
+      let crossCompanyOwnerConversationUpdates: ReturnType<typeof socketEventQueue> | undefined;
+      let crossCompanyMemberConversationUpdates: ReturnType<typeof socketEventQueue> | undefined;
       let crossCompanyOwnerReady: ReturnType<typeof officeReadySchema.parse> | undefined;
       let crossCompanyMemberReady: ReturnType<typeof officeReadySchema.parse> | undefined;
       let crossCompanyJoining: ReturnType<typeof conversationUpdateSchema.parse> | undefined;
@@ -4788,7 +5084,23 @@ describe('office socket admission', () => {
         const secondReady = officeReadySchema.parse(await secondReadyEvent);
         const observerReadyEvent = nextSocketEvent<unknown>(observerSocket, 'office:ready');
         await connectSocket(observerSocket);
-        await observerReadyEvent;
+        const observerReady = officeReadySchema.parse(await observerReadyEvent);
+        // Nearby participants now join automatically. Use the public availability command to
+        // move this privacy observer out before measuring delivery to non-members. The first pair
+        // may already have formed before this observer connects, so retain queued events and match
+        // the joining notice against the authoritative current generation below.
+        const observerAwayCommand = {
+          eventId: randomUUID(),
+          officeEpoch: observerReady.snapshot.officeEpoch,
+          payload: { availability: 'away' },
+        };
+        const observerAwayAck = officeCommandAckSchema.parse(
+          await new Promise<unknown>((resolve) =>
+            observerSocket.emit('presence:update', observerAwayCommand, resolve),
+          ),
+        );
+        expect(observerAwayAck).toMatchObject({ eventId: observerAwayCommand.eventId, ok: true });
+        observerNotices.length = 0;
 
         if (runMediaCrossCompany) {
           crossCompanyOwner = await account();
@@ -4807,6 +5119,14 @@ describe('office socket admission', () => {
             ticket: memberTicket.ticket,
             protocolVersion: OFFICE_PROTOCOL_VERSION,
           });
+          crossCompanyOwnerConversationUpdates = socketEventQueue(
+            crossCompanyOwnerSocket,
+            'conversation:update',
+          );
+          crossCompanyMemberConversationUpdates = socketEventQueue(
+            crossCompanyMemberSocket,
+            'conversation:update',
+          );
           const crossOwnerReadyEvent = nextSocketEvent<unknown>(
             crossCompanyOwnerSocket,
             'office:ready',
@@ -4834,65 +5154,45 @@ describe('office socket admission', () => {
           ) / 32,
         ).toBeLessThanOrEqual(2);
 
-        const firstJoinNotice = nextSocketEvent<unknown>(firstSocket, 'conversation:update');
-        const secondJoinNotice = nextSocketEvent<unknown>(secondSocket, 'conversation:update');
-        const crossCompanyOwnerJoinNotice = crossCompanyOwnerSocket
-          ? nextSocketEvent<unknown>(crossCompanyOwnerSocket, 'conversation:update')
-          : undefined;
-        const crossCompanyMemberJoinNotice = crossCompanyMemberSocket
-          ? nextSocketEvent<unknown>(crossCompanyMemberSocket, 'conversation:update')
-          : undefined;
-        const firstOptIn = {
-          eventId: randomUUID(),
-          officeEpoch: firstReady.snapshot.officeEpoch,
-          payload: { enabled: true },
+        const expectedPairIds = [firstReady.participationId, secondReady.participationId].sort();
+        const currentPairGeneration = () => {
+          const permits = app
+            .get(OfficeRuntimeService)
+            .proximityMediaPermits()
+            .filter((permit) => expectedPairIds.includes(permit.identity));
+          return permits.length === 2 && permits[0]!.generation === permits[1]!.generation
+            ? permits[0]!.generation
+            : null;
         };
-        const firstOptInAck = await new Promise<unknown>((resolve) => {
-          firstSocket.emit('proximity:set-opt-in', firstOptIn, resolve);
-        });
-        expect(officeCommandAckSchema.parse(firstOptInAck)).toEqual({
-          eventId: firstOptIn.eventId,
-          ok: true,
-        });
-
-        const secondOptIn = {
-          eventId: randomUUID(),
-          officeEpoch: secondReady.snapshot.officeEpoch,
-          payload: { enabled: true },
+        const isProximityJoining = (raw: unknown) => {
+          const parsed = conversationUpdateSchema.safeParse(raw);
+          return (
+            parsed.success &&
+            parsed.data.kind === 'proximity' &&
+            parsed.data.state === 'joining' &&
+            parsed.data.generation === currentPairGeneration() &&
+            parsed.data.participants
+              .map(({ participationId }) => participationId)
+              .sort()
+              .join(',') === expectedPairIds.join(',')
+          );
         };
-        const secondOptInAck = await new Promise<unknown>((resolve) => {
-          secondSocket.emit('proximity:set-opt-in', secondOptIn, resolve);
-        });
-        expect(officeCommandAckSchema.parse(secondOptInAck)).toEqual({
-          eventId: secondOptIn.eventId,
-          ok: true,
-        });
+        const firstJoinNotice = firstConversationUpdates(isProximityJoining);
+        const secondJoinNotice = secondConversationUpdates(isProximityJoining);
+        const crossCompanyOwnerJoinNotice =
+          crossCompanyOwnerConversationUpdates?.(isProximityJoining);
+        const crossCompanyMemberJoinNotice =
+          crossCompanyMemberConversationUpdates?.(isProximityJoining);
         if (
           crossCompanyOwnerSocket &&
           crossCompanyMemberSocket &&
           crossCompanyOwnerReady &&
           crossCompanyMemberReady &&
+          crossCompanyOwnerConversationUpdates &&
+          crossCompanyMemberConversationUpdates &&
           crossCompanyOwnerJoinNotice &&
           crossCompanyMemberJoinNotice
         ) {
-          const ownerOptIn = {
-            eventId: randomUUID(),
-            officeEpoch: crossCompanyOwnerReady.snapshot.officeEpoch,
-            payload: { enabled: true },
-          };
-          const ownerOptInAck = await new Promise<unknown>((resolve) => {
-            crossCompanyOwnerSocket!.emit('proximity:set-opt-in', ownerOptIn, resolve);
-          });
-          expect(officeCommandAckSchema.parse(ownerOptInAck)).toMatchObject({ ok: true });
-          const memberOptIn = {
-            eventId: randomUUID(),
-            officeEpoch: crossCompanyMemberReady.snapshot.officeEpoch,
-            payload: { enabled: true },
-          };
-          const memberOptInAck = await new Promise<unknown>((resolve) => {
-            crossCompanyMemberSocket!.emit('proximity:set-opt-in', memberOptIn, resolve);
-          });
-          expect(officeCommandAckSchema.parse(memberOptInAck)).toMatchObject({ ok: true });
           crossCompanyJoining = conversationUpdateSchema.parse(await crossCompanyOwnerJoinNotice);
           expect(conversationUpdateSchema.parse(await crossCompanyMemberJoinNotice)).toEqual(
             crossCompanyJoining,
@@ -4912,17 +5212,18 @@ describe('office socket admission', () => {
           officeEpoch: firstReady.snapshot.officeEpoch,
           kind: 'proximity',
           state: 'joining',
-          version: 1,
           mediaReady: false,
         });
+        expect(joining.version).toBeGreaterThan(0);
         expect(joining.participants.map(({ participationId }) => participationId).sort()).toEqual(
-          [firstReady.participationId, secondReady.participationId].sort(),
+          expectedPairIds,
         );
 
         const challenge = {
           epoch: 'a'.repeat(64),
           nonce: randomBytes(32).toString('hex'),
         };
+        activeMediaPolicyEpoch = challenge.epoch;
         const pullBody = JSON.stringify(challenge);
         const unsignedPull = await request(app.getHttpServer())
           .post('/api/media/internal/policy/pull')
@@ -5057,9 +5358,9 @@ describe('office socket admission', () => {
           conversationId: joining.conversationId,
           generation: joining.generation,
           state: 'active',
-          version: 2,
           mediaReady: true,
         });
+        expect(active.version).toBeGreaterThan(joining.version);
         if (crossCompanyOwnerActiveNotice && crossCompanyMemberActiveNotice) {
           crossCompanyActive = conversationUpdateSchema.parse(await crossCompanyOwnerActiveNotice);
           expect(conversationUpdateSchema.parse(await crossCompanyMemberActiveNotice)).toEqual(
@@ -5070,9 +5371,9 @@ describe('office socket admission', () => {
             generation: crossCompanyJoining?.generation,
             kind: 'proximity',
             state: 'active',
-            version: 2,
             mediaReady: true,
           });
+          expect(crossCompanyActive.version).toBeGreaterThan(crossCompanyJoining!.version);
           expect(crossCompanyActive.generation).not.toBe(active.generation);
         }
 
@@ -5284,20 +5585,57 @@ describe('office socket admission', () => {
               livekitApiKey,
               livekitApiSecret,
             );
+            const permissionParticipants = () =>
+              permissionScenarioRoomService!.listParticipants(active.generation);
             await vi.waitFor(
               async () => {
-                const participants = await permissionScenarioRoomService!.listParticipants(
-                  active.generation,
+                const participants = await permissionParticipants();
+                expect(participants.map(({ identity }) => identity).sort()).toEqual(
+                  [firstReady.participationId, secondReady.participationId].sort(),
                 );
-                expect(participants.map(({ identity }) => identity)).toEqual([
-                  firstReady.participationId,
-                ]);
               },
               { timeout: 5000, interval: 50 },
             );
             expect(observations[0]?.status).toBe('live');
             expect(observations[1]?.status).toBe('muted');
             expect(observations[1]?.error).toContain('Microphone access was denied');
+            const participantSources = (await permissionParticipants()).map(
+              ({ identity, tracks }) => ({
+                participant:
+                  identity === firstReady.participationId
+                    ? 'allowed'
+                    : identity === secondReady.participationId
+                      ? 'denied'
+                      : 'unexpected',
+                sources: tracks.map(({ source }) => source),
+              }),
+            );
+            const deniedPublishedMicrophone = participantSources
+              .find(({ participant }) => participant === 'denied')
+              ?.sources.includes(TrackSource.MICROPHONE);
+            if (deniedPublishedMicrophone) {
+              throw new Error(
+                `browser-denied participant published a microphone: ${JSON.stringify({
+                  firstIdentity: firstReady.participationId,
+                  secondIdentity: secondReady.participationId,
+                  observations,
+                  participantSources,
+                })}`,
+              );
+            }
+            const deniedListenerHasAudio =
+              observations[1]?.remoteIdentities.includes(firstReady.participationId) &&
+              (observations[1]?.activeAudioSamples ?? 0) > 0;
+            if (!deniedListenerHasAudio) {
+              throw new Error(
+                `denied microphone participant did not receive authorized remote audio: ${JSON.stringify(
+                  {
+                    observations,
+                    participantSources,
+                  },
+                )}`,
+              );
+            }
             expect(observations[0]?.remoteIdentities).not.toContain(secondReady.participationId);
             console.info(
               `CP08.5 microphone permission denial: ${JSON.stringify({
@@ -5308,7 +5646,11 @@ describe('office socket admission', () => {
                 ),
                 deniedParticipantAbsentFromPeerRemoteTracks:
                   !observations[0]?.remoteIdentities.includes(secondReady.participationId),
-                sfuParticipants: [firstReady.participationId],
+                sfuParticipants: [firstReady.participationId, secondReady.participationId],
+                deniedParticipantPublishedMicrophone: false,
+                deniedParticipantReceivedRemoteAudio:
+                  observations[1]?.activeAudioSamples !== undefined &&
+                  observations[1].activeAudioSamples > 0,
                 officeSocketStillConnected: secondSocket.connected,
               })}`,
             );
@@ -5537,7 +5879,7 @@ describe('office socket admission', () => {
                 livekitApiSecret,
               );
               await roomService.updateParticipant(active.generation, secondReady.participationId, {
-                metadata: JSON.stringify({ refresh: randomUUID() }),
+                name: `Refresh ${randomUUID()}`,
               });
               applicationMediaClient.send({
                 kind: 'read-refreshed-token',
@@ -5684,19 +6026,6 @@ describe('office socket admission', () => {
           for (const event of accessEnded) {
             await expect(event).resolves.toMatchObject({ reason: 'authorization_ended' });
           }
-        } else if (mediaEndScenario === 'opt-out') {
-          const optOut = {
-            eventId: randomUUID(),
-            officeEpoch: firstReady.snapshot.officeEpoch,
-            payload: { enabled: false },
-          };
-          const optOutAck = await new Promise<unknown>((resolve) => {
-            firstSocket.emit('proximity:set-opt-in', optOut, resolve);
-          });
-          expect(officeCommandAckSchema.parse(optOutAck)).toEqual({
-            eventId: optOut.eventId,
-            ok: true,
-          });
         } else if (mediaEndScenario === 'away') {
           const away = {
             eventId: randomUUID(),
@@ -5769,6 +6098,19 @@ describe('office socket admission', () => {
             mediaReady: false,
             participants: [],
           });
+          if (mediaEndScenario === 'leave') {
+            await new Promise((resolve) => setTimeout(resolve, 150));
+            expect(
+              app
+                .get(OfficeRuntimeService)
+                .proximityMediaPermits()
+                .some((permit) =>
+                  [firstReady.participationId, secondReady.participationId].includes(
+                    permit.identity,
+                  ),
+                ),
+            ).toBe(false);
+          }
         }
         const endPolicyAck = await waitForGuardMessage(
           applicationGuard,
@@ -5797,11 +6139,7 @@ describe('office socket admission', () => {
           );
           expect(measured['stable']).toBe(true);
           if (runMediaPermissionDenied) {
-            expect(
-              (measured['observations'] as Array<{ status: string }>).every(
-                ({ status: mediaStatus }) => mediaStatus === 'off',
-              ),
-            ).toBe(true);
+            expect(measured['remoteTracks']).toEqual([0, 0]);
             const participants = await permissionScenarioRoomService!.listParticipants(
               active.generation,
             );
@@ -5959,23 +6297,6 @@ describe('office socket admission', () => {
       let survivorMediaClient: ApplicationMediaClient | undefined;
       let retirementDirectory: string | undefined;
 
-      const setOptIn = async (
-        socket: Socket,
-        ready: ReturnType<typeof officeReadySchema.parse>,
-      ) => {
-        const command = {
-          eventId: randomUUID(),
-          officeEpoch: ready.snapshot.officeEpoch,
-          payload: { enabled: true },
-        };
-        const acknowledgement = await new Promise<unknown>((resolve) => {
-          socket.emit('proximity:set-opt-in', command, resolve);
-        });
-        expect(officeCommandAckSchema.parse(acknowledgement)).toEqual({
-          eventId: command.eventId,
-          ok: true,
-        });
-      };
       const waitForUpdate = (
         take: (predicate: (payload: unknown) => boolean) => Promise<unknown>,
         predicate: (update: ReturnType<typeof conversationUpdateSchema.parse>) => boolean,
@@ -6056,14 +6377,14 @@ describe('office socket admission', () => {
       };
 
       try {
-        const readyEvents = sockets.map((socket) =>
-          nextSocketEvent<unknown>(socket, 'office:ready'),
+        const readyEvents = [0, 1].map((index) =>
+          nextSocketEvent<unknown>(sockets[index]!, 'office:ready'),
         );
-        await Promise.all(sockets.map((socket) => connectSocket(socket)));
+        await Promise.all([0, 1].map((index) => connectSocket(sockets[index]!)));
         const ready = await Promise.all(
           readyEvents.map((event) => event.then((value) => officeReadySchema.parse(value))),
         );
-        const identities = ready.map(({ participationId }) => participationId);
+        let identities = ready.map(({ participationId }) => participationId);
         const positions = ready.map(
           (member) =>
             member.snapshot.participants.find(
@@ -6085,8 +6406,6 @@ describe('office socket admission', () => {
           takeSecondUpdate,
           (update) => update.state === 'joining' && update.participants.length === 2,
         );
-        await setOptIn(firstSocket, ready[0]!);
-        await setOptIn(secondSocket, ready[1]!);
         const pairJoining = await firstPairNotice;
         expect(await secondPairNotice).toEqual(pairJoining);
         expect(
@@ -6163,7 +6482,10 @@ describe('office socket admission', () => {
           takeThirdUpdate,
           (update) => update.state === 'joining' && update.participants.length === 3,
         );
-        await setOptIn(thirdSocket, ready[2]!);
+        const thirdReadyEvent = nextSocketEvent<unknown>(thirdSocket, 'office:ready');
+        await connectSocket(thirdSocket);
+        ready[2] = officeReadySchema.parse(await thirdReadyEvent);
+        identities = ready.map(({ participationId }) => participationId);
         const groupJoining = await firstGroupJoiningEvent;
         expect(await secondGroupJoiningEvent).toEqual(groupJoining);
         expect(await thirdGroupJoiningEvent).toEqual(groupJoining);
@@ -8092,7 +8414,11 @@ describe('meeting invitation socket flow', () => {
       const policy = app.get(MediaPolicyService);
       const installPolicy = async () => {
         await new Promise((resolve) => setTimeout(resolve, 120));
-        const challenge = { epoch: 'a'.repeat(64), nonce: randomBytes(32).toString('hex') };
+        const challenge = {
+          epoch: activeMediaPolicyEpoch ?? 'a'.repeat(64),
+          nonce: randomBytes(32).toString('hex'),
+        };
+        activeMediaPolicyEpoch = challenge.epoch;
         const snapshot = mediaPolicySnapshotSchema.parse(
           JSON.parse((await policy.issueSnapshot(challenge)).body),
         );
@@ -8232,7 +8558,7 @@ describe('meeting screen-share socket flow', () => {
         x: (room.bounds.tx + 0.5) * VIVO_GEOMETRY.tileSize,
         y: (room.bounds.ty + 0.5) * VIVO_GEOMETRY.tileSize,
       };
-      for (const session of ready)
+      for (const session of ready.slice(0, 2))
         office.participants.get(session.participationId)!.publicState.position = inside;
 
       const command = async (index: number, event: string, payload: object) =>
@@ -8245,12 +8571,22 @@ describe('meeting screen-share socket flow', () => {
             ),
           ),
         );
-      expect(await command(0, 'meeting:join', { zoneId: room.zoneId })).toMatchObject({ ok: true });
-      expect(await command(1, 'meeting:join', { zoneId: room.zoneId })).toMatchObject({ ok: true });
       const meeting = () =>
         runtime
           .meetingZones(firstReady.officeId)!
           .zones.find((zoneState) => zoneState.zoneId === room.zoneId)!.meeting!;
+      await vi.waitFor(
+        () => {
+          const zone = runtime
+            .meetingZones(firstReady.officeId)!
+            .zones.find((zoneState) => zoneState.zoneId === room.zoneId)!;
+          expect(zone.admittedMembers).toEqual(
+            expect.arrayContaining([ready[0]!.participationId, ready[1]!.participationId]),
+          );
+          expect(zone.meeting).not.toBeNull();
+        },
+        { timeout: 5000, interval: 25 },
+      );
       const outsiderShareId = randomUUID();
       expect(
         await command(2, 'meeting:screen-share:start', {
@@ -8288,9 +8624,10 @@ describe('meeting screen-share socket flow', () => {
       const policyChallenge = {
         // The application service survives test cases, so reuse the active guard epoch instead
         // of simulating a restart that is correctly rejected for five seconds.
-        epoch: 'a'.repeat(64),
+        epoch: activeMediaPolicyEpoch ?? 'a'.repeat(64),
         nonce: randomBytes(32).toString('hex'),
       };
+      activeMediaPolicyEpoch = policyChallenge.epoch;
       const startingPolicy = mediaPolicySnapshotSchema.parse(
         JSON.parse((await mediaPolicy.issueSnapshot(policyChallenge)).body),
       );
@@ -8377,7 +8714,16 @@ describe('meeting screen-share socket flow', () => {
       ).toMatchObject({ ok: false, error: { code: 'conflict' } });
 
       const admittedState = nextSocketEvent<unknown>(sockets[2]!, 'meeting:screen-share:update');
-      expect(await command(2, 'meeting:join', { zoneId: room.zoneId })).toMatchObject({ ok: true });
+      office.participants.get(ready[2]!.participationId)!.publicState.position = inside;
+      await vi.waitFor(
+        () => {
+          const zone = runtime
+            .meetingZones(firstReady.officeId)!
+            .zones.find((zoneState) => zoneState.zoneId === room.zoneId)!;
+          expect(zone.admittedMembers).toContain(ready[2]!.participationId);
+        },
+        { timeout: 5000, interval: 25 },
+      );
       expect(meetingScreenShareUpdateSchema.parse(await admittedState).presentation).toMatchObject({
         shareId,
         status: 'live',
@@ -8452,7 +8798,7 @@ describe('meeting screen-share socket flow', () => {
 
       await new Promise((resolve) => setTimeout(resolve, 120));
       const stalePolicyChallenge = {
-        epoch: 'a'.repeat(64),
+        epoch: policyChallenge.epoch,
         nonce: randomBytes(32).toString('hex'),
       };
       const stalePolicy = mediaPolicySnapshotSchema.parse(
@@ -8487,7 +8833,7 @@ describe('meeting screen-share socket flow', () => {
       ).toThrow();
       await new Promise((resolve) => setTimeout(resolve, 120));
       const revokedPolicyChallenge = {
-        epoch: 'a'.repeat(64),
+        epoch: policyChallenge.epoch,
         nonce: randomBytes(32).toString('hex'),
       };
       const revokedPolicy = mediaPolicySnapshotSchema.parse(
@@ -8899,15 +9245,38 @@ describe('fixed meeting media room continuity', () => {
         const policy = app.get(MediaPolicyService) as unknown as {
           installed?: { permits: Array<{ generation: string }> };
         };
-        await vi.waitFor(
-          () => {
-            const installedCount =
-              policy.installed?.permits.filter((permit) => permit.generation === generation)
-                .length ?? 0;
-            expect(installedCount, label).toBe(count);
-          },
-          { timeout: 15000, interval: 50 },
-        );
+        try {
+          await vi.waitFor(
+            () => {
+              const installedCount =
+                policy.installed?.permits.filter((permit) => permit.generation === generation)
+                  .length ?? 0;
+              expect(installedCount, label).toBe(count);
+            },
+            { timeout: 15000, interval: 50 },
+          );
+        } catch (error) {
+          const runtimePermits = (
+            app.get(OfficeRuntimeService) as OfficeRuntimeService
+          ).conversationMediaPermits();
+          const installedPermits = policy.installed?.permits ?? [];
+          const guardTrace = guard?.messages
+            .slice(-10)
+            .map(({ kind, sequence, generation: room }) => ({
+              kind,
+              sequence,
+              generation: room,
+            }));
+          throw new Error(
+            `${String(error)}; requested generation=${generation}; ` +
+              `installed matches=${installedPermits.filter((permit) => permit.generation === generation).length}; ` +
+              `runtime permits=${JSON.stringify(runtimePermits)}; ` +
+              `installed generations=${JSON.stringify([...new Set(installedPermits.map((permit) => permit.generation))])}; ` +
+              `guard exit=${String(guard?.child.exitCode)} trace=${JSON.stringify(guardTrace)} ` +
+              `stderr=${guard?.getStderr() ?? ''}`,
+            { cause: error },
+          );
+        }
       };
 
       const ready: ReturnType<typeof officeReadySchema.parse>[] = [];
@@ -8935,6 +9304,33 @@ describe('fixed meeting media room continuity', () => {
         );
         if (roomTiles.length < 3)
           throw new Error('Expected three reachable tiles in a meeting room');
+        const outsideTiles = Array.from(
+          { length: map.geometry.widthTiles * map.geometry.heightTiles },
+          (_, index) => ({
+            tx: index % map.geometry.widthTiles,
+            ty: Math.floor(index / map.geometry.widthTiles),
+          }),
+        )
+          .filter(
+            (tile) =>
+              map.validated.isReachable(tile) &&
+              !map.seats.some((seat) => seat.tile.tx === tile.tx && seat.tile.ty === tile.ty) &&
+              !(
+                tile.tx >= room.bounds.tx &&
+                tile.tx < room.bounds.tx + room.bounds.width &&
+                tile.ty >= room.bounds.ty &&
+                tile.ty < room.bounds.ty + room.bounds.height
+              ),
+          )
+          .sort(
+            (left, right) =>
+              Math.abs(left.tx - VIVO_GEOMETRY.spawn.x / 32) +
+              Math.abs(left.ty - VIVO_GEOMETRY.spawn.y / 32) -
+              (Math.abs(right.tx - VIVO_GEOMETRY.spawn.x / 32) +
+                Math.abs(right.ty - VIVO_GEOMETRY.spawn.y / 32)),
+          );
+        if (outsideTiles.length === 0)
+          throw new Error('Expected a reachable tile outside the room');
         const office = (
           runtime as unknown as {
             offices: Map<
@@ -8945,28 +9341,38 @@ describe('fixed meeting media room continuity', () => {
             >;
           }
         ).offices.get(officeId)!;
-        ready.forEach((member, index) => {
-          const tile = roomTiles[index]!;
+        const placeParticipant = (index: number, tile: { tx: number; ty: number }) => {
+          const member = ready[index]!;
           office.participants.get(member.participationId)!.publicState.position = {
             x: tile.tx * 32 + 16,
             y: tile.ty * 32 + 16,
           };
+        };
+        placeParticipant(2, outsideTiles[0]!);
+        placeParticipant(0, roomTiles[0]!);
+        await vi.waitFor(() => {
+          expect(
+            runtime.meetingZones(officeId)?.zones.find(({ zoneId }) => zoneId === room.zoneId)
+              ?.meeting?.hostParticipationId,
+          ).toBe(ready[0]!.participationId);
         });
+        placeParticipant(1, roomTiles[1]!);
 
         const initialJoiningEvents = [0, 1].map((index) =>
           waitForUpdate(
             index,
-            (update) => update.state === 'joining' && update.participants.length === 2,
+            (update) =>
+              update.kind === 'meeting' &&
+              update.zoneId === room.zoneId &&
+              update.state === 'joining' &&
+              update.participants.length === 2,
           ),
         );
-        expect(await command(0, 'meeting:join', { zoneId: room.zoneId })).toMatchObject({
-          ok: true,
-        });
-        expect(await command(1, 'meeting:join', { zoneId: room.zoneId })).toMatchObject({
-          ok: true,
-        });
+        // The real office simulation admits both participants from their authoritative room
+        // positions. This media test deliberately sends no legacy meeting:join command.
         const initialJoining = await Promise.all(initialJoiningEvents);
         expect(initialJoining[0]).toEqual(initialJoining[1]);
+        expect(initialJoining[0]).toMatchObject({ kind: 'meeting', zoneId: room.zoneId });
 
         livekit = await startLiveKitFixture();
         fixture = await startViteMediaFixture();
@@ -9023,7 +9429,7 @@ describe('fixed meeting media room continuity', () => {
             room: conversation.generation,
             roomJoin: true,
             canPublish: true,
-            canPublishSources: ['microphone'],
+            canPublishSources: ['microphone', 'camera'],
             canSubscribe: true,
           });
           return { ...grant, identity: ready[index]!.participationId };
@@ -9153,16 +9559,23 @@ describe('fixed meeting media room continuity', () => {
           'lock leaves the admitted roster installed',
         );
         await Promise.all([expectAudioAdvancing(firstClient), expectAudioAdvancing(secondClient)]);
-        expect(await lock(0, false, 1)).toMatchObject({ ok: true });
-        await Promise.all([expectAudioAdvancing(firstClient), expectAudioAdvancing(secondClient)]);
+        placeParticipant(2, roomTiles[2]!);
+        expect(await command(2, 'meeting:join', { zoneId: room.zoneId })).toMatchObject({
+          ok: false,
+          error: { code: 'meeting_locked' },
+        });
 
         const thirdJoiningEvent = waitForUpdate(
           2,
-          (update) => update.state === 'joining' && update.participants.length === 3,
+          (update) =>
+            update.kind === 'meeting' &&
+            update.zoneId === room.zoneId &&
+            update.conversationId === initialActive.conversationId &&
+            update.state === 'joining' &&
+            update.participants.length === 3,
         );
-        expect(await command(2, 'meeting:join', { zoneId: room.zoneId })).toMatchObject({
-          ok: true,
-        });
+        expect(await lock(0, false, 1)).toMatchObject({ ok: true });
+        await Promise.all([expectAudioAdvancing(firstClient), expectAudioAdvancing(secondClient)]);
         const thirdJoining = await thirdJoiningEvent;
         expect(thirdJoining).toMatchObject({
           conversationId: initialActive.conversationId,
@@ -9303,14 +9716,23 @@ describe('fixed meeting media room continuity', () => {
         const thirdRejoiningEvent = waitForUpdate(
           2,
           (update) =>
+            update.kind === 'meeting' &&
+            update.zoneId === room.zoneId &&
             update.state === 'joining' &&
             update.conversationId === initialActive.conversationId &&
             update.participants.length === 3 &&
             update.version > remainingActive.version,
         );
-        expect(await command(2, 'meeting:join', { zoneId: room.zoneId })).toMatchObject({
-          ok: true,
+        placeParticipant(2, outsideTiles[0]!);
+        await vi.waitFor(() => {
+          const suppressed = (
+            office as unknown as {
+              suppressedMeetingAdmissions: Map<string, Set<string>>;
+            }
+          ).suppressedMeetingAdmissions;
+          expect(suppressed.get(room.zoneId)?.has(ready[2]!.participationId) ?? false).toBe(false);
         });
+        placeParticipant(2, roomTiles[2]!);
         const thirdRejoining = await thirdRejoiningEvent;
         expect(thirdRejoining.generation).toBe(initialActive.generation);
         await waitForInstalledPermits(
@@ -9511,15 +9933,23 @@ describe('fixed meeting media room continuity', () => {
         const joiningEvents = [0, 1].map((index) =>
           waitForUpdate(
             index,
-            (update) => update.state === 'joining' && update.participants.length === 2,
+            (update) =>
+              update.kind === 'meeting' &&
+              update.state === 'joining' &&
+              update.participants.length === 2,
           ),
         );
-        expect(await command(0, 'meeting:join', { zoneId: room.zoneId })).toMatchObject({
-          ok: true,
-        });
-        expect(await command(1, 'meeting:join', { zoneId: room.zoneId })).toMatchObject({
-          ok: true,
-        });
+        await vi.waitFor(
+          () => {
+            const zone = runtime
+              .meetingZones(ready[0]!.officeId)!
+              .zones.find((state) => state.zoneId === room.zoneId)!;
+            expect(zone.admittedMembers).toEqual(
+              expect.arrayContaining([ready[0]!.participationId, ready[1]!.participationId]),
+            );
+          },
+          { timeout: 5000, interval: 25 },
+        );
         const joining = await Promise.all(joiningEvents);
         expect(joining[0]!.generation).toBe(joining[1]!.generation);
         const generation = joining[0]!.generation;
@@ -9558,7 +9988,7 @@ describe('fixed meeting media room continuity', () => {
             for (const member of ready)
               expect(
                 permits?.find((permit) => permit.identity === member.participationId)?.sources,
-              ).toEqual(['microphone']);
+              ).toEqual(['microphone', 'camera']);
           },
           { timeout: 15000, interval: 50 },
         );
@@ -9646,14 +10076,44 @@ describe('fixed meeting media room continuity', () => {
         await viewerPage.goto(
           new URL('/test/screen-share-media-fixture.html', fixture.url).toString(),
         );
+        await presenterPage.evaluate(() => {
+          window.__meetingScreenPublishingFixture.holdConnection = true;
+          window.__meetingScreenPublishingFixture.cancelNextCapture = true;
+        });
         await presenterPage.evaluate(
           (value) => window.postMessage({ ...value, kind: 'start' }, location.origin),
           {
             grant: mediaGrants[0],
-            publishMicrophone: true,
+            publishMicrophone: false,
             identity: ready[0]!.participationId,
           },
         );
+        await presenterPage.waitForFunction(
+          () =>
+            window.__meetingScreenPublishingFixture.status === 'connecting' &&
+            window.__meetingScreenPublishingFixture.connectionRequested,
+          null,
+          { timeout: 15000 },
+        );
+        await presenterPage.getByRole('button', { name: 'Share screen' }).click();
+        await presenterPage.waitForFunction(
+          () => window.__meetingScreenPublishingFixture.shareState === 'error',
+          null,
+          { timeout: 10000 },
+        );
+        const cancelledWhileConnecting = await presenterPage.evaluate(() => ({
+          ...window.__meetingScreenPublishingFixture,
+        }));
+        expect(cancelledWhileConnecting.captureRequests).toHaveLength(1);
+        expect(cancelledWhileConnecting.captureRequests[0]?.audio).toBe(false);
+        expect(cancelledWhileConnecting.status).toBe('connecting');
+        expect(cancelledWhileConnecting.shareId).toBe('');
+        expect(cancelledWhileConnecting.screenPublishAttempts).toBe(0);
+        expect(cancelledWhileConnecting.microphoneEnableCalls).toBe(0);
+        await presenterPage.evaluate(() => {
+          window.__meetingScreenPublishingFixture.holdConnection = false;
+          window.__releaseMeetingScreenConnection?.();
+        });
         await viewerPage.evaluate(
           (value) => window.postMessage({ ...value, kind: 'start' }, location.origin),
           {
@@ -9697,7 +10157,7 @@ describe('fixed meeting media room continuity', () => {
           await presenterPage.evaluate(
             () => window.__meetingScreenPublishingFixture.captureRequests,
           ),
-        ).toEqual([]);
+        ).toHaveLength(1);
 
         const beforeShare = await roomService.listParticipants(active.generation);
         expect(beforeShare.map((participant) => participant.identity).sort()).toEqual(
@@ -9708,42 +10168,10 @@ describe('fixed meeting media room continuity', () => {
           null,
           { timeout: 10000 },
         );
-        const audioSamplesBeforeCancelledCapture = await presenterPage.evaluate(
-          () => window.__meetingScreenPublishingFixture.remoteAudioSamples,
+        const microphoneEnableCallsBeforeShare = await presenterPage.evaluate(
+          () => window.__meetingScreenPublishingFixture.microphoneEnableCalls,
         );
-        await presenterPage.evaluate(() => {
-          window.__meetingScreenPublishingFixture.cancelNextCapture = true;
-        });
-        await presenterPage.getByRole('button', { name: 'Share screen' }).click();
-        await presenterPage.waitForFunction(
-          () => window.__meetingScreenPublishingFixture.shareState === 'error',
-          null,
-          { timeout: 10000 },
-        );
-        const cancelledShareState = await presenterPage.evaluate(() => ({
-          ...window.__meetingScreenPublishingFixture,
-        }));
-        expect(cancelledShareState.captureRequests).toHaveLength(1);
-        expect(cancelledShareState.captureRequests[0]?.audio).toBe(false);
-        expect(cancelledShareState.shareId).toBe('');
-        expect(cancelledShareState.screenPublishAttempts).toBe(0);
-        expect(cancelledShareState.status).toBe('connected');
-        expect(
-          runtime
-            .meetingScreenShareState(ready[0]!.officeId, ready[0]!.participationId)
-            .map(({ update }) => update.presentation),
-        ).toEqual([null]);
-        expect(
-          runtime
-            .proximityMediaPermits()
-            .filter((permit) => permit.generation === generation)
-            .map((permit) => permit.sources),
-        ).toEqual([['microphone'], ['microphone']]);
-        await presenterPage.waitForFunction(
-          (samples) => window.__meetingScreenPublishingFixture.remoteAudioSamples > samples,
-          audioSamplesBeforeCancelledCapture,
-          { timeout: 10000 },
-        );
+        expect(microphoneEnableCallsBeforeShare).toBe(0);
 
         await presenterPage.getByRole('button', { name: 'Share screen' }).click();
         await presenterPage.waitForFunction(
@@ -9762,16 +10190,17 @@ describe('fixed meeting media room continuity', () => {
         expect(activeShareState.captureRequests).toHaveLength(2);
         expect(activeShareState.captureRequests.every(({ audio }) => audio === false)).toBe(true);
         expect(activeShareState.screenPublished).toBe(true);
-        expect(activeShareState.localMicrophonePublished).toBe(true);
+        expect(activeShareState.localMicrophonePublished).toBe(false);
+        expect(activeShareState.microphoneEnableCalls).toBe(microphoneEnableCallsBeforeShare);
         expect(browserErrors).toEqual([]);
 
         const duringShare = await roomService.listParticipants(active.generation);
         const presenterDuringShare = duringShare.find(
           (participant) => participant.identity === ready[0]!.participationId,
         );
-        expect(presenterDuringShare?.tracks.map(({ source }) => source).sort()).toEqual(
-          [TrackSource.MICROPHONE, TrackSource.SCREEN_SHARE].sort(),
-        );
+        expect(presenterDuringShare?.tracks.map(({ source }) => source).sort()).toEqual([
+          TrackSource.SCREEN_SHARE,
+        ]);
         expect(
           presenterDuringShare?.tracks.find((track) => track.source === TrackSource.SCREEN_SHARE)
             ?.name,
@@ -9805,7 +10234,7 @@ describe('fixed meeting media room continuity', () => {
             const presenter = participants.find(
               (participant) => participant.identity === ready[0]!.participationId,
             );
-            expect(presenter?.tracks.map(({ source }) => source)).toEqual([TrackSource.MICROPHONE]);
+            expect(presenter?.tracks.map(({ source }) => source)).toEqual([]);
           },
           { timeout: 10000, interval: 50 },
         );
@@ -9834,7 +10263,7 @@ describe('fixed meeting media room continuity', () => {
             const presenter = afterNativeStop.find(
               (participant) => participant.identity === ready[0]!.participationId,
             );
-            expect(presenter?.tracks.map(({ source }) => source)).toEqual([TrackSource.MICROPHONE]);
+            expect(presenter?.tracks.map(({ source }) => source)).toEqual([]);
           },
           { timeout: 10000, interval: 50 },
         );
@@ -9848,9 +10277,12 @@ describe('fixed meeting media room continuity', () => {
           await presenterPage.evaluate(
             () => window.__meetingScreenPublishingFixture.localMicrophonePublished,
           ),
-        ).toBe(true);
+        ).toBe(false);
         expect(browserErrors).toEqual([]);
       } finally {
+        await pages[0]
+          ?.evaluate(() => window.__releaseMeetingScreenConnection?.())
+          .catch(() => undefined);
         for (const page of pages) await page.close().catch(() => undefined);
         if (browser) await browser.close();
         if (guard) await stopApplicationGuard(guard);
@@ -10262,7 +10694,10 @@ describe('meeting screen-share media policy enforcement', () => {
         const joiningEvents = [0, 1].map((index) =>
           waitForUpdate(
             index,
-            (update) => update.state === 'joining' && update.participants.length === 2,
+            (update) =>
+              update.kind === 'meeting' &&
+              update.state === 'joining' &&
+              update.participants.length === 2,
           ),
         );
         expect(await command(0, 'meeting:join', { zoneId: room.zoneId })).toMatchObject({
@@ -10808,20 +11243,20 @@ describe('meeting screen-share media policy enforcement', () => {
         ).toMatchObject([
           {
             status: 'connected',
-            permissions: ['microphone'],
+            permissions: ['microphone', 'camera'],
             screenPublished: false,
             localMicrophonePublished: false,
             remoteScreens: [],
           },
           {
             status: 'connected',
-            permissions: ['microphone'],
+            permissions: ['microphone', 'camera'],
             localMicrophonePublished: true,
             remoteScreens: [],
           },
           {
             status: 'connected',
-            permissions: ['microphone'],
+            permissions: ['microphone', 'camera'],
             screenPublished: false,
             localMicrophonePublished: false,
             remoteScreens: [],
@@ -10879,13 +11314,14 @@ describe('personal-office screen-share media integration', () => {
         socketEventQueue(socket, 'conversation:update'),
       );
       const screenUpdateQueues = sockets.map((socket) =>
-        socketEventQueue(socket, 'proximity:screen-share:update'),
+        socketEventQueue(socket, 'meeting:screen-share:update'),
       );
       const outsideShareEvents: unknown[] = [];
-      sockets[2]!.on('proximity:screen-share:update', (update: unknown) =>
+      sockets[2]!.on('meeting:screen-share:update', (update: unknown) =>
         outsideShareEvents.push(update),
       );
       const ready: ReturnType<typeof officeReadySchema.parse>[] = [];
+      let privateMeetingZoneId: string | undefined;
       const pages: import('@playwright/test').Page[] = [];
       const browserErrors: string[] = [];
       let livekit: Awaited<ReturnType<typeof startLiveKitFixture>> | undefined;
@@ -10908,13 +11344,22 @@ describe('personal-office screen-share media integration', () => {
         index: number,
         conversationId: string | null,
         state: 'joining' | 'active',
+        expectedParticipationIds?: readonly string[],
+        expectedGeneration?: string,
       ) =>
         conversationQueues[index]!((raw) => {
           const parsed = conversationUpdateSchema.safeParse(raw);
           return (
             parsed.success &&
-            parsed.data.kind === 'proximity' &&
+            parsed.data.kind === 'meeting' &&
+            parsed.data.zoneId === privateMeetingZoneId &&
             (conversationId === null || parsed.data.conversationId === conversationId) &&
+            (expectedGeneration === undefined || parsed.data.generation === expectedGeneration) &&
+            (expectedParticipationIds === undefined ||
+              parsed.data.participants
+                .map(({ participationId }) => participationId)
+                .sort()
+                .join(':') === [...expectedParticipationIds].sort().join(':')) &&
             parsed.data.state === state
           );
         }).then((raw) => conversationUpdateSchema.parse(raw));
@@ -10964,6 +11409,7 @@ describe('personal-office screen-share media integration', () => {
           ({ templateId }) => templateId === 'private-office',
         );
         if (privateOffices.length < 2) throw new Error('Expected two published private offices');
+        privateMeetingZoneId = privateOffices[0]!.id;
         const positionIn = (placement: (typeof privateOffices)[number]) => {
           const template = getWorkspaceLayoutTemplate(
             'private-office',
@@ -10979,6 +11425,15 @@ describe('personal-office screen-share media integration', () => {
             y: (tile.ty + 0.5) * TILE_SIZE_PX,
           };
         };
+        // Keep the participants out of nearby pairing while this fixture places them in the
+        // published rooms. Returning them to available uses the real presence event to trigger
+        // reconciliation, so this assertion cannot consume the earlier spawn conversation.
+        for (const index of [0, 1, 2])
+          expect(await command(index, 'presence:update', { availability: 'away' })).toMatchObject({
+            ok: true,
+          });
+        conversationQueues.forEach((queue) => queue.clear());
+        const pairParticipationIds = [ready[0]!.participationId, ready[1]!.participationId];
         runtimeOffice.participants.get(ready[0]!.participationId)!.publicState.position =
           positionIn(privateOffices[0]!);
         runtimeOffice.participants.get(ready[1]!.participationId)!.publicState.position =
@@ -10986,17 +11441,39 @@ describe('personal-office screen-share media integration', () => {
         runtimeOffice.participants.get(ready[2]!.participationId)!.publicState.position =
           positionIn(privateOffices[1]!);
 
-        const joiningEvents = [0, 1].map((index) => waitConversation(index, null, 'joining'));
-        for (const index of [0, 1, 2])
-          expect(await command(index, 'proximity:set-opt-in', { enabled: true })).toMatchObject({
-            ok: true,
-          });
+        for (const index of [0, 1])
+          expect(
+            await command(index, 'presence:update', { availability: 'available' }),
+          ).toMatchObject({ ok: true });
+        const runtime = app.get(OfficeRuntimeService);
+        const pairPermitsAfterAdmission = runtime
+          .proximityMediaPermits()
+          .filter((permit) => pairParticipationIds.includes(permit.identity));
+        expect(pairPermitsAfterAdmission.map(({ identity }) => identity).sort()).toEqual(
+          [...pairParticipationIds].sort(),
+        );
+        const pairGenerations = [
+          ...new Set(pairPermitsAfterAdmission.map(({ generation }) => generation)),
+        ];
+        expect(pairGenerations).toHaveLength(1);
+        const pairGeneration = pairGenerations[0]!;
+        expect(await command(2, 'presence:update', { availability: 'available' })).toMatchObject({
+          ok: true,
+        });
+        const joiningEvents = [0, 1].map((index) =>
+          waitConversation(index, null, 'joining', pairParticipationIds, pairGeneration),
+        );
         const joining = await Promise.all(joiningEvents);
         expect(joining[0]!.conversationId).toBe(joining[1]!.conversationId);
         expect(joining[0]!.generation).toBe(joining[1]!.generation);
         expect(
           joining[0]!.participants.map(({ participationId }) => participationId).sort(),
         ).toEqual([ready[0]!.participationId, ready[1]!.participationId].sort());
+        expect(
+          runtime
+            .proximityMediaPermits()
+            .filter((permit) => permit.generation === joining[0]!.generation),
+        ).toHaveLength(2);
 
         livekit = await startLiveKitFixture();
         fixture = await startViteMediaFixture();
@@ -11029,7 +11506,7 @@ describe('personal-office screen-share media integration', () => {
               permit.generation === joining[0]!.generation && permit.identity === identity,
           );
         const activeEvents = [0, 1].map((index) =>
-          waitConversation(index, joining[0]!.conversationId, 'active'),
+          waitConversation(index, joining[0]!.conversationId, 'active', pairParticipationIds),
         );
         await vi.waitFor(
           () => {
@@ -11039,7 +11516,10 @@ describe('personal-office screen-share media integration', () => {
               ),
             ).toHaveLength(2);
             for (const member of ready.slice(0, 2))
-              expect(installedPermit(member.participationId)?.sources).toEqual(['microphone']);
+              expect(installedPermit(member.participationId)?.sources).toEqual([
+                'microphone',
+                'camera',
+              ]);
           },
           { timeout: 20000, interval: 50 },
         );
@@ -11057,12 +11537,12 @@ describe('personal-office screen-share media integration', () => {
         status(outsiderToken, 409);
         expect(outsiderToken.body.error.code).toBe('stale_version');
         expect(
-          await command(2, 'proximity:screen-share:start', {
+          await command(2, 'meeting:screen-share:start', {
             conversationId: active.conversationId,
             conversationVersion: active.version,
             shareId: randomUUID(),
           }),
-        ).toMatchObject({ ok: false, error: { code: 'stale_version' } });
+        ).toMatchObject({ ok: false, error: { code: 'unauthorized' } });
 
         const grants = await Promise.all(
           [0, 1].map(async (index) => {
@@ -11081,7 +11561,7 @@ describe('personal-office screen-share media integration', () => {
               0,
             );
             expect(claims.video?.room).toBe(active.generation);
-            expect(claims.video?.canPublishSources).toEqual(['microphone']);
+            expect(claims.video?.canPublishSources).toEqual(['microphone', 'camera']);
             return grant;
           }),
         );
@@ -11129,7 +11609,7 @@ describe('personal-office screen-share media integration', () => {
           const viewerIndex = presenterIndex === 0 ? 1 : 0;
           const shareId = randomUUID();
           expect(
-            await command(presenterIndex, 'proximity:screen-share:start', {
+            await command(presenterIndex, 'meeting:screen-share:start', {
               conversationId: active.conversationId,
               conversationVersion: active.version,
               shareId,
@@ -11185,7 +11665,7 @@ describe('personal-office screen-share media integration', () => {
             }).then((raw) => meetingScreenShareUpdateSchema.parse(raw)),
           );
           expect(
-            await command(presenterIndex, 'proximity:screen-share:confirm', {
+            await command(presenterIndex, 'meeting:screen-share:confirm', {
               conversationId: active.conversationId,
               shareId,
             }),
@@ -11226,7 +11706,7 @@ describe('personal-office screen-share media integration', () => {
             window.postMessage({ kind: 'stop-screen' }, location.origin),
           );
           expect(
-            await command(share.presenterIndex, 'proximity:screen-share:stop', {
+            await command(share.presenterIndex, 'meeting:screen-share:stop', {
               conversationId: active.conversationId,
               shareId: share.shareId,
             }),
@@ -11254,7 +11734,7 @@ describe('personal-office screen-share media integration', () => {
             () =>
               expect(
                 installedPermit(ready[share.presenterIndex]!.participationId)?.sources,
-              ).toEqual(['microphone']),
+              ).toEqual(['microphone', 'camera']),
             { timeout: 15000, interval: 50 },
           );
         };
@@ -11302,7 +11782,6 @@ describe('authoritative room audio isolation', () => {
           ready.push(officeReadySchema.parse(await notice));
         }
         const officeId = ready[0]!.officeId;
-        const officeEpoch = ready[0]!.snapshot.officeEpoch;
         const runtime = app.get(OfficeRuntimeService);
         const map = trustedOfficeMap(vivoManifest.mapVersion)!;
         const rooms = VIVO_GEOMETRY.zones.filter((zone) => zone.kind === 'meeting');
@@ -11368,6 +11847,7 @@ describe('authoritative room audio isolation', () => {
             >;
           }
         ).offices.get(officeId)!;
+        const nextUpdate = sockets.map((socket) => socketEventQueue(socket, 'conversation:update'));
         const place = (index: number, tile: { tx: number; ty: number }) => {
           // Arrange authoritative positions; navigation itself has separate movement tests.
           office.participants.get(ready[index]!.participationId)!.publicState.position = {
@@ -11386,18 +11866,6 @@ describe('authoritative room audio isolation', () => {
         place(3, tilesIn(roomB)[1]!);
         place(4, doorway.outside);
         place(5, doorway.outside);
-        const nextUpdate = sockets.map((socket) => socketEventQueue(socket, 'conversation:update'));
-        const command = async (index: number, event: string, payload: Record<string, unknown>) => {
-          const acknowledgement = officeCommandAckSchema.parse(
-            await new Promise((resolve) =>
-              sockets[index]!.emit(event, { eventId: randomUUID(), officeEpoch, payload }, resolve),
-            ),
-          );
-          expect(acknowledgement).toMatchObject({ ok: true });
-        };
-        for (const index of [0, 1]) await command(index, 'meeting:join', { zoneId: roomA.zoneId });
-        for (const index of [2, 3]) await command(index, 'meeting:join', { zoneId: roomB.zoneId });
-        for (const index of [4, 5]) await command(index, 'proximity:set-opt-in', { enabled: true });
         livekit = await startLiveKitFixture();
         fixture = await startViteMediaFixture();
         retirementDirectory = await mkdtemp(resolve(tmpdir(), 'gather-room-audio-'));

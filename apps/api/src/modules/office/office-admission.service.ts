@@ -24,7 +24,7 @@ import { AbuseService } from '../identity/security/abuse.service.js';
 import { digest, newSecret } from '../identity/security/secrets.js';
 import { DatabaseService } from '../../platform/database/database.service.js';
 import { invariant } from '../../platform/http/errors.js';
-import { trustedOfficeMap } from './office-map-registry.js';
+import { claimableDesks, trustedOfficeMap } from './office-map-registry.js';
 import { OfficeEpochRegistry } from './office-epoch.registry.js';
 import { OfficeJoinTicketModels } from './join-ticket.models.js';
 import type { OfficeJoinTicketRecord } from './join-ticket.models.js';
@@ -409,13 +409,25 @@ export class OfficeAdmissionService {
         })
         .session(tx)
         .lean();
-      invariant(
+      const map =
         office &&
-          trustedOfficeMap(office.mapVersion, office.publishedLayout, office.publishedPreset),
-        409,
-        'office_not_ready',
-      );
+        trustedOfficeMap(office.mapVersion, office.publishedLayout, office.publishedPreset);
+      invariant(office && map, 409, 'office_not_ready');
       invariant(ticket.officeEpoch === this.epochs.current(ticket.officeId), 409, 'stale_epoch');
+
+      const deskClaim = await this.tenancyModels.deskClaims
+        .findOne({
+          workspaceId: ticket.workspaceId,
+          officeId: ticket.officeId,
+          userId: ticket.userId,
+        })
+        .select('seatId')
+        .session(tx)
+        .lean();
+      const claimedSeatId =
+        deskClaim && claimableDesks(map).some((desk) => desk.seatId === deskClaim.seatId)
+          ? deskClaim.seatId
+          : undefined;
 
       const consumedAt = new Date();
       invariant(ticket.expiresAt > consumedAt, 401, 'unauthorized');
@@ -434,6 +446,7 @@ export class OfficeAdmissionService {
         officeId: ticket.officeId,
         officeEpoch: ticket.officeEpoch,
         mapVersion: ticket.mapVersion,
+        ...(claimedSeatId ? { claimedSeatId } : {}),
         protocolVersion: ticket.protocolVersion,
         ...(office.publishedLayout ? { publishedLayout: office.publishedLayout } : {}),
         ...(office.publishedPreset && { publishedPreset: office.publishedPreset }),

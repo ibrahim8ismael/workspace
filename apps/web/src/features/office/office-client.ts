@@ -15,7 +15,6 @@ import {
   meetingInvitationResponseEventSchema,
   meetingInvitationCancelEventSchema,
   meetingInvitationSchema,
-  meetingJoinEventSchema,
   meetingLockSetEventSchema,
   roomAccessSchema,
   roomEntryRequestSchema,
@@ -43,7 +42,6 @@ import {
   videoCallEndEventSchema,
   videoCallUpdateSchema,
   presenceUpdateEventSchema,
-  proximityOptInEventSchema,
   seatSitEventSchema,
   seatStandEventSchema,
   worldInputEventSchema,
@@ -673,19 +671,11 @@ export class OfficeClient {
     });
   }
 
-  setProximityOptIn(enabled: boolean) {
-    return this.sendCommand('proximity:set-opt-in', proximityOptInEventSchema, { enabled });
-  }
-
   leaveConversation(conversationId: string, conversationVersion: number) {
     return this.sendCommand('conversation:leave', conversationLeaveEventSchema, {
       conversationId,
       conversationVersion,
     });
-  }
-
-  joinMeeting(zoneId: string) {
-    return this.sendCommand('meeting:join', meetingJoinEventSchema, { zoneId });
   }
 
   setRoomLock(roomId: string, locked: boolean, expectedVersion: number) {

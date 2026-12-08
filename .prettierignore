@@ -17,5 +17,5 @@ packages/assets/manifests/vivo-art-v1-*.json
 # Preserve the vendored EGM runtime exactly as distributed upstream.
 plugins/egm/
 
-# Generated repository snapshot; preserve its source-export formatting.
-workspace_ibrahim.md
+# Generated repository snapshots; preserve their source-export formatting.
+workspace_*.md

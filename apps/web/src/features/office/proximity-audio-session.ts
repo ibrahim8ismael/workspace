@@ -362,6 +362,7 @@ export class ProximityAudioSession {
   private remoteVideoTracks = new Map<ProximityVideoTrack, { identity: string; muted: boolean }>();
   private readonly remoteVideoListeners = new Set<() => void>();
   private readonly localCameraListeners = new Set<() => void>();
+  private readonly stateListeners = new Set<() => void>();
   private status: ProximityAudioStatus = 'off';
   private screenShare: { room: ProximityRoom; track: MediaStreamTrack } | null = null;
 
@@ -513,6 +514,11 @@ export class ProximityAudioSession {
     return this.cameraDesired && this.getLocalCameraTrack() !== null;
   }
 
+  subscribeState(listener: () => void) {
+    this.stateListeners.add(listener);
+    return () => this.stateListeners.delete(listener);
+  }
+
   subscribeLocalCamera(listener: () => void) {
     this.localCameraListeners.add(listener);
     return () => this.localCameraListeners.delete(listener);
@@ -541,17 +547,20 @@ export class ProximityAudioSession {
   }
 
   async waitForScreenSharePermission(signal: AbortSignal) {
-    const room = this.room;
-    if (!room || !['live', 'muted', 'reconnecting'].includes(this.status))
-      throw new Error('media_disconnected');
-    if (room.canPublishScreenShare()) return;
     await new Promise<void>((resolve, reject) => {
       let settled = false;
+      let connectingObserved =
+        Boolean(this.room) || ['connecting', 'live', 'muted', 'reconnecting'].includes(this.status);
+      let watchedRoom: ProximityRoom | null = null;
+      let unsubscribePermission = () => {};
+      let unsubscribeDisconnect = () => {};
+      let unsubscribeState = () => {};
       const finish = (error?: Error) => {
         if (settled) return;
         settled = true;
         unsubscribePermission();
         unsubscribeDisconnect();
+        unsubscribeState();
         signal.removeEventListener('abort', onAbort);
         if (error) reject(error);
         else resolve();
@@ -560,17 +569,43 @@ export class ProximityAudioSession {
         const reason = signal.reason;
         finish(reason instanceof Error ? reason : new Error('share_cancelled'));
       };
-      const unsubscribePermission = room.onScreenSharePermissionChanged((allowed) => {
-        if (allowed) finish();
-      });
-      const unsubscribeDisconnect = room.onDisconnected(() =>
-        finish(new Error('media_disconnected')),
-      );
+      const check = () => {
+        if (signal.aborted) {
+          onAbort();
+          return;
+        }
+        if (this.status === 'connecting' || this.room) connectingObserved = true;
+        if (this.status === 'error' || (this.status === 'off' && connectingObserved)) {
+          finish(new Error('media_disconnected'));
+          return;
+        }
+        const room = this.room;
+        if (room !== watchedRoom) {
+          unsubscribePermission();
+          unsubscribeDisconnect();
+          unsubscribePermission = () => {};
+          unsubscribeDisconnect = () => {};
+          watchedRoom = room;
+          if (room) {
+            const permissionUnsubscribe = room.onScreenSharePermissionChanged(check);
+            if (settled) permissionUnsubscribe();
+            else unsubscribePermission = permissionUnsubscribe;
+            const disconnectUnsubscribe = room.onDisconnected(() =>
+              finish(new Error('media_disconnected')),
+            );
+            if (settled) disconnectUnsubscribe();
+            else unsubscribeDisconnect = disconnectUnsubscribe;
+          }
+        }
+        if (room && ['live', 'muted'].includes(this.status) && room.canPublishScreenShare())
+          finish();
+      };
+      unsubscribeState = this.subscribeState(check);
       signal.addEventListener('abort', onAbort, { once: true });
-      if (signal.aborted) onAbort();
-      else if (room.canPublishScreenShare()) finish();
+      check();
     });
-    if (this.room !== room || !room.canPublishScreenShare())
+    const room = this.room;
+    if (!room || !['live', 'muted'].includes(this.status) || !room.canPublishScreenShare())
       throw new Error('screen_share_permission_missing');
   }
 
@@ -773,5 +808,6 @@ export class ProximityAudioSession {
     if (!['live', 'muted'].includes(status)) this.onSpeakers([]);
     this.status = status;
     this.onState(status, error);
+    for (const listener of this.stateListeners) listener();
   }
 }

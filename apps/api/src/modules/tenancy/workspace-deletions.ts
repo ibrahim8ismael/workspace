@@ -18,6 +18,8 @@ export class WorkspaceDeletionCleanup implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(WorkspaceDeletionCleanup.name);
   private timer?: ReturnType<typeof setInterval>;
   private pending: Promise<void> | undefined;
+  private inviteExpiryTimer?: ReturnType<typeof setInterval>;
+  private inviteExpiryPending: Promise<void> | undefined;
 
   constructor(
     @Inject(DatabaseService) private readonly database: DatabaseService,
@@ -34,11 +36,28 @@ export class WorkspaceDeletionCleanup implements OnModuleInit, OnModuleDestroy {
           this.pending = undefined;
         });
     }, 5000).unref();
+    this.inviteExpiryTimer = setInterval(() => {
+      if (this.inviteExpiryPending) return;
+      this.inviteExpiryPending = this.tenancy.inviteLinks
+        .updateMany(
+          { expiresAt: { $lte: new Date() }, sealedToken: { $exists: true } },
+          { $unset: { sealedToken: 1 } },
+        )
+        .exec()
+        .then(() => undefined)
+        .catch(() =>
+          this.logger.error('Expired workspace invitation cleanup failed and will be retried.'),
+        )
+        .finally(() => {
+          this.inviteExpiryPending = undefined;
+        });
+    }, 60_000).unref();
   }
 
   async onModuleDestroy() {
     clearInterval(this.timer);
-    await this.pending;
+    clearInterval(this.inviteExpiryTimer);
+    await Promise.all([this.pending, this.inviteExpiryPending]);
   }
 
   private async cleanNextWorkspace() {
@@ -90,6 +109,7 @@ export class WorkspaceDeletionCleanup implements OnModuleInit, OnModuleDestroy {
     ]) {
       await connection.collection(collectionName).deleteMany({ workspaceId });
     }
+    await this.tenancy.inviteLinks.deleteOne({ _id: workspaceId });
     await this.tenancy.operations.deleteMany({
       $or: [{ workspaceId }, { 'result.workspace.id': workspaceId }],
     });

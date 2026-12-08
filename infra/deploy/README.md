@@ -145,17 +145,48 @@ Start the core profile:
 docker compose --env-file infra/deploy/.env -f infra/deploy/compose.yaml up -d
 ```
 
-After configuring the mail transport, start the worker:
+### Production email via Nodemailer
+
+Local development and Test continue to capture email in their own Mailpit inboxes. Production
+uses the `mail` worker, which reaches the external provider over SMTP through the `egress` network.
+In Production's protected `worker.env`, set `MAIL_PROVIDER=smtp`, the provider's `SMTP_HOST`, and
+`SMTP_FROM` to a sender verified with that provider. The defaults use port `587` with required
+STARTTLS. For implicit TLS, use `SMTP_PORT=465` and `SMTP_SECURE=true` unless your provider specifies
+a different port. Set `SMTP_USER` and `SMTP_PASSWORD` together if the provider requires them. Use
+single quotes around literal values containing `$` or `#` in the Compose env file.
+
+After building or pulling a worker image with the SMTP check, verify DNS, connection, TLS, and
+authentication from the Production worker's Compose network before switching the queue consumer.
+The command exits nonzero on failure and does not send email or consume jobs.
 
 ```sh
-docker compose --env-file infra/deploy/.env -f infra/deploy/compose.yaml --profile mail up -d worker
+docker compose --env-file infra/deploy/.env -f infra/deploy/compose.yaml --profile mail \
+  run --rm --no-deps -T worker node apps/worker/dist/check-smtp.js
 ```
 
-SMTP is the default (`MAIL_PROVIDER=smtp`). To use provider-side idempotency, configure
-`MAIL_PROVIDER=resend`, `RESEND_FROM` (a verified sender), and `RESEND_API_KEY` in the protected
-`worker.env`. Use one transport per worker deployment and drain pending sends on the old
-transport before switching. Review the [outbox retry policy](../../docs/entities/outbox/README.md#invariants-and-lifecycle)
-for ambiguous SMTP outcomes and expired API retry windows.
+If Production is still running `worker-mailpit`, check the pending and queued outbox records
+before switching. Both SMTP workers consume the same Production queue, so stop the capture worker
+using the Mailpit overlay before starting the production worker. The local and Test workers use
+separate queues and can keep running.
+
+```sh
+docker compose --env-file infra/deploy/.env \
+  -f infra/deploy/compose.yaml -f infra/deploy/compose.mailpit.yaml \
+  --profile mailpit stop worker-mailpit
+```
+
+Start the Production worker with the provider settings:
+
+```sh
+docker compose --env-file infra/deploy/.env -f infra/deploy/compose.yaml \
+  --profile mail up -d --no-deps worker
+```
+
+The SMTP check does not test whether the provider accepts `SMTP_FROM` or delivers to the inbox.
+After starting the worker, verify receipt of a message triggered by the app in a controlled inbox.
+For the optional Resend API, set `MAIL_PROVIDER=resend`, `RESEND_FROM`, and `RESEND_API_KEY` in
+the protected `worker.env`. Drain pending sends on the old transport before switching providers.
+See the [outbox retry policy](../../docs/entities/outbox/README.md#invariants-and-lifecycle).
 
 ### Independent audit mirror
 

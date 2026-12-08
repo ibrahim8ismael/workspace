@@ -48,6 +48,7 @@ export const environmentSchema = z
       .url()
       .refine((value) => new URL(value).origin === value, 'Use an exact origin without a path')
       .default('http://localhost:5173'),
+    LEGACY_WORKSPACE_INVITE_ISSUANCE: z.enum(['true', 'false']).optional(),
     MONGODB_URI: z.string().regex(/^mongodb(?:\+srv)?:\/\//),
     OUTBOX_ENCRYPTION_KEY: z
       .string()

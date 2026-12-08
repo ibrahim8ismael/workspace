@@ -238,6 +238,7 @@ services:
       NODE_ENV: production
       GATHER_RELEASE_SHA: ${GATHER_RELEASE_SHA:-unknown}
       GATHER_DEPLOY_ENV: ${GATHER_DEPLOY_ENV:-production}
+      APP_ORIGIN: https://${APP_DOMAIN:?set APP_DOMAIN in infra/deploy/.env}
       REDIS_QUEUE_URL: redis://redis-queue:6379
     depends_on:
       mongo:

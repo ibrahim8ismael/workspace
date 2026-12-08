@@ -40,6 +40,7 @@ type Props = {
   onWorkspaceUpdated: (workspace: OfficeWorkspaceDetail) => void;
   onLeft: () => void;
   onUnauthorized: (notice?: string) => void;
+  onOfficeConnectionChange: (connected: boolean) => void;
 };
 
 export function CompanyOverview({
@@ -57,6 +58,7 @@ export function CompanyOverview({
   onWorkspaceUpdated,
   onLeft,
   onUnauthorized,
+  onOfficeConnectionChange,
 }: Props) {
   const navigate = useNavigate();
   const [snapshot, setSnapshot] = useState<DetailSnapshot | null>(null);
@@ -217,6 +219,7 @@ export function CompanyOverview({
           mutationPending={mutationPending}
           runMutation={runMutation}
           onUnauthorized={onUnauthorized}
+          onOfficeConnectionChange={onOfficeConnectionChange}
           onBack={onBackToCompanies}
           onOpenSecurity={onOpenSecurity}
         />

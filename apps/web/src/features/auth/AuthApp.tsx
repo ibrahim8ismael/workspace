@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, useLocation, useNavigate } from 'react-router'
 import { AppLink } from '../../routing/AppLink';
 import { parseRoute, safeReturnTo, isProtected, officeAliasPath } from '../../routing/routes';
 import type { AccountDto, WorkspaceDto } from '@gather/contracts';
+import { workspaceInviteLinkPath } from '@gather/contracts';
 import { PRODUCT_NAME } from '../../brand';
 import { ApiClient, ApiError } from '../../lib/api';
 import { clearLegacyAuthStorage } from '../../lib/legacy-storage';
@@ -12,10 +13,14 @@ import { CompanyOverview } from '../workspaces/CompanyOverview';
 import { AccountSecurity } from './AccountSecurity';
 import { AccountProfile } from './AccountProfile';
 import { useSessionGuard } from './use-session-guard';
-import { useSessionExpiry } from './use-session-expiry';
 import './account.css';
 import './auth-flow.css';
 import { AuthShell } from './AuthShell';
+import { WorkspaceInviteJoin } from '../workspaces/WorkspaceInviteJoin';
+import {
+  captureWorkspaceInvite,
+  clearWorkspaceInvite,
+} from '../workspaces/workspace-invite-storage';
 
 const AuthFlow = lazy(() => import('./AuthFlow'));
 
@@ -45,6 +50,12 @@ function RoutedApp() {
   const location = useLocation();
   const navigate = useNavigate();
   const route = parseRoute(location.pathname);
+  const inviteFragment = route.kind === 'workspace-invite-link' ? location.hash : '';
+  useEffect(() => {
+    if (!inviteFragment) return;
+    captureWorkspaceInvite(inviteFragment);
+    navigate(workspaceInviteLinkPath, { replace: true });
+  }, [inviteFragment, navigate]);
   const screen =
     route.kind === 'security'
       ? 'security'
@@ -71,6 +82,7 @@ function RoutedApp() {
   const [bootAttempt, setBootAttempt] = useState(0);
   const [canRetryBoot, setCanRetryBoot] = useState(false);
   const [mutationPending, setMutationPending] = useState(false);
+  const [officeConnected, setOfficeConnected] = useState(false);
   const mutationLock = useRef(false);
   const mutationGeneration = useRef(0);
   const sessionGuard = useSessionGuard(
@@ -79,10 +91,7 @@ function RoutedApp() {
     api,
     (notice) => signedOut(notice),
     mutationLock,
-  );
-
-  useSessionExpiry(sessionGuard.currentSession, () =>
-    signedOut('Your session has expired. Sign in again to continue.'),
+    officeConnected,
   );
 
   useEffect(
@@ -108,6 +117,7 @@ function RoutedApp() {
       '/account/profile': 'Profile',
       '/companies': 'Companies',
       '/invitations/accept': 'Accept invitation',
+      [workspaceInviteLinkPath]: 'Join workspace',
     };
     const officeTitles = {
       entry: 'Enter office',
@@ -294,7 +304,7 @@ function RoutedApp() {
     }
   }
 
-  async function retryWorkspaces() {
+  async function retryWorkspaces(joined?: WorkspaceDto) {
     const current = ++generation.current;
     setLoadingWorkspaces(true);
     setWorkspaceLoadError('');
@@ -302,7 +312,11 @@ function RoutedApp() {
     try {
       const page = await api.workspaces();
       if (current === generation.current) {
-        setWorkspaces(page.workspaces);
+        setWorkspaces(
+          joined && !page.workspaces.some(({ id }) => id === joined.id)
+            ? [joined, ...page.workspaces]
+            : page.workspaces,
+        );
         setWorkspaceCursor(page.nextCursor);
       }
     } catch (error) {
@@ -383,7 +397,7 @@ function RoutedApp() {
         </section>
       </AuthShell>
     );
-  if (state === 'loading') return <CheckingAccount />;
+  if (state === 'loading' || inviteFragment) return <CheckingAccount />;
   if (state === 'signed-out' && isProtected(route))
     return (
       <Navigate
@@ -414,10 +428,35 @@ function RoutedApp() {
           initialNotice={status}
           initialRetry={canRetryBoot}
           onRetry={retryBoot}
+          onCancelInvitation={
+            safeReturnTo(new URLSearchParams(location.search).get('returnTo')) ===
+            workspaceInviteLinkPath
+              ? () => {
+                  clearWorkspaceInvite();
+                  navigate('/login', { replace: true });
+                }
+              : undefined
+          }
         />
       </Suspense>
     );
   if (!account) return null;
+
+  if (route.kind === 'workspace-invite-link')
+    return (
+      <WorkspaceInviteJoin
+        api={api}
+        key={account.id}
+        runMutation={runMutation}
+        onCancel={() => navigate('/companies', { replace: true })}
+        onUnauthorized={signedOut}
+        onJoined={(workspace) => {
+          setWorkspaces((rows) => [workspace, ...rows.filter((row) => row.id !== workspace.id)]);
+          void retryWorkspaces(workspace);
+          navigate(officeAliasPath(workspace.id), { replace: true });
+        }}
+      />
+    );
 
   if (screen === 'company' && selectedCompanyId)
     return (
@@ -454,6 +493,7 @@ function RoutedApp() {
           backToCompanies();
         }}
         onUnauthorized={signedOut}
+        onOfficeConnectionChange={setOfficeConnected}
       />
     );
 

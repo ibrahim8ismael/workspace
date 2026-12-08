@@ -40,8 +40,8 @@ function candidate(
   };
 }
 
-function optInAll(pairing: ProximityPairing, people: readonly ProximityCandidate[]) {
-  for (const person of people) pairing.setOptIn(person.participationId, true, people);
+function pairAll(pairing: ProximityPairing, people: readonly ProximityCandidate[]) {
+  return pairing.reconcile(people);
 }
 
 function latestGroup(pairing: ProximityPairing) {
@@ -51,29 +51,52 @@ function latestGroup(pairing: ProximityPairing) {
 }
 
 describe('server-authoritative growing proximity circles', () => {
-  it('joins two opted-in users only within a true two-tile Euclidean distance', () => {
+  it('automatically joins eligible users only within a true two-tile Euclidean distance', () => {
     const pairing = new ProximityPairing(epoch, 32);
     const inside = [candidate(0, 64), candidate(1, 128)];
-    pairing.setOptIn(ids[0], true, inside);
-    const joined = pairing.setOptIn(ids[1], true, inside);
+    const joined = pairing.reconcile(inside);
     expect(joined).toHaveLength(1);
     expect(joined[0]?.update.state).toBe('joining');
 
     const tooFar = new ProximityPairing(epoch, 32);
-    optInAll(tooFar, [candidate(0, 0), candidate(1, 64.001)]);
+    pairAll(tooFar, [candidate(0, 0), candidate(1, 64.001)]);
     expect(tooFar.mediaPermits()).toEqual([]);
 
     const corner = new ProximityPairing(epoch, 32);
     const diagonal = [candidate(0, 64, 64), candidate(1, 128, 128)];
-    optInAll(corner, diagonal);
+    pairAll(corner, diagonal);
     expect(corner.mediaPermits()).toEqual([]); // sqrt(2² + 2²) is outside the circle.
     expect(PROXIMITY_JOIN_RADIUS_TILES).toBe(2);
+  });
+
+  it('excludes busy and away participants until they become available', () => {
+    const pairing = new ProximityPairing(epoch, 32);
+    const people = [candidate(0, 64), candidate(1, 96, 64, 'busy'), candidate(2, 96, 64, 'away')];
+    expect(pairing.reconcile(people)).toEqual([]);
+    expect(pairing.mediaPermits()).toEqual([]);
+
+    const [joining] = pairing.reconcile([people[0]!, candidate(1, 96), people[2]!]);
+    expect(joining?.update.state).toBe('joining');
+    expect(
+      pairing
+        .mediaPermits()
+        .map(({ identity }) => identity)
+        .sort(),
+    ).toEqual([ids[0], ids[1]].sort());
+
+    pairing.reconcile([people[0]!, candidate(1, 96), candidate(2, 96)]);
+    expect(
+      pairing
+        .mediaPermits()
+        .map(({ identity }) => identity)
+        .sort(),
+    ).toEqual([ids[0], ids[1], ids[2]].sort());
   });
 
   it('publishes a deterministic anchored midpoint and two-tile initial radius', () => {
     const pairing = new ProximityPairing(epoch, 32);
     const people = [candidate(0, 64, 64), candidate(1, 96, 96)];
-    optInAll(pairing, people);
+    pairAll(pairing, people);
     const areas = pairing.currentAreas();
     expect(conversationAreasSchema.safeParse(areas).success).toBe(true);
     expect(areas.areas).toHaveLength(1);
@@ -92,7 +115,7 @@ describe('server-authoritative growing proximity circles', () => {
     // crosses the published two-tile circle and must remove the permit in this reconciliation.
     const pairing = new ProximityPairing(epoch, 32);
     const initial = [candidate(0, 64), candidate(1, 96)];
-    optInAll(pairing, initial);
+    pairAll(pairing, initial);
     expect(pairing.mediaPermits()).toHaveLength(2);
 
     const beyond = [candidate(0, 64), candidate(1, 144.01)];
@@ -106,7 +129,7 @@ describe('server-authoritative growing proximity circles', () => {
 
   it('keeps an exact circular boundary point and revokes immediately outside it', () => {
     const pairing = new ProximityPairing(epoch, 32);
-    optInAll(pairing, [candidate(0, 64), candidate(1, 96)]);
+    pairAll(pairing, [candidate(0, 64), candidate(1, 96)]);
     const atEdge = [candidate(0, 64), candidate(1, 144)];
     expect(pairing.reconcile(atEdge)).toEqual([]);
     expect(pairing.mediaPermits()).toHaveLength(2);
@@ -115,18 +138,17 @@ describe('server-authoritative growing proximity circles', () => {
     expect(pairing.mediaPermits()).toEqual([]);
   });
 
-  it('autojoins a third eligible user and expands by one whole tile per arrival', () => {
+  it('automatically adds eligible arrivals and expands by one whole tile per arrival', () => {
     const pairing = new ProximityPairing(epoch, 32);
     const people = [candidate(0, 64), candidate(1, 96), candidate(2, 112), candidate(3, 120)];
-    pairing.setOptIn(ids[0], true, people);
-    pairing.setOptIn(ids[1], true, people);
+    pairAll(pairing, people.slice(0, 2));
     const initial = pairing.currentAreas().areas[0]!;
-    pairing.setOptIn(ids[2], true, people);
+    pairing.reconcile(people.slice(0, 3));
     const afterThird = pairing.currentAreas().areas[0]!;
     expect(afterThird.areaId).toBe(initial.areaId);
     expect(afterThird.version).toBeGreaterThan(initial.version);
     expect(afterThird.radius - initial.radius).toBe(32);
-    pairing.setOptIn(ids[3], true, people);
+    pairing.reconcile(people);
     expect(pairing.currentAreas().areas[0]?.radius).toBe(4 * 32);
     expect(pairing.mediaPermits()).toHaveLength(4);
   });
@@ -136,7 +158,7 @@ describe('server-authoritative growing proximity circles', () => {
     expect(OFFICE_LIMITS.maxProximityParticipants).toBe(6);
     const pairing = new ProximityPairing(epoch, 32);
     const people = ids.map((_, index) => candidate(index, 64));
-    optInAll(pairing, people);
+    pairAll(pairing, people);
     expect(pairing.mediaPermits()).toHaveLength(6);
     expect(pairing.mediaPermits().some((permit) => permit.identity === ids[6])).toBe(false);
     expect(pairing.currentAreas().areas[0]?.radius).toBe(PROXIMITY_MAX_RADIUS_TILES * 32);
@@ -145,7 +167,7 @@ describe('server-authoritative growing proximity circles', () => {
   it('shrinks only when all retained users fit and keeps the anchor fixed', () => {
     const pairing = new ProximityPairing(epoch, 32);
     const people = [candidate(0, 80), candidate(1, 80), candidate(2, 80), candidate(3, 80)];
-    optInAll(pairing, people);
+    pairAll(pairing, people);
     const before = pairing.currentAreas().areas[0]!;
     expect(before.radius).toBe(4 * 32);
     const update = pairing.reconcile([
@@ -163,11 +185,11 @@ describe('server-authoritative growing proximity circles', () => {
   it('does not merge overlapping circles and assigns one candidate to one nearest group', () => {
     const pairing = new ProximityPairing(epoch, 32);
     const founders = [candidate(0, 0), candidate(1, 32), candidate(2, 128), candidate(3, 160)];
-    optInAll(pairing, founders);
+    pairAll(pairing, founders);
     expect(pairing.currentAreas().areas).toHaveLength(2);
     const prior = pairing.currentAreas().areas;
     const newcomer = candidate(4, 80);
-    pairing.setOptIn(newcomer.participationId, true, [...founders, newcomer]);
+    pairing.reconcile([...founders, newcomer]);
     expect(pairing.currentAreas().areas).toHaveLength(2);
     const rosters = pairing.mediaPermits().reduce((counts, permit) => {
       counts.set(permit.generation, (counts.get(permit.generation) ?? 0) + 1);
@@ -182,7 +204,8 @@ describe('server-authoritative growing proximity circles', () => {
   it('rotates generation and removes an out-of-area member while survivors retain media', () => {
     const pairing = new ProximityPairing(epoch, 32);
     const people = [candidate(0, 64), candidate(1, 96), candidate(2, 100)];
-    optInAll(pairing, people);
+    pairAll(pairing, people.slice(0, 2));
+    pairAll(pairing, people);
     const firstGeneration = latestGroup(pairing);
     const outside = [people[0]!, people[1]!, candidate(2, 80 + 3 * 32 + 0.1)];
     const notices = pairing.reconcile(outside);
@@ -205,7 +228,7 @@ describe('server-authoritative growing proximity circles', () => {
   it('keeps explicit leave idempotent, suppresses immediate rejoin, then allows a fresh re-entry', () => {
     const pairing = new ProximityPairing(epoch, 32);
     const people = [candidate(0, 64), candidate(1, 96)];
-    optInAll(pairing, people);
+    pairAll(pairing, people);
     const active = pairing.activateGeneration(latestGroup(pairing))[0]!.update;
     const firstLeave = pairing.leave(ids[1], active.conversationId, active.version);
     expect('notices' in firstLeave).toBe(true);
@@ -220,7 +243,7 @@ describe('server-authoritative growing proximity circles', () => {
   it('blocks meeting members from proximity groups and releases the block after meeting leave', () => {
     const pairing = new ProximityPairing(epoch, 32);
     const people = [candidate(0, 64), candidate(1, 96)];
-    optInAll(pairing, people);
+    pairAll(pairing, people);
     expect(pairing.mediaPermits()).toHaveLength(2);
     const notices = pairing.setBlockedParticipants([ids[0]], people);
     expect(notices.some((notice) => notice.update.state === 'ended')).toBe(true);
@@ -237,7 +260,7 @@ describe('server-authoritative growing proximity circles', () => {
       { ...candidate(2, 64), roomId: 'private-office-b' },
       { ...candidate(3, 96), roomId: 'private-office-b' },
     ];
-    optInAll(pairing, people);
+    pairAll(pairing, people);
 
     const presenterPermit = pairing.mediaPermits().find((permit) => permit.identity === ids[0])!;
     const joining = pairing.activateGeneration(presenterPermit.generation)[0]!.update;

@@ -40,7 +40,7 @@ type Participant = {
   meetingRoute?: { tx: number; ty: number }[];
   meetingInvitationId?: string;
 };
-function fixture(recipientInside = false, nearbyBeforeJoin = false) {
+function fixture(recipientInside = false, nearbyBeforeJoin = false, recipientAvailable = true) {
   const runtime = new OfficeRuntimeService();
   const people = [1, 2, 3].map((number) => {
     const ticket = {
@@ -70,6 +70,7 @@ function fixture(recipientInside = false, nearbyBeforeJoin = false) {
   state(recipient.id).publicState.position = recipientInside
     ? pixel(roomTiles[1]!)
     : { ...VIVO_GEOMETRY.spawn };
+  if (!recipientAvailable) state(recipient.id).publicState.availability = 'busy';
   state(other.id).publicState.position = pixel(tiles.find((tile) => !inside(tile.tx, tile.ty))!);
   if (nearbyBeforeJoin) {
     const neighbour = roomTiles.find((tile) =>
@@ -134,14 +135,28 @@ function fixture(recipientInside = false, nearbyBeforeJoin = false) {
     );
   let now = performance.now();
   const tick = () => runtime.tick(officeId, (now += 50));
-  return { runtime, sender, recipient, other, state, invite, respond, tick, meetingActive };
+  const advanceWhile = (condition: () => boolean) => {
+    for (let frame = 0; frame < 2000 && condition(); frame++) tick();
+  };
+  return {
+    runtime,
+    sender,
+    recipient,
+    other,
+    state,
+    invite,
+    respond,
+    tick,
+    advanceWhile,
+    meetingActive,
+  };
 }
 
 describe('meeting invitation review regressions', () => {
   it.each([false, true])(
     'resolves a lock against roster admission (arrived before lock: %s)',
     (arrived) => {
-      const f = fixture(true);
+      const f = fixture();
       const invite = f.invite();
       if (typeof invite === 'string') throw new Error(invite);
       const meeting = () =>
@@ -163,7 +178,7 @@ describe('meeting invitation review regressions', () => {
         hostParticipationId: f.sender.id,
       });
       expect(f.respond(invite.invitationId, 'accept')).toMatchObject({ status: 'arriving' });
-      if (arrived) f.tick();
+      if (arrived) f.advanceWhile(() => Boolean(f.state(f.recipient.id).meetingInvitationId));
       expect(setLock(true, 0)).toBeNull();
       expect(setLock(false, 0)).toBe('stale_version');
       expect(f.state(f.recipient.id).meetingRoute).toBeUndefined();
@@ -281,8 +296,8 @@ describe('meeting invitation review regressions', () => {
     expect(inside(Math.floor(exit.x / 32), Math.floor(exit.y / 32))).toBe(false);
   });
 
-  it('lets a locked meeting admit one approved visitor through its normal join path', () => {
-    const { runtime, sender, recipient, other, meetingActive } = fixture(true);
+  it('auto-admits an available visitor after host approval for a locked meeting', () => {
+    const { runtime, sender, recipient, other, meetingActive } = fixture(true, false, false);
     expect(
       runtime.setMeetingLock(
         officeId,
@@ -316,6 +331,15 @@ describe('meeting invitation review regressions', () => {
     expect(
       runtime.conversationMediaPermits().some(({ identity }) => identity === recipient.id),
     ).toBe(false);
+    runtime.setAvailability(
+      officeId,
+      workspaceId,
+      recipient.ticket.userId,
+      recipient.socketId,
+      recipient.id,
+      officeEpoch,
+      'available',
+    );
     expect(join()).toMatchObject({ notices: [] });
     expect(
       runtime.conversationMediaPermits().some(({ identity }) => identity === recipient.id),
@@ -374,16 +398,18 @@ describe('meeting invitation review regressions', () => {
     ).toBe(false);
   });
 
-  it('admits an accepting recipient already standing in the destination', () => {
-    const f = fixture(true);
-    const invite = f.invite();
-    if (typeof invite === 'string') throw new Error(invite);
-    expect(f.respond(invite.invitationId, 'accept')).toMatchObject({ status: 'arriving' });
+  it('automatically admits a participant entering an unlocked meeting without a join command', () => {
+    const f = fixture();
+    f.state(f.recipient.id).publicState.position = pixel(roomTiles[1]!);
     f.tick();
     expect(
       f.runtime.proximityMediaPermits().some((permit) => permit.identity === f.recipient.id),
     ).toBe(true);
     expect(f.state(f.recipient.id).meetingInvitationId).toBeUndefined();
+    expect(
+      f.runtime.meetingZones(officeId)?.zones.find(({ zoneId }) => zoneId === zone.zoneId)
+        ?.admittedMembers,
+    ).toContain(f.recipient.id);
   });
 
   it('stops before moving when the sender leaves the destination meeting zone', () => {
@@ -506,8 +532,7 @@ describe('meeting invitation review regressions', () => {
     expect(invite()).toBe('conflict');
   });
   it('keeps simultaneous invites to different recipients valid across roster generations', () => {
-    const f = fixture(true);
-    f.state(f.other.id).publicState.position = pixel(roomTiles[2]!);
+    const f = fixture();
     const first = f.invite();
     const second = f.runtime.createMeetingInvitation(
       officeId,
@@ -520,7 +545,7 @@ describe('meeting invitation review regressions', () => {
       zone.zoneId,
     );
     if (typeof first === 'string' || typeof second === 'string')
-      throw new Error('Invitations rejected');
+      throw new Error(`Invitations rejected: ${JSON.stringify({ first, second })}`);
     expect(f.respond(first.invitationId, 'accept')).toMatchObject({ status: 'arriving' });
     expect(
       f.runtime.respondMeetingInvitation(
@@ -534,7 +559,11 @@ describe('meeting invitation review regressions', () => {
         'accept',
       ),
     ).toMatchObject({ status: 'arriving' });
-    f.tick();
+    f.advanceWhile(
+      () =>
+        Boolean(f.state(f.recipient.id).meetingInvitationId) ||
+        Boolean(f.state(f.other.id).meetingInvitationId),
+    );
     expect(
       f.runtime
         .proximityMediaPermits()
@@ -586,20 +615,14 @@ describe('meeting invitation review regressions', () => {
   });
 
   it('cannot join twice if the recipient joined the room while an invitation was pending', () => {
-    const f = fixture(true);
+    const f = fixture();
     const invite = f.invite();
     if (typeof invite === 'string') throw new Error(invite);
+    f.state(f.recipient.id).publicState.position = pixel(roomTiles[1]!);
+    f.tick();
     expect(
-      f.runtime.joinMeetingZone(
-        officeId,
-        workspaceId,
-        f.recipient.ticket.userId,
-        f.recipient.socketId,
-        f.recipient.id,
-        officeEpoch,
-        zone.zoneId,
-      ),
-    ).toMatchObject({ notices: [] });
+      f.runtime.proximityMediaPermits().some((permit) => permit.identity === f.recipient.id),
+    ).toBe(true);
     expect(f.respond(invite.invitationId, 'accept')).toMatchObject({
       status: 'destination_unavailable',
     });
@@ -609,11 +632,11 @@ describe('meeting invitation review regressions', () => {
     ).toHaveLength(1);
   });
   it('keeps a meeting room stable while an invited attendee joins and leaves', () => {
-    const f = fixture(true);
+    const f = fixture();
     const invite = f.invite();
     if (typeof invite === 'string') throw new Error(invite);
     f.respond(invite.invitationId, 'accept');
-    f.tick();
+    f.advanceWhile(() => Boolean(f.state(f.recipient.id).meetingInvitationId));
     const notices = f.runtime.drainMeetingNotices();
     const generation = f.runtime
       .proximityMediaPermits()
@@ -664,8 +687,8 @@ describe('meeting invitation review regressions', () => {
       departed.find((notice) => notice.socketIds.includes(f.sender.socketId))?.update.generation,
     ).toBe(generation);
   });
-  it('restores a prior nearby-voice preference after leaving a meeting', () => {
-    const f = fixture(false, true);
+  it('keeps manual leave suppressed until room exit, then rejoins nearby voice automatically', () => {
+    const f = fixture();
     expect(
       f.runtime.proximityMediaPermits().filter((permit) => permit.identity === f.sender.id),
     ).toHaveLength(1);
@@ -679,6 +702,20 @@ describe('meeting invitation review regressions', () => {
       f.meetingActive.conversationId,
       f.meetingActive.version,
     );
+    expect(
+      f.runtime.proximityMediaPermits().some((permit) => permit.identity === f.sender.id),
+    ).toBe(false);
+    const spawnTile = {
+      tx: Math.floor(VIVO_GEOMETRY.spawn.x / 32),
+      ty: Math.floor(VIVO_GEOMETRY.spawn.y / 32),
+    };
+    const neighbour = tiles.find(
+      (tile) =>
+        (tile.tx !== spawnTile.tx || tile.ty !== spawnTile.ty) &&
+        canStep(spawnTile, tile, map.validated.bounds, map.validated.collision),
+    )!;
+    f.state(f.sender.id).publicState.position = { ...VIVO_GEOMETRY.spawn };
+    f.state(f.other.id).publicState.position = pixel(neighbour);
     f.runtime.reconcileProximity(officeId);
     const permits = f.runtime.proximityMediaPermits();
     const senderPermit = permits.find((permit) => permit.identity === f.sender.id)!;

@@ -22,6 +22,8 @@ declare global {
       status: string;
       identity: string;
       error: string;
+      connectionRequested: boolean;
+      holdConnection: boolean;
       permissions: string[];
       screenPublishResult: string;
       screenPublishAttempts: number;
@@ -32,6 +34,7 @@ declare global {
       remoteAudioSamples: number;
       lastRemoteAudioAt: number;
       localMicrophonePublished: boolean;
+      microphoneEnableCalls: number;
       messageEvents: number;
       lastMessageKind: string;
       captureRequests: DisplayMediaStreamOptions[];
@@ -42,6 +45,7 @@ declare global {
     __reserveMeetingScreenShare?: (shareId: string) => Promise<void>;
     __confirmMeetingScreenShare?: (shareId: string) => Promise<void>;
     __releaseMeetingScreenShare?: (shareId: string) => Promise<void>;
+    __releaseMeetingScreenConnection?: () => void;
   }
 }
 
@@ -49,6 +53,8 @@ window.__meetingScreenPublishingFixture = {
   status: 'off',
   identity: '',
   error: '',
+  connectionRequested: false,
+  holdConnection: false,
   permissions: [],
   screenPublishResult: '',
   screenPublishAttempts: 0,
@@ -59,6 +65,7 @@ window.__meetingScreenPublishingFixture = {
   remoteAudioSamples: 0,
   lastRemoteAudioAt: 0,
   localMicrophonePublished: false,
+  microphoneEnableCalls: 0,
   messageEvents: 0,
   lastMessageKind: '',
   captureRequests: [],
@@ -72,7 +79,13 @@ let shareController: MeetingScreenShareController | undefined;
 let screenCanvas: HTMLCanvasElement | undefined;
 let capturedScreenStream: MediaStream | undefined;
 let paintTimer: number | undefined;
+let releaseMediaConnection: (() => void) | undefined;
 const remoteAudioContexts = new Set<AudioContext>();
+
+window.__releaseMeetingScreenConnection = () => {
+  releaseMediaConnection?.();
+  releaseMediaConnection = undefined;
+};
 
 function installDeterministicDisplayCapture() {
   Object.defineProperty(navigator.mediaDevices, 'getDisplayMedia', {
@@ -150,7 +163,20 @@ function createAudioSession() {
         void context.close();
       };
     },
-    async () => createLiveKitProximityRoom(),
+    async () => {
+      const room = await createLiveKitProximityRoom();
+      if (!window.__meetingScreenPublishingFixture.holdConnection) return room;
+      return {
+        ...room,
+        connect: async (serverUrl: string, token: string) => {
+          window.__meetingScreenPublishingFixture.connectionRequested = true;
+          await new Promise<void>((resolve) => {
+            releaseMediaConnection = resolve;
+          });
+          await room.connect(serverUrl, token);
+        },
+      };
+    },
   );
 }
 
@@ -189,7 +215,8 @@ function createShareActions(conversationId: string): MeetingScreenShareActions {
       await window.__releaseMeetingScreenShare(shareId);
     },
     isCurrent: () =>
-      window.__meetingScreenPublishingFixture.status === 'connected' && Boolean(conversationId),
+      ['connecting', 'connected'].includes(window.__meetingScreenPublishingFixture.status) &&
+      Boolean(conversationId),
   };
 }
 
@@ -203,18 +230,8 @@ async function connect(grant: Grant, publishMicrophone: boolean, identity: strin
     if (state.status === 'error')
       window.__meetingScreenPublishingFixture.screenPublishError = state.message;
   });
-  await session.start(
-    async () => grant,
-    () => true,
-    grant.conversationVersion,
-    grant.generation,
-  );
-  if (publishMicrophone) {
-    await session.setMicrophoneEnabled(true);
-    window.__meetingScreenPublishingFixture.localMicrophonePublished = true;
-  }
   window.__meetingScreenPublishingFixture.identity = identity;
-  window.__meetingScreenPublishingFixture.status = 'connected';
+  window.__meetingScreenPublishingFixture.status = 'connecting';
   document.querySelector('#share-screen')?.addEventListener('click', () => {
     void shareController!.start(createShareActions(identity));
   });
@@ -227,7 +244,20 @@ async function connect(grant: Grant, publishMicrophone: boolean, identity: strin
     track.stop();
     track.dispatchEvent(new Event('ended'));
   });
+  await session.start(
+    async () => grant,
+    () => true,
+    grant.conversationVersion,
+    grant.generation,
+  );
+  if (publishMicrophone) {
+    window.__meetingScreenPublishingFixture.microphoneEnableCalls += 1;
+    await session.setMicrophoneEnabled(true);
+    window.__meetingScreenPublishingFixture.localMicrophonePublished = true;
+  }
+  window.__meetingScreenPublishingFixture.status = 'connected';
   window.addEventListener('beforeunload', () => {
+    window.__releaseMeetingScreenConnection?.();
     restore();
     void shareController?.stop();
     void session?.stop();

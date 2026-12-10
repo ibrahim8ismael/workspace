@@ -43,6 +43,8 @@ import { deskPlantUrl } from '../sprites/repoOfficeAssets';
 import { deskDisplay } from '../src/features/office/desk-claims';
 import { createCommonsSceneCleanup } from './scene-lifecycle';
 import './preview.css';
+import gatherAvatarUrl from '../../../gather map/gather-v1-originals/avatars/sdk-example.png?url';
+import gatherAvatarFrames from '../../../gather map/gather-v1-originals/avatars/manifest.json';
 import { gatherWorkspaceArt } from './gather-workspace-art';
 
 type Assets = ReturnType<typeof readPreview>;
@@ -83,6 +85,7 @@ type AvatarView = {
     seated: boolean;
     movedAt: number;
     walkDistance: number;
+    walkingSince: number;
     frame: number;
   };
 };
@@ -220,10 +223,11 @@ function mountScene(
             this.load.image(key, url);
         for (const frame of frames) this.load.image(frame.key, frame.url);
         if (studio) {
-          this.load.spritesheet(avatarTexture, campus ? campusAvatar : workspaceStudioAvatar, {
-            frameWidth: 48,
-            frameHeight: 48,
-          });
+          this.load.spritesheet(
+            avatarTexture,
+            gatherArt ? gatherAvatarUrl : campus ? campusAvatar : workspaceStudioAvatar,
+            { frameWidth: gatherArt ? 32 : 48, frameHeight: gatherArt ? 64 : 48 },
+          );
           if (classicStudio) this.load.image(landscapeTexture, workspaceStudioLandscape);
           if (orthogonalStudio) {
             this.load.image(
@@ -458,6 +462,7 @@ function mountScene(
         this.game.canvas?.setAttribute('data-map-version', bootstrap.mapVersion);
         if (gatherDeskCount !== undefined)
           this.game.canvas?.setAttribute('data-desk-count', String(gatherDeskCount));
+        if (gatherArt) this.game.canvas?.setAttribute('data-avatar-style', 'gather-classic');
         if (svgLayout) {
           this.game.canvas?.setAttribute(
             'data-private-office-count',
@@ -1190,7 +1195,10 @@ function mountScene(
         const placeSpeechBadge = (view: AvatarView) => {
           const { image, speech } = view;
           speech?.badge
-            .setPosition(image.x + (studio ? 21 : 16), image.y - (studio ? 35 : 25))
+            .setPosition(
+              image.x + (gatherArt ? 20 : studio ? 21 : 16),
+              image.y - (studio ? 35 : 25),
+            )
             .setDepth(image.depth + 2);
         };
         const drawSpeakers = (time: number) => {
@@ -1215,6 +1223,13 @@ function mountScene(
             });
             invalidate();
           }
+          if (gatherArt) {
+            const visible = [...speakerIds].filter((id) => avatars.get(id)?.speech);
+            this.game.canvas.dataset.selfSpeaking = String(visible.includes(localParticipationId));
+            this.game.canvas.dataset.remoteSpeakers = String(
+              visible.filter((id) => id !== localParticipationId).length,
+            );
+          }
         };
         applySpeakers = (ids) => {
           const nextIds = new Set(ids);
@@ -1235,7 +1250,10 @@ function mountScene(
           const motion = view.motion;
           const now = this.time.now;
           if (!motion.seated && !reduceMotion.matches) {
-            if (now - motion.movedAt >= 240) motion.walkDistance = 0;
+            if (now - motion.movedAt >= 240) {
+              motion.walkDistance = 0;
+              motion.walkingSince = now;
+            }
             motion.walkDistance += distance;
             motion.movedAt = now;
           }
@@ -1292,7 +1310,7 @@ function mountScene(
                 )
                 .setOrigin(
                   studio ? 24 / 48 : frame.footOrigin.x / frame.width,
-                  studio ? 43 / 48 : frame.footOrigin.y / frame.height,
+                  gatherArt ? 58 / 64 : studio ? 43 / 48 : frame.footOrigin.y / frame.height,
                 );
               const name = this.add
                 .text(
@@ -1320,6 +1338,7 @@ function mountScene(
                   seated: !!participant.seatId,
                   movedAt: Number.NEGATIVE_INFINITY,
                   walkDistance: 0,
+                  walkingSince: 0,
                   frame: -1,
                 },
               };
@@ -1444,7 +1463,15 @@ function mountScene(
                   ? 1 + (Math.floor(motion.walkDistance / 20) % 2)
                   : 0;
               const facing = playback ? motion.displayedFacing : motion.facing;
-              const nextFrame = avatarRows[facing] * 4 + column;
+              const walk = gatherAvatarFrames.walk[facing];
+              const nextFrame = gatherArt
+                ? walking && !motion.seated && !reduceMotion.matches
+                  ? walk.sequence[
+                      Math.floor(((time - motion.walkingSince) * walk.fps) / 1000) %
+                        walk.sequence.length
+                    ]!
+                  : gatherAvatarFrames.idle[facing]
+                : avatarRows[facing] * 4 + column;
               if (nextFrame !== motion.frame) {
                 invalidate();
                 image.setFrame(nextFrame);

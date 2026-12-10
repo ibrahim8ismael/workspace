@@ -1112,8 +1112,7 @@ async function inviteStudioMember(
 
 const studioMap = (page: Page) => page.getByRole('img', { name: /^Live workspace floor plan/ });
 
-async function studioClick(page: Page, tx: number, ty: number) {
-  const map = studioMap(page);
+async function studioClick(page: Page, tx: number, ty: number, map = studioMap(page)) {
   const rectangle = await map.boundingBox();
   if (!rectangle) throw new Error('Studio canvas must be visible.');
   const { x, y } = await map.evaluate(
@@ -6075,5 +6074,177 @@ test('50 Hello World office applies desk counts and synchronizes two accounts', 
     }
   } finally {
     await Promise.all([ownerOffice.context.close(), memberOffice.context.close()]);
+  }
+});
+
+test('Gather Classic avatar shows live microphone activity and room locks on two clients', async ({
+  browser,
+}) => {
+  test.skip(!enabled || !mediaEnabled, 'Requires the local OrbStack media-e2e profile.');
+  test.setTimeout(150_000);
+  const { owner, member, workspaceId } = await getLiveMediaOfficeFixture(true);
+  const detail = (await json(await owner.client.get(`/api/workspaces/${workspaceId}`)))
+    .workspace as { officeId: string };
+  const office = await json(
+    await owner.client.get(`/api/workspaces/${workspaceId}/offices/${detail.officeId}`),
+  );
+  expect(office.layoutPreset).toBe('gather-hello-world');
+  const geometry = office.geometry as OfficeGeometry;
+  const bounds = {
+    width: geometry.widthTiles * geometry.tileSize,
+    height: geometry.heightTiles * geometry.tileSize,
+  };
+  const collision = createTileCollision(geometry);
+  const spawn = pixelToTile(geometry.spawn);
+  const routeOptions = { occupied: new Set<string>(), adjacent: false };
+  const entrances = geometry.zones
+    .flatMap((zone) => {
+      const { tx, ty, width, height } = zone.bounds;
+      const entrancePairs = [
+        ...Array.from({ length: width }, (_, x) => [
+          { inside: { tx: tx + x, ty }, outside: { tx: tx + x, ty: ty - 1 } },
+          { inside: { tx: tx + x, ty: ty + height - 1 }, outside: { tx: tx + x, ty: ty + height } },
+        ]).flat(),
+        ...Array.from({ length: height }, (_, y) => [
+          { inside: { tx, ty: ty + y }, outside: { tx: tx - 1, ty: ty + y } },
+          { inside: { tx: tx + width - 1, ty: ty + y }, outside: { tx: tx + width, ty: ty + y } },
+        ]).flat(),
+      ];
+      return entrancePairs.flatMap(({ inside, outside }) => {
+        if (workspaceRoute(outside, inside, bounds, collision, routeOptions)?.length !== 1)
+          return [];
+        const route = workspaceRoute(spawn, outside, bounds, collision, routeOptions);
+        return route ? [{ zone, inside, outside, steps: route.length }] : [];
+      });
+    })
+    .sort((a, b) => a.steps - b.steps);
+  const doorway = entrances[0]!;
+  expect(doorway).toBeDefined();
+  const accounts = [owner, member];
+  const offices: Awaited<ReturnType<typeof companyPage>>[] = [];
+  const map = (page: Page) => page.getByRole('img', { name: /^50 Hello World live office/ });
+  const source = (page: Page, audible: boolean) =>
+    page.evaluate((value) => {
+      (window as unknown as { __gatherMic: (active: boolean) => void }).__gatherMic(value);
+    }, audible);
+
+  try {
+    for (const account of accounts) {
+      const office = await companyPage(browser, account.client, workspaceId);
+      offices.push(office);
+      await office.page.evaluate(() => {
+        let context: AudioContext;
+        let gain: GainNode;
+        Object.assign(window, {
+          __gatherMic: (audible: boolean) =>
+            gain?.gain.setValueAtTime(audible ? 0.35 : 0, context.currentTime),
+        });
+        // Drive the actual published microphone track; LiveKit still does transport and VAD.
+        navigator.mediaDevices.getUserMedia = async () => {
+          context = new AudioContext();
+          await context.resume();
+          const oscillator = context.createOscillator();
+          oscillator.frequency.value = 440;
+          gain = context.createGain();
+          gain.gain.value = 0;
+          const output = context.createMediaStreamDestination();
+          oscillator.connect(gain).connect(output);
+          oscillator.start();
+          return output.stream;
+        };
+      });
+      await office.page.getByRole('button', { name: 'Join', exact: true }).click();
+    }
+    for (const { page } of offices) {
+      await expect(map(page)).toHaveAttribute('data-avatar-style', 'gather-classic');
+      await expect(page.getByText('2 people in the office', { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: /^(Activate|Unmute) proximity microphone$/ }).click();
+      await expect(page.locator('#office-microphone-help')).toHaveText('Your microphone is on.');
+    }
+    for (const { page } of offices)
+      await expect(page.locator('.office-proximity-audio-output audio')).toHaveCount(1, {
+        timeout: 25_000,
+      });
+
+    const [host, guest] = offices.map(({ page }) => page) as [Page, Page];
+    for (const [sender, receiver] of [
+      [host, guest],
+      [guest, host],
+    ] as const) {
+      await source(sender, true);
+      await expect(map(sender)).toHaveAttribute('data-self-speaking', 'true', { timeout: 12_000 });
+      await expect(map(receiver)).toHaveAttribute('data-remote-speakers', '1', { timeout: 12_000 });
+      await expect(map(receiver)).toHaveAttribute('data-self-speaking', 'false');
+      await source(sender, false);
+      await expect(map(receiver)).toHaveAttribute('data-remote-speakers', '0', { timeout: 12_000 });
+    }
+    await source(host, true);
+    await expect(map(guest)).toHaveAttribute('data-remote-speakers', '1', { timeout: 12_000 });
+    await host.getByRole('button', { name: 'Mute proximity microphone', exact: true }).click();
+    await expect(map(guest)).toHaveAttribute('data-remote-speakers', '0', { timeout: 12_000 });
+    await source(host, false);
+
+    await studioClick(guest, doorway.outside.tx, doorway.outside.ty, map(guest));
+    await expect(map(guest)).toHaveAttribute(
+      'data-local-tile',
+      `${doorway.outside.tx},${doorway.outside.ty}`,
+      { timeout: 25_000 },
+    );
+    await studioClick(host, doorway.inside.tx, doorway.inside.ty, map(host));
+    const lock = host.getByRole('button', { name: 'Lock meeting room', exact: true });
+    await expect(lock).toBeVisible({ timeout: 25_000 });
+    await lock.click();
+    for (const page of [host, guest])
+      await expect(map(page)).toHaveAttribute(
+        'aria-label',
+        new RegExp(doorway.zone.label + ' locked'),
+      );
+    const move =
+      doorway.inside.tx > doorway.outside.tx
+        ? 'ArrowRight'
+        : doorway.inside.tx < doorway.outside.tx
+          ? 'ArrowLeft'
+          : doorway.inside.ty > doorway.outside.ty
+            ? 'ArrowDown'
+            : 'ArrowUp';
+    await guest
+      .getByRole('group', { name: 'Live Commons office map with server-positioned participants' })
+      .focus();
+    await guest.keyboard.down(move);
+    try {
+      await expect(guest.getByText('Waiting for approval', { exact: true })).toBeVisible();
+    } finally {
+      await guest.keyboard.up(move);
+    }
+    await expect(map(guest)).toHaveAttribute(
+      'data-local-tile',
+      `${doorway.outside.tx},${doorway.outside.ty}`,
+    );
+    await host.getByRole('button', { name: `Decline ${member.account.displayName}` }).click();
+    await expect(guest.getByText('Entry declined', { exact: true })).toBeVisible();
+    await guest.keyboard.down(move);
+    try {
+      await expect(guest.getByText('Waiting for approval', { exact: true })).toBeVisible();
+    } finally {
+      await guest.keyboard.up(move);
+    }
+    await host.getByRole('button', { name: `Approve ${member.account.displayName}` }).click();
+    await expect(
+      guest.getByText('Approved. You can enter the room.', { exact: true }),
+    ).toBeVisible();
+    await guest.keyboard.down(move);
+    try {
+      await expect(map(guest)).toHaveAttribute('data-active-room-id', doorway.zone.zoneId);
+    } finally {
+      await guest.keyboard.up(move);
+    }
+    await host.getByRole('button', { name: 'Unlock meeting room', exact: true }).click();
+    for (const page of [host, guest])
+      await expect(map(page)).not.toHaveAttribute(
+        'aria-label',
+        new RegExp(doorway.zone.label + ' locked'),
+      );
+  } finally {
+    await Promise.all(offices.map(({ context }) => context.close()));
   }
 });

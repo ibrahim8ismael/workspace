@@ -1,0 +1,33 @@
+{
+  "totals": {
+    "png": 160,
+    "mp3": 2
+  },
+  "mapFiles": [
+    "office-main.json",
+    "office-socials.json"
+  ],
+  "layers": {
+    "mainBackground": "media/b7b743408801bd553ab41abbb721a7fc17c0ecf3c60c8b799751cfbfcdd4b332.png",
+    "socialBackground": "media/0529946eb6cf369fd85263646d0260080979569c8b65eb1b50b27e502b0e5462.png",
+    "socialForeground": "media/e270c8e409b802a959a4387a1fc34d8322a1301d5eeea6d6189e1e55eeac90aa.png"
+  },
+  "petSheet": {
+    "file": "media/9054e86fa38c2d673c55c8f59ca68ea0cbb46acfd5a453d98ff11abd3e90725f.png",
+    "size": [
+      128,
+      160
+    ],
+    "framing": {
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "animations": [
+      "walk-s",
+      "idle-s",
+      "walk-e",
+      "walk-w",
+      "walk-n"
+    ]
+  }
+}

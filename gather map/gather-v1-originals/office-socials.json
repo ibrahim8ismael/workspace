@@ -1,0 +1,3914 @@
+{
+  "assets": [],
+  "objectSizes": 32,
+  "foregroundImagePath": "media/e270c8e409b802a959a4387a1fc34d8322a1301d5eeea6d6189e1e55eeac90aa.png",
+  "portals": [
+    {
+      "targetY": 32,
+      "targetMap": "office-main",
+      "x": 63,
+      "y": 35,
+      "targetX": 2
+    },
+    {
+      "targetMap": "office-main",
+      "targetX": 2,
+      "y": 36,
+      "targetY": 33,
+      "x": 63
+    }
+  ],
+  "collisions": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAEAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAEBAAABAAAAAAAAAAAAAAAAAAAAAAAAAQAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAEBAAAAAQEBAQEBAQEBAQEBAQEBAQEBAAABAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAEBAQEBAAEBAQEBAQEBAQEAAQEBAQEAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAQABAQEBAAEBAQEBAQEBAQEAAQEBAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAEBAAAAAQEBAAEBAQEBAQEBAQEAAQEBAAAAAAABAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAEBAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAQAAAAAAAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAAAAAAEAAAEBAQAAAAAAAAAAAQEBAQEBAAAAAAAAAAABAQEAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAEAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAQAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEAAAAAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAABAAAAAAAAAAAAAAEAAAABAQAAAAAAAAAAAAEBAQEAAAAAAAAAAAABAQAAAAAAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAABAAAAAAAAAAAAAAEAAAABAQAAAAAAAAAAAQEBAQEBAAAAAAAAAAABAQAAAAAAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAABAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAABAQAAAAABAAAAAAAAAAAAAAAAAQAAAAABAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQAAAAAAAAAAAAAAAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "mostRecentUpdateId": 4826975651712863,
+  "spawns": [
+    {
+      "y": 55,
+      "x": 35
+    },
+    {
+      "y": 55,
+      "x": 34
+    },
+    {
+      "y": 56,
+      "x": 34
+    },
+    {
+      "y": 56,
+      "x": 35
+    },
+    {
+      "y": 55,
+      "x": 48
+    },
+    {
+      "y": 56,
+      "x": 48
+    },
+    {
+      "y": 55,
+      "x": 49
+    },
+    {
+      "y": 56,
+      "x": 49
+    }
+  ],
+  "nooks": {
+    "1": {
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 30,
+            "x": 15
+          },
+          {
+            "y": 31,
+            "x": 15
+          },
+          {
+            "y": 32,
+            "x": 15
+          },
+          {
+            "y": 33,
+            "x": 15
+          },
+          {
+            "y": 34,
+            "x": 15
+          },
+          {
+            "y": 35,
+            "x": 15
+          },
+          {
+            "y": 36,
+            "x": 15
+          },
+          {
+            "y": 37,
+            "x": 15
+          },
+          {
+            "y": 38,
+            "x": 15
+          },
+          {
+            "y": 39,
+            "x": 15
+          },
+          {
+            "y": 39,
+            "x": 16
+          },
+          {
+            "y": 39,
+            "x": 17
+          },
+          {
+            "y": 39,
+            "x": 18
+          },
+          {
+            "y": 39,
+            "x": 19
+          },
+          {
+            "y": 39,
+            "x": 20
+          },
+          {
+            "y": 39,
+            "x": 21
+          },
+          {
+            "y": 39,
+            "x": 22
+          },
+          {
+            "y": 39,
+            "x": 23
+          },
+          {
+            "y": 39,
+            "x": 24
+          },
+          {
+            "y": 38,
+            "x": 24
+          },
+          {
+            "y": 37,
+            "x": 24
+          },
+          {
+            "y": 36,
+            "x": 24
+          },
+          {
+            "y": 35,
+            "x": 24
+          },
+          {
+            "y": 34,
+            "x": 24
+          },
+          {
+            "y": 33,
+            "x": 24
+          },
+          {
+            "y": 32,
+            "x": 24
+          },
+          {
+            "y": 31,
+            "x": 24
+          },
+          {
+            "y": 30,
+            "x": 24
+          },
+          {
+            "y": 30,
+            "x": 23
+          },
+          {
+            "y": 30,
+            "x": 22
+          },
+          {
+            "y": 30,
+            "x": 21
+          },
+          {
+            "y": 30,
+            "x": 18
+          },
+          {
+            "y": 30,
+            "x": 17
+          },
+          {
+            "y": 30,
+            "x": 16
+          },
+          {
+            "y": 31,
+            "x": 16
+          },
+          {
+            "y": 32,
+            "x": 16
+          },
+          {
+            "y": 33,
+            "x": 16
+          },
+          {
+            "y": 34,
+            "x": 16
+          },
+          {
+            "y": 35,
+            "x": 16
+          },
+          {
+            "y": 38,
+            "x": 16
+          },
+          {
+            "y": 38,
+            "x": 17
+          },
+          {
+            "y": 38,
+            "x": 18
+          },
+          {
+            "y": 38,
+            "x": 19
+          },
+          {
+            "y": 38,
+            "x": 20
+          },
+          {
+            "y": 38,
+            "x": 21
+          },
+          {
+            "y": 37,
+            "x": 22
+          },
+          {
+            "y": 37,
+            "x": 23
+          },
+          {
+            "y": 38,
+            "x": 23
+          },
+          {
+            "y": 38,
+            "x": 22
+          },
+          {
+            "y": 37,
+            "x": 21
+          },
+          {
+            "y": 37,
+            "x": 20
+          },
+          {
+            "y": 37,
+            "x": 19
+          },
+          {
+            "y": 37,
+            "x": 18
+          },
+          {
+            "y": 37,
+            "x": 17
+          },
+          {
+            "y": 37,
+            "x": 16
+          },
+          {
+            "y": 36,
+            "x": 16
+          },
+          {
+            "y": 36,
+            "x": 17
+          },
+          {
+            "y": 36,
+            "x": 18
+          },
+          {
+            "y": 36,
+            "x": 19
+          },
+          {
+            "y": 36,
+            "x": 20
+          },
+          {
+            "y": 36,
+            "x": 21
+          },
+          {
+            "y": 36,
+            "x": 22
+          },
+          {
+            "y": 36,
+            "x": 23
+          },
+          {
+            "y": 35,
+            "x": 23
+          },
+          {
+            "y": 35,
+            "x": 22
+          },
+          {
+            "y": 35,
+            "x": 21
+          },
+          {
+            "y": 35,
+            "x": 20
+          },
+          {
+            "y": 35,
+            "x": 19
+          },
+          {
+            "y": 35,
+            "x": 18
+          },
+          {
+            "y": 35,
+            "x": 17
+          },
+          {
+            "y": 34,
+            "x": 17
+          },
+          {
+            "y": 34,
+            "x": 22
+          },
+          {
+            "y": 34,
+            "x": 23
+          },
+          {
+            "y": 33,
+            "x": 23
+          },
+          {
+            "y": 33,
+            "x": 22
+          },
+          {
+            "y": 34,
+            "x": 21
+          },
+          {
+            "y": 34,
+            "x": 20
+          },
+          {
+            "y": 34,
+            "x": 19
+          },
+          {
+            "y": 34,
+            "x": 18
+          },
+          {
+            "y": 33,
+            "x": 21
+          },
+          {
+            "y": 33,
+            "x": 20
+          },
+          {
+            "y": 33,
+            "x": 17
+          },
+          {
+            "y": 33,
+            "x": 18
+          },
+          {
+            "y": 33,
+            "x": 19
+          },
+          {
+            "y": 32,
+            "x": 23
+          },
+          {
+            "y": 32,
+            "x": 22
+          },
+          {
+            "y": 32,
+            "x": 21
+          },
+          {
+            "y": 32,
+            "x": 20
+          },
+          {
+            "y": 32,
+            "x": 19
+          },
+          {
+            "y": 32,
+            "x": 18
+          },
+          {
+            "y": 32,
+            "x": 17
+          },
+          {
+            "y": 31,
+            "x": 17
+          },
+          {
+            "y": 31,
+            "x": 18
+          },
+          {
+            "y": 31,
+            "x": 19
+          },
+          {
+            "y": 31,
+            "x": 20
+          },
+          {
+            "y": 31,
+            "x": 21
+          },
+          {
+            "y": 31,
+            "x": 22
+          },
+          {
+            "y": 31,
+            "x": 23
+          },
+          {
+            "y": 30,
+            "x": 14
+          },
+          {
+            "y": 31,
+            "x": 14
+          },
+          {
+            "y": 32,
+            "x": 14
+          },
+          {
+            "y": 33,
+            "x": 14
+          },
+          {
+            "y": 34,
+            "x": 14
+          },
+          {
+            "y": 35,
+            "x": 14
+          },
+          {
+            "y": 36,
+            "x": 14
+          },
+          {
+            "y": 37,
+            "x": 14
+          },
+          {
+            "y": 38,
+            "x": 14
+          },
+          {
+            "y": 39,
+            "x": 14
+          },
+          {
+            "y": 40,
+            "x": 14
+          },
+          {
+            "y": 40,
+            "x": 15
+          },
+          {
+            "y": 40,
+            "x": 16
+          },
+          {
+            "y": 40,
+            "x": 17
+          },
+          {
+            "y": 40,
+            "x": 18
+          },
+          {
+            "y": 40,
+            "x": 19
+          },
+          {
+            "y": 40,
+            "x": 20
+          },
+          {
+            "y": 40,
+            "x": 21
+          },
+          {
+            "y": 40,
+            "x": 22
+          },
+          {
+            "y": 40,
+            "x": 23
+          },
+          {
+            "y": 40,
+            "x": 24
+          },
+          {
+            "y": 40,
+            "x": 25
+          },
+          {
+            "y": 39,
+            "x": 25
+          },
+          {
+            "y": 38,
+            "x": 25
+          },
+          {
+            "y": 37,
+            "x": 25
+          },
+          {
+            "y": 36,
+            "x": 25
+          },
+          {
+            "y": 35,
+            "x": 25
+          },
+          {
+            "y": 34,
+            "x": 25
+          },
+          {
+            "y": 33,
+            "x": 25
+          },
+          {
+            "y": 32,
+            "x": 25
+          },
+          {
+            "y": 31,
+            "x": 25
+          },
+          {
+            "y": 30,
+            "x": 25
+          },
+          {
+            "y": 29,
+            "x": 25
+          },
+          {
+            "y": 29,
+            "x": 24
+          },
+          {
+            "y": 29,
+            "x": 23
+          },
+          {
+            "y": 29,
+            "x": 22
+          },
+          {
+            "y": 29,
+            "x": 21
+          },
+          {
+            "y": 29,
+            "x": 18
+          },
+          {
+            "y": 29,
+            "x": 17
+          },
+          {
+            "y": 29,
+            "x": 16
+          },
+          {
+            "y": 29,
+            "x": 15
+          },
+          {
+            "y": 29,
+            "x": 14
+          },
+          {
+            "y": 30,
+            "x": 20
+          },
+          {
+            "y": 29,
+            "x": 20
+          },
+          {
+            "y": 30,
+            "x": 19
+          },
+          {
+            "y": 29,
+            "x": 19
+          }
+        ]
+      },
+      "name": "Chess Nook",
+      "restricted": false,
+      "allowedUsers": {
+        "users": []
+      },
+      "isAmbient": false
+    },
+    "4": {
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 40,
+            "x": 28
+          },
+          {
+            "y": 41,
+            "x": 28
+          },
+          {
+            "y": 42,
+            "x": 28
+          },
+          {
+            "y": 43,
+            "x": 28
+          },
+          {
+            "y": 43,
+            "x": 29
+          },
+          {
+            "y": 42,
+            "x": 29
+          },
+          {
+            "y": 41,
+            "x": 29
+          },
+          {
+            "y": 40,
+            "x": 29
+          },
+          {
+            "y": 40,
+            "x": 30
+          },
+          {
+            "y": 41,
+            "x": 30
+          },
+          {
+            "y": 42,
+            "x": 30
+          },
+          {
+            "y": 43,
+            "x": 30
+          },
+          {
+            "y": 43,
+            "x": 31
+          },
+          {
+            "y": 42,
+            "x": 31
+          },
+          {
+            "y": 41,
+            "x": 31
+          },
+          {
+            "y": 40,
+            "x": 31
+          }
+        ]
+      },
+      "name": "Southwest Table",
+      "restricted": false,
+      "allowedUsers": {
+        "users": []
+      },
+      "isAmbient": false
+    },
+    "5": {
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 29,
+            "x": 28
+          },
+          {
+            "y": 30,
+            "x": 28
+          },
+          {
+            "y": 31,
+            "x": 28
+          },
+          {
+            "y": 32,
+            "x": 28
+          },
+          {
+            "y": 32,
+            "x": 29
+          },
+          {
+            "y": 31,
+            "x": 29
+          },
+          {
+            "y": 30,
+            "x": 29
+          },
+          {
+            "y": 29,
+            "x": 29
+          },
+          {
+            "y": 29,
+            "x": 30
+          },
+          {
+            "y": 30,
+            "x": 30
+          },
+          {
+            "y": 31,
+            "x": 30
+          },
+          {
+            "y": 32,
+            "x": 30
+          },
+          {
+            "y": 32,
+            "x": 31
+          },
+          {
+            "y": 31,
+            "x": 31
+          },
+          {
+            "y": 30,
+            "x": 31
+          },
+          {
+            "y": 29,
+            "x": 31
+          }
+        ]
+      },
+      "name": "Northwest Table",
+      "restricted": false,
+      "allowedUsers": {
+        "users": []
+      },
+      "isAmbient": false
+    },
+    "6": {
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 30,
+            "x": 52
+          },
+          {
+            "y": 31,
+            "x": 52
+          },
+          {
+            "y": 32,
+            "x": 52
+          },
+          {
+            "y": 32,
+            "x": 53
+          },
+          {
+            "y": 31,
+            "x": 53
+          },
+          {
+            "y": 30,
+            "x": 53
+          },
+          {
+            "y": 29,
+            "x": 53
+          },
+          {
+            "y": 29,
+            "x": 54
+          },
+          {
+            "y": 30,
+            "x": 54
+          },
+          {
+            "y": 31,
+            "x": 54
+          },
+          {
+            "y": 32,
+            "x": 54
+          },
+          {
+            "y": 32,
+            "x": 55
+          },
+          {
+            "y": 31,
+            "x": 55
+          },
+          {
+            "y": 30,
+            "x": 55
+          },
+          {
+            "y": 29,
+            "x": 55
+          },
+          {
+            "y": 29,
+            "x": 52
+          }
+        ]
+      },
+      "name": "Northeast Table",
+      "restricted": false,
+      "allowedUsers": {
+        "users": []
+      },
+      "isAmbient": false
+    },
+    "7": {
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 40,
+            "x": 52
+          },
+          {
+            "y": 41,
+            "x": 52
+          },
+          {
+            "y": 42,
+            "x": 52
+          },
+          {
+            "y": 43,
+            "x": 52
+          },
+          {
+            "y": 43,
+            "x": 53
+          },
+          {
+            "y": 42,
+            "x": 53
+          },
+          {
+            "y": 41,
+            "x": 53
+          },
+          {
+            "y": 40,
+            "x": 53
+          },
+          {
+            "y": 40,
+            "x": 54
+          },
+          {
+            "y": 41,
+            "x": 54
+          },
+          {
+            "y": 42,
+            "x": 54
+          },
+          {
+            "y": 43,
+            "x": 54
+          },
+          {
+            "y": 43,
+            "x": 55
+          },
+          {
+            "y": 42,
+            "x": 55
+          },
+          {
+            "y": 41,
+            "x": 55
+          },
+          {
+            "y": 40,
+            "x": 55
+          }
+        ]
+      },
+      "name": "Southeast Table",
+      "restricted": false,
+      "allowedUsers": {
+        "users": []
+      },
+      "isAmbient": false
+    },
+    "18": {
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 25,
+            "x": 57
+          },
+          {
+            "y": 26,
+            "x": 57
+          },
+          {
+            "y": 27,
+            "x": 57
+          },
+          {
+            "y": 27,
+            "x": 58
+          },
+          {
+            "y": 26,
+            "x": 58
+          },
+          {
+            "y": 25,
+            "x": 58
+          },
+          {
+            "y": 25,
+            "x": 59
+          },
+          {
+            "y": 26,
+            "x": 59
+          },
+          {
+            "y": 27,
+            "x": 59
+          }
+        ]
+      },
+      "name": "Fire Pit",
+      "restricted": false,
+      "allowedUsers": {
+        "users": []
+      },
+      "isAmbient": false
+    },
+    "small table 2": {
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 41,
+            "x": 47
+          },
+          {
+            "y": 41,
+            "x": 48
+          },
+          {
+            "y": 41,
+            "x": 49
+          },
+          {
+            "y": 42,
+            "x": 49
+          },
+          {
+            "y": 42,
+            "x": 48
+          },
+          {
+            "y": 42,
+            "x": 47
+          },
+          {
+            "y": 43,
+            "x": 47
+          },
+          {
+            "y": 43,
+            "x": 48
+          },
+          {
+            "y": 43,
+            "x": 49
+          }
+        ]
+      },
+      "name": "Small Table 2",
+      "restricted": false,
+      "allowedUsers": {
+        "users": []
+      },
+      "isAmbient": false
+    },
+    "small table 1": {
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 41,
+            "x": 34
+          },
+          {
+            "y": 41,
+            "x": 35
+          },
+          {
+            "y": 41,
+            "x": 36
+          },
+          {
+            "y": 42,
+            "x": 36
+          },
+          {
+            "y": 42,
+            "x": 35
+          },
+          {
+            "y": 42,
+            "x": 34
+          },
+          {
+            "y": 43,
+            "x": 34
+          },
+          {
+            "y": 43,
+            "x": 35
+          },
+          {
+            "y": 43,
+            "x": 36
+          }
+        ]
+      },
+      "name": "Small Table 1",
+      "restricted": false,
+      "allowedUsers": {
+        "users": []
+      },
+      "isAmbient": false
+    }
+  },
+  "objects": {
+    "0": {
+      "orientation": 0,
+      "y": 8,
+      "color": "#696a6a",
+      "width": 1,
+      "height": 1,
+      "properties": {},
+      "normal": "media/3f8ed54db76449cdb4f585b58657ce39bacbbca9dc28134cdd7bda2d3959c7ed.png",
+      "scale": 1,
+      "zIndex": 0,
+      "x": 68,
+      "templateId": "Rock1x1 - r3WuvM6QzzI9XLBUe6Rtj",
+      "offsetX": -0.804973993595695,
+      "_tags": [
+        "nature"
+      ],
+      "id": "Rock1x1 - r3WuvM6QzzI9XLBUe6Rtj_743e8c3c-e4ed-4635-aefc-f4f7ff6579ba",
+      "_name": "Rock (1x1)",
+      "offsetY": 6.213789128031436,
+      "type": 0
+    },
+    "1": {
+      "templateId": "Rock1x1 - r3WuvM6QzzI9XLBUe6Rtj",
+      "normal": "media/6561465857c05c8b5b40c165335c58f679da519a7c8052857c6a32cf7dbd0643.png",
+      "type": 0,
+      "id": "Rock1x1 - r3WuvM6QzzI9XLBUe6Rtj_dac4a6b8-11b3-4056-bdca-5671c52ebd8e",
+      "zIndex": 1,
+      "color": "#696a6a",
+      "width": 1,
+      "orientation": 2,
+      "y": 18,
+      "height": 1,
+      "scale": 1,
+      "_tags": [
+        "nature"
+      ],
+      "properties": {},
+      "_name": "Rock (1x1)",
+      "x": 61
+    },
+    "2": {
+      "orientation": 2,
+      "templateId": "Rock1x1 - r3WuvM6QzzI9XLBUe6Rtj",
+      "y": 10,
+      "scale": 1,
+      "type": 0,
+      "color": "#696a6a",
+      "width": 1,
+      "height": 1,
+      "properties": {},
+      "x": 72,
+      "offsetY": 8.02013067523012,
+      "_name": "Rock (1x1)",
+      "id": "Rock1x1 - r3WuvM6QzzI9XLBUe6Rtj_ad33ad0d-1917-4936-a36b-5dd76ac4131f",
+      "zIndex": 2,
+      "_tags": [
+        "nature"
+      ],
+      "offsetX": 12.36931428287312,
+      "normal": "media/6561465857c05c8b5b40c165335c58f679da519a7c8052857c6a32cf7dbd0643.png"
+    },
+    "3": {
+      "_name": "Garden (raised bed, 3x3)",
+      "properties": {},
+      "id": "GardenRaisedBed3x3 - 8z1LR8OCDWdScpqs1tofI_622c13c8-3b60-45e5-9996-f6fe52008fb9",
+      "orientation": 0,
+      "_tags": [
+        "nature",
+        "spring"
+      ],
+      "y": 25,
+      "height": 4,
+      "templateId": "GardenRaisedBed3x3 - 8z1LR8OCDWdScpqs1tofI",
+      "color": "a",
+      "width": 3,
+      "type": 0,
+      "zIndex": 3,
+      "normal": "media/fa56f4b0a5117687d667b89b2a857cb8cb4007b17a2211cc64cf77a6b0d3ff62.png",
+      "x": 28
+    },
+    "4": {
+      "orientation": 0,
+      "type": 0,
+      "color": "#fbf236",
+      "width": 1,
+      "templateId": "Hostasmallleaf - lB-u6IyM_cz3WAcle7Zxc",
+      "y": 27,
+      "_tags": [
+        "nature"
+      ],
+      "height": 1,
+      "normal": "media/7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec.png",
+      "x": 28,
+      "id": "Hostasmallleaf - lB-u6IyMcz3WAcle7Zxc_3039c70e-e52e-4e4b-9271-f1c5c9800e0e",
+      "zIndex": 4,
+      "properties": {},
+      "_name": "Hosta (small leaf)"
+    },
+    "5": {
+      "x": 30,
+      "normal": "media/7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec.png",
+      "width": 1,
+      "color": "#fbf236",
+      "zIndex": 5,
+      "templateId": "Hostasmallleaf - lB-u6IyM_cz3WAcle7Zxc",
+      "height": 1,
+      "id": "Hostasmallleaf - lB-u6IyMcz3WAcle7Zxc_08c59836-2125-445a-b6bc-dbb664197565",
+      "y": 25,
+      "_tags": [
+        "nature"
+      ],
+      "orientation": 0,
+      "_name": "Hosta (small leaf)",
+      "properties": {},
+      "type": 0
+    },
+    "6": {
+      "orientation": 0,
+      "templateId": "Hostasmallleaf - lB-u6IyM_cz3WAcle7Zxc",
+      "_tags": [
+        "nature"
+      ],
+      "_name": "Hosta (small leaf)",
+      "x": 28,
+      "type": 0,
+      "normal": "media/7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec.png",
+      "properties": {},
+      "color": "#fbf236",
+      "width": 1,
+      "zIndex": 6,
+      "height": 1,
+      "id": "Hostasmallleaf - lB-u6IyMcz3WAcle7Zxc_c0dfa09b-e991-4c80-87f5-d4a3aba84441",
+      "y": 25
+    },
+    "7": {
+      "y": 27,
+      "properties": {},
+      "width": 1,
+      "color": "#fbf236",
+      "orientation": 0,
+      "_tags": [
+        "nature"
+      ],
+      "templateId": "Hostasmallleaf - lB-u6IyM_cz3WAcle7Zxc",
+      "type": 0,
+      "x": 30,
+      "height": 1,
+      "id": "Hostasmallleaf - lB-u6IyMcz3WAcle7Zxc_bd24e070-9e07-40ef-8395-76bfd61ae179",
+      "normal": "media/7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec.png",
+      "zIndex": 7,
+      "_name": "Hosta (small leaf)"
+    },
+    "8": {
+      "x": 28,
+      "type": 0,
+      "_name": "Lavender",
+      "properties": {},
+      "_tags": [
+        "nature",
+        "spring",
+        "summer"
+      ],
+      "id": "Lavender - OpIZoJxhP0xNnyxQzRW__35dd92b5-e87e-43df-b76e-93a40df84257",
+      "height": 1,
+      "y": 26,
+      "zIndex": 8,
+      "orientation": 0,
+      "color": "#76428a",
+      "width": 1,
+      "templateId": "Lavender - OpIZoJx_hP0xNnyxQzRW_",
+      "normal": "media/6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546.png"
+    },
+    "9": {
+      "templateId": "Lavender - OpIZoJx_hP0xNnyxQzRW_",
+      "color": "#76428a",
+      "width": 1,
+      "y": 26,
+      "_name": "Lavender",
+      "zIndex": 9,
+      "normal": "media/6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546.png",
+      "id": "Lavender - OpIZoJxhP0xNnyxQzRW__5f7f7936-ca5f-43ab-9036-e1d366a17ccb",
+      "height": 1,
+      "orientation": 0,
+      "x": 30,
+      "type": 0,
+      "_tags": [
+        "nature",
+        "spring",
+        "summer"
+      ],
+      "properties": {}
+    },
+    "10": {
+      "_tags": [
+        "furniture"
+      ],
+      "normal": "media/d863d2ebde937a496f9a6b9a6f9a073cb4418cdba73679d3d80a3183c94da0f5.png",
+      "type": 0,
+      "zIndex": 64,
+      "properties": {},
+      "orientation": 2,
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_1ee1b329-c6c1-4f53-811d-69f878841b00",
+      "x": 53,
+      "_name": "Park bench (small)",
+      "height": 1,
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "color": "#8f563b",
+      "width": 2,
+      "y": 32
+    },
+    "11": {
+      "y": 30,
+      "type": 0,
+      "_name": "Park bench (small)",
+      "orientation": 1,
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_c7c2582a-e451-4a1d-9592-8007e07d560c",
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "_tags": [
+        "furniture"
+      ],
+      "zIndex": 65,
+      "x": 52,
+      "normal": "media/174f896276516824555a04ae473b277af4760ca43fe73dae8ba0e5913c11576b.png",
+      "height": 2,
+      "properties": {},
+      "color": "#8f563b",
+      "width": 1
+    },
+    "12": {
+      "orientation": 0,
+      "type": 0,
+      "width": 2,
+      "color": "#8f563b",
+      "x": 53,
+      "properties": {},
+      "_tags": [
+        "furniture"
+      ],
+      "normal": "media/dbf21685cae39d4f76ae0740ea6221709d307cebdd16726724fe7b423cd7ff30.png",
+      "zIndex": 66,
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_30edc380-c23f-4c44-afb3-fb6da0f87c04",
+      "y": 29,
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "height": 1,
+      "_name": "Park bench (small)"
+    },
+    "13": {
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "y": 30,
+      "height": 2,
+      "color": "#8f563b",
+      "width": 1,
+      "normal": "media/f2923a6e2b12f7616937799858005ef650145e554b5f05e35e9ea678e2a094ef.png",
+      "zIndex": 67,
+      "orientation": 3,
+      "_tags": [
+        "furniture"
+      ],
+      "properties": {},
+      "x": 55,
+      "type": 0,
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_259a752c-9102-4671-8c45-30d65b6c351e",
+      "_name": "Park bench (small)"
+    },
+    "14": {
+      "x": 29,
+      "orientation": 1,
+      "color": "a",
+      "width": 2,
+      "previewMessage": "Press x to play Draw Battle",
+      "properties": {
+        "url": "https://drawbattle.io/gather/rPz2EdYudKIJQZUvtable1",
+        "deterministicUrlPrefix": "https://drawbattle.io/gather/"
+      },
+      "id": "Draw Battle - lsqDHieRYQxn0D6TPHbnM_242256ed-5a1e-4f43-9907-a263eec802d7",
+      "highlighted": "media/5449a61824371df2694fba6e277562af3e5b54ade3a9f813fac845171ddf3005.png",
+      "distThreshold": 1,
+      "templateId": "Draw Battle - lsqDHieRYQxn0D6TPHbnM",
+      "y": 41,
+      "height": 2,
+      "_tags": [
+        "games"
+      ],
+      "normal": "media/9c0915836d359dd9b477855e447c26544c028252090144a7ebf2e16584a20498.png",
+      "_name": "Draw battle",
+      "type": 1,
+      "zIndex": 68
+    },
+    "15": {
+      "orientation": 0,
+      "_name": "Chippendale table (2x2)",
+      "_tags": [
+        "furniture",
+        "antique"
+      ],
+      "x": 28,
+      "properties": {},
+      "id": "ChippendaleTable2x2 - 2O6ej-XboaPgqlwsMkpoc_c86e0dc3-682e-4e68-a8a6-73c8cca9cca8",
+      "zIndex": 69,
+      "type": 0,
+      "normal": "media/f743de0cddef17e7ffda35f34ef2ea7bc0c0f8488132c4fa31bd36346dd6cb12.png",
+      "templateId": "hUGuIWcnR7iV3llG1kIQ",
+      "y": 30,
+      "height": 3,
+      "width": 4,
+      "color": "#c4824e"
+    },
+    "16": {
+      "_tags": [
+        "furniture"
+      ],
+      "properties": {},
+      "_name": "Park bench (small)",
+      "type": 0,
+      "x": 28,
+      "normal": "media/174f896276516824555a04ae473b277af4760ca43fe73dae8ba0e5913c11576b.png",
+      "color": "#8f563b",
+      "width": 1,
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "orientation": 1,
+      "zIndex": 70,
+      "y": 30,
+      "height": 2,
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_c8d9c4a8-a52b-43d5-a7ee-b61361a71e56"
+    },
+    "17": {
+      "_name": "Park bench (small)",
+      "properties": {},
+      "y": 29,
+      "_tags": [
+        "furniture"
+      ],
+      "zIndex": 71,
+      "type": 0,
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "orientation": 0,
+      "normal": "media/dbf21685cae39d4f76ae0740ea6221709d307cebdd16726724fe7b423cd7ff30.png",
+      "x": 29,
+      "height": 1,
+      "width": 2,
+      "color": "#8f563b",
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_262d971f-5657-4dea-92ce-876208d43383"
+    },
+    "18": {
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_fb0499cf-d0c2-4400-8f93-a1b7f1009151",
+      "height": 2,
+      "x": 31,
+      "_tags": [
+        "furniture"
+      ],
+      "normal": "media/f2923a6e2b12f7616937799858005ef650145e554b5f05e35e9ea678e2a094ef.png",
+      "_name": "Park bench (small)",
+      "properties": {},
+      "zIndex": 72,
+      "width": 1,
+      "color": "#8f563b",
+      "y": 30,
+      "orientation": 3,
+      "type": 0,
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe"
+    },
+    "19": {
+      "_name": "Park bench (small)",
+      "zIndex": 73,
+      "normal": "media/d863d2ebde937a496f9a6b9a6f9a073cb4418cdba73679d3d80a3183c94da0f5.png",
+      "properties": {},
+      "height": 1,
+      "orientation": 2,
+      "_tags": [
+        "furniture"
+      ],
+      "x": 29,
+      "width": 2,
+      "color": "#8f563b",
+      "type": 0,
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "y": 32,
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_327ade50-9373-4b3a-98cf-0138cd665496"
+    },
+    "20": {
+      "_name": "1",
+      "zIndex": 128,
+      "normal": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "key": 132,
+      "previewMessage": "Press space to pick up",
+      "height": 1,
+      "y": 37,
+      "templateId": "chessPiece18",
+      "id": "chessPiece18_e89dee3f-1731-45ec-a106-0f662955fcf7",
+      "orientation": 0,
+      "x": 18,
+      "properties": {},
+      "color": "default",
+      "width": 1,
+      "highlighted": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "type": 5
+    },
+    "21": {
+      "id": "chessPiece17_d196494b-356e-46df-b73e-765e5bb26d27",
+      "key": 133,
+      "type": 5,
+      "highlighted": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "x": 17,
+      "_name": "1",
+      "templateId": "chessPiece17",
+      "orientation": 0,
+      "height": 1,
+      "y": 37,
+      "zIndex": 129,
+      "properties": {},
+      "previewMessage": "Press space to pick up",
+      "color": "default",
+      "width": 1,
+      "normal": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png"
+    },
+    "22": {
+      "properties": {},
+      "height": 1,
+      "previewMessage": "Press space to pick up",
+      "type": 5,
+      "key": 134,
+      "y": 38,
+      "highlighted": "media/bcbecbdcb1e832c1ea02f50bf91e4f3b5e36c86d382a31952e5c8632dab0fb11.png",
+      "zIndex": 130,
+      "id": "chessPiece24_09fc6a12-f801-45d1-9e6d-c24109e94e7f",
+      "orientation": 0,
+      "width": 1,
+      "color": "default",
+      "normal": "media/bcbecbdcb1e832c1ea02f50bf91e4f3b5e36c86d382a31952e5c8632dab0fb11.png",
+      "templateId": "chessPiece24",
+      "x": 16,
+      "_name": "1"
+    },
+    "23": {
+      "x": 16,
+      "highlighted": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "_name": "1",
+      "type": 5,
+      "properties": {},
+      "id": "chessPiece16_b0b7d903-01a1-46c6-853a-cd63b19e0443",
+      "orientation": 0,
+      "zIndex": 131,
+      "y": 37,
+      "previewMessage": "Press space to pick up",
+      "normal": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "height": 1,
+      "key": 135,
+      "templateId": "chessPiece16",
+      "color": "default",
+      "width": 1
+    },
+    "24": {
+      "id": "chessPiece25_f2ae1b57-6c00-41ec-a81a-fe19e6646027",
+      "templateId": "chessPiece25",
+      "x": 17,
+      "color": "default",
+      "width": 1,
+      "type": 5,
+      "_name": "1",
+      "key": 136,
+      "zIndex": 132,
+      "normal": "media/5e3451ef7bbe673c81f7913f9de08a339016b7fc47b273d18a1c2105b394ea9f.png",
+      "highlighted": "media/5e3451ef7bbe673c81f7913f9de08a339016b7fc47b273d18a1c2105b394ea9f.png",
+      "y": 38,
+      "properties": {},
+      "orientation": 0,
+      "height": 1,
+      "previewMessage": "Press space to pick up"
+    },
+    "25": {
+      "previewMessage": "Press space to pick up",
+      "zIndex": 133,
+      "orientation": 0,
+      "normal": "media/0c71e64cab60d06af88a92ee3ad3a925b8db0345ac78cc9f3945aaf1574b7cc4.png",
+      "height": 1,
+      "highlighted": "media/0c71e64cab60d06af88a92ee3ad3a925b8db0345ac78cc9f3945aaf1574b7cc4.png",
+      "properties": {},
+      "y": 38,
+      "width": 1,
+      "color": "default",
+      "type": 5,
+      "_name": "1",
+      "id": "chessPiece26_01985efa-4b75-4799-b572-22519796a29a",
+      "x": 18,
+      "key": 137,
+      "templateId": "chessPiece26"
+    },
+    "26": {
+      "previewMessage": "Press space to pick up",
+      "width": 1,
+      "color": "default",
+      "y": 38,
+      "key": 138,
+      "highlighted": "media/47c2ec050c344a87c614cffc9221136a18a40dda49f6deb633d4b209f94c62d4.png",
+      "height": 1,
+      "normal": "media/47c2ec050c344a87c614cffc9221136a18a40dda49f6deb633d4b209f94c62d4.png",
+      "orientation": 0,
+      "id": "chessPiece27_33b0b7f5-263e-4587-a1bc-309f0d6ddbc5",
+      "templateId": "chessPiece27",
+      "zIndex": 134,
+      "x": 19,
+      "properties": {},
+      "_name": "1",
+      "type": 5
+    },
+    "27": {
+      "x": 20,
+      "templateId": "chessPiece28",
+      "width": 1,
+      "color": "default",
+      "type": 5,
+      "height": 1,
+      "_name": "1",
+      "highlighted": "media/2e18a6339441baad9946a7e57e9903d87aff77e466ce3b3f3a156ec11b28d98a.png",
+      "key": 139,
+      "y": 38,
+      "id": "chessPiece28_ad96eba3-e744-40f4-bd8b-532f49a8c661",
+      "orientation": 0,
+      "zIndex": 135,
+      "normal": "media/2e18a6339441baad9946a7e57e9903d87aff77e466ce3b3f3a156ec11b28d98a.png",
+      "properties": {},
+      "previewMessage": "Press space to pick up"
+    },
+    "28": {
+      "_name": "1",
+      "key": 140,
+      "y": 38,
+      "type": 5,
+      "previewMessage": "Press space to pick up",
+      "properties": {},
+      "orientation": 0,
+      "height": 1,
+      "id": "chessPiece29_64c517b0-bcd2-48cb-9173-4a978e4b77d0",
+      "x": 21,
+      "width": 1,
+      "color": "default",
+      "templateId": "chessPiece29",
+      "zIndex": 136,
+      "normal": "media/0c71e64cab60d06af88a92ee3ad3a925b8db0345ac78cc9f3945aaf1574b7cc4.png",
+      "highlighted": "media/0c71e64cab60d06af88a92ee3ad3a925b8db0345ac78cc9f3945aaf1574b7cc4.png"
+    },
+    "29": {
+      "color": "default",
+      "width": 1,
+      "key": 141,
+      "templateId": "chessPiece30",
+      "highlighted": "media/5e3451ef7bbe673c81f7913f9de08a339016b7fc47b273d18a1c2105b394ea9f.png",
+      "id": "chessPiece30_cca43db3-4124-4504-aad1-e8385a0d53fd",
+      "orientation": 0,
+      "type": 5,
+      "y": 38,
+      "normal": "media/5e3451ef7bbe673c81f7913f9de08a339016b7fc47b273d18a1c2105b394ea9f.png",
+      "properties": {},
+      "zIndex": 137,
+      "previewMessage": "Press space to pick up",
+      "_name": "1",
+      "x": 22,
+      "height": 1
+    },
+    "t": {
+      "zIndex": 55,
+      "templateId": "Spotlight Indicator - LUtzSqRsyaGGttOlrM-Lq",
+      "_name": "Spotlight indicator",
+      "normal": "media/c55fb31e57a7387589c7aff65917deb8552d7f552c3207d09424dbc791372539.png",
+      "x": 41,
+      "height": 1,
+      "_tags": [
+        "wayfinding",
+        "professional event",
+        "remote work"
+      ],
+      "orientation": 0,
+      "properties": {},
+      "offsetX": 0.8333333002196923,
+      "type": 0,
+      "offsetY": -7.49999970197689,
+      "y": 19,
+      "id": "Spotlight Indicator - LUtzSqRsyaGGttOlrM-Lq_640dfc00-031a-4e78-bf95-71adef3ce61b",
+      "color": "#df7126",
+      "width": 1
+    },
+    "1T": {
+      "orientation": 0,
+      "width": 1,
+      "color": "#8f563b",
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "y": 42,
+      "_name": "Stool",
+      "zIndex": 93,
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_0536251d-ffc8-42c4-80de-fb117cbf36fc",
+      "normal": "media/2f30a9d596e59dbd690d28ca729ee40566c5621a9c6d44c8532b3392dd95c262.png",
+      "height": 1,
+      "properties": {},
+      "type": 0,
+      "x": 47,
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ]
+    },
+    "h": {
+      "height": 1,
+      "properties": {},
+      "orientation": 3,
+      "zIndex": 43,
+      "color": "#FBE877",
+      "width": 1,
+      "normal": "media/5878158a64b72d784e90969a256b02fee21dd0c22812444b3fc299b29f4e154c.png",
+      "x": 30,
+      "_name": "Calling bird",
+      "templateId": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM",
+      "offsetX": 4.625005653128028,
+      "id": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM_652ccdd3-001d-452c-b17b-bd35ee757c47",
+      "type": 0,
+      "offsetY": -7.749996069818849,
+      "_tags": [
+        "nature",
+        "christmas"
+      ],
+      "y": 6
+    },
+    "R": {
+      "_name": "Park bench (small)",
+      "orientation": 0,
+      "properties": {},
+      "y": 40,
+      "type": 0,
+      "_tags": [
+        "furniture"
+      ],
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_88fd6ea0-fe95-4555-b9a9-d95a9e8d9772",
+      "height": 1,
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "x": 53,
+      "width": 2,
+      "color": "#8f563b",
+      "zIndex": 27,
+      "normal": "media/dbf21685cae39d4f76ae0740ea6221709d307cebdd16726724fe7b423cd7ff30.png"
+    },
+    "m": {
+      "_name": "Calling bird",
+      "x": 55,
+      "height": 1,
+      "id": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM_1382d1e1-3ebe-437c-834f-913e2ddbff6f",
+      "orientation": 1,
+      "type": 0,
+      "zIndex": 48,
+      "normal": "media/0462475d2f7462a33240260a63cc4763a4294b07c8c8b1d7d88ff291669b329c.png",
+      "properties": {},
+      "_tags": [
+        "nature",
+        "christmas"
+      ],
+      "y": 9,
+      "offsetY": -5.875000866129966,
+      "width": 1,
+      "color": "#639bff",
+      "templateId": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM",
+      "offsetX": -14.750001210719347
+    },
+    "1B": {
+      "_tags": [
+        "furniture",
+        "social event",
+        "cafe",
+        "diner"
+      ],
+      "orientation": 2,
+      "type": 0,
+      "height": 5,
+      "properties": {},
+      "y": 30,
+      "normal": "media/1124ddb21d4fc55ca1529e55ef2f7fd3bd84e9a1b2a915b63058c4339af07a8a.png",
+      "zIndex": 75,
+      "_name": "Bar (1x4)",
+      "templateId": "1MlZJ--6QVuwhSVvSe2x",
+      "color": "#323c39",
+      "width": 1,
+      "id": "Bar (1x4) - -eaDMwT8a83eHc-DeRks_e8c2521a-fc16-444a-b20a-320a5c80348c",
+      "x": 25
+    },
+    "-": {
+      "offsetY": -1.428571452900087,
+      "x": 57,
+      "id": "AndirondackChair - ucDzGh5AWah-M5EzpvzL_ea7b89f5-a967-4425-b43d-7f0d3ce94ead",
+      "type": 0,
+      "templateId": "AndirondackChair - u_cDzGh5AWah-M5EzpvzL",
+      "offsetX": -8.721155224660833,
+      "width": 1,
+      "color": "#c4824e",
+      "y": 26,
+      "zIndex": 62,
+      "orientation": 1,
+      "_name": "Adirondack chair",
+      "normal": "media/2ff70ad2d5a354e54357690fe2e6980826b785c0bc81254d8d0c9bfcf60df404.png",
+      "height": 1,
+      "_tags": [
+        "furniture",
+        "summer"
+      ],
+      "properties": {}
+    },
+    "n": {
+      "type": 0,
+      "y": 11,
+      "offsetX": 5.999998956918716,
+      "properties": {},
+      "offsetY": -6.500000856816769,
+      "orientation": 0,
+      "width": 1,
+      "color": "#cbdbfc",
+      "zIndex": 49,
+      "x": 54,
+      "id": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM_2b95bfbc-f21d-4d2d-af8e-f2b7f19da89d",
+      "_name": "Calling bird",
+      "normal": "media/db4bef5d46c724389fa12ef13a8eca6982a41cb6635b97fc2ea87706eb8bd6a4.png",
+      "_tags": [
+        "nature",
+        "christmas"
+      ],
+      "height": 1,
+      "templateId": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM"
+    },
+    "1t": {
+      "properties": {},
+      "x": 20,
+      "previewMessage": "Press space to pick up",
+      "color": "default",
+      "width": 1,
+      "type": 5,
+      "zIndex": 119,
+      "key": 123,
+      "_name": "1",
+      "highlighted": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "normal": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "id": "chessPiece12_a0b07983-8ca0-452a-a49a-2890f5abff26",
+      "y": 32,
+      "orientation": 0,
+      "height": 1,
+      "templateId": "chessPiece12"
+    },
+    "1f": {
+      "orientation": 2,
+      "_name": "Window (day)",
+      "properties": {},
+      "_tags": [
+        "decorations",
+        "winter ",
+        "spring ",
+        "summer ",
+        "fall",
+        "autumn"
+      ],
+      "y": 36,
+      "offsetY": -12,
+      "type": 0,
+      "height": 3,
+      "id": "WindowDay - XC7UGDGFAO4kwbVAKiQu3_7157a8e8-ee71-4d7f-9ee8-112716749f22",
+      "zIndex": 105,
+      "x": 71,
+      "width": 1,
+      "color": "#8f563b",
+      "templateId": "WindowDay - XC7UGDGFAO4kwbVAKiQu3",
+      "normal": "media/70f9411cd2a1411f8d4f6a963b8008476238572fd0e08ad55450d478d8f58679.png"
+    },
+    "W": {
+      "orientation": 2,
+      "type": 0,
+      "properties": {},
+      "_name": "Park bench (small)",
+      "y": 43,
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_38e92ac0-ec87-43d7-aa10-565521f48d3e",
+      "_tags": [
+        "furniture"
+      ],
+      "zIndex": 32,
+      "x": 29,
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "normal": "media/d863d2ebde937a496f9a6b9a6f9a073cb4418cdba73679d3d80a3183c94da0f5.png",
+      "height": 1,
+      "color": "#8f563b",
+      "width": 2
+    },
+    "1E": {
+      "color": "#cbdbfc",
+      "width": 1,
+      "x": 14,
+      "height": 5,
+      "normal": "media/a4c3eae1c02efa6c54d5b68e9e688ec6304cd9e3df75e6e776b0d6670e5148a0.png",
+      "properties": {},
+      "orientation": 2,
+      "zIndex": 78,
+      "y": 36,
+      "_tags": [
+        "furniture",
+        "social event",
+        "cafe",
+        "diner"
+      ],
+      "_name": "Bar (1x4)",
+      "type": 0,
+      "id": "Bar (1x4) - -eaDMwT8a83eHc-DeRks_8beb68f5-57ae-44a1-a356-17c88ed28ee7",
+      "templateId": "1MlZJ--6QVuwhSVvSe2x"
+    },
+    "1p": {
+      "highlighted": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "type": 5,
+      "y": 32,
+      "_name": "1",
+      "templateId": "chessPiece8",
+      "orientation": 0,
+      "previewMessage": "Press space to pick up",
+      "key": 119,
+      "id": "chessPiece8_27290dd1-b386-4bae-88d2-0804c785aa83",
+      "x": 16,
+      "height": 1,
+      "zIndex": 115,
+      "width": 1,
+      "color": "default",
+      "properties": {},
+      "normal": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png"
+    },
+    "1H": {
+      "id": "chess-switch_818c22dd-d8d2-4e9a-98e4-458782a528a7",
+      "key": 82,
+      "orientation": 0,
+      "properties": {},
+      "x": 23,
+      "highlighted": "media/131a4b9f7040506f15b1c2d150f41ba7072c411d027fc08e227f5f79696ce924.png",
+      "type": 5,
+      "width": 1,
+      "y": 29,
+      "templateId": "chess-switch",
+      "height": 1,
+      "previewMessage": "Press X to reset board",
+      "normal": "media/7d278366b04464fa8d60ed34fbd9bd7b129734662214c5f7b9b11cbd8d805f4c.png",
+      "zIndex": 81
+    },
+    "b": {
+      "offsetX": 0.833333300219465,
+      "orientation": 3,
+      "x": 37,
+      "normal": "media/feb52bb39481c2ad77b91e67d08e0c85af3c1b9fa4367bbe6c509136f8924b00.png",
+      "id": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc_0f97a835-7e9d-43d2-83b7-13ed93193a72",
+      "zIndex": 37,
+      "width": 1,
+      "color": "#323c39",
+      "offsetY": 13.25000074505806,
+      "height": 3,
+      "templateId": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc",
+      "y": 33,
+      "_tags": [
+        "furniture",
+        "antique",
+        "spring"
+      ],
+      "type": 0,
+      "properties": {},
+      "_name": "Garden bench"
+    },
+    "Y": {
+      "normal": "media/c1af739a68c815c6cdc50e4a4603c23c421c306595776b4d4e3a118027e1f67c.png",
+      "width": 1,
+      "color": "#323c39",
+      "offsetY": -15.833332704173245,
+      "id": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc_507ad9c1-0b01-4993-98bd-0526691f1c87",
+      "zIndex": 34,
+      "properties": {},
+      "type": 0,
+      "offsetX": -0.4166666501096188,
+      "x": 46,
+      "height": 3,
+      "_tags": [
+        "furniture",
+        "antique",
+        "spring"
+      ],
+      "_name": "Garden bench",
+      "orientation": 1,
+      "templateId": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc",
+      "y": 34
+    },
+    "1Z": {
+      "templateId": "iVnOEXslTwwLHJDVqfUUO",
+      "_tags": [
+        "Custom"
+      ],
+      "type": 0,
+      "height": 21,
+      "orientation": 0,
+      "y": 24,
+      "normal": "media/1a892c90a712848a36f999be741d97df9acadcac8ae88dd34f2cd8627843790f.png",
+      "zIndex": 99,
+      "_name": "office",
+      "properties": {},
+      "id": "iVnOEXslTwwLHJDVqfUUO_d97fc048-533b-4f16-81f5-935ad7382f44",
+      "color": "default",
+      "width": 28,
+      "x": 65
+    },
+    "J": {
+      "x": 55,
+      "type": 0,
+      "templateId": "Lavender - OpIZoJx_hP0xNnyxQzRW_",
+      "color": "#76428a",
+      "width": 1,
+      "height": 1,
+      "y": 26,
+      "_name": "Lavender",
+      "id": "Lavender - OpIZoJxhP0xNnyxQzRW__84e3207d-0f15-4158-a619-ffed40782620",
+      "orientation": 0,
+      "zIndex": 19,
+      "_tags": [
+        "nature",
+        "spring",
+        "summer"
+      ],
+      "properties": {},
+      "normal": "media/6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546.png"
+    },
+    "F": {
+      "_name": "Hosta (small leaf)",
+      "height": 1,
+      "zIndex": 15,
+      "_tags": [
+        "nature"
+      ],
+      "normal": "media/7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec.png",
+      "templateId": "Hostasmallleaf - lB-u6IyM_cz3WAcle7Zxc",
+      "x": 55,
+      "orientation": 0,
+      "id": "Hostasmallleaf - lB-u6IyMcz3WAcle7Zxc_d0a69a71-3e03-4e66-8b91-9fd0fe5aa0d8",
+      "properties": {},
+      "width": 1,
+      "color": "#fbf236",
+      "type": 0,
+      "y": 27
+    },
+    "1i": {
+      "templateId": "chessPiece6",
+      "type": 5,
+      "height": 1,
+      "key": 112,
+      "x": 22,
+      "zIndex": 108,
+      "color": "default",
+      "width": 1,
+      "normal": "media/e96bc760326048d93ec4d490babd7521530fb22df54449b0b8ca728d3c96407c.png",
+      "highlighted": "media/e96bc760326048d93ec4d490babd7521530fb22df54449b0b8ca728d3c96407c.png",
+      "_name": "1",
+      "y": 31,
+      "properties": {},
+      "id": "chessPiece6_57e656e9-7bdf-494e-be6a-b15720a475fe",
+      "orientation": 0,
+      "previewMessage": "Press space to pick up"
+    },
+    "1V": {
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_c042950e-edd2-423d-83c9-1909a7e1d329",
+      "properties": {},
+      "orientation": 0,
+      "color": "#8f563b",
+      "width": 1,
+      "y": 43,
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "zIndex": 95,
+      "type": 0,
+      "_name": "Stool",
+      "normal": "media/2f30a9d596e59dbd690d28ca729ee40566c5621a9c6d44c8532b3392dd95c262.png",
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "height": 1,
+      "x": 48
+    },
+    "1j": {
+      "templateId": "chessPiece5",
+      "_name": "1",
+      "y": 31,
+      "previewMessage": "Press space to pick up",
+      "type": 5,
+      "key": 113,
+      "height": 1,
+      "properties": {},
+      "orientation": 0,
+      "id": "chessPiece5_03f7468f-2909-4cb0-a406-68dec3fcbb50",
+      "highlighted": "media/a3cc25d53d4d342f35c4f00d8064d0de33f5f0c1c9abaf0c51207f5d25c6bdad.png",
+      "zIndex": 109,
+      "x": 21,
+      "color": "default",
+      "width": 1,
+      "normal": "media/a3cc25d53d4d342f35c4f00d8064d0de33f5f0c1c9abaf0c51207f5d25c6bdad.png"
+    },
+    "S": {
+      "normal": "media/f743de0cddef17e7ffda35f34ef2ea7bc0c0f8488132c4fa31bd36346dd6cb12.png",
+      "color": "#c4824e",
+      "width": 4,
+      "zIndex": 28,
+      "y": 41,
+      "properties": {},
+      "orientation": 0,
+      "height": 3,
+      "_tags": [
+        "furniture",
+        "antique"
+      ],
+      "type": 0,
+      "id": "ChippendaleTable2x2 - 2O6ej-XboaPgqlwsMkpoc_0cd253f7-2e30-414f-ab02-0253c90c5924",
+      "templateId": "hUGuIWcnR7iV3llG1kIQ",
+      "x": 28,
+      "_name": "Chippendale table (2x2)"
+    },
+    "B": {
+      "height": 1,
+      "properties": {},
+      "id": "Lavender - OpIZoJxhP0xNnyxQzRW__26d6059b-595e-4be0-81b8-f3305480b4db",
+      "_name": "Lavender",
+      "zIndex": 11,
+      "_tags": [
+        "nature",
+        "spring",
+        "summer"
+      ],
+      "x": 29,
+      "orientation": 0,
+      "normal": "media/6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546.png",
+      "type": 0,
+      "templateId": "Lavender - OpIZoJx_hP0xNnyxQzRW_",
+      "y": 27,
+      "width": 1,
+      "color": "#76428a"
+    },
+    "A": {
+      "properties": {},
+      "width": 1,
+      "color": "#76428a",
+      "y": 25,
+      "height": 1,
+      "_name": "Lavender",
+      "templateId": "Lavender - OpIZoJx_hP0xNnyxQzRW_",
+      "orientation": 0,
+      "type": 0,
+      "zIndex": 10,
+      "normal": "media/6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546.png",
+      "id": "Lavender - OpIZoJxhP0xNnyxQzRW__1932273e-9d9d-47a2-a8c8-0d420b8f5f17",
+      "_tags": [
+        "nature",
+        "spring",
+        "summer"
+      ],
+      "x": 29
+    },
+    "1O": {
+      "properties": {},
+      "x": 35,
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "normal": "media/2f30a9d596e59dbd690d28ca729ee40566c5621a9c6d44c8532b3392dd95c262.png",
+      "zIndex": 88,
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_2ea2b63b-0352-46d2-bfa9-e6d17b43d92a",
+      "orientation": 0,
+      "_name": "Stool",
+      "height": 1,
+      "type": 0,
+      "y": 41,
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "width": 1,
+      "color": "#8f563b"
+    },
+    "G": {
+      "properties": {},
+      "y": 27,
+      "_tags": [
+        "nature"
+      ],
+      "orientation": 0,
+      "_name": "Hosta (small leaf)",
+      "templateId": "Hostasmallleaf - lB-u6IyM_cz3WAcle7Zxc",
+      "normal": "media/7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec.png",
+      "width": 1,
+      "color": "#fbf236",
+      "x": 53,
+      "zIndex": 16,
+      "id": "Hostasmallleaf - lB-u6IyMcz3WAcle7Zxc_4c825841-c8e6-4676-b8d8-bddd3052b2db",
+      "height": 1,
+      "type": 0
+    },
+    "1W": {
+      "id": "Bridge - rg4vxhLZRjRpPV9-50--c_d141cd9a-63b7-470c-8fd1-f741151622b8",
+      "color": "#d9a066",
+      "width": 5,
+      "properties": {},
+      "x": 60,
+      "_name": "Bridge",
+      "zIndex": 96,
+      "normal": "media/190321a0a45439ae379684afd78c70163c232d5d9dd764a25bd82c5eb3cc6a6d.png",
+      "height": 6,
+      "orientation": 1,
+      "templateId": "Bridge - rg4vxhLZRjRpPV9-50--c",
+      "y": 33,
+      "type": 0,
+      "_tags": [
+        "wayfinding"
+      ]
+    },
+    "E": {
+      "type": 0,
+      "y": 25,
+      "_name": "Hosta (small leaf)",
+      "_tags": [
+        "nature"
+      ],
+      "properties": {},
+      "zIndex": 14,
+      "orientation": 0,
+      "normal": "media/7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec.png",
+      "x": 53,
+      "id": "Hostasmallleaf - lB-u6IyMcz3WAcle7Zxc_052596c9-5fc1-4969-b73e-dbea7448ffcd",
+      "templateId": "Hostasmallleaf - lB-u6IyM_cz3WAcle7Zxc",
+      "height": 1,
+      "color": "#fbf236",
+      "width": 1
+    },
+    "x": {
+      "width": 1,
+      "color": "#8f563b",
+      "templateId": "AndirondackChair - u_cDzGh5AWah-M5EzpvzL",
+      "x": 58,
+      "y": 25,
+      "offsetX": 0.19230786738717143,
+      "_tags": [
+        "furniture",
+        "summer"
+      ],
+      "height": 1,
+      "properties": {},
+      "normal": "media/b06d085cb7bfb6f0a995347ff8b7ae8cd8fd9dbe568618241e370592f74dcf6d.png",
+      "_name": "Adirondack chair",
+      "orientation": 0,
+      "id": "AndirondackChair - ucDzGh5AWah-M5EzpvzL_0686529c-e2fc-46c7-bc13-97c179df1ef9",
+      "type": 0,
+      "offsetY": -15.019320530193909,
+      "zIndex": 59
+    },
+    "1q": {
+      "templateId": "chessPiece9",
+      "_name": "1",
+      "highlighted": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "previewMessage": "Press space to pick up",
+      "x": 17,
+      "type": 5,
+      "orientation": 0,
+      "key": 120,
+      "id": "chessPiece9_845f4681-10dd-45e8-b5b8-6549aa795b1a",
+      "height": 1,
+      "y": 32,
+      "properties": {},
+      "color": "default",
+      "width": 1,
+      "zIndex": 116,
+      "normal": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png"
+    },
+    "u": {
+      "normal": "media/c55fb31e57a7387589c7aff65917deb8552d7f552c3207d09424dbc791372539.png",
+      "_tags": [
+        "wayfinding",
+        "professional event",
+        "remote work"
+      ],
+      "zIndex": 56,
+      "_name": "Spotlight indicator",
+      "height": 1,
+      "x": 42,
+      "type": 0,
+      "properties": {},
+      "offsetX": -0.5555555702726451,
+      "color": "#df7126",
+      "width": 1,
+      "orientation": 0,
+      "offsetY": -7.222222413545751,
+      "templateId": "Spotlight Indicator - LUtzSqRsyaGGttOlrM-Lq",
+      "id": "Spotlight Indicator - LUtzSqRsyaGGttOlrM-Lq_dc67bd59-5793-46ca-9870-54e8b81606ab",
+      "y": 19
+    },
+    "T": {
+      "y": 41,
+      "_tags": [
+        "furniture"
+      ],
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_88be8140-aea5-4838-a1ce-cb4363da001b",
+      "orientation": 1,
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "_name": "Park bench (small)",
+      "x": 28,
+      "type": 0,
+      "color": "#8f563b",
+      "width": 1,
+      "height": 2,
+      "normal": "media/174f896276516824555a04ae473b277af4760ca43fe73dae8ba0e5913c11576b.png",
+      "zIndex": 29,
+      "properties": {}
+    },
+    "1z": {
+      "normal": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "y": 37,
+      "templateId": "chessPiece21",
+      "zIndex": 125,
+      "width": 1,
+      "color": "default",
+      "previewMessage": "Press space to pick up",
+      "height": 1,
+      "x": 21,
+      "properties": {},
+      "id": "chessPiece21_dfd5eedc-6a92-43a2-b67a-b9e238e22f85",
+      "type": 5,
+      "orientation": 0,
+      "key": 129,
+      "highlighted": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "_name": "1"
+    },
+    "1U": {
+      "height": 1,
+      "type": 0,
+      "color": "#8f563b",
+      "width": 1,
+      "orientation": 0,
+      "normal": "media/2f30a9d596e59dbd690d28ca729ee40566c5621a9c6d44c8532b3392dd95c262.png",
+      "x": 49,
+      "zIndex": 94,
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "properties": {},
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_90723059-f706-4828-9010-07fb0bb654f9",
+      "y": 42,
+      "_name": "Stool"
+    },
+    "1k": {
+      "key": 114,
+      "y": 31,
+      "orientation": 0,
+      "height": 1,
+      "_name": "1",
+      "normal": "media/e0051ea932b0d26dfb11131941ba389b3edec78846e482046be66c77347892f7.png",
+      "highlighted": "media/e0051ea932b0d26dfb11131941ba389b3edec78846e482046be66c77347892f7.png",
+      "properties": {},
+      "zIndex": 110,
+      "width": 1,
+      "color": "default",
+      "x": 20,
+      "id": "chessPiece4_6d3a6138-b8d6-41d8-afdc-be6e5738bf4e",
+      "templateId": "chessPiece4",
+      "type": 5,
+      "previewMessage": "Press space to pick up"
+    },
+    "1-": {
+      "key": 130,
+      "type": 5,
+      "_name": "1",
+      "y": 37,
+      "templateId": "chessPiece20",
+      "id": "chessPiece20_682d9d56-7c4b-40d1-b00c-882a5a1115ff",
+      "previewMessage": "Press space to pick up",
+      "height": 1,
+      "highlighted": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "x": 20,
+      "zIndex": 126,
+      "orientation": 0,
+      "width": 1,
+      "color": "default",
+      "normal": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "properties": {}
+    },
+    "1m": {
+      "normal": "media/a3cc25d53d4d342f35c4f00d8064d0de33f5f0c1c9abaf0c51207f5d25c6bdad.png",
+      "orientation": 0,
+      "zIndex": 112,
+      "_name": "1",
+      "type": 5,
+      "id": "chessPiece2_0c8f2959-e89c-4fe7-aefc-1d6f9258cc62",
+      "x": 18,
+      "highlighted": "media/a3cc25d53d4d342f35c4f00d8064d0de33f5f0c1c9abaf0c51207f5d25c6bdad.png",
+      "height": 1,
+      "templateId": "chessPiece2",
+      "color": "default",
+      "width": 1,
+      "key": 116,
+      "previewMessage": "Press space to pick up",
+      "properties": {},
+      "y": 31
+    },
+    "U": {
+      "orientation": 0,
+      "_name": "Park bench (small)",
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_c581b262-a680-492c-8a8b-2fbc4f7ae592",
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "x": 29,
+      "_tags": [
+        "furniture"
+      ],
+      "height": 1,
+      "y": 40,
+      "color": "#8f563b",
+      "width": 2,
+      "zIndex": 30,
+      "properties": {},
+      "type": 0,
+      "normal": "media/dbf21685cae39d4f76ae0740ea6221709d307cebdd16726724fe7b423cd7ff30.png"
+    },
+    "1w": {
+      "_name": "1",
+      "height": 1,
+      "zIndex": 122,
+      "properties": {},
+      "normal": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "y": 32,
+      "orientation": 0,
+      "key": 126,
+      "id": "chessPiece15_ff0b1a50-ade6-4ff8-a012-fd1d2c112dcf",
+      "color": "default",
+      "width": 1,
+      "type": 5,
+      "templateId": "chessPiece15",
+      "highlighted": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "previewMessage": "Press space to pick up",
+      "x": 23
+    },
+    "s": {
+      "offsetX": -6.3054553344300075,
+      "width": 1,
+      "color": "#cbdbfc",
+      "x": 43,
+      "offsetY": -0.833252250665339,
+      "properties": {},
+      "_tags": [
+        "decorations",
+        "social event",
+        "music",
+        "cafe"
+      ],
+      "id": "Microphone - fdXqdLkY2mEDWq9Ud9c2P_26d873f8-aa72-4b3d-b7ac-2dd9e4a3ff9b",
+      "type": 0,
+      "normal": "media/11b74b2d2c96d10dc0f29df05489f4a8a696989663793a28195e3d0140e8057c.png",
+      "orientation": 0,
+      "zIndex": 54,
+      "y": 19,
+      "_name": "Microphone",
+      "templateId": "Microphone - fdXqdLkY2mEDWq9Ud9c2P",
+      "height": 1
+    },
+    "1M": {
+      "width": 1,
+      "color": "#d9a066",
+      "templateId": "cGrJCOcSR-u3Y7Saeh7W",
+      "id": "Small Table (Round) - -F46kY8kWaYLCQEbO7l9B_1e0b2ef9-f7d2-4bb0-82ff-73100b82e3eb",
+      "x": 35,
+      "type": 0,
+      "properties": {},
+      "normal": "media/4d82a7c17af03ea57b902ff08687ce82d48eb2575bc5f3249c0b1bd0ee5c7b2d.png",
+      "_tags": [
+        "furniture",
+        "cafe"
+      ],
+      "zIndex": 86,
+      "y": 42,
+      "_name": "Small table (round)",
+      "orientation": 0,
+      "height": 1
+    },
+    "1y": {
+      "y": 37,
+      "_name": "1",
+      "zIndex": 124,
+      "normal": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "highlighted": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "height": 1,
+      "orientation": 0,
+      "key": 128,
+      "templateId": "chessPiece22",
+      "type": 5,
+      "x": 22,
+      "previewMessage": "Press space to pick up",
+      "id": "chessPiece22_83811098-f773-4a1b-b29a-8fb233a855c6",
+      "properties": {},
+      "color": "default",
+      "width": 1
+    },
+    "j": {
+      "_name": "Calling bird",
+      "templateId": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM",
+      "_tags": [
+        "nature",
+        "christmas"
+      ],
+      "orientation": 3,
+      "y": 14,
+      "id": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM_7e094e35-fc19-4fe0-8cc9-9c94433bfd21",
+      "zIndex": 45,
+      "type": 0,
+      "offsetX": -7.249991785735119,
+      "normal": "media/5878158a64b72d784e90969a256b02fee21dd0c22812444b3fc299b29f4e154c.png",
+      "x": 28,
+      "offsetY": -3.1249999534338713,
+      "height": 1,
+      "color": "#FBE877",
+      "width": 1,
+      "properties": {}
+    },
+    "o": {
+      "id": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM_e6b806ab-5ab9-407a-8316-92ba25a30680",
+      "type": 0,
+      "x": 54,
+      "_name": "Calling bird",
+      "orientation": 1,
+      "_tags": [
+        "nature",
+        "christmas"
+      ],
+      "properties": {},
+      "height": 1,
+      "y": 7,
+      "offsetX": 3.624994700774778,
+      "zIndex": 50,
+      "templateId": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM",
+      "width": 1,
+      "color": "#FBE877",
+      "offsetY": -1.9999956786633675,
+      "normal": "media/28b89418b13bb9cc7b440d645f2e230db4ed6ae3f4d55c1270e96cac78e2f3bd.png"
+    },
+    "i": {
+      "offsetY": 9.250001769512835,
+      "_tags": [
+        "nature",
+        "christmas"
+      ],
+      "properties": {},
+      "normal": "media/53618012823a202b9b49f231cd158567cdb240cf74ddc68fffa7438fc03736c2.png",
+      "x": 29,
+      "zIndex": 44,
+      "orientation": 2,
+      "offsetX": -0.12499332241736738,
+      "_name": "Calling bird",
+      "height": 1,
+      "y": 10,
+      "type": 0,
+      "color": "#FBE877",
+      "width": 1,
+      "templateId": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM",
+      "id": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM_f2f17388-f7d2-4185-8a02-328e5eb6ad92"
+    },
+    "1l": {
+      "key": 115,
+      "properties": {},
+      "x": 19,
+      "height": 1,
+      "previewMessage": "Press space to pick up",
+      "normal": "media/92296de2dccc7ba580ecfd664e376ad88b5bd9f9f98787adcbad989ba21b0927.png",
+      "_name": "1",
+      "zIndex": 111,
+      "color": "default",
+      "width": 1,
+      "y": 31,
+      "id": "chessPiece3_7cc3d6e6-705b-4398-be42-c22817543cd8",
+      "orientation": 0,
+      "templateId": "chessPiece3",
+      "type": 5,
+      "highlighted": "media/92296de2dccc7ba580ecfd664e376ad88b5bd9f9f98787adcbad989ba21b0927.png"
+    },
+    "1h": {
+      "id": "chessPiece7_5392d164-4d1c-4592-875e-5470a05d9ac3",
+      "previewMessage": "Press space to pick up",
+      "y": 31,
+      "color": "default",
+      "width": 1,
+      "properties": {},
+      "type": 5,
+      "_name": "1",
+      "zIndex": 107,
+      "normal": "media/bd11589854adfa87895f070a8055f1ad864af0dc04278ffb27126fce9481447d.png",
+      "orientation": 0,
+      "x": 23,
+      "height": 1,
+      "key": 111,
+      "highlighted": "media/bd11589854adfa87895f070a8055f1ad864af0dc04278ffb27126fce9481447d.png",
+      "templateId": "chessPiece7"
+    },
+    "C": {
+      "properties": {},
+      "y": 26,
+      "color": "#6abe30",
+      "width": 1,
+      "zIndex": 12,
+      "type": 0,
+      "id": "Hosta - IrEuId0swkmc2YCIZo6BT_d818515c-d57c-4214-a8a2-a3d1f3244955",
+      "_name": "Hosta (large leaf)",
+      "normal": "media/58eedf28e63a2bc7ea8dc20b288f0224e6d18ac952ab45cfc36c4e0ffd5aaf92.png",
+      "x": 29,
+      "height": 1,
+      "_tags": [
+        "nature"
+      ],
+      "orientation": 0,
+      "templateId": "Hosta - IrEuId0swkmc2YCIZo6BT"
+    },
+    "y": {
+      "_name": "Adirondack chair",
+      "offsetX": 11.057709653545771,
+      "properties": {},
+      "offsetY": -4.173098775889002,
+      "y": 26,
+      "_tags": [
+        "furniture",
+        "summer"
+      ],
+      "zIndex": 60,
+      "templateId": "AndirondackChair - u_cDzGh5AWah-M5EzpvzL",
+      "orientation": 3,
+      "normal": "media/735ab6ec3a3e5b3f9a215bebb7fbe763abbd340d44a6bea50717f82643cb07c8.png",
+      "color": "#663931",
+      "width": 1,
+      "height": 1,
+      "type": 0,
+      "id": "AndirondackChair - ucDzGh5AWah-M5EzpvzL_cb9e7c46-d1ee-4bc5-b6a3-691fe934fec5",
+      "x": 59
+    },
+    "1Y": {
+      "_name": "Fountain (large)",
+      "zIndex": 98,
+      "properties": {},
+      "normal": "media/6cd2e67b8870ca0ad53bd8b872d1e169f061c54f70471d2e9c1fecc18387f472.png",
+      "height": 7,
+      "y": 30,
+      "_tags": [
+        "decorations",
+        "sounds"
+      ],
+      "id": "FountainLargeSound - yl1ZdofkFHoy7h8reIGUm_3fb1a0c2-c8ca-420b-bc8b-9458c64e6da8",
+      "sound": {
+        "src": "media/7a55e2e63859ea6a1be54c0d0b997bd8872d594df291c161c57b454d44b13aeb.mp3",
+        "volume": 0.5,
+        "loop": true,
+        "maxDistance": 10
+      },
+      "orientation": 0,
+      "templateId": "FountainLargeSound - yl1ZdofkFHoy7h8reIGUm",
+      "x": 37,
+      "color": "#cbdbfc",
+      "width": 10,
+      "type": 0
+    },
+    "1S": {
+      "_name": "Stool",
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "x": 48,
+      "orientation": 0,
+      "zIndex": 92,
+      "type": 0,
+      "normal": "media/2f30a9d596e59dbd690d28ca729ee40566c5621a9c6d44c8532b3392dd95c262.png",
+      "y": 41,
+      "height": 1,
+      "properties": {},
+      "color": "#8f563b",
+      "width": 1,
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_115f53cd-0d90-46b4-b0ab-fbefd2443e63"
+    },
+    "1c": {
+      "x": 82,
+      "id": "WindowDay - XC7UGDGFAO4kwbVAKiQu3_b8b5b0ee-077b-465c-93a3-d6681f731c05",
+      "templateId": "WindowDay - XC7UGDGFAO4kwbVAKiQu3",
+      "_tags": [
+        "decorations",
+        "winter ",
+        "spring ",
+        "summer ",
+        "fall",
+        "autumn"
+      ],
+      "height": 3,
+      "offsetY": -8,
+      "_name": "Window (day)",
+      "normal": "media/70f9411cd2a1411f8d4f6a963b8008476238572fd0e08ad55450d478d8f58679.png",
+      "offsetX": -1.5,
+      "orientation": 2,
+      "zIndex": 102,
+      "width": 1,
+      "color": "#8f563b",
+      "y": 40,
+      "properties": {},
+      "type": 0
+    },
+    "1x": {
+      "height": 1,
+      "x": 23,
+      "zIndex": 123,
+      "width": 1,
+      "color": "default",
+      "key": 127,
+      "templateId": "chessPiece23",
+      "normal": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "previewMessage": "Press space to pick up",
+      "type": 5,
+      "orientation": 0,
+      "y": 37,
+      "_name": "1",
+      "properties": {},
+      "id": "chessPiece23_d38525d0-8706-45f5-99bd-29781fcbd112",
+      "highlighted": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png"
+    },
+    "p": {
+      "type": 0,
+      "offsetX": 9.499993182718981,
+      "orientation": 1,
+      "x": 55,
+      "properties": {},
+      "color": "#FBE877",
+      "width": 1,
+      "zIndex": 51,
+      "id": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM_1b09e1ab-5665-4174-b16a-f1ddf5f7f73c",
+      "templateId": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM",
+      "_name": "Calling bird",
+      "y": 14,
+      "normal": "media/28b89418b13bb9cc7b440d645f2e230db4ed6ae3f4d55c1270e96cac78e2f3bd.png",
+      "_tags": [
+        "nature",
+        "christmas"
+      ],
+      "height": 1
+    },
+    "z": {
+      "templateId": "AndirondackChair - u_cDzGh5AWah-M5EzpvzL",
+      "_tags": [
+        "furniture",
+        "summer"
+      ],
+      "offsetX": -0.326922249999825,
+      "x": 58,
+      "offsetY": 0.7500072607579114,
+      "_name": "Adirondack chair",
+      "orientation": 2,
+      "id": "AndirondackChair - ucDzGh5AWah-M5EzpvzL_8a4310d4-230e-45ea-8f94-fb39d4151d99",
+      "type": 0,
+      "width": 1,
+      "color": "#663931",
+      "y": 27,
+      "properties": {},
+      "height": 1,
+      "normal": "media/9ad777a6317097ef39962322f8bf03f349ba6f86c5c083dfc56f058d1c1250e7.png",
+      "zIndex": 61
+    },
+    "e": {
+      "color": "#323c39",
+      "width": 2,
+      "templateId": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc",
+      "height": 2,
+      "normal": "media/713bc3f36c71891ab723940f1ba95266c1329bbdf6ba0c93d6fc8b60a2a96a12.png",
+      "type": 0,
+      "zIndex": 40,
+      "x": 43,
+      "orientation": 0,
+      "_tags": [
+        "furniture",
+        "antique",
+        "spring"
+      ],
+      "properties": {},
+      "_name": "Garden bench",
+      "y": 29,
+      "id": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc_3b504db9-69a2-4f24-9ea0-64308a8f1139"
+    },
+    "H": {
+      "_name": "Hosta (small leaf)",
+      "templateId": "Hostasmallleaf - lB-u6IyM_cz3WAcle7Zxc",
+      "x": 55,
+      "_tags": [
+        "nature"
+      ],
+      "orientation": 0,
+      "height": 1,
+      "properties": {},
+      "id": "Hostasmallleaf - lB-u6IyMcz3WAcle7Zxc_46b2011b-7bbb-45a5-b1f3-ff7c77af178c",
+      "color": "#fbf236",
+      "width": 1,
+      "zIndex": 17,
+      "type": 0,
+      "normal": "media/7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec.png",
+      "y": 25
+    },
+    "1X": {
+      "y": 12,
+      "properties": {},
+      "width": 3,
+      "color": "#d9a066",
+      "type": 0,
+      "_name": "Boulder (3x3)",
+      "id": "Boulder3x3 - lZbHLBOxwUPVnBsicQZ4c_d78a20c6-2255-4b1d-83d4-8201f1aced60",
+      "zIndex": 97,
+      "templateId": "Boulder3x3 - lZbHLBOxwUPVnBsicQZ4c",
+      "offsetX": -12,
+      "normal": "media/fb84e19a457d93ebcdc891063cb84adb87e21928622d67c138709f2a80f23649.png",
+      "orientation": 0,
+      "x": 25,
+      "height": 3,
+      "_tags": [
+        "nature"
+      ]
+    },
+    "1G": {
+      "zIndex": 80,
+      "_name": "Jugendstil bench",
+      "normal": "media/0b8da48d7a64f47eed05113a604b59140716edfe805371b2feefe53aa7252adf.png",
+      "_tags": [
+        "furniture",
+        "antique"
+      ],
+      "orientation": 2,
+      "height": 1,
+      "properties": {},
+      "x": 19,
+      "type": 0,
+      "offsetY": 12.555555040453783,
+      "offsetX": 0.555555570272702,
+      "templateId": "JugendstilBench - un6I6AMSEL6Dbo-1PW_TG",
+      "id": "JugendstilBench - un6I6AMSEL6Dbo-1PWTG_a119b8ef-63ce-43cd-801b-bd786c71bedb",
+      "y": 39,
+      "color": "#9badb7",
+      "width": 2
+    },
+    "1g": {
+      "x": 69,
+      "orientation": 2,
+      "zIndex": 106,
+      "type": 0,
+      "normal": "media/70f9411cd2a1411f8d4f6a963b8008476238572fd0e08ad55450d478d8f58679.png",
+      "height": 3,
+      "properties": {},
+      "color": "#8f563b",
+      "width": 1,
+      "offsetX": 14,
+      "y": 36,
+      "id": "WindowDay - XC7UGDGFAO4kwbVAKiQu3_2f873b33-686b-4170-a716-737edb6196d0",
+      "_name": "Window (day)",
+      "_tags": [
+        "decorations",
+        "winter ",
+        "spring ",
+        "summer ",
+        "fall",
+        "autumn"
+      ],
+      "offsetY": -12,
+      "templateId": "WindowDay - XC7UGDGFAO4kwbVAKiQu3"
+    },
+    "v": {
+      "_tags": [
+        "decorations",
+        "social event",
+        "music",
+        "cafe"
+      ],
+      "type": 0,
+      "offsetY": -1.2499351106858967,
+      "id": "Microphone - fdXqdLkY2mEDWq9Ud9c2P_83325029-48a0-4f59-a2c4-2014fcf956df",
+      "orientation": 2,
+      "offsetX": 6.1665710529755415,
+      "templateId": "Microphone - fdXqdLkY2mEDWq9Ud9c2P",
+      "x": 40,
+      "_name": "Microphone",
+      "width": 1,
+      "height": 1,
+      "color": "#cbdbfc",
+      "properties": {},
+      "normal": "media/68dd9b73b9bbdb9579f64795a7dfec71f57ebac1290a48c50e119f4b2cde46d0.png",
+      "y": 19,
+      "zIndex": 57
+    },
+    "q": {
+      "_name": "Calling bird",
+      "orientation": 1,
+      "offsetY": -9.749996516853685,
+      "templateId": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM",
+      "x": 54,
+      "_tags": [
+        "nature",
+        "christmas"
+      ],
+      "offsetX": -2.750005681067478,
+      "height": 1,
+      "properties": {},
+      "id": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM_957acefc-94d6-4c54-8f07-138587810ee6",
+      "color": "#FBE877",
+      "width": 1,
+      "y": 7,
+      "zIndex": 52,
+      "type": 0,
+      "normal": "media/28b89418b13bb9cc7b440d645f2e230db4ed6ae3f4d55c1270e96cac78e2f3bd.png"
+    },
+    "_": {
+      "y": 30,
+      "id": "ChippendaleTable2x2 - 2O6ej-XboaPgqlwsMkpoc_8bb74b66-3ff4-4509-a6e1-fbb5b295ccda",
+      "type": 0,
+      "properties": {},
+      "orientation": 0,
+      "color": "#c4824e",
+      "width": 4,
+      "zIndex": 63,
+      "x": 52,
+      "_name": "Chippendale table (2x2)",
+      "normal": "media/f743de0cddef17e7ffda35f34ef2ea7bc0c0f8488132c4fa31bd36346dd6cb12.png",
+      "height": 3,
+      "_tags": [
+        "furniture",
+        "antique"
+      ],
+      "templateId": "hUGuIWcnR7iV3llG1kIQ"
+    },
+    "Z": {
+      "templateId": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc",
+      "width": 2,
+      "color": "#323c39",
+      "id": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc_dd97e397-4e20-4c3d-83b8-f1d0600f2c93",
+      "x": 43,
+      "height": 2,
+      "_name": "Garden bench",
+      "properties": {},
+      "type": 0,
+      "zIndex": 35,
+      "orientation": 2,
+      "normal": "media/6ab00a8ccb5aee8951ce78c79edf7c9c8b95dfb9bf9ea01e69b4b6d98af4fa9a.png",
+      "_tags": [
+        "furniture",
+        "antique",
+        "spring"
+      ],
+      "y": 37,
+      "offsetY": -7.272727115095222
+    },
+    "1v": {
+      "type": 5,
+      "height": 1,
+      "x": 22,
+      "normal": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "_name": "1",
+      "zIndex": 121,
+      "templateId": "chessPiece14",
+      "key": 125,
+      "width": 1,
+      "color": "default",
+      "previewMessage": "Press space to pick up",
+      "id": "chessPiece14_1ab8a8c9-2b11-45b0-acd5-d3468ae222c1",
+      "highlighted": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "y": 32,
+      "properties": {},
+      "orientation": 0
+    },
+    "L": {
+      "properties": {},
+      "x": 54,
+      "orientation": 0,
+      "color": "#76428a",
+      "width": 1,
+      "templateId": "Lavender - OpIZoJx_hP0xNnyxQzRW_",
+      "height": 1,
+      "type": 0,
+      "_name": "Lavender",
+      "zIndex": 21,
+      "_tags": [
+        "nature",
+        "spring",
+        "summer"
+      ],
+      "id": "Lavender - OpIZoJxhP0xNnyxQzRW__f8a34549-64ad-4f38-ba91-a14e20709a4c",
+      "y": 27,
+      "normal": "media/6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546.png"
+    },
+    "N": {
+      "_name": "Chippendale table (2x2)",
+      "zIndex": 23,
+      "normal": "media/f743de0cddef17e7ffda35f34ef2ea7bc0c0f8488132c4fa31bd36346dd6cb12.png",
+      "height": 3,
+      "x": 52,
+      "_tags": [
+        "furniture",
+        "antique"
+      ],
+      "templateId": "hUGuIWcnR7iV3llG1kIQ",
+      "orientation": 0,
+      "y": 41,
+      "color": "#c4824e",
+      "width": 4,
+      "type": 0,
+      "properties": {},
+      "id": "ChippendaleTable2x2 - 2O6ej-XboaPgqlwsMkpoc_b8095902-ca4f-4133-a972-b6fca9cd5a8b"
+    },
+    "1a": {
+      "_name": "board",
+      "x": 15,
+      "zIndex": 100,
+      "offsetY": 3.888888991909198,
+      "normal": "media/cdbcedeba47cfa8d91606eef577d26106f2a747b144adda901bddba97ace7ea7.png",
+      "height": 9,
+      "id": "tcBv5bE-2erBrIzoSeCXh_cbedcfa0-348f-4d6c-870c-c9353cbb3a74",
+      "type": 0,
+      "offsetX": -1.111111140545404,
+      "_tags": [
+        "Custom"
+      ],
+      "templateId": "tcBv5bE-2erBrIzoSeCXh",
+      "orientation": 0,
+      "y": 31,
+      "color": "default",
+      "width": 10,
+      "properties": {}
+    },
+    "c": {
+      "offsetX": 0.833333300219465,
+      "x": 37,
+      "normal": "media/feb52bb39481c2ad77b91e67d08e0c85af3c1b9fa4367bbe6c509136f8924b00.png",
+      "_tags": [
+        "furniture",
+        "antique",
+        "spring"
+      ],
+      "zIndex": 38,
+      "templateId": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc",
+      "offsetY": 14.16666610373386,
+      "height": 3,
+      "_name": "Garden bench",
+      "y": 30,
+      "width": 1,
+      "color": "#323c39",
+      "type": 0,
+      "orientation": 3,
+      "id": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc_5464aaab-e542-4bbe-a648-82627e1455a4",
+      "properties": {}
+    },
+    "1o": {
+      "y": 31,
+      "highlighted": "media/bd11589854adfa87895f070a8055f1ad864af0dc04278ffb27126fce9481447d.png",
+      "type": 5,
+      "templateId": "chessPiece0",
+      "id": "chessPiece0_34872446-6bf2-407c-a800-230aa00c193e",
+      "previewMessage": "Press space to pick up",
+      "orientation": 0,
+      "color": "default",
+      "width": 1,
+      "x": 16,
+      "height": 1,
+      "_name": "1",
+      "zIndex": 114,
+      "key": 118,
+      "properties": {},
+      "normal": "media/bd11589854adfa87895f070a8055f1ad864af0dc04278ffb27126fce9481447d.png"
+    },
+    "f": {
+      "width": 1,
+      "color": "#ac3232",
+      "x": 28,
+      "offsetX": 11.750001732259989,
+      "templateId": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM",
+      "offsetY": -11.500000782310906,
+      "orientation": 1,
+      "y": 10,
+      "height": 1,
+      "_tags": [
+        "nature",
+        "christmas"
+      ],
+      "normal": "media/e95317edad9d2e912b1a47a11875b196da95bf5c9b8d4822a3da139a9ae68216.png",
+      "_name": "Calling bird",
+      "properties": {},
+      "id": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM_a1faff06-a6ac-4251-8aa2-f24ed41abf2b",
+      "type": 0,
+      "zIndex": 41
+    },
+    "K": {
+      "zIndex": 20,
+      "normal": "media/6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546.png",
+      "templateId": "Lavender - OpIZoJx_hP0xNnyxQzRW_",
+      "height": 1,
+      "color": "#76428a",
+      "width": 1,
+      "x": 54,
+      "type": 0,
+      "orientation": 0,
+      "_name": "Lavender",
+      "id": "Lavender - OpIZoJxhP0xNnyxQzRW__9259e177-fe84-4725-a575-0d6046edb386",
+      "_tags": [
+        "nature",
+        "spring",
+        "summer"
+      ],
+      "y": 25,
+      "properties": {}
+    },
+    "d": {
+      "_tags": [
+        "furniture",
+        "antique",
+        "spring"
+      ],
+      "templateId": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc",
+      "normal": "media/713bc3f36c71891ab723940f1ba95266c1329bbdf6ba0c93d6fc8b60a2a96a12.png",
+      "zIndex": 39,
+      "x": 39,
+      "orientation": 0,
+      "_name": "Garden bench",
+      "height": 2,
+      "type": 0,
+      "y": 29,
+      "width": 2,
+      "color": "#323c39",
+      "properties": {},
+      "id": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc_4c62abb8-39c1-41ee-919a-588f367f9f6f"
+    },
+    "1N": {
+      "_tags": [
+        "furniture",
+        "cafe"
+      ],
+      "templateId": "cGrJCOcSR-u3Y7Saeh7W",
+      "_name": "Small table (round)",
+      "type": 0,
+      "x": 48,
+      "normal": "media/4d82a7c17af03ea57b902ff08687ce82d48eb2575bc5f3249c0b1bd0ee5c7b2d.png",
+      "color": "#d9a066",
+      "width": 1,
+      "properties": {},
+      "zIndex": 87,
+      "y": 42,
+      "orientation": 0,
+      "height": 1,
+      "id": "Small Table (Round) - -F46kY8kWaYLCQEbO7l9B_68d6f451-4892-47af-afe5-554b653f8175"
+    },
+    "1_": {
+      "y": 37,
+      "orientation": 0,
+      "height": 1,
+      "width": 1,
+      "color": "default",
+      "highlighted": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "normal": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+      "zIndex": 127,
+      "properties": {},
+      "x": 19,
+      "previewMessage": "Press space to pick up",
+      "type": 5,
+      "templateId": "chessPiece19",
+      "id": "chessPiece19_548fce75-5179-4fcf-9048-b9b967c9172e",
+      "key": 131,
+      "_name": "1"
+    },
+    "r": {
+      "templateId": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM",
+      "height": 1,
+      "offsetX": -6.0000037252902985,
+      "_name": "Calling bird",
+      "id": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM_e6d1fdbc-56f0-4b95-b04d-8b9400bc71ca",
+      "zIndex": 53,
+      "x": 53,
+      "_tags": [
+        "nature",
+        "christmas"
+      ],
+      "offsetY": -6.999997988343296,
+      "normal": "media/53618012823a202b9b49f231cd158567cdb240cf74ddc68fffa7438fc03736c2.png",
+      "type": 0,
+      "properties": {},
+      "y": 10,
+      "orientation": 2,
+      "width": 1,
+      "color": "#FBE877"
+    },
+    "D": {
+      "_name": "Garden (raised bed, 3x3)",
+      "zIndex": 13,
+      "properties": {},
+      "x": 53,
+      "normal": "media/fa56f4b0a5117687d667b89b2a857cb8cb4007b17a2211cc64cf77a6b0d3ff62.png",
+      "height": 4,
+      "type": 0,
+      "_tags": [
+        "nature",
+        "spring"
+      ],
+      "templateId": "GardenRaisedBed3x3 - 8z1LR8OCDWdScpqs1tofI",
+      "orientation": 0,
+      "y": 25,
+      "id": "GardenRaisedBed3x3 - 8z1LR8OCDWdScpqs1tofI_ff7f0a33-ba9e-4e3c-a3ef-af1d703c49d7",
+      "color": "a",
+      "width": 3
+    },
+    "2B": {
+      "normal": "media/3d7b4929a347e22adc10565599956a5588afefc5d828d3bdb36936633bf26bec.png",
+      "distThreshold": 4,
+      "highlighted": "media/9df677b5555734fb53ccf188276e804793a3e3e48daabe2a16d3f2d76c9916be.png",
+      "type": 8,
+      "zIndex": 139,
+      "color": "a",
+      "width": 6,
+      "id": "RoomOfRequirementsStandalone_f2c7135f-9f02-4c29-9b32-f4e7a8defca1",
+      "orientation": 0,
+      "y": 20,
+      "previewMessage": "Press X to choose a social room",
+      "height": 7,
+      "properties": {
+        "componentModal": "roomOfRequirements"
+      },
+      "_tags": [
+        "newly added",
+        "social",
+        "room",
+        "choose your own",
+        "create",
+        "adventure",
+        "race track",
+        "icebreaker",
+        "tetris",
+        "tournament",
+        "event"
+      ],
+      "templateId": "RoomOfRequirementsStandalone_",
+      "x": 39,
+      "_name": "Rec Room"
+    },
+    "1u": {
+      "previewMessage": "Press space to pick up",
+      "templateId": "chessPiece13",
+      "x": 21,
+      "width": 1,
+      "color": "default",
+      "type": 5,
+      "height": 1,
+      "_name": "1",
+      "key": 124,
+      "orientation": 0,
+      "zIndex": 120,
+      "y": 32,
+      "highlighted": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "normal": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "properties": {},
+      "id": "chessPiece13_f935c05c-ebfd-4871-8e64-2d8695b7adaf"
+    },
+    "P": {
+      "zIndex": 25,
+      "y": 43,
+      "type": 0,
+      "normal": "media/d863d2ebde937a496f9a6b9a6f9a073cb4418cdba73679d3d80a3183c94da0f5.png",
+      "_name": "Park bench (small)",
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "orientation": 2,
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_d076d35d-910c-4eee-8145-a0e26aa67441",
+      "height": 1,
+      "_tags": [
+        "furniture"
+      ],
+      "x": 53,
+      "properties": {},
+      "color": "#8f563b",
+      "width": 2
+    },
+    "1b": {
+      "color": "#8f563b",
+      "width": 1,
+      "height": 3,
+      "offsetY": -9,
+      "normal": "media/70f9411cd2a1411f8d4f6a963b8008476238572fd0e08ad55450d478d8f58679.png",
+      "type": 0,
+      "x": 74,
+      "offsetX": -0.5,
+      "zIndex": 101,
+      "properties": {},
+      "orientation": 2,
+      "_tags": [
+        "decorations",
+        "winter ",
+        "spring ",
+        "summer ",
+        "fall",
+        "autumn"
+      ],
+      "y": 40,
+      "_name": "Window (day)",
+      "templateId": "WindowDay - XC7UGDGFAO4kwbVAKiQu3",
+      "id": "WindowDay - XC7UGDGFAO4kwbVAKiQu3_4d4b15b2-936f-4fe2-8142-9066d7efe025"
+    },
+    "1d": {
+      "_tags": [
+        "decorations",
+        "winter ",
+        "spring ",
+        "summer ",
+        "fall",
+        "autumn"
+      ],
+      "y": 40,
+      "normal": "media/70f9411cd2a1411f8d4f6a963b8008476238572fd0e08ad55450d478d8f58679.png",
+      "orientation": 2,
+      "zIndex": 103,
+      "properties": {},
+      "id": "WindowDay - XC7UGDGFAO4kwbVAKiQu3_76548aa1-9a1b-47b4-8756-95d4169402e1",
+      "_name": "Window (day)",
+      "height": 3,
+      "x": 78,
+      "offsetY": -9,
+      "templateId": "WindowDay - XC7UGDGFAO4kwbVAKiQu3",
+      "type": 0,
+      "width": 1,
+      "color": "#8f563b",
+      "offsetX": -1
+    },
+    "1I": {
+      "height": 3,
+      "zIndex": 82,
+      "y": 10,
+      "color": "#d9a066",
+      "width": 3,
+      "normal": "media/7188fb388e199abe257b2ac7184f9ef29b75d28fbf6114c0e9ba8ba8a8301374.png",
+      "properties": {},
+      "orientation": 0,
+      "type": 0,
+      "_name": "Large boulder (3x3)",
+      "_tags": [
+        "nature"
+      ],
+      "x": 25,
+      "templateId": "LargeBoulder3x3 - T16WMKRjWjs54k4tcy5Dn",
+      "id": "LargeBoulder3x3 - T16WMKRjWjs54k4tcy5Dn_4de334b9-3544-4789-b8c3-fac93110984f"
+    },
+    "1e": {
+      "x": 68,
+      "zIndex": 104,
+      "normal": "media/70f9411cd2a1411f8d4f6a963b8008476238572fd0e08ad55450d478d8f58679.png",
+      "templateId": "WindowDay - XC7UGDGFAO4kwbVAKiQu3",
+      "height": 3,
+      "orientation": 2,
+      "width": 1,
+      "color": "#8f563b",
+      "type": 0,
+      "_name": "Window (day)",
+      "y": 36,
+      "id": "WindowDay - XC7UGDGFAO4kwbVAKiQu3_96e17081-b2cb-4818-a4e7-53ae666c0628",
+      "offsetX": -1,
+      "offsetY": -12,
+      "properties": {},
+      "_tags": [
+        "decorations",
+        "winter ",
+        "spring ",
+        "summer ",
+        "fall",
+        "autumn"
+      ]
+    },
+    "X": {
+      "normal": "media/c1af739a68c815c6cdc50e4a4603c23c421c306595776b4d4e3a118027e1f67c.png",
+      "type": 0,
+      "zIndex": 33,
+      "width": 1,
+      "color": "#323c39",
+      "templateId": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc",
+      "id": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc_7057534d-5519-490f-8ef8-3ca6c4d0772e",
+      "y": 30,
+      "height": 3,
+      "offsetX": 1.2499999503295385,
+      "_tags": [
+        "furniture",
+        "antique",
+        "spring"
+      ],
+      "properties": {},
+      "offsetY": 12.916666153404549,
+      "x": 46,
+      "orientation": 1,
+      "_name": "Garden bench"
+    },
+    "l": {
+      "orientation": 0,
+      "offsetY": -5.375001350417676,
+      "width": 1,
+      "color": "#639bff",
+      "offsetX": -7.250001322478056,
+      "x": 54,
+      "properties": {},
+      "_name": "Calling bird",
+      "zIndex": 47,
+      "id": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM_80116b27-2e99-43ff-8c05-3282977de434",
+      "normal": "media/fbb226199ec33f4d93ac97e32a109878390bac0ff0dc49b349405f490779b829.png",
+      "height": 1,
+      "templateId": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM",
+      "type": 0,
+      "y": 11,
+      "_tags": [
+        "nature",
+        "christmas"
+      ]
+    },
+    "1A": {
+      "_tags": [
+        "games"
+      ],
+      "_name": "Top Four",
+      "type": 1,
+      "y": 30,
+      "distThreshold": "2",
+      "properties": {
+        "url": "https://topfour.io/"
+      },
+      "color": "#e16331",
+      "width": 1,
+      "highlighted": "media/d1723edc6e93f6d322eb53f909ba58e102545452f67def8655ef931d9c408246.png",
+      "offsetX": 15.999934792063186,
+      "height": 1,
+      "previewMessage": "Press x to play Top Four",
+      "id": "TopFour - fur52llJ77tfcV89mcMiR_55ab8229-e52d-4ced-8ceb-85ac8adca90b",
+      "normal": "media/90968d06c2aef0f2756cbd5c7d94a5f463c33a93be829e0bf6d309289b91820e.png",
+      "templateId": "TopFour - fur52llJ77tfcV89mcMiR",
+      "orientation": 3,
+      "x": 29,
+      "offsetY": 15.666818002262517,
+      "zIndex": 74
+    },
+    "1K": {
+      "color": "#cbdbfc",
+      "width": 6,
+      "x": 40,
+      "height": 1,
+      "templateId": "MovementInstructionsChalk - 3CY7hi9dHYno_084E3jmY",
+      "normal": "media/a7d9d16a4aa82c6714dc5a0ebeaf876da1909ca90ea0a292b3eb5fb3753a8c54.png",
+      "zIndex": 84,
+      "properties": {},
+      "y": 51,
+      "offsetY": -2.499999962747097,
+      "orientation": 0,
+      "_tags": [
+        "wayfinding",
+        "professional event"
+      ],
+      "_name": "Movement instructions (chalk)",
+      "id": "MovementInstructionsChalk - 3CY7hi9dHYno084E3jmY_f6309169-11ab-4be7-823e-e3d4ae9f8ac9",
+      "type": 0,
+      "offsetX": -13.250000279396772
+    },
+    "V": {
+      "type": 0,
+      "x": 31,
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "color": "#8f563b",
+      "width": 1,
+      "zIndex": 31,
+      "y": 41,
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_ee56b72f-27b8-46e9-a303-223727df54b8",
+      "_name": "Park bench (small)",
+      "normal": "media/f2923a6e2b12f7616937799858005ef650145e554b5f05e35e9ea678e2a094ef.png",
+      "_tags": [
+        "furniture"
+      ],
+      "height": 2,
+      "orientation": 3,
+      "properties": {}
+    },
+    "1P": {
+      "x": 34,
+      "width": 1,
+      "color": "#8f563b",
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "orientation": 0,
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "y": 42,
+      "height": 1,
+      "type": 0,
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_d9e9b580-8f36-41c6-a74a-4d5f5a15c24c",
+      "normal": "media/2f30a9d596e59dbd690d28ca729ee40566c5621a9c6d44c8532b3392dd95c262.png",
+      "zIndex": 89,
+      "properties": {},
+      "_name": "Stool"
+    },
+    "1n": {
+      "y": 31,
+      "width": 1,
+      "color": "default",
+      "templateId": "chessPiece1",
+      "key": 117,
+      "highlighted": "media/e96bc760326048d93ec4d490babd7521530fb22df54449b0b8ca728d3c96407c.png",
+      "orientation": 0,
+      "previewMessage": "Press space to pick up",
+      "properties": {},
+      "x": 17,
+      "height": 1,
+      "normal": "media/e96bc760326048d93ec4d490babd7521530fb22df54449b0b8ca728d3c96407c.png",
+      "_name": "1",
+      "id": "chessPiece1_64afa208-77bd-434e-8414-cdfb301401cc",
+      "type": 5,
+      "zIndex": 113
+    },
+    "g": {
+      "_name": "Calling bird",
+      "properties": {},
+      "height": 1,
+      "x": 30,
+      "offsetY": -0.24999618157755776,
+      "type": 0,
+      "zIndex": 42,
+      "normal": "media/5878158a64b72d784e90969a256b02fee21dd0c22812444b3fc299b29f4e154c.png",
+      "_tags": [
+        "nature",
+        "christmas"
+      ],
+      "offsetX": -5.124995632097125,
+      "id": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM_c0a1c12e-3e7f-47cd-a470-01d635c9ba7f",
+      "y": 6,
+      "templateId": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM",
+      "color": "#FBE877",
+      "width": 1,
+      "orientation": 3
+    },
+    "1Q": {
+      "zIndex": 90,
+      "orientation": 0,
+      "normal": "media/2f30a9d596e59dbd690d28ca729ee40566c5621a9c6d44c8532b3392dd95c262.png",
+      "_name": "Stool",
+      "y": 43,
+      "height": 1,
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_b930d995-da39-4fb2-aa19-5fb979c6519a",
+      "type": 0,
+      "properties": {},
+      "x": 35,
+      "width": 1,
+      "color": "#8f563b"
+    },
+    "M": {
+      "x": 54,
+      "templateId": "Hosta - IrEuId0swkmc2YCIZo6BT",
+      "color": "#6abe30",
+      "width": 1,
+      "orientation": 0,
+      "normal": "media/58eedf28e63a2bc7ea8dc20b288f0224e6d18ac952ab45cfc36c4e0ffd5aaf92.png",
+      "y": 26,
+      "id": "Hosta - IrEuId0swkmc2YCIZo6BT_40333300-c11a-446e-809c-fab17938c389",
+      "properties": {},
+      "_tags": [
+        "nature"
+      ],
+      "zIndex": 22,
+      "_name": "Hosta (large leaf)",
+      "height": 1,
+      "type": 0
+    },
+    "I": {
+      "properties": {},
+      "color": "#76428a",
+      "width": 1,
+      "x": 53,
+      "_name": "Lavender",
+      "zIndex": 18,
+      "id": "Lavender - OpIZoJxhP0xNnyxQzRW__c3368580-cd41-4295-be5e-cc65c76677b3",
+      "templateId": "Lavender - OpIZoJx_hP0xNnyxQzRW_",
+      "normal": "media/6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546.png",
+      "height": 1,
+      "orientation": 0,
+      "type": 0,
+      "_tags": [
+        "nature",
+        "spring",
+        "summer"
+      ],
+      "y": 26
+    },
+    "1F": {
+      "height": 1,
+      "_name": "Jugendstil bench",
+      "x": 19,
+      "offsetX": -0.5555555702727588,
+      "properties": {},
+      "zIndex": 79,
+      "normal": "media/dfa9b53e60015cff02efef95aa9201dd5330f61cd32c8c9d5609461a36f80c36.png",
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "antique"
+      ],
+      "offsetY": -10.55555583518219,
+      "orientation": 0,
+      "id": "JugendstilBench - un6I6AMSEL6Dbo-1PWTG_006bf0c6-2e04-41f3-afb6-af9d5a4240bf",
+      "y": 30,
+      "width": 2,
+      "color": "#502858",
+      "templateId": "JugendstilBench - un6I6AMSEL6Dbo-1PW_TG"
+    },
+    "1s": {
+      "templateId": "chessPiece11",
+      "y": 32,
+      "color": "default",
+      "width": 1,
+      "type": 5,
+      "_name": "1",
+      "id": "chessPiece11_d3ebec20-63e9-43be-9234-c014b40ccb2c",
+      "key": 122,
+      "zIndex": 118,
+      "highlighted": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "normal": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "properties": {},
+      "x": 19,
+      "previewMessage": "Press space to pick up",
+      "height": 1,
+      "orientation": 0
+    },
+    "Q": {
+      "properties": {},
+      "y": 41,
+      "orientation": 1,
+      "color": "#8f563b",
+      "width": 1,
+      "zIndex": 26,
+      "type": 0,
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe",
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_dc6414b4-881b-4161-90b5-ff6fe17414a4",
+      "_name": "Park bench (small)",
+      "normal": "media/174f896276516824555a04ae473b277af4760ca43fe73dae8ba0e5913c11576b.png",
+      "x": 52,
+      "height": 2,
+      "_tags": [
+        "furniture"
+      ]
+    },
+    "k": {
+      "_tags": [
+        "nature",
+        "christmas"
+      ],
+      "offsetY": 5.25000087544322,
+      "type": 0,
+      "orientation": 3,
+      "templateId": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM",
+      "offsetX": -3.9999937415122986,
+      "x": 28,
+      "_name": "Calling bird",
+      "id": "CallingBirds - 3c0Lr1TwtWRXviL5GeSAM_a33810ab-5eee-41e8-9f57-a600ee26868a",
+      "width": 1,
+      "color": "#FBE877",
+      "height": 1,
+      "normal": "media/5878158a64b72d784e90969a256b02fee21dd0c22812444b3fc299b29f4e154c.png",
+      "zIndex": 46,
+      "y": 14,
+      "properties": {}
+    },
+    "1D": {
+      "y": 36,
+      "height": 5,
+      "id": "Bar (1x4) - -eaDMwT8a83eHc-DeRks_fe399a24-5607-43c2-918d-b1836a304a4b",
+      "type": 0,
+      "_name": "Bar (1x4)",
+      "zIndex": 77,
+      "_tags": [
+        "furniture",
+        "social event",
+        "cafe",
+        "diner"
+      ],
+      "orientation": 2,
+      "templateId": "1MlZJ--6QVuwhSVvSe2x",
+      "normal": "media/a4c3eae1c02efa6c54d5b68e9e688ec6304cd9e3df75e6e776b0d6670e5148a0.png",
+      "x": 25,
+      "properties": {},
+      "width": 1,
+      "color": "#cbdbfc"
+    },
+    "1R": {
+      "zIndex": 91,
+      "_name": "Stool",
+      "y": 42,
+      "normal": "media/2f30a9d596e59dbd690d28ca729ee40566c5621a9c6d44c8532b3392dd95c262.png",
+      "height": 1,
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_7344933c-b60e-4a82-8565-9bcfb3d3682a",
+      "properties": {},
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "type": 0,
+      "orientation": 0,
+      "x": 36,
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "color": "#8f563b",
+      "width": 1
+    },
+    "a": {
+      "height": 2,
+      "properties": {},
+      "_name": "Garden bench",
+      "offsetX": 0.41666665011007353,
+      "zIndex": 36,
+      "normal": "media/6ab00a8ccb5aee8951ce78c79edf7c9c8b95dfb9bf9ea01e69b4b6d98af4fa9a.png",
+      "_tags": [
+        "furniture",
+        "antique",
+        "spring"
+      ],
+      "offsetY": -7.08333305186693,
+      "y": 37,
+      "orientation": 2,
+      "id": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc_72305da5-4e3a-4edf-9647-a05b7d86e2f0",
+      "templateId": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc",
+      "width": 2,
+      "color": "#323c39",
+      "type": 0,
+      "x": 39
+    },
+    "1L": {
+      "orientation": 0,
+      "x": 38,
+      "width": 8,
+      "color": "#cbdbfc",
+      "height": 1,
+      "normal": "media/f7fc0bbda2b6ad1af6a0800ecb26dd491878df49d883c3d6f4a27a7cd2c03f60.png",
+      "id": "InteractionInstructionsChalk - 92c0ORUfQBhQYPpp88eE_b3278ccb-d9be-4122-8942-ab2f543e64c4",
+      "properties": {},
+      "zIndex": 85,
+      "y": 52,
+      "_tags": [
+        "wayfinding",
+        "professional event"
+      ],
+      "_name": "Interaction instructions (chalk)",
+      "type": 0,
+      "offsetX": 14.999999776482582,
+      "templateId": "InteractionInstructionsChalk - 92c0ORUfQBhQYPpp88e_E"
+    },
+    "1J": {
+      "y": 50,
+      "width": 1,
+      "color": "#cbdbfc",
+      "orientation": 2,
+      "height": 1,
+      "properties": {},
+      "normal": "media/945b0b05b2d8db3cfe6bc3652145cfb575eb62cf0afd1b8f126667d408a834e9.png",
+      "zIndex": 83,
+      "x": 42,
+      "_tags": [
+        "wayfinding"
+      ],
+      "id": "Arrow (Chalk) - ecZv8hqsoa4Ed66cwH1LB_95fb7b88-bb52-44bb-b65f-5178e1831ca6",
+      "_name": "Arrow (chalk)",
+      "templateId": "Arrow (Chalk) - ecZv8hqsoa4Ed66cwH1LB",
+      "type": 0
+    },
+    "O": {
+      "y": 41,
+      "type": 0,
+      "_name": "Park bench (small)",
+      "_tags": [
+        "furniture"
+      ],
+      "properties": {},
+      "height": 2,
+      "x": 55,
+      "id": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe_d55ce858-867b-408d-9cb2-734cb7521bf1",
+      "zIndex": 24,
+      "orientation": 3,
+      "color": "#8f563b",
+      "width": 1,
+      "normal": "media/f2923a6e2b12f7616937799858005ef650145e554b5f05e35e9ea678e2a094ef.png",
+      "templateId": "Park Bench (Small) - m9XOClumMvqBIJBSL-soe"
+    },
+    "1C": {
+      "id": "Bar (1x4) - -eaDMwT8a83eHc-DeRks_dbee0336-5a6f-48af-a2b1-0ee3cf23dee9",
+      "zIndex": 76,
+      "normal": "media/1124ddb21d4fc55ca1529e55ef2f7fd3bd84e9a1b2a915b63058c4339af07a8a.png",
+      "x": 14,
+      "height": 5,
+      "properties": {},
+      "color": "#323c39",
+      "width": 1,
+      "type": 0,
+      "_name": "Bar (1x4)",
+      "y": 30,
+      "orientation": 2,
+      "templateId": "1MlZJ--6QVuwhSVvSe2x",
+      "_tags": [
+        "furniture",
+        "social event",
+        "cafe",
+        "diner"
+      ]
+    },
+    "1r": {
+      "zIndex": 117,
+      "previewMessage": "Press space to pick up",
+      "templateId": "chessPiece10",
+      "_name": "1",
+      "normal": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "y": 32,
+      "height": 1,
+      "id": "chessPiece10_11abaedf-2884-45af-b5c2-4bd642f509e6",
+      "highlighted": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+      "properties": {},
+      "type": 5,
+      "x": 18,
+      "orientation": 0,
+      "key": 121,
+      "color": "default",
+      "width": 1
+    },
+    "w": {
+      "zIndex": 58,
+      "id": "FirePitLit - PBa6mQESMxUmPjdc_5P7_fc154184-bfe0-4c8a-bc92-e201bb635138",
+      "offsetX": -15.538418707898018,
+      "properties": {},
+      "y": 25,
+      "type": 0,
+      "sound": {
+        "volume": 0.5,
+        "loop": true,
+        "src": "media/505e9db49dfa38505603de2c3500f98d85bf9b0b18a2a01b05e930f005d011ba.mp3",
+        "maxDistance": 5
+      },
+      "normal": "media/d756d34737e62c1556094fcfc097051274e0649da6f898eb1ad58f80981da444.png",
+      "height": 2,
+      "offsetY": 8.196686814982968,
+      "width": 2,
+      "color": "#df7126",
+      "orientation": 0,
+      "templateId": "FirePitLit - PBa6mQESMxU_mPjdc_5P7",
+      "_name": "Fire pit (lit)",
+      "x": 58,
+      "_tags": [
+        "decorations",
+        "sounds"
+      ]
+    },
+    "2A": {
+      "color": "default",
+      "width": 1,
+      "x": 23,
+      "key": 142,
+      "height": 1,
+      "highlighted": "media/bcbecbdcb1e832c1ea02f50bf91e4f3b5e36c86d382a31952e5c8632dab0fb11.png",
+      "properties": {},
+      "normal": "media/bcbecbdcb1e832c1ea02f50bf91e4f3b5e36c86d382a31952e5c8632dab0fb11.png",
+      "orientation": 0,
+      "zIndex": 138,
+      "previewMessage": "Press space to pick up",
+      "y": 38,
+      "_name": "1",
+      "id": "chessPiece31_c82037fe-1a61-46ed-99f7-b504148d55f9",
+      "type": 5,
+      "templateId": "chessPiece31"
+    }
+  },
+  "dimensions": [
+    87,
+    65
+  ],
+  "updatedAt": "2023-01-19T14:42:04.531Z",
+  "mostRecentNonOverwritableUpdateId": 4826975651712863,
+  "backgroundImagePath": "media/0529946eb6cf369fd85263646d0260080979569c8b65eb1b50b27e502b0e5462.png",
+  "name": "Social Area",
+  "description": "totally blank -- start from scratch!",
+  "id": "office-socials",
+  "areas": {
+    "quad": {
+      "coords": [
+        {
+          "y1": 23,
+          "y2": 45,
+          "x1": 27,
+          "x2": 56
+        }
+      ]
+    },
+    "lobby": {
+      "coords": [
+        {
+          "x1": 33,
+          "y2": 57,
+          "x2": 51,
+          "y1": 49
+        }
+      ]
+    }
+  },
+  "walls": {},
+  "announcer": [
+    {
+      "y": 19,
+      "x": 41
+    },
+    {
+      "y": 19,
+      "x": 42
+    }
+  ],
+  "useDrawnBG": false,
+  "version": "v2.0.2",
+  "floors": {}
+}

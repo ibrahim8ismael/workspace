@@ -1,0 +1,107 @@
+{
+  "format": "horizontal sprite strip, zero-based frame indexes",
+  "animationSource": "https://app.gather.town/bundle.7316a67c19de76292a71.js",
+  "walk": {
+    "south": {
+      "sequence": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    "west": {
+      "sequence": [
+        4,
+        3,
+        5,
+        3
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    "north": {
+      "sequence": [
+        7,
+        6,
+        8,
+        6
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    "east": {
+      "sequence": [
+        10,
+        9,
+        11,
+        9
+      ],
+      "fps": 7,
+      "loop": true
+    }
+  },
+  "idle": {
+    "south": 0,
+    "west": 3,
+    "north": 6,
+    "east": 9
+  },
+  "files": [
+    {
+      "file": "sdk-example.png",
+      "role": "Full human avatar rendered by Gather for the outfit in its published SDK example",
+      "source": "https://dynamic-assets.gather.town/v2/sprite/avatar-KPK1RNe5O32vJ8IhOicy.oVHqqja061UDjdFbMaXY.1iczssuelMf8BcOMkWjr.Xx1p8Kjv0qEg6WPV6niD.jWRxPyatM2P0bdzSnf50.KdFp1XwJet15FjqdQa38.png?d=.",
+      "outfitReference": "https://github.com/gathertown/twitch-plays-gather/blob/main/index.ts",
+      "dimensions": [
+        512,
+        64
+      ],
+      "frameSize": [
+        32,
+        64
+      ],
+      "columns": 16,
+      "rows": 1,
+      "sha256": "1830c2095be4d9eeb0c609a5d560ee1877a264c6520bfc52affe0c8af1825187",
+      "animationLayout": "gather-classic"
+    },
+    {
+      "file": "gather-classic-fallback.png",
+      "role": "Human silhouette fallback embedded in the public Gather Classic app",
+      "source": "https://app.gather.town/bundle.7316a67c19de76292a71.js",
+      "embeddedInClient": true,
+      "dimensions": [
+        512,
+        64
+      ],
+      "frameSize": [
+        32,
+        64
+      ],
+      "columns": 16,
+      "rows": 1,
+      "sha256": "01eb6bc9a9e9c2d37e749ca2a9ab351c145a9f6f56549969561d0511569306da",
+      "animationLayout": "gather-classic"
+    },
+    {
+      "file": "legacy-oldfemale-blue.png",
+      "role": "Legacy human character asset referenced by the public Gather Classic app",
+      "source": "https://app.gather.town/images/characters/oldfemale_blue.png",
+      "dimensions": [
+        512,
+        32
+      ],
+      "frameSize": [
+        32,
+        32
+      ],
+      "columns": 16,
+      "rows": 1,
+      "sha256": "5e9ec0ea0b2347fa4b61c57473b1050f90b8286fad08409a1f53667aa31440a3",
+      "animationLayout": "Legacy strip. Cardinal groups visually verified."
+    }
+  ]
+}

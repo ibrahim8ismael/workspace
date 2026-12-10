@@ -1,0 +1,4041 @@
+{
+  "spawns": [
+    {
+      "x": 18,
+      "y": 41
+    },
+    {
+      "y": 41,
+      "x": 19
+    },
+    {
+      "spawnId": "deskarea",
+      "y": 31,
+      "x": 20
+    },
+    {
+      "spawnId": "socialarea",
+      "y": 32,
+      "x": 4
+    },
+    {
+      "y": 27,
+      "x": 28,
+      "spawnId": "meetingroom"
+    }
+  ],
+  "useDrawnBG": false,
+  "dimensions": [
+    60,
+    60
+  ],
+  "mostRecentUpdateId": 3487842921888321,
+  "collisions": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAEAAQABAAEAAAAAAAABAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAEAAQABAAEAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEBAAAAAAAAAAAAAAAAAAEAAAABAQEAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEBAAAAAAAAAAAAAAAAAAEAAAABAQEAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEBAAAAAAAAAAAAAAAAAAEAAAABAQEAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQEBAQEBAQEBAAEAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQEBAQEBAQEBAAEBAAABAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAEBAAABAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAAEBAQEBAAAAAAAAAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAEBAQEBAQEBAQEBAQEAAAEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAEBAQEBAQEBAQEBAQEAAAEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAEAAAAAAAAAAAEAAQAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEBAQEAAAAAAAAAAAEAAQAAAAABAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEBAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "backgroundImagePath": "media/b7b743408801bd553ab41abbb721a7fc17c0ecf3c60c8b799751cfbfcdd4b332.png",
+  "assets": [],
+  "mostRecentNonOverwritableUpdateId": 6747675107419721,
+  "updatedAt": "2023-06-26T14:14:40.634Z",
+  "walls": {},
+  "portals": [
+    {
+      "y": 32,
+      "targetY": 35,
+      "targetMap": "office-socials",
+      "x": 1,
+      "targetX": 62
+    },
+    {
+      "x": 1,
+      "targetX": 62,
+      "targetMap": "office-socials",
+      "targetY": 36,
+      "y": 33
+    }
+  ],
+  "objects": {
+    "0": {
+      "id": "RoundDesk - R7NIxcRB2UB9EfaaWsak7_fa2fcfcf-413f-4b71-a02b-6f26d884fdf9",
+      "_tags": [
+        "furniture",
+        "remote work"
+      ],
+      "y": 38,
+      "type": 0,
+      "templateId": "yeoRHdipS2CMsLsWarYc",
+      "zIndex": 0,
+      "x": 23,
+      "height": 2,
+      "properties": {},
+      "_name": "Round desk",
+      "orientation": 0,
+      "color": "#cbdbfc",
+      "width": 3,
+      "normal": "media/c145ad6c2fbc1407f2cc31de746abdac3f6eb69f8f89284e5224e1b29f9dfa83.png"
+    },
+    "1": {
+      "x": 22,
+      "distThreshold": 1,
+      "orientation": 0,
+      "_name": "Company Logo (Upload)",
+      "normal": "media/a04a0e32315dadc9a71cb0c336b4b82f3172be09f6cbdefe4f8dbe269e57a4f4.png",
+      "id": "CompanyLogoUpload - CH0qvgOBhigJMBkOmeVAu_5824f3ea-b84b-4e33-8309-45a8d0f165b8",
+      "y": 35,
+      "color": "a",
+      "width": 5,
+      "properties": {
+        "componentModal": "uploadLogo"
+      },
+      "_tags": [
+        "logo",
+        "office",
+        "remote work",
+        "office decor",
+        "company",
+        "sign"
+      ],
+      "highlighted": "media/94b1c5d03d1ca8b1680b985b4d9c256bd5a35bc072ad4a2eafb7b6a8774c158b.png",
+      "templateId": "CompanyLogoUpload - CH0qvgOBhigJMBkOmeVAu",
+      "zIndex": 1,
+      "type": 8,
+      "previewMessage": "Press X to upload logo",
+      "height": 2
+    },
+    "2": {
+      "orientation": 0,
+      "normal": "media/1ce686ad2949490b5c7f88df384996a2188bcb4b7d79308520c5ad539d11b273.png",
+      "_tags": [
+        "rugs"
+      ],
+      "offsetX": 5,
+      "offsetY": 6,
+      "templateId": "Fancyrug3x3 - kkEXEGbJVy4h2cZml9FJB",
+      "_name": "Fancy rug (neutral) (3x3)",
+      "zIndex": 2,
+      "x": 16,
+      "height": 5,
+      "type": 0,
+      "properties": {},
+      "width": 5,
+      "color": "#eec39a",
+      "y": 36,
+      "id": "Fancyrug3x3 - kkEXEGbJVy4h2cZml9FJB_2eb016ce-b87c-49bb-bdb5-1d81848682c3"
+    },
+    "3": {
+      "_tags": [
+        "furniture"
+      ],
+      "y": 37,
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_da3c2f7f-19b7-4785-ab67-8208de9e0b07",
+      "offsetX": 1,
+      "offsetY": -10,
+      "zIndex": 3,
+      "type": 0,
+      "height": 3,
+      "x": 17,
+      "properties": {},
+      "_name": "Couch",
+      "orientation": 1,
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "normal": "media/f0156ab00f5a1a7b0bac70495c43a1f828423a8a0cb9631fa4b1550c287eb6a6.png",
+      "width": 1,
+      "color": "#8f563b"
+    },
+    "4": {
+      "_name": "Mod chair",
+      "normal": "media/fe6a7adea1a93e6973feb28c8ab41a468b278b2044053d3acf8551931b9a1340.png",
+      "color": "#8f563b",
+      "width": 1,
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_af3a01cb-24eb-4bb9-b755-1ef3b5444341",
+      "type": 0,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "properties": {},
+      "x": 19,
+      "orientation": 3,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "y": 37,
+      "zIndex": 4,
+      "height": 1
+    },
+    "5": {
+      "color": "#8f563b",
+      "width": 1,
+      "type": 0,
+      "x": 19,
+      "_name": "Mod chair",
+      "y": 38,
+      "height": 1,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_8cb49497-ddf3-4e61-969f-1fd885cb31de",
+      "properties": {},
+      "zIndex": 5,
+      "orientation": 3,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "normal": "media/fe6a7adea1a93e6973feb28c8ab41a468b278b2044053d3acf8551931b9a1340.png"
+    },
+    "6": {
+      "type": 0,
+      "normal": "media/73d2a9333bd2e0ecc3a251dc3c61fe1283ea487ed8b3720c002b8629a2aa782e.png",
+      "_name": "Coffee table (oval)",
+      "id": "CoffeeTableOval - C5xkHeVovJgyBXuPpyIQd_500c7d5f-b897-4701-bbff-b6a51f67e027",
+      "color": "#cbdbfc",
+      "width": 1,
+      "properties": {},
+      "templateId": "Fq26TJIUTjKp161Td_Xx",
+      "zIndex": 6,
+      "height": 2,
+      "_tags": [
+        "furniture"
+      ],
+      "orientation": 2,
+      "y": 37,
+      "key": "6",
+      "x": 18
+    },
+    "7": {
+      "zIndex": 7,
+      "height": 2,
+      "templateId": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH",
+      "type": 0,
+      "properties": {},
+      "normal": "media/968e42f2b10fbc0e0e53822704bd41026ddd90e75a69535b319e5e8a86c5f9b0.png",
+      "y": 38,
+      "_name": "Office Chair",
+      "id": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH_d892b03a-72fe-4506-834b-41b31151b4e3",
+      "x": 24,
+      "orientation": 0,
+      "color": "#639bff",
+      "width": 1
+    },
+    "8": {
+      "_tags": [
+        "decorations",
+        "remote work",
+        "cyberpunk",
+        "industrial"
+      ],
+      "id": "Computer Monitor - i2UxAjUH05BVNtomosTKv_b9bcd4e1-8b31-4e8f-b1d6-a155fa1c129b",
+      "x": 24,
+      "orientation": 2,
+      "zIndex": 8,
+      "templateId": "Computer Monitor - i2UxAjUH05BVNtomosTKv",
+      "y": 38,
+      "offsetX": 2,
+      "height": 1,
+      "offsetY": 21,
+      "properties": {},
+      "_name": "Computer monitor",
+      "normal": "media/12d075a3b3aef6309d98858ba21b36059aeb293de0da141b6b56914117cc9cbe.png",
+      "type": 0,
+      "width": 1,
+      "color": "#cbdbfc"
+    },
+    "9": {
+      "_name": "Antique plant stand (wooden)",
+      "normal": "media/0e3a94f7d50e32ed77c11b160441c62b2b1bb290a8eb9490c24062ef5518a1b3.png",
+      "id": "PlantStandWooden - MfOb9ZUG5WKKhgkrIIsmg_49229ba6-f7cf-486e-a424-c0876b1dc88d",
+      "color": "#cbdbfc",
+      "width": 1,
+      "x": 26,
+      "orientation": 0,
+      "_tags": [
+        "furniture",
+        "antique"
+      ],
+      "zIndex": 9,
+      "properties": {},
+      "type": 0,
+      "templateId": "PlantStandWooden - MfOb9ZUG5WKKhgkrIIsmg",
+      "y": 37,
+      "height": 2
+    },
+    "10": {
+      "y": 25,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "x": 32,
+      "orientation": 3,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "normal": "media/4b78e33474d1ae5ff8701aee15f602c08017e6d13b2c9baa5c28cb531f2804c8.png",
+      "properties": {},
+      "width": 1,
+      "color": "#37946e",
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_2ccf82e1-348e-47ce-8f09-d7e23657ce7e",
+      "type": 0,
+      "_name": "Mod chair",
+      "height": 1,
+      "zIndex": 64
+    },
+    "11": {
+      "height": 1,
+      "x": 28,
+      "zIndex": 65,
+      "properties": {},
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "y": 23,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "normal": "media/4b66aaabc4f3b7e637a0529ee533a886ebece1d49101265a054f022676833fa8.png",
+      "color": "#37946e",
+      "width": 1,
+      "orientation": 1,
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_20c63df3-7c9f-457b-a44e-0f3d448d21cf",
+      "_name": "Mod chair"
+    },
+    "12": {
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_44df5679-e925-40bb-a045-be70c6b50c94",
+      "height": 1,
+      "zIndex": 66,
+      "width": 1,
+      "color": "#37946e",
+      "orientation": 1,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "properties": {},
+      "_name": "Mod chair",
+      "y": 24,
+      "normal": "media/4b66aaabc4f3b7e637a0529ee533a886ebece1d49101265a054f022676833fa8.png",
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "x": 28
+    },
+    "13": {
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_bde65903-4ca5-439f-923a-eca15ff0f68b",
+      "height": 1,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "zIndex": 67,
+      "properties": {},
+      "type": 0,
+      "width": 1,
+      "color": "#37946e",
+      "y": 25,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "orientation": 1,
+      "_name": "Mod chair",
+      "x": 28,
+      "normal": "media/4b66aaabc4f3b7e637a0529ee533a886ebece1d49101265a054f022676833fa8.png"
+    },
+    "14": {
+      "y": 21,
+      "orientation": 0,
+      "height": 7,
+      "templateId": "AntiqueFloralRug - YlJETqVJMuRFVe7FKNbmF",
+      "properties": {},
+      "zIndex": 68,
+      "_tags": [
+        "rugs"
+      ],
+      "x": 27,
+      "id": "AntiqueFloralRug - YlJETqVJMuRFVe7FKNbmF_cb40b40e-dcd3-4ed4-8a7e-a14020f041f1",
+      "type": 0,
+      "width": 7,
+      "color": "#d9a066",
+      "_name": "Floral rug (neutral) (5x5)",
+      "normal": "media/23e48fe5550f16358b4314edd2a99f166a4b07cdee0a9039b0bd74f6384b7e66.png"
+    },
+    "15": {
+      "height": 5,
+      "zIndex": 69,
+      "properties": {},
+      "id": "Table (3x3) - yWG6lmMj6aJZHlZajr1HU_a664d2a4-0634-4dc4-aa81-3fc2df0e02e2",
+      "orientation": 0,
+      "_tags": [
+        "furniture"
+      ],
+      "templateId": "KX2X3lMgT0W7NOhLXeFJ",
+      "width": 5,
+      "color": "#696a6a",
+      "y": 22,
+      "type": 0,
+      "normal": "media/1d2ec5833202a9ce8225e8205913da2a515bc6c860d93af523c474120fbefa30.png",
+      "_name": "Table (3x3)",
+      "x": 28
+    },
+    "16": {
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "normal": "media/97aa60ebd66f1b69634bdc23c16a67639c26dbfa5b846ae8066a1fc0fa487062.png",
+      "type": 0,
+      "_name": "Mod chair",
+      "orientation": 0,
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_7603d30a-7161-4c06-bfb3-8cda564921d0",
+      "x": 29,
+      "properties": {},
+      "y": 22,
+      "color": "#cbdbfc",
+      "width": 1,
+      "zIndex": 70,
+      "height": 1,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag"
+    },
+    "17": {
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "orientation": 0,
+      "zIndex": 71,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "type": 0,
+      "height": 1,
+      "properties": {},
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_4e85d652-e709-4116-a8fd-2bc3623a6bca",
+      "y": 22,
+      "_name": "Mod chair",
+      "normal": "media/97aa60ebd66f1b69634bdc23c16a67639c26dbfa5b846ae8066a1fc0fa487062.png",
+      "x": 30,
+      "color": "#cbdbfc",
+      "width": 1
+    },
+    "18": {
+      "_name": "Mod chair",
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "properties": {},
+      "x": 31,
+      "y": 22,
+      "width": 1,
+      "color": "#cbdbfc",
+      "zIndex": 72,
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_c74a1a49-8b64-42bc-9986-d715af89c3c2",
+      "height": 1,
+      "orientation": 0,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "type": 0,
+      "normal": "media/97aa60ebd66f1b69634bdc23c16a67639c26dbfa5b846ae8066a1fc0fa487062.png"
+    },
+    "19": {
+      "y": 26,
+      "_name": "Mod chair",
+      "zIndex": 73,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "properties": {},
+      "x": 29,
+      "color": "#cbdbfc",
+      "width": 1,
+      "height": 1,
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_ff0537ee-6dd0-415c-9d02-8b2d6dee275e",
+      "normal": "media/8242e101d7ff30e59b8cb71cc7d59ca89b43979b76ea2f2b6bf80843b672261f.png",
+      "orientation": 2
+    },
+    "20": {
+      "id": "Desk - 3Wxetal2cHO7gFJrWoje-_bec1bc91-2677-4709-84ce-952f876b1c90",
+      "zIndex": 128,
+      "templateId": "Desk - 3Wxetal2cHO7gFJrWoje-",
+      "properties": {},
+      "type": 0,
+      "height": 2,
+      "y": 27,
+      "_name": "Desk with Drawers",
+      "normal": "media/edd21dcf94b3f4bceb8583e3586fa5fce09e1ad740f26c4f8eb10b2174816e04.png",
+      "width": 3,
+      "color": "#cbdbfc",
+      "orientation": 2,
+      "x": 18
+    },
+    "21": {
+      "id": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH_ae350edc-b338-4475-9afd-e8c55667b0d2",
+      "zIndex": 129,
+      "_name": "Office Chair",
+      "height": 2,
+      "width": 1,
+      "color": "#696a6a",
+      "type": 0,
+      "normal": "media/78de027cbb535eb303c9bffa48486d8f97f95003241c7088f351abb1302501d0.png",
+      "y": 26,
+      "orientation": 0,
+      "templateId": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH",
+      "properties": {},
+      "x": 16
+    },
+    "22": {
+      "type": 0,
+      "x": 15,
+      "height": 2,
+      "y": 27,
+      "zIndex": 130,
+      "width": 3,
+      "color": "#cbdbfc",
+      "templateId": "Desk - 3Wxetal2cHO7gFJrWoje-",
+      "id": "Desk - 3Wxetal2cHO7gFJrWoje-_9b6136a7-4bd5-4cde-8155-03d9dbeaf2a3",
+      "properties": {},
+      "_name": "Desk with Drawers",
+      "orientation": 2,
+      "normal": "media/edd21dcf94b3f4bceb8583e3586fa5fce09e1ad740f26c4f8eb10b2174816e04.png"
+    },
+    "23": {
+      "templateId": "Desk - 3Wxetal2cHO7gFJrWoje-",
+      "normal": "media/f26170013fd3f427f58b37dfa8d80a0218fca2edc5834742d094db7749d5763f.png",
+      "_name": "Desk with Drawers",
+      "properties": {},
+      "orientation": 0,
+      "width": 3,
+      "color": "#cbdbfc",
+      "type": 0,
+      "zIndex": 131,
+      "id": "Desk - 3Wxetal2cHO7gFJrWoje-_2f77ac8f-a4b2-4632-a758-c5920046a9ad",
+      "height": 2,
+      "y": 28,
+      "x": 15
+    },
+    "24": {
+      "orientation": 0,
+      "height": 2,
+      "zIndex": 132,
+      "y": 28,
+      "templateId": "Desk - 3Wxetal2cHO7gFJrWoje-",
+      "properties": {},
+      "normal": "media/f26170013fd3f427f58b37dfa8d80a0218fca2edc5834742d094db7749d5763f.png",
+      "color": "#cbdbfc",
+      "width": 3,
+      "id": "Desk - 3Wxetal2cHO7gFJrWoje-_ca79c6cc-8003-4ff2-9ca1-5aa9c250aa60",
+      "_name": "Desk with Drawers",
+      "x": 18,
+      "type": 0
+    },
+    "25": {
+      "normal": "media/f26170013fd3f427f58b37dfa8d80a0218fca2edc5834742d094db7749d5763f.png",
+      "orientation": 0,
+      "id": "Desk - 3Wxetal2cHO7gFJrWoje-_d699b124-b7bb-4608-8f21-bb165fec9227",
+      "zIndex": 133,
+      "properties": {},
+      "x": 21,
+      "_name": "Desk with Drawers",
+      "templateId": "Desk - 3Wxetal2cHO7gFJrWoje-",
+      "height": 2,
+      "y": 28,
+      "color": "#cbdbfc",
+      "width": 3,
+      "type": 0
+    },
+    "26": {
+      "width": 1,
+      "color": "#696a6a",
+      "orientation": 2,
+      "_name": "Office Chair",
+      "normal": "media/4f651356a0932efde44b3ebf4276675398752f6dbe96e7c6a5a278ee044ac553.png",
+      "properties": {},
+      "y": 29,
+      "templateId": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH",
+      "x": 19,
+      "id": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH_8b776281-35cd-485a-9bbf-288f54cc2332",
+      "height": 2,
+      "zIndex": 134,
+      "type": 0
+    },
+    "27": {
+      "_name": "Office Chair",
+      "id": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH_79b906e9-e245-4236-bc47-0844a2b447dd",
+      "zIndex": 135,
+      "type": 0,
+      "height": 2,
+      "color": "#696a6a",
+      "width": 1,
+      "templateId": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH",
+      "properties": {},
+      "y": 29,
+      "normal": "media/4f651356a0932efde44b3ebf4276675398752f6dbe96e7c6a5a278ee044ac553.png",
+      "x": 22,
+      "orientation": 2
+    },
+    "28": {
+      "orientation": 2,
+      "y": 27,
+      "_tags": [
+        "decorations",
+        "remote work",
+        "cyberpunk"
+      ],
+      "x": 16,
+      "normal": "media/c4579eb3f92637995307532c66aa81f832f967ccc8abc4f8c68d08423501a526.png",
+      "id": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba_c5c99ada-4502-4648-84ba-0cd2029c85fc",
+      "color": "#cbdbfc",
+      "width": 1,
+      "properties": {},
+      "height": 1,
+      "_name": "Laptop",
+      "templateId": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba",
+      "type": 0,
+      "zIndex": 136
+    },
+    "29": {
+      "_tags": [
+        "decorations",
+        "remote work",
+        "cyberpunk"
+      ],
+      "normal": "media/c4579eb3f92637995307532c66aa81f832f967ccc8abc4f8c68d08423501a526.png",
+      "templateId": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba",
+      "orientation": 2,
+      "id": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba_a8b6fcc4-d9b9-46eb-872f-f204af468aee",
+      "_name": "Laptop",
+      "x": 19,
+      "properties": {},
+      "type": 0,
+      "zIndex": 137,
+      "y": 27,
+      "width": 1,
+      "color": "#cbdbfc",
+      "height": 1
+    },
+    "n": {
+      "orientation": 3,
+      "properties": {},
+      "id": "CoffeePot - kjZi8ZSJcbf7XAxvQ0oCM_9b1d8359-a8cc-4c37-afac-f29be0427352",
+      "_tags": [
+        "decorations",
+        "remote work",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "templateId": "CoffeePot - kjZi8ZSJcbf7XAxvQ0oCM",
+      "zIndex": 49,
+      "type": 0,
+      "offsetX": 19.25000018998992,
+      "height": 2,
+      "offsetY": 16.249992605298985,
+      "_name": "Coffee pot",
+      "y": 18,
+      "normal": "media/096a5f530f72e693b66a2af99abd365cba208449b9e050270956ed6227c94766.png",
+      "x": 12,
+      "color": "#8f563b",
+      "width": 1
+    },
+    "x": {
+      "x": 15,
+      "type": 0,
+      "normal": "media/db3330629ebf7045b9cea3f35ac2fe85f3c1ebe05210d65c8176caa0bfc839a7.png",
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_b78f770f-10e7-4b2a-9c6c-f3e3cd97ef2a",
+      "properties": {},
+      "y": 21,
+      "_tags": [
+        "furniture"
+      ],
+      "height": 1,
+      "width": 4,
+      "color": "#8f563b",
+      "zIndex": 59,
+      "orientation": 0,
+      "_name": "Couch"
+    },
+    "1t": {
+      "zIndex": 119,
+      "_name": "Window planter box",
+      "x": 16,
+      "height": 1,
+      "templateId": "2QgNBnhLRi-iFKEYdLHF",
+      "y": 19,
+      "color": "#cbdbfc",
+      "width": 1,
+      "properties": {},
+      "_tags": [
+        "nature",
+        "spring",
+        "summer",
+        "fall",
+        "autumn"
+      ],
+      "offsetX": 14,
+      "normal": "media/7e4987bfb6d55c7246bda8eb2a670ee2a2a183084a1ee7c0809e6b4428056cc2.png",
+      "offsetY": 9.5,
+      "id": "Window Planter Box - 5D7LN7wdQif9Ii-3IWQZV_7328b9bf-b6ae-4512-a8d0-35df605d7ca3",
+      "type": 0,
+      "orientation": 0
+    },
+    "L": {
+      "_tags": [
+        "decorations",
+        "winter ",
+        "spring ",
+        "summer ",
+        "fall",
+        "autumn"
+      ],
+      "zIndex": 21,
+      "height": 3,
+      "templateId": "WindowDay - XC7UGDGFAO4kwbVAKiQu3",
+      "id": "WindowDay - XC7UGDGFAO4kwbVAKiQu3_1e967ff1-a711-4da6-a21b-516a0543e705",
+      "properties": {},
+      "normal": "media/926c0a27f870b51ae2f7ad73091f443e48d228b04712589b6c3ff6e24f58f806.png",
+      "_name": "Window (day)",
+      "x": 18,
+      "y": 42,
+      "orientation": 2,
+      "color": "#cbdbfc",
+      "width": 1,
+      "type": 0
+    },
+    "v": {
+      "_tags": [
+        "decorations",
+        "professional event",
+        "remote work"
+      ],
+      "highlighted": "media/6e50ce6def58a2f22ebb8d3d58fe0e30c8c66652488224cd792126f6b92a710a.png",
+      "previewMessage": "Press x to view document",
+      "templateId": "Document - Wo5K9aajeD0udOrewjpss",
+      "normal": "media/b6a5c1e3831fe1570a9ad30fd5541586f42c5ccd73bbb899d250645b0da7a7cc.png",
+      "properties": {
+        "url": "https://www.google.com/docs/about/"
+      },
+      "_name": "Document",
+      "orientation": 2,
+      "id": "Document - Wo5K9aajeD0udOrewjpss_5e5ec063-ec92-4ab7-8a5e-e5ede75027bd",
+      "x": 11,
+      "type": 1,
+      "distThreshold": 3,
+      "color": "a",
+      "width": 1,
+      "zIndex": 57,
+      "y": 25,
+      "height": 1
+    },
+    "K": {
+      "width": 1,
+      "color": "#cbdbfc",
+      "templateId": "WindowDay - XC7UGDGFAO4kwbVAKiQu3",
+      "y": 35,
+      "properties": {},
+      "height": 3,
+      "orientation": 2,
+      "_name": "Window (day)",
+      "x": 13,
+      "zIndex": 20,
+      "type": 0,
+      "id": "WindowDay - XC7UGDGFAO4kwbVAKiQu3_6bcda438-7b8f-4500-96c8-600cb803d656",
+      "_tags": [
+        "decorations",
+        "winter ",
+        "spring ",
+        "summer ",
+        "fall",
+        "autumn"
+      ],
+      "normal": "media/926c0a27f870b51ae2f7ad73091f443e48d228b04712589b6c3ff6e24f58f806.png"
+    },
+    "s": {
+      "y": 24,
+      "normal": "media/13db66ce896af5b74f68c81bcf39b2350ba1e65bc37c2a5694dd9a5bd6001434.png",
+      "width": 1,
+      "color": "#8f563b",
+      "_name": "Mod chair",
+      "x": 9,
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_56a6e7b2-e647-442a-8d3d-cb01ab220654",
+      "height": 1,
+      "zIndex": 54,
+      "orientation": 1,
+      "type": 0,
+      "properties": {},
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag"
+    },
+    "1N": {
+      "properties": {},
+      "zIndex": 87,
+      "height": 3,
+      "templateId": "Screen - jXI0IlkfxQR0vdn57jb3g",
+      "_tags": [
+        "furniture",
+        "antique"
+      ],
+      "_name": "Antique Screen",
+      "normal": "media/d440399c41a29fb0297b2d186e42a5c9370b41e49276796c3def15dfcc25bab7.png",
+      "x": 23,
+      "type": 0,
+      "width": 1,
+      "color": "#639bff",
+      "orientation": 2,
+      "y": 19,
+      "id": "Screen - jXI0IlkfxQR0vdn57jb3g_60f7d407-ee68-4639-a784-660c74e7b3f5"
+    },
+    "1f": {
+      "color": "#cbdbfc",
+      "width": 1,
+      "orientation": 0,
+      "type": 0,
+      "id": "SucculentHawthoria - 50BF6hpehsyQ2a7RohSoR_bda1b649-31a6-4ebb-9dce-af26c77d83de",
+      "normal": "media/190d7afaac8bb17359b48c9f12cf592f2f7f24325b9fc643c95b5489fa511f61.png",
+      "x": 10,
+      "_name": "Succulent (hawthoria)",
+      "y": 23,
+      "templateId": "SucculentHawthoria - 50BF6hpehsyQ2a7RohSoR",
+      "height": 1,
+      "properties": {},
+      "zIndex": 105,
+      "offsetY": 28,
+      "offsetX": 15,
+      "_tags": [
+        "nature"
+      ]
+    },
+    "1-": {
+      "width": 3,
+      "color": "#cbdbfc",
+      "orientation": 2,
+      "x": 21,
+      "type": 0,
+      "id": "Desk - 3Wxetal2cHO7gFJrWoje-_4b862d0d-2f7f-43c9-b775-147d6342f5ed",
+      "normal": "media/edd21dcf94b3f4bceb8583e3586fa5fce09e1ad740f26c4f8eb10b2174816e04.png",
+      "_name": "Desk with Drawers",
+      "properties": {},
+      "templateId": "Desk - 3Wxetal2cHO7gFJrWoje-",
+      "y": 27,
+      "height": 2,
+      "zIndex": 126
+    },
+    "P": {
+      "_tags": [
+        "decorations",
+        "professional event",
+        "remote work"
+      ],
+      "orientation": 0,
+      "id": "Document - Wo5K9aajeD0udOrewjpss_c1163941-245a-424a-a9fe-ba9e680f7079",
+      "zIndex": 25,
+      "type": 1,
+      "height": 1,
+      "key": "P",
+      "y": 38,
+      "previewMessage": "Press x to view document",
+      "_name": "Document",
+      "highlighted": "media/e09597ba85166023c6af12b7a681fccb25a93afd76bc536bdea2281ab04c3e43.png",
+      "normal": "media/7065d29d06f040c68b4f50901e5dd50f96835150c9575e75082a2ed3296899fa.png",
+      "templateId": "Document - Wo5K9aajeD0udOrewjpss",
+      "color": "d",
+      "width": 1,
+      "properties": {
+        "url": "https://www.gather.town/blog/guide-getting-started"
+      },
+      "distThreshold": 3,
+      "x": 18
+    },
+    "1Z": {
+      "height": 1,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_77715787-d4a2-4a15-8f0f-6cdc696673f0",
+      "color": "#fad2dc",
+      "width": 1,
+      "zIndex": 99,
+      "_name": "Mug",
+      "type": 0,
+      "y": 19,
+      "orientation": 2,
+      "normal": "media/1074d39c781bd354e1b32e9e04b976991138a8bc84e32a0be284c6b7f12c4804.png",
+      "offsetY": 3.636353153827713,
+      "properties": {},
+      "offsetX": 18.545468708700298,
+      "x": 11,
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ]
+    },
+    "-": {
+      "orientation": 3,
+      "width": 1,
+      "color": "#37946e",
+      "y": 23,
+      "x": 32,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "normal": "media/4b78e33474d1ae5ff8701aee15f602c08017e6d13b2c9baa5c28cb531f2804c8.png",
+      "_name": "Mod chair",
+      "properties": {},
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_ea572f66-1b4a-4c3c-ad98-9d0742c0e625",
+      "height": 1,
+      "zIndex": 62,
+      "type": 0
+    },
+    "Z": {
+      "zIndex": 35,
+      "height": 2,
+      "_tags": [
+        "furniture"
+      ],
+      "templateId": "_1swUPd6Siy2skYfi7sL",
+      "id": "BookshelfTall1x2 - elQg7Jk5uosSpDLhAlUW_635999b8-d238-4dc0-ba22-18ed75f788e5",
+      "properties": {},
+      "normal": "media/45b5bb560dd064d44a5aef68bf21c9219efb522fe53de3dc161d1bba9a83ca1a.png",
+      "type": 0,
+      "_name": "Bookshelf [tall] (1x2)",
+      "x": 26,
+      "y": 19,
+      "width": 1,
+      "color": "#696a6a",
+      "orientation": 0
+    },
+    "1r": {
+      "normal": "media/cea948d9d9880f817e740ff35bcc2c4414d4deb6f5366847a4bbc5b120646ac6.png",
+      "templateId": "WateringCan - TF_Lrpvr_M8CDon44qwrp",
+      "id": "WateringCan - TFLrpvr_M8CDon44qwrp_5149b45e-29af-4172-a53a-349503774612",
+      "properties": {},
+      "_name": "Watering can",
+      "color": "#639bff",
+      "width": 1,
+      "type": 0,
+      "_tags": [
+        "decorations"
+      ],
+      "zIndex": 117,
+      "y": 30,
+      "height": 1,
+      "offsetX": 7,
+      "orientation": 2,
+      "x": 6,
+      "offsetY": 15
+    },
+    "W": {
+      "previewMessage": "Press x to ride go-kart!",
+      "normal": "media/052f927b7bec142fd726679c71df2358eb6d1ed3a1e489fe5ee6894ac9688905.png",
+      "properties": {},
+      "templateId": "GOKART",
+      "type": 5,
+      "zIndex": 32,
+      "y": 30,
+      "distThreshold": 1,
+      "_name": "Go-kart",
+      "height": 1,
+      "id": "GOKART_e38bb128-6eaa-424d-a49e-c737993d5a92",
+      "width": 1,
+      "x": 10
+    },
+    "J": {
+      "templateId": "WindowDay - XC7UGDGFAO4kwbVAKiQu3",
+      "properties": {},
+      "_tags": [
+        "decorations",
+        "winter ",
+        "spring ",
+        "summer ",
+        "fall",
+        "autumn"
+      ],
+      "x": 9,
+      "y": 35,
+      "zIndex": 19,
+      "height": 3,
+      "type": 0,
+      "_name": "Window (day)",
+      "orientation": 2,
+      "id": "WindowDay - XC7UGDGFAO4kwbVAKiQu3_bf3f82ba-a846-4ff3-a4b8-6cbc79b552da",
+      "width": 1,
+      "color": "#cbdbfc",
+      "normal": "media/926c0a27f870b51ae2f7ad73091f443e48d228b04712589b6c3ff6e24f58f806.png"
+    },
+    "1s": {
+      "type": 5,
+      "_name": "Simple Door: Light Oak",
+      "previewMessage": "press x to close door",
+      "properties": {
+        "openNormal": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/g1bf4imXtnHSMRoyhNxI0E",
+        "closed": false,
+        "extensionData": {
+          "closedHighlighted": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/c9j7ag2KxuGHeF4S6fiCtq",
+          "closedNormal": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/CnuisS8UNI6KrPRaFlGpdo",
+          "openNormal": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/4N7t1WncbpSKHJ8rBIyYER",
+          "openHighlighted": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/VR2w6JleqTOrAHPmGzB08v"
+        },
+        "previewMessage": "",
+        "openHighlighted": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/UouxIWnZpz9JsHakRSdrVm",
+        "closedHighlighted": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/4lwDHnvMrGCjcA2zZ10N9h",
+        "closedNormal": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/Bl3vsbVpr8i4z50kgUA6Rd"
+      },
+      "extensionClass": "simple-door",
+      "id": "simple-door-light-oak_3739a7b4-98c4-4365-8a59-cd6c059225ff",
+      "zIndex": 118,
+      "color": "#ffffff",
+      "width": 4,
+      "height": 2,
+      "orientation": 0,
+      "templateId": "simple-door-light-oak",
+      "y": 28,
+      "_tags": [],
+      "customState": "false",
+      "x": 26,
+      "normal": "media/f5ed3ca5a5a3b43bb1e5b85db4baa5c55748fa39077eb620e6312ae251ea6549.png",
+      "highlighted": "media/2edba20765b9c35e2328db1d8fffe6d780c359bc4ff44f02d74de689a9324699.png",
+      "key": 120
+    },
+    "Y": {
+      "width": 2,
+      "color": "#696a6a",
+      "height": 2,
+      "id": "BookshelfTall2x2 - FIWxHNkWQ5IYFeCuCq4ij_f1b6018a-a3ce-4ad0-a2ff-ea9c07df575c",
+      "templateId": "mdN0gu8ESAiWZVhBgDB1",
+      "properties": {},
+      "zIndex": 34,
+      "_name": "Bookshelf [tall] (2x2)",
+      "orientation": 0,
+      "type": 0,
+      "y": 19,
+      "normal": "media/a2dbc51feb8b275fbd0ccf353c5bd516a58780cf9c666b7ea62d9c256c5ed166.png",
+      "x": 31,
+      "_tags": [
+        "furniture"
+      ]
+    },
+    "1G": {
+      "properties": {},
+      "id": "CaptainsMarbletopTable - FGSVXWCWfxiz8hVRMGSfb_6ac0b80d-02a7-4b15-baa2-87b21f6b7b7b",
+      "y": 30,
+      "templateId": "CaptainsMarbletopTable - FGSVXWCWfxiz8hVRMGSfb",
+      "_tags": [
+        "furniture",
+        "antique",
+        "nautical",
+        "pirate"
+      ],
+      "height": 1,
+      "x": 33,
+      "zIndex": 80,
+      "color": "#8f563b",
+      "width": 1,
+      "orientation": 0,
+      "_name": "Captain's marbletop table",
+      "normal": "media/f33e174e09518bcbd5122c0e2ebea2077393c94400b3e5d3d6d3749a9389c045.png",
+      "type": 0
+    },
+    "1L": {
+      "width": 1,
+      "color": "#8f563b",
+      "x": 33,
+      "templateId": "CaptainsMarbletopTable - FGSVXWCWfxiz8hVRMGSfb",
+      "type": 0,
+      "properties": {},
+      "normal": "media/f33e174e09518bcbd5122c0e2ebea2077393c94400b3e5d3d6d3749a9389c045.png",
+      "_name": "Captain's marbletop table",
+      "y": 33,
+      "height": 1,
+      "orientation": 0,
+      "id": "CaptainsMarbletopTable - FGSVXWCWfxiz8hVRMGSfb_0f38944c-a220-4d1b-9cad-48d5d978520e",
+      "zIndex": 85,
+      "_tags": [
+        "furniture",
+        "antique",
+        "nautical",
+        "pirate"
+      ]
+    },
+    "1i": {
+      "height": 1,
+      "zIndex": 108,
+      "id": "SucculentHawthoria - 50BF6hpehsyQ2a7RohSoR_87cf2d2c-ea08-4533-8c5a-c1124efc9dd4",
+      "offsetY": 29,
+      "offsetX": 3,
+      "_tags": [
+        "nature"
+      ],
+      "properties": {},
+      "y": 29,
+      "type": 0,
+      "color": "#cbdbfc",
+      "width": 1,
+      "normal": "media/190d7afaac8bb17359b48c9f12cf592f2f7f24325b9fc643c95b5489fa511f61.png",
+      "templateId": "SucculentHawthoria - 50BF6hpehsyQ2a7RohSoR",
+      "orientation": 0,
+      "_name": "Succulent (hawthoria)",
+      "x": 33
+    },
+    "1V": {
+      "zIndex": 95,
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "y": 23,
+      "height": 1,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_2ebd4267-28ad-4495-ac83-5436693ac6af",
+      "type": 0,
+      "x": 11,
+      "normal": "media/15b242408bbc2627f4518c751ec4667fc77d4288427c6b9b6900f0e9b18bee2e.png",
+      "orientation": 3,
+      "properties": {},
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "_name": "Mug",
+      "offsetX": 10.000000000000057,
+      "offsetY": 18.333333333333144,
+      "width": 1,
+      "color": "#9badb7"
+    },
+    "i": {
+      "normal": "media/a9686b7beda1fd4e749ca4b537e494abf2a2e758e4465c68b76968db78974717.png",
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_5f47a0ad-360d-4adc-b446-bdd15bea8def",
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "y": 20,
+      "_name": "Stool",
+      "properties": {},
+      "type": 0,
+      "x": 22,
+      "color": "#696a6a",
+      "width": 1,
+      "zIndex": 44,
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "height": 1,
+      "orientation": 0
+    },
+    "1x": {
+      "y": 30,
+      "height": 1,
+      "zIndex": 123,
+      "id": "GOKART_a2bae98f-7e6f-415d-94af-0b8727ea2f92",
+      "distThreshold": 1,
+      "templateId": "GOKART",
+      "properties": {},
+      "x": 9,
+      "width": 1,
+      "normal": "media/052f927b7bec142fd726679c71df2358eb6d1ed3a1e489fe5ee6894ac9688905.png",
+      "type": 5,
+      "_name": "Go-kart",
+      "previewMessage": "Press x to ride go-kart!"
+    },
+    "1W": {
+      "x": 9,
+      "zIndex": 96,
+      "_name": "Mug",
+      "height": 1,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_60ff0b6a-7f61-4a68-b4d2-645d27edf0c4",
+      "offsetX": 22.33333333333337,
+      "color": "#fad2dc",
+      "width": 1,
+      "offsetY": 0.6666666666664014,
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "properties": {},
+      "orientation": 2,
+      "y": 25,
+      "type": 0,
+      "normal": "media/1074d39c781bd354e1b32e9e04b976991138a8bc84e32a0be284c6b7f12c4804.png",
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ]
+    },
+    "k": {
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner",
+        "food"
+      ],
+      "normal": "media/474135fa161876e1179e4f68509bca0a063c39a7ae323d865cfbed80235331ee.png",
+      "templateId": "RefrigeratorRetro - fj9QKDAJcG3VD2kvRXTPU",
+      "y": 19,
+      "id": "RefrigeratorRetro - fj9QKDAJcG3VD2kvRXTPU_0492ea10-ca9a-490f-8857-52c3a2997c6d",
+      "_name": "Refrigerator (retro)",
+      "orientation": 0,
+      "offsetY": -14.999999776482582,
+      "properties": {},
+      "zIndex": 46,
+      "color": "#9badb7",
+      "width": 1,
+      "height": 2,
+      "x": 9
+    },
+    "B": {
+      "id": "Signpost (Medium) - FvmjCeIFO0PJ9agKsCJV_91399dd3-a352-468b-93ed-b2cb1c113f43",
+      "orientation": 3,
+      "height": 2,
+      "_tags": [
+        "wayfinding"
+      ],
+      "zIndex": 11,
+      "type": 0,
+      "width": 5,
+      "color": "#cbdbfc",
+      "y": 32,
+      "x": 15,
+      "_name": "Medium sign back (standing)",
+      "properties": {},
+      "templateId": "Signpost (Medium) - FvmjCeIFO0PJ9_agKsCJV",
+      "normal": "media/e76a46fc5cc7be6533a330780fc06b031e023aba19435a03dea5b9e842282453.png"
+    },
+    "1D": {
+      "x": 34,
+      "normal": "media/91533f982f7605786e806348bd2fc5004601c5817938aeb23adc449637d5acdd.png",
+      "orientation": 3,
+      "templateId": "mdN0gu8ESAiWZVhBgDB1",
+      "_tags": [
+        "furniture"
+      ],
+      "properties": {},
+      "type": 0,
+      "y": 24,
+      "height": 3,
+      "color": "#696a6a",
+      "width": 1,
+      "zIndex": 77,
+      "_name": "Bookshelf [tall] (2x2)",
+      "id": "BookshelfTall2x2 - FIWxHNkWQ5IYFeCuCq4ij_477396ed-50de-4fec-8c1a-0a82ecacdcd7"
+    },
+    "S": {
+      "key": 28,
+      "distThreshold": 1,
+      "y": 28,
+      "previewMessage": "Press x to pet",
+      "_tags": [],
+      "x": 14,
+      "normal": "media/4a01c8fbdcf2e913d8a809938d2a7ae3ba8309f03f6301a23ce818a194b34160.png",
+      "id": "PET_6cc897fb-48be-4e39-9aa3-35973b2ace9a",
+      "width": 1,
+      "properties": {
+        "bedObjId": "BEDFORPET_b64ce5b3-242e-420f-8dfd-d0e6008a0f8a"
+      },
+      "customState": "{\"petter\":\"\",\"path\":[],\"remainingMoves\":0}",
+      "type": 5,
+      "_name": "Pet",
+      "height": 1,
+      "highlighted": "media/4a01c8fbdcf2e913d8a809938d2a7ae3ba8309f03f6301a23ce818a194b34160.png",
+      "spritesheet": {
+        "spritesheetUrl": "media/9054e86fa38c2d673c55c8f59ca68ea0cbb46acfd5a453d98ff11abd3e90725f.png",
+        "framing": {
+          "frameWidth": 32,
+          "frameHeight": 32
+        },
+        "animations": {
+          "walk-s": {
+            "frameRate": 7,
+            "sequence": [
+              8,
+              11
+            ],
+            "loop": true,
+            "useSequenceAsRange": true
+          },
+          "idle-s": {
+            "useSequenceAsRange": true,
+            "frameRate": 4,
+            "loop": true,
+            "sequence": [
+              0,
+              3
+            ]
+          },
+          "walk-e": {
+            "useSequenceAsRange": true,
+            "sequence": [
+              4,
+              7
+            ],
+            "frameRate": 7,
+            "loop": true
+          },
+          "walk-w": {
+            "loop": true,
+            "sequence": [
+              12,
+              15
+            ],
+            "frameRate": 7,
+            "useSequenceAsRange": true
+          },
+          "walk-n": {
+            "sequence": [
+              16,
+              19
+            ],
+            "frameRate": 7,
+            "useSequenceAsRange": true,
+            "loop": true
+          }
+        },
+        "currentAnim": "idle-s"
+      },
+      "zIndex": 28
+    },
+    "M": {
+      "x": 22,
+      "properties": {},
+      "height": 3,
+      "templateId": "WindowDay - XC7UGDGFAO4kwbVAKiQu3",
+      "zIndex": 22,
+      "_tags": [
+        "decorations",
+        "winter ",
+        "spring ",
+        "summer ",
+        "fall",
+        "autumn"
+      ],
+      "y": 42,
+      "type": 0,
+      "id": "WindowDay - XC7UGDGFAO4kwbVAKiQu3_35450deb-9e69-4fd9-bd7d-f3cdfb37fe17",
+      "orientation": 2,
+      "normal": "media/926c0a27f870b51ae2f7ad73091f443e48d228b04712589b6c3ff6e24f58f806.png",
+      "color": "#cbdbfc",
+      "width": 1,
+      "_name": "Window (day)"
+    },
+    "1S": {
+      "_name": "Pastry",
+      "normal": "media/56f2d03dc32ec18a32cd03ef0edb1dfc34f5b002d516e4fec15fac63b31d7266.png",
+      "offsetX": 23.33333333333337,
+      "width": 1,
+      "color": "a",
+      "id": "Pastry - hw62g6PUTSJkTOCmA9RcP_7169cc18-ffdc-4241-bc08-d61f8416bc00",
+      "offsetY": 2.666666666666515,
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe"
+      ],
+      "orientation": 0,
+      "x": 9,
+      "zIndex": 92,
+      "properties": {},
+      "y": 23,
+      "templateId": "Pastry - hw62g6PUTSJkTOCmA9RcP",
+      "type": 0,
+      "height": 1
+    },
+    "E": {
+      "_name": "team",
+      "zIndex": 14,
+      "height": 1,
+      "width": 2,
+      "color": "default",
+      "templateId": "M0rv0twh3PSyoQsGn9gXb",
+      "_tags": [
+        "Custom"
+      ],
+      "x": 15,
+      "properties": {},
+      "y": 32,
+      "normal": "media/21b76fa6e77a02f027bd5a922d8d325a2274b347940cf0512b90a7e12f0ad432.png",
+      "type": 0,
+      "orientation": 0,
+      "offsetX": 31,
+      "id": "M0rv0twh3PSyoQsGn9gXb_a8f4d76e-651f-424e-8919-686c493b1e36",
+      "offsetY": 29
+    },
+    "1B": {
+      "width": 1,
+      "color": "#cbdbfc",
+      "properties": {},
+      "x": 31,
+      "type": 0,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "_name": "Mod chair",
+      "y": 26,
+      "normal": "media/8242e101d7ff30e59b8cb71cc7d59ca89b43979b76ea2f2b6bf80843b672261f.png",
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_080a5b05-59a1-4be7-b546-57f861834639",
+      "orientation": 2,
+      "height": 1,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "zIndex": 75
+    },
+    "2F": {
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_5530fc4d-c94b-4261-ac69-261aec0be01b",
+      "orientation": 0,
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "normal": "media/a9686b7beda1fd4e749ca4b537e494abf2a2e758e4465c68b76968db78974717.png",
+      "y": 20,
+      "color": "#696a6a",
+      "width": 1,
+      "type": 0,
+      "height": 1,
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "zIndex": 143,
+      "x": 20,
+      "properties": {},
+      "_name": "Stool"
+    },
+    "o": {
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "properties": {},
+      "normal": "media/fe6a7adea1a93e6973feb28c8ab41a468b278b2044053d3acf8551931b9a1340.png",
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_f78f6725-87df-40df-96ac-571dea25db6b",
+      "orientation": 3,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "y": 23,
+      "height": 1,
+      "width": 1,
+      "color": "#8f563b",
+      "zIndex": 50,
+      "type": 0,
+      "_name": "Mod chair",
+      "x": 12
+    },
+    "1R": {
+      "orientation": 0,
+      "_name": "Pastry",
+      "zIndex": 91,
+      "id": "Pastry - hw62g6PUTSJkTOCmA9RcP_9153db9d-4806-429c-86f1-552a9c17f535",
+      "color": "a",
+      "width": 1,
+      "height": 1,
+      "type": 0,
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe"
+      ],
+      "offsetX": 31.33333333333337,
+      "y": 22,
+      "offsetY": 27.333333333333144,
+      "normal": "media/56f2d03dc32ec18a32cd03ef0edb1dfc34f5b002d516e4fec15fac63b31d7266.png",
+      "templateId": "Pastry - hw62g6PUTSJkTOCmA9RcP",
+      "x": 9,
+      "properties": {}
+    },
+    "1F": {
+      "width": 1,
+      "color": "#8f563b",
+      "normal": "media/4485e7f8c9d42068bf16a7fb8cda1a05c0445634c2c4446ff76d1a8784f575da.png",
+      "_name": "Art deco armchair",
+      "properties": {},
+      "y": 29,
+      "orientation": 3,
+      "templateId": "ArtDecoArmchair - F2kC_24naVJ-nIq89qOlV",
+      "id": "ArtDecoArmchair - F2kC24naVJ-nIq89qOlV_4538766d-2cae-456e-9848-8a016036beee",
+      "height": 3,
+      "_tags": [
+        "furniture",
+        "antique",
+        "retro",
+        "cyberpunk"
+      ],
+      "type": 0,
+      "zIndex": 79,
+      "x": 32
+    },
+    "h": {
+      "templateId": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba",
+      "width": 1,
+      "color": "#cbdbfc",
+      "properties": {},
+      "y": 19,
+      "x": 24,
+      "height": 1,
+      "orientation": 0,
+      "id": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba_75d1701a-7223-4f4e-a442-4f7136b0598e",
+      "_name": "Laptop",
+      "zIndex": 43,
+      "type": 0,
+      "scale": 1,
+      "offsetY": 4.517085124774958,
+      "normal": "media/41fcb543417952ec018df74c921383ed48dbcf8e14725b171e9dbb2bbb9f655c.png",
+      "_tags": [
+        "office",
+        "education",
+        "decoration",
+        "decoration/tabletop",
+        "appliance"
+      ],
+      "offsetX": -0.64310056378838
+    },
+    "1J": {
+      "zIndex": 83,
+      "orientation": 1,
+      "height": 3,
+      "x": 34,
+      "_tags": [
+        "furniture",
+        "antique",
+        "retro",
+        "cyberpunk"
+      ],
+      "y": 29,
+      "id": "ArtDecoArmchair - F2kC24naVJ-nIq89qOlV_f213cf2d-ea85-4173-89dc-419aefe35178",
+      "normal": "media/4598c293a1b2ab2290645d95864637e0a7441fbde5a10ea45ac437ba8c15607e.png",
+      "type": 0,
+      "_name": "Art deco armchair",
+      "properties": {},
+      "width": 1,
+      "color": "#8f563b",
+      "templateId": "ArtDecoArmchair - F2kC_24naVJ-nIq89qOlV"
+    },
+    "I": {
+      "id": "Boulder3x3 - lZbHLBOxwUPVnBsicQZ4c_ffb784a8-45c5-4f99-b55b-15a002147530",
+      "y": 47,
+      "height": 3,
+      "zIndex": 18,
+      "width": 3,
+      "color": "#d9a066",
+      "offsetY": 7.190419686626683,
+      "offsetX": -4.761892221952991,
+      "x": 2,
+      "_name": "Boulder (3x3)",
+      "orientation": 0,
+      "templateId": "Boulder3x3 - lZbHLBOxwUPVnBsicQZ4c",
+      "normal": "media/fb84e19a457d93ebcdc891063cb84adb87e21928622d67c138709f2a80f23649.png",
+      "properties": {},
+      "type": 0,
+      "_tags": [
+        "nature"
+      ]
+    },
+    "O": {
+      "height": 3,
+      "x": 29,
+      "zIndex": 24,
+      "orientation": 2,
+      "color": "#cbdbfc",
+      "width": 1,
+      "type": 0,
+      "y": 35,
+      "_name": "Window (day)",
+      "normal": "media/926c0a27f870b51ae2f7ad73091f443e48d228b04712589b6c3ff6e24f58f806.png",
+      "id": "WindowDay - XC7UGDGFAO4kwbVAKiQu3_c859ad48-bc30-49bb-8556-5d47242493a2",
+      "properties": {},
+      "_tags": [
+        "decorations",
+        "winter ",
+        "spring ",
+        "summer ",
+        "fall",
+        "autumn"
+      ],
+      "templateId": "WindowDay - XC7UGDGFAO4kwbVAKiQu3"
+    },
+    "T": {
+      "orientation": 1,
+      "width": 3,
+      "color": "a",
+      "properties": {
+        "numGoKarts": 3
+      },
+      "normal": "media/6df39214400953667f3e62036c0956956cd009de02d45b70cec84e11d8d616ee.png",
+      "_name": "Go-kart station",
+      "templateId": "STATIONGOKART_",
+      "highlighted": "media/ee6a093f54687b0dae7aa0fe642dff90506193149280d6bec15607847fe7c616.png",
+      "previewMessage": "Go-kart station",
+      "y": 29,
+      "distThreshold": 0,
+      "_tags": [
+        "newly added",
+        "gokart",
+        "car",
+        "bike",
+        "vehicle",
+        "speed",
+        "fast",
+        "functional",
+        "interactable",
+        "station",
+        "charge",
+        "parking",
+        "race"
+      ],
+      "x": 7,
+      "id": "STATIONGOKART_04dc04b7-f2f3-46e5-b5c6-4e389a5c3922",
+      "height": 2,
+      "zIndex": 29,
+      "type": 5,
+      "extensionClass": ""
+    },
+    "z": {
+      "_name": "Couch",
+      "zIndex": 61,
+      "width": 4,
+      "color": "#8f563b",
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_9296b943-5989-405c-8ba3-7149579e46a9",
+      "height": 1,
+      "_tags": [
+        "furniture"
+      ],
+      "orientation": 2,
+      "x": 15,
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "properties": {},
+      "normal": "media/75ff0cc8c919100ec59320ffc600626a4da73498f07f962e5cb75eb04d907324.png",
+      "y": 23,
+      "type": 0
+    },
+    "N": {
+      "templateId": "WindowDay - XC7UGDGFAO4kwbVAKiQu3",
+      "normal": "media/926c0a27f870b51ae2f7ad73091f443e48d228b04712589b6c3ff6e24f58f806.png",
+      "_tags": [
+        "decorations",
+        "winter ",
+        "spring ",
+        "summer ",
+        "fall",
+        "autumn"
+      ],
+      "x": 33,
+      "orientation": 2,
+      "properties": {},
+      "y": 35,
+      "id": "WindowDay - XC7UGDGFAO4kwbVAKiQu3_f6499b24-5d64-4cac-9c38-61796a13c911",
+      "zIndex": 23,
+      "_name": "Window (day)",
+      "height": 3,
+      "width": 1,
+      "color": "#cbdbfc",
+      "type": 0
+    },
+    "1K": {
+      "id": "ArtDecoArmchair - F2kC24naVJ-nIq89qOlV_0438151b-06f3-4914-bbe1-c591447ffb90",
+      "y": 32,
+      "templateId": "ArtDecoArmchair - F2kC_24naVJ-nIq89qOlV",
+      "x": 32,
+      "_tags": [
+        "furniture",
+        "antique",
+        "retro",
+        "cyberpunk"
+      ],
+      "properties": {},
+      "normal": "media/4485e7f8c9d42068bf16a7fb8cda1a05c0445634c2c4446ff76d1a8784f575da.png",
+      "width": 1,
+      "color": "#8f563b",
+      "orientation": 3,
+      "type": 0,
+      "_name": "Art deco armchair",
+      "height": 3,
+      "zIndex": 84
+    },
+    "b": {
+      "height": 1,
+      "type": 0,
+      "scale": 1,
+      "zIndex": 37,
+      "offsetY": 9.679475478433972,
+      "properties": {},
+      "offsetX": 0.018286471657006587,
+      "templateId": "qcHom0beTZ6esK6O-_dn",
+      "_tags": [
+        "social",
+        "office",
+        "education",
+        "conference",
+        "furniture",
+        "furniture/table"
+      ],
+      "color": "#cbdbfc",
+      "width": 1,
+      "orientation": 0,
+      "normal": "media/9a0d343011c3da80af3ec74ca8cf49b304e61c58af29de5e83f9f400bf3a0af7.png",
+      "x": 20,
+      "y": 19,
+      "_name": "Small Table (Square)",
+      "id": "Small Table (Square) - C78CrSfAjzDz-OVI71vZt_04a78247-3e36-41b4-8645-e930b7868dec"
+    },
+    "X": {
+      "normal": "media/a2dbc51feb8b275fbd0ccf353c5bd516a58780cf9c666b7ea62d9c256c5ed166.png",
+      "templateId": "mdN0gu8ESAiWZVhBgDB1",
+      "orientation": 0,
+      "id": "BookshelfTall2x2 - FIWxHNkWQ5IYFeCuCq4ij_195d7b97-a4d9-48e4-b686-d8f31854cdf0",
+      "_name": "Bookshelf [tall] (2x2)",
+      "properties": {},
+      "width": 2,
+      "color": "#696a6a",
+      "zIndex": 33,
+      "_tags": [
+        "furniture"
+      ],
+      "x": 28,
+      "height": 2,
+      "type": 0,
+      "y": 19
+    },
+    "1P": {
+      "height": 1,
+      "properties": {},
+      "templateId": "Large Plate - CQTvUHgyEiOibyG9S82xH",
+      "zIndex": 89,
+      "id": "Large Plate - CQTvUHgyEiOibyG9S82xH_d1fd8fa3-03d0-4aa9-91e2-27248c0a94f8",
+      "orientation": 0,
+      "_tags": [
+        "decorations",
+        "food"
+      ],
+      "y": 23,
+      "color": "#cbdbfc",
+      "width": 1,
+      "normal": "media/aee5cfc1b0421d1889fcaa48e44737a75175bf25792ffb9641e9ef37a9a3422a.png",
+      "type": 0,
+      "_name": "Large plate",
+      "x": 10
+    },
+    "1A": {
+      "color": "#cbdbfc",
+      "width": 1,
+      "y": 26,
+      "x": 30,
+      "_name": "Mod chair",
+      "properties": {},
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "normal": "media/8242e101d7ff30e59b8cb71cc7d59ca89b43979b76ea2f2b6bf80843b672261f.png",
+      "type": 0,
+      "height": 1,
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_cf9bd6a1-02ac-438d-834f-69a8351fd402",
+      "zIndex": 74,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "orientation": 2
+    },
+    "f": {
+      "zIndex": 41,
+      "id": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba_46693fbd-7b45-42f0-8f43-e4d8dfc4c68a",
+      "properties": {},
+      "templateId": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba",
+      "_name": "Laptop",
+      "y": 19,
+      "height": 1,
+      "x": 22,
+      "orientation": 0,
+      "type": 0,
+      "color": "#cbdbfc",
+      "width": 1,
+      "normal": "media/41fcb543417952ec018df74c921383ed48dbcf8e14725b171e9dbb2bbb9f655c.png",
+      "_tags": [
+        "office",
+        "education",
+        "decoration",
+        "decoration/tabletop",
+        "appliance"
+      ],
+      "offsetX": -1.75,
+      "scale": 1,
+      "offsetY": 4
+    },
+    "H": {
+      "templateId": "Boulder2x2 - JoyZXEH2OGprx4YZJzEmB",
+      "height": 2,
+      "zIndex": 17,
+      "properties": {},
+      "id": "Boulder2x2 - JoyZXEH2OGprx4YZJzEmB_b9fee0d7-9e49-45cb-bc28-dd878f7c697c",
+      "_tags": [
+        "nature"
+      ],
+      "y": 36,
+      "offsetY": 17.99995859464184,
+      "offsetX": 25.33333995607137,
+      "color": "#c4824e",
+      "width": 2,
+      "normal": "media/7f50f1f6505a4f7574d90869ef97e116c1e9a68b64395644ba2a15aa194f1895.png",
+      "_name": "Boulder (2x2)",
+      "x": 6,
+      "orientation": 0,
+      "type": 0
+    },
+    "m": {
+      "properties": {},
+      "templateId": "KitchenSink - e13okauaQgPLuC0ypDwMM",
+      "_name": "Kitchen sink",
+      "normal": "media/595a020047089f6d013221d6ee65692594b82cb3047069b08c7a400b71a00947.png",
+      "id": "KitchenSink - e13okauaQgPLuC0ypDwMM_3bd83170-597a-41b6-8e28-6d6cb8584411",
+      "width": 1,
+      "color": "#cbdbfc",
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "offsetX": 5.750001344829855,
+      "x": 10,
+      "offsetY": 4.249992307275761,
+      "orientation": 0,
+      "zIndex": 48,
+      "type": 0,
+      "y": 19,
+      "height": 1
+    },
+    "1y": {
+      "y": 21,
+      "color": "#ac3232",
+      "width": 1,
+      "height": 1,
+      "zIndex": 124,
+      "x": 19,
+      "_name": "MiaB placeholder",
+      "templateId": "BuoySmall - TNT7K5WKxZjFisNqU7CXJ",
+      "id": "_MiaB_placeholder",
+      "type": 0,
+      "_tags": [
+        "decorations",
+        "nautical",
+        "pirate"
+      ],
+      "normal": "media/98e76a0dc4c1570a127248d4c4b53c67d707a5aaec265860ab982b95b277186b.png",
+      "orientation": 0,
+      "properties": {}
+    },
+    "1j": {
+      "y": 24,
+      "zIndex": 109,
+      "type": 0,
+      "height": 1,
+      "_tags": [
+        "nature"
+      ],
+      "x": 30,
+      "templateId": "Terrariumfloor - kOJgMl--JjjKwppRYSG7H",
+      "normal": "media/cb30c7948e8ac7e175db6d2ba24627714da93ccb817d98a84e7d9763735c3521.png",
+      "_name": "Terrarium (floor)",
+      "properties": {},
+      "orientation": 0,
+      "id": "Terrariumfloor - kOJgMl--JjjKwppRYSG7H_f146afb3-9eb9-4010-94f9-3efe763c09df",
+      "color": "#6abe30",
+      "width": 1
+    },
+    "_": {
+      "properties": {},
+      "_name": "Mod chair",
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "x": 32,
+      "zIndex": 63,
+      "y": 24,
+      "color": "#37946e",
+      "width": 1,
+      "height": 1,
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_4b4a021f-ae9b-4915-8ab0-a4007587164e",
+      "type": 0,
+      "orientation": 3,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "normal": "media/4b78e33474d1ae5ff8701aee15f602c08017e6d13b2c9baa5c28cb531f2804c8.png"
+    },
+    "a": {
+      "y": 19,
+      "x": 34,
+      "_tags": [
+        "furniture"
+      ],
+      "normal": "media/45b5bb560dd064d44a5aef68bf21c9219efb522fe53de3dc161d1bba9a83ca1a.png",
+      "width": 1,
+      "color": "#696a6a",
+      "properties": {},
+      "id": "BookshelfTall1x2 - elQg7Jk5uosSpDLhAlUW_f5528cd6-59fd-4a18-9ebf-61be8ea6955f",
+      "type": 0,
+      "templateId": "_1swUPd6Siy2skYfi7sL",
+      "orientation": 0,
+      "_name": "Bookshelf [tall] (1x2)",
+      "height": 2,
+      "zIndex": 36
+    },
+    "A": {
+      "_name": "Potted Plant (Plumeria)",
+      "type": 0,
+      "y": 36,
+      "x": 26,
+      "color": "#df7126",
+      "width": 1,
+      "normal": "media/77f99efb0856121917e08f1b7e2919a5b1f92d38bb707a38e40a20dc1d4cb99b.png",
+      "orientation": 0,
+      "properties": {},
+      "id": "PottedPlantPulmeria - aoRO76nJFb5MPXHqeN6aS_9f9b8c78-1243-453b-a94b-aca622df096f",
+      "zIndex": 10,
+      "height": 2,
+      "templateId": "PottedPlantPulmeria - aoRO76nJFb5MPXHqeN6aS"
+    },
+    "1d": {
+      "normal": "media/1c49ba4a0a09a1beeb7338b327e52024fe97df8c72ea3e5876c873d2e3e26397.png",
+      "y": 18,
+      "x": 27,
+      "_tags": [
+        "nature"
+      ],
+      "color": "#cbdbfc",
+      "width": 1,
+      "height": 2,
+      "properties": {},
+      "templateId": "PottedPlantPhilodendron - aAgDCVHyoLzsFhoNs3tFw",
+      "zIndex": 103,
+      "type": 0,
+      "offsetY": 22,
+      "_name": "Potted plant (philodendron)",
+      "id": "PottedPlantPhilodendron - aAgDCVHyoLzsFhoNs3tFw_ef4abcd0-5f59-4130-923a-d73626791def",
+      "offsetX": 30,
+      "orientation": 0
+    },
+    "1u": {
+      "id": "Window Planter Box - 5D7LN7wdQif9Ii-3IWQZV_101d8994-f46d-4ec6-b9ad-fde16ac8a5ed",
+      "height": 1,
+      "zIndex": 120,
+      "width": 1,
+      "color": "#cbdbfc",
+      "offsetY": 9.5,
+      "offsetX": 9,
+      "_name": "Window planter box",
+      "templateId": "2QgNBnhLRi-iFKEYdLHF",
+      "orientation": 0,
+      "y": 19,
+      "normal": "media/7e4987bfb6d55c7246bda8eb2a670ee2a2a183084a1ee7c0809e6b4428056cc2.png",
+      "properties": {},
+      "type": 0,
+      "_tags": [
+        "nature",
+        "spring",
+        "summer",
+        "fall",
+        "autumn"
+      ],
+      "x": 17
+    },
+    "1z": {
+      "zIndex": 125,
+      "height": 2,
+      "properties": {},
+      "templateId": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH",
+      "x": 22,
+      "normal": "media/78de027cbb535eb303c9bffa48486d8f97f95003241c7088f351abb1302501d0.png",
+      "_name": "Office Chair",
+      "orientation": 0,
+      "width": 1,
+      "color": "#696a6a",
+      "y": 26,
+      "type": 0,
+      "id": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH_bf5fd10b-d7a0-4d3f-809f-47bb0e970bc2"
+    },
+    "t": {
+      "width": 1,
+      "color": "#8f563b",
+      "type": 0,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "_name": "Mod chair",
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_b757477b-c4ce-4fb5-97b7-e97a6b22df76",
+      "orientation": 1,
+      "normal": "media/13db66ce896af5b74f68c81bcf39b2350ba1e65bc37c2a5694dd9a5bd6001434.png",
+      "properties": {},
+      "x": 9,
+      "y": 25,
+      "height": 1,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "zIndex": 55
+    },
+    "1n": {
+      "id": "EasterLillies - HEjoMI5FTjLp3nW6OfStI_c34d85e8-b402-4b77-a8a9-db924d96b343",
+      "_tags": [
+        "nature",
+        "spring",
+        "funeral",
+        "memorial",
+        "easter"
+      ],
+      "orientation": 0,
+      "templateId": "EasterLillies - HEjoMI5FTjLp3nW6OfStI",
+      "height": 2,
+      "type": 0,
+      "properties": {},
+      "zIndex": 113,
+      "x": 33,
+      "width": 1,
+      "color": "#cbdbfc",
+      "_name": "Bouquet of lillies",
+      "y": 32,
+      "normal": "media/e3ddca49acb4e7a299939853f4d9b37a908542174fefce64e8e05ec72b042b32.png"
+    },
+    "d": {
+      "scale": 1,
+      "offsetY": 4.874999450519681,
+      "offsetX": -11.87499982304871,
+      "id": "ek16Ps18LjSwoQA0mPmKl_3a53ff88-fe8d-4705-9bee-04601bb7fef3",
+      "type": 0,
+      "_tags": [
+        "Custom"
+      ],
+      "normal": "media/b5ff1b71a3e48f34a524c7bcd897342ceafb80889b6b78a294950a7881ddc7e8.png",
+      "x": 22,
+      "color": "default",
+      "width": 2,
+      "templateId": "ek16Ps18LjSwoQA0mPmKl",
+      "height": 1,
+      "orientation": 0,
+      "zIndex": 39,
+      "_name": "focus",
+      "properties": {},
+      "y": 18
+    },
+    "1O": {
+      "height": 2,
+      "zIndex": 88,
+      "offsetY": -11.249999832361937,
+      "type": 1,
+      "offsetX": 2.499999962747097,
+      "_tags": [
+        "wayfinding",
+        "cyberpunk"
+      ],
+      "orientation": 0,
+      "key": "1O",
+      "templateId": "CyberpunkKiosk - wpwU72qvETabIw5sz9LVo",
+      "x": 13,
+      "normal": "media/8f65bc033b11b60f4f92a0e96186f8d5c1161a93513d7959821522923162d71c.png",
+      "properties": {
+        "url": "https://www.gather.town/blog/"
+      },
+      "color": "#d5a7fa",
+      "width": 3,
+      "highlighted": "media/54864853b27c08af7083b1f94ab3968c3ce7ce88e5a4147f9d4cc232d2f4aca4.png",
+      "y": 19,
+      "previewMessage": "Press X for tips!",
+      "distThreshold": 1,
+      "id": "CyberpunkKiosk - wpwU72qvETabIw5sz9LVo_1d75e69d-90d8-4daf-a231-a96b378fea48",
+      "_name": "Cyberpunk kiosk"
+    },
+    "Q": {
+      "templateId": "BEDFORPET_",
+      "distThreshold": 0,
+      "previewMessage": "Pet bed",
+      "properties": {},
+      "_name": "Pet bed",
+      "normal": "media/5d7d51f84541a726f2d5acb5b75e84bfb36e8f7fec132348883d34b67f9f7e70.png",
+      "extensionClass": "",
+      "type": 5,
+      "orientation": 0,
+      "width": 1,
+      "color": "#323c39",
+      "y": 28,
+      "_tags": [
+        "pets",
+        "animals",
+        "cushion",
+        "bed"
+      ],
+      "zIndex": 26,
+      "highlighted": "media/235654d071363bd50d7d9d2215cd08a6a9bd8da7fdd188c47e1d8752d339a398.png",
+      "id": "BEDFORPET_b64ce5b3-242e-420f-8dfd-d0e6008a0f8a",
+      "height": 1,
+      "x": 14
+    },
+    "1X": {
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_d74b0050-0987-4ef1-aa22-546c9d62cff7",
+      "zIndex": 97,
+      "orientation": 2,
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "_name": "Mug",
+      "properties": {},
+      "height": 1,
+      "color": "#fad2dc",
+      "width": 1,
+      "type": 0,
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "offsetX": 24.000014045021658,
+      "y": 18,
+      "normal": "media/1074d39c781bd354e1b32e9e04b976991138a8bc84e32a0be284c6b7f12c4804.png",
+      "offsetY": 31.545444151586707,
+      "x": 11
+    },
+    "1b": {
+      "width": 1,
+      "color": "#cbdbfc",
+      "x": 26,
+      "y": 28,
+      "height": 2,
+      "zIndex": 101,
+      "id": " - -33498RZe0T46Gc97VQ7y_cbb3838a-531f-4abe-acf6-2e2978163c02",
+      "_name": "Clock (wall)",
+      "type": 0,
+      "templateId": " - -33498RZe0T46Gc97VQ7y",
+      "properties": {},
+      "_tags": [
+        "decorations",
+        "remote work",
+        "retro"
+      ],
+      "orientation": 0,
+      "normal": "media/fa042f6c61e3ca9831479380bd6eb1237f0159750c0f7b87f50bdb0c9f6e40a5.png"
+    },
+    "1g": {
+      "properties": {},
+      "_name": "Succulent (aloe vera)",
+      "templateId": "SucculentAloeVera - bnMSyidINFSdXpAXFb6zw",
+      "normal": "media/26c7546da9ef8fe8783e4477a79775354963376c15992d2c13851769a43b74ec.png",
+      "offsetX": 8,
+      "color": "#cbdbfc",
+      "width": 1,
+      "offsetY": 5,
+      "_tags": [
+        "nature"
+      ],
+      "x": 6,
+      "orientation": 0,
+      "zIndex": 106,
+      "y": 30,
+      "type": 0,
+      "id": "SucculentAloeVera - bnMSyidINFSdXpAXFb6zw_33daab40-1140-4c35-961a-e37d130947f1",
+      "height": 1
+    },
+    "1C": {
+      "_tags": [
+        "furniture"
+      ],
+      "normal": "media/91533f982f7605786e806348bd2fc5004601c5817938aeb23adc449637d5acdd.png",
+      "type": 0,
+      "orientation": 3,
+      "zIndex": 76,
+      "templateId": "mdN0gu8ESAiWZVhBgDB1",
+      "properties": {},
+      "_name": "Bookshelf [tall] (2x2)",
+      "y": 22,
+      "height": 3,
+      "x": 34,
+      "id": "BookshelfTall2x2 - FIWxHNkWQ5IYFeCuCq4ij_fe4355b3-4213-4f30-842f-e141dafa7664",
+      "width": 1,
+      "color": "#696a6a"
+    },
+    "1E": {
+      "color": "a",
+      "width": 1,
+      "templateId": "Water Cooler - HFLbol8uyuCB-B68fj_fg",
+      "_name": "Water cooler",
+      "normal": "media/7daad9d23f5be162728cdc2ec5dd9ac7f7fa8cc40e4591706cd5b6168df31051.png",
+      "properties": {},
+      "y": 19,
+      "orientation": 0,
+      "x": 15,
+      "_tags": [
+        "decorations",
+        "remote work"
+      ],
+      "id": "Water Cooler - HFLbol8uyuCB-B68fjfg_9d54680c-0a64-476e-a598-abd4ccd8fb4d",
+      "height": 2,
+      "offsetY": -11,
+      "zIndex": 78,
+      "offsetX": -2,
+      "type": 0
+    },
+    "2D": {
+      "orientation": 0,
+      "height": 1,
+      "_tags": [
+        "decorations",
+        "remote work",
+        "cyberpunk"
+      ],
+      "zIndex": 141,
+      "id": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba_dc4a9dd9-f735-4ce6-9853-e0828677706f",
+      "color": "#cbdbfc",
+      "width": 1,
+      "y": 28,
+      "type": 0,
+      "properties": {},
+      "_name": "Laptop",
+      "x": 22,
+      "templateId": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba",
+      "normal": "media/41fcb543417952ec018df74c921383ed48dbcf8e14725b171e9dbb2bbb9f655c.png"
+    },
+    "V": {
+      "width": 1,
+      "type": 5,
+      "normal": "media/052f927b7bec142fd726679c71df2358eb6d1ed3a1e489fe5ee6894ac9688905.png",
+      "id": "GOKART_f24e79be-229c-447a-b674-cf8ffea740c3",
+      "_name": "Go-kart",
+      "height": 1,
+      "x": 10,
+      "zIndex": 31,
+      "templateId": "GOKART",
+      "previewMessage": "Press x to ride go-kart!",
+      "distThreshold": 1,
+      "y": 29,
+      "properties": {}
+    },
+    "1c": {
+      "normal": "media/cf46d613408d256369ef280eff2f9b3b6366efc9b9513b2e9e62c8d34ba96807.png",
+      "_tags": [
+        "decorations",
+        "professional event"
+      ],
+      "id": "Poster - 8RSUnkK2tlLxX8uX-o-Ss_17f2926d-5164-4469-81c5-5f78389ee685",
+      "type": 0,
+      "y": 28,
+      "orientation": 0,
+      "zIndex": 102,
+      "properties": {},
+      "templateId": "Poster - 8RSUnkK2tlLxX8uX-o-Ss",
+      "_name": "Poster",
+      "height": 2,
+      "width": 3,
+      "color": "#639bff",
+      "x": 29
+    },
+    "j": {
+      "x": 24,
+      "_name": "Stool",
+      "orientation": 0,
+      "zIndex": 45,
+      "color": "#696a6a",
+      "width": 1,
+      "height": 1,
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_81a8a4f0-3b21-4dc8-afba-015e2076518c",
+      "y": 20,
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "type": 0,
+      "properties": {},
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "normal": "media/a9686b7beda1fd4e749ca4b537e494abf2a2e758e4465c68b76968db78974717.png"
+    },
+    "1Q": {
+      "height": 1,
+      "zIndex": 90,
+      "y": 22,
+      "color": "#6abe30",
+      "width": 1,
+      "highlighted": "media/2f928f388aa907db98634f1e2b79903d7f4c7bf4fe90b2c64a54e7659739b496.png",
+      "x": 17,
+      "distThreshold": 1,
+      "_name": "Timer (Pomodoro)",
+      "scale": 1,
+      "id": "TimerPomodoro - ZjUxD2D1ksT9RA3dvFdh-_dad2f74d-22fe-443a-9755-af02097ca9b1",
+      "normal": "media/093d11988334ba721ae3f386e5351d42170e3a3cddad2c6985ae00fcdbe64501.png",
+      "previewMessage": "Press x to use timer",
+      "type": 1,
+      "_tags": [
+        "timer",
+        "clock",
+        "newly added",
+        "pomodoro",
+        "appliance",
+        "appliance/work",
+        "office decor",
+        "appliance/food"
+      ],
+      "properties": {
+        "deterministicUrlPrefix": "https://cuckoo.team/",
+        "url": "https://cuckoo.team/SU2u9hE2Q84i4hh7table4"
+      },
+      "templateId": "TimerPomodoro - ZjUxD2D1ksT9RA3dvFdh-",
+      "orientation": 0
+    },
+    "U": {
+      "id": "GOKART_0564a6d2-48f0-4cd6-bfac-eb9e6b1c94ac",
+      "y": 29,
+      "height": 1,
+      "properties": {},
+      "templateId": "GOKART",
+      "x": 9,
+      "zIndex": 30,
+      "type": 5,
+      "previewMessage": "Press x to ride go-kart!",
+      "width": 1,
+      "distThreshold": 1,
+      "_name": "Go-kart",
+      "normal": "media/052f927b7bec142fd726679c71df2358eb6d1ed3a1e489fe5ee6894ac9688905.png"
+    },
+    "1H": {
+      "properties": {},
+      "_name": "Art deco armchair",
+      "type": 0,
+      "templateId": "ArtDecoArmchair - F2kC_24naVJ-nIq89qOlV",
+      "zIndex": 81,
+      "color": "#8f563b",
+      "width": 1,
+      "height": 3,
+      "y": 32,
+      "orientation": 1,
+      "_tags": [
+        "furniture",
+        "antique",
+        "retro",
+        "cyberpunk"
+      ],
+      "id": "ArtDecoArmchair - F2kC24naVJ-nIq89qOlV_5065efd6-080f-4531-8b12-f7cc1e9de511",
+      "normal": "media/4598c293a1b2ab2290645d95864637e0a7441fbde5a10ea45ac437ba8c15607e.png",
+      "x": 34
+    },
+    "w": {
+      "id": "Fancyrug4x3 - N3pZH1QjlOaBo83SQlQWk_cd942164-ee5a-4d92-96d9-a1e0d7aaeee0",
+      "normal": "media/7b63242b220820acf41854e734a4a36542355229b76f2abbdc702533f71774b7.png",
+      "color": "#d9a066",
+      "width": 6,
+      "properties": {},
+      "templateId": "Fancyrug4x3 - N3pZH1QjlOaBo83SQlQWk",
+      "_name": "Fancy rug (neutral) (3x4)",
+      "offsetY": 4,
+      "offsetX": 26,
+      "height": 5,
+      "y": 20,
+      "zIndex": 58,
+      "orientation": 0,
+      "type": 0,
+      "_tags": [
+        "rugs"
+      ],
+      "x": 13
+    },
+    "1T": {
+      "offsetX": 2.6666666666667425,
+      "offsetY": 3.333333333333144,
+      "zIndex": 93,
+      "height": 1,
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe"
+      ],
+      "id": "Pastry - hw62g6PUTSJkTOCmA9RcP_19fcf85e-6aa2-4d8a-8bf2-00b336ad9727",
+      "orientation": 0,
+      "_name": "Pastry",
+      "properties": {},
+      "normal": "media/56f2d03dc32ec18a32cd03ef0edb1dfc34f5b002d516e4fec15fac63b31d7266.png",
+      "templateId": "Pastry - hw62g6PUTSJkTOCmA9RcP",
+      "type": 0,
+      "x": 10,
+      "y": 23,
+      "width": 1,
+      "color": "a"
+    },
+    "2A": {
+      "height": 1,
+      "zIndex": 138,
+      "_tags": [
+        "decorations",
+        "remote work",
+        "cyberpunk"
+      ],
+      "y": 27,
+      "normal": "media/c4579eb3f92637995307532c66aa81f832f967ccc8abc4f8c68d08423501a526.png",
+      "width": 1,
+      "color": "#cbdbfc",
+      "id": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba_8bc89ab8-57da-4091-ab79-d12419f34e0f",
+      "orientation": 2,
+      "templateId": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba",
+      "type": 0,
+      "properties": {},
+      "_name": "Laptop",
+      "x": 22
+    },
+    "l": {
+      "height": 2,
+      "color": "#696a6a",
+      "width": 4,
+      "y": 19,
+      "zIndex": 47,
+      "offsetY": 8.999992236495245,
+      "orientation": 0,
+      "_name": "Counter (1x4)",
+      "offsetX": 31.500001437962112,
+      "x": 9,
+      "type": 0,
+      "id": "Counter (1x4) - 8uB0Txwpo48K75WpOeDUJ_fc93e18a-a1c1-4db0-beaa-9ac891709df4",
+      "properties": {},
+      "templateId": "OOgslSMZTyqQCSO0jDX_",
+      "normal": "media/c276f314e211b3bca91ea8ddbf7415ef9bfdb9ae9eb64b25656193e11ae2b2cc.png",
+      "_tags": [
+        "furniture",
+        "social event",
+        "cafe",
+        "diner"
+      ]
+    },
+    "1U": {
+      "_name": "Mug",
+      "x": 11,
+      "y": 22,
+      "zIndex": 94,
+      "width": 1,
+      "color": "#9badb7",
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "properties": {},
+      "height": 1,
+      "offsetX": 6.000000000000057,
+      "offsetY": 30.999999999999773,
+      "type": 0,
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "normal": "media/24eb38e0690efda0f7d3e89424fd7fa60b39957bbaa5b02c3b11ca1c59fa5c5e.png",
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_8209966a-9bd4-439f-a045-23972b40fab0",
+      "orientation": 0
+    },
+    "q": {
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "properties": {},
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_3d2c7196-73b9-471c-801b-12b8ceff7389",
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "height": 1,
+      "zIndex": 52,
+      "x": 12,
+      "color": "#8f563b",
+      "width": 1,
+      "normal": "media/fe6a7adea1a93e6973feb28c8ab41a468b278b2044053d3acf8551931b9a1340.png",
+      "_name": "Mod chair",
+      "orientation": 3,
+      "y": 25
+    },
+    "1e": {
+      "zIndex": 104,
+      "_tags": [
+        "nature",
+        "japanese"
+      ],
+      "properties": {},
+      "templateId": "BonsaiTree - 2Y4_G6NC0HPGEut0V07eG",
+      "height": 2,
+      "id": "BonsaiTree - 2Y4G6NC0HPGEut0V07eG_8422ca58-de0a-49a2-b87a-8bf1daaa299d",
+      "type": 0,
+      "normal": "media/184053e64b3f3269a39cc9256c1ee35dd2a2ca67c8d6ac8136bf966a5dd305a4.png",
+      "y": 17,
+      "_name": "Bonsai tree",
+      "offsetX": 30,
+      "orientation": 0,
+      "offsetY": 30,
+      "x": 10,
+      "color": "#6abe30",
+      "width": 1
+    },
+    "r": {
+      "y": 23,
+      "normal": "media/13db66ce896af5b74f68c81bcf39b2350ba1e65bc37c2a5694dd9a5bd6001434.png",
+      "width": 1,
+      "color": "#8f563b",
+      "_name": "Mod chair",
+      "x": 9,
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_fbf46f3a-8eea-4278-acf0-f9e9fc09a7b5",
+      "height": 1,
+      "zIndex": 53,
+      "orientation": 1,
+      "type": 0,
+      "properties": {},
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag"
+    },
+    "e": {
+      "width": 1,
+      "color": "#cbdbfc",
+      "height": 1,
+      "type": 0,
+      "zIndex": 40,
+      "id": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba_b43f0a12-91fa-4532-ab52-73c7ddec0d5b",
+      "_name": "Laptop",
+      "templateId": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba",
+      "orientation": 0,
+      "properties": {},
+      "offsetY": 6.062771344356605,
+      "x": 20,
+      "offsetX": -0.4983855474969232,
+      "normal": "media/41fcb543417952ec018df74c921383ed48dbcf8e14725b171e9dbb2bbb9f655c.png",
+      "scale": 1,
+      "_tags": [
+        "office",
+        "education",
+        "decoration",
+        "decoration/tabletop",
+        "appliance"
+      ],
+      "y": 19
+    },
+    "u": {
+      "type": 0,
+      "id": "Table (2x3) - prqt-yaPZg9bI2YRnfOF_e7cdd3ab-83ea-4f8a-8b0b-81a9b3b15994",
+      "x": 9,
+      "y": 23,
+      "normal": "media/262c8cbd2e771c1dc03e5530679bb415fbefa38aed8583750c512a75306fb896.png",
+      "_tags": [
+        "furniture"
+      ],
+      "width": 4,
+      "color": "#d9a066",
+      "templateId": "wCdO6gSfTNqL24kN99db",
+      "properties": {},
+      "height": 4,
+      "orientation": 2,
+      "_name": "Table (2x3)",
+      "zIndex": 56
+    },
+    "C": {
+      "normal": "media/94a0da1a81a1fd48b6896844553ad3be6a0e70f640ef695c50b1818dde1e6413.png",
+      "_name": "Medium sign back (standing)",
+      "properties": {},
+      "orientation": 1,
+      "templateId": "Signpost (Medium) - FvmjCeIFO0PJ9_agKsCJV",
+      "color": "#cbdbfc",
+      "width": 5,
+      "zIndex": 12,
+      "_tags": [
+        "wayfinding"
+      ],
+      "x": 22,
+      "height": 2,
+      "id": "Signpost (Medium) - FvmjCeIFO0PJ9agKsCJV_77eae754-17fe-4ead-beee-7d04ed6909c1",
+      "type": 0,
+      "y": 32
+    },
+    "G": {
+      "color": "default",
+      "width": 4,
+      "height": 6,
+      "id": "NFVFd3CHbDaqSy30xYUi_e5496e7e-875d-4a91-bd29-aef7add1046d",
+      "zIndex": 16,
+      "_name": "bridge",
+      "templateId": "NFVFd3CHbDaqSy30xYUi_",
+      "y": 30,
+      "type": 0,
+      "properties": {},
+      "normal": "media/49462d19be48af90b83f2f2fb2141f993484168d342bb0fecc42fe382162f216.png",
+      "orientation": 0,
+      "_tags": [
+        "Custom"
+      ],
+      "x": 0
+    },
+    "1w": {
+      "id": "PottedPlantBananaLeaf - AqCFlEG5M7Fpjhsm7H9uJ_d0057e9a-db29-4d91-a1e9-894e42e4ea31",
+      "_tags": [
+        "nature"
+      ],
+      "type": 0,
+      "normal": "media/a2cac0fd5eaf26d874b7e1ccfedbdac3d044f35f4f19fdbba20a47977196680c.png",
+      "x": 25,
+      "width": 1,
+      "color": "#cbdbfc",
+      "properties": {},
+      "height": 2,
+      "orientation": 0,
+      "_name": "Potted plant (banana leaf)",
+      "zIndex": 122,
+      "offsetY": -11,
+      "y": 29,
+      "offsetX": 1,
+      "templateId": "PottedPlantBananaLeaf - AqCFlEG5M7Fpjhsm7H9uJ"
+    },
+    "1o": {
+      "properties": {},
+      "normal": "media/0e3a94f7d50e32ed77c11b160441c62b2b1bb290a8eb9490c24062ef5518a1b3.png",
+      "templateId": "PlantStandWooden - MfOb9ZUG5WKKhgkrIIsmg",
+      "id": "PlantStandWooden - MfOb9ZUG5WKKhgkrIIsmg_02906e06-c3af-4a78-82d7-35b14d517fad",
+      "_tags": [
+        "furniture",
+        "antique"
+      ],
+      "height": 2,
+      "y": 20,
+      "zIndex": 114,
+      "width": 1,
+      "color": "#cbdbfc",
+      "orientation": 0,
+      "type": 0,
+      "x": 34,
+      "_name": "Antique plant stand (wooden)"
+    },
+    "1v": {
+      "properties": {},
+      "_tags": [
+        "nature"
+      ],
+      "normal": "media/26c7546da9ef8fe8783e4477a79775354963376c15992d2c13851769a43b74ec.png",
+      "templateId": "SucculentAloeVera - bnMSyidINFSdXpAXFb6zw",
+      "offsetX": -5.57142812135271,
+      "offsetY": -3.7857138052279424,
+      "id": "SucculentAloeVera - bnMSyidINFSdXpAXFb6zw_8472fb61-0624-4ffd-a772-eae2fb21e320",
+      "zIndex": 121,
+      "x": 18,
+      "orientation": 0,
+      "_name": "Succulent (aloe vera)",
+      "height": 1,
+      "y": 20,
+      "color": "#cbdbfc",
+      "width": 1,
+      "type": 0
+    },
+    "1h": {
+      "type": 0,
+      "_name": "Succulent (hawthoria)",
+      "zIndex": 107,
+      "templateId": "SucculentHawthoria - 50BF6hpehsyQ2a7RohSoR",
+      "height": 1,
+      "properties": {},
+      "color": "#cbdbfc",
+      "width": 1,
+      "id": "SucculentHawthoria - 50BF6hpehsyQ2a7RohSoR_140c591e-7495-466c-9dbc-cb8d239caacb",
+      "y": 36,
+      "normal": "media/190d7afaac8bb17359b48c9f12cf592f2f7f24325b9fc643c95b5489fa511f61.png",
+      "orientation": 0,
+      "_tags": [
+        "nature"
+      ],
+      "offsetX": 31,
+      "offsetY": 31,
+      "x": 17
+    },
+    "1I": {
+      "x": 32,
+      "distThreshold": "5",
+      "orientation": 0,
+      "_name": "Whiteboard",
+      "normal": "media/d5db8dee45f28d742a8a04652304a01aa923c5574f78dca32fa8f042749c6644.png",
+      "previewMessage": "Press x to use shared whiteboard",
+      "id": "Whiteboard - tOsOBPYRTh6xdMv_tzFn_7feead26-30d0-4e08-99f6-067e08f88abd",
+      "color": "#cbdbfc",
+      "width": 2,
+      "y": 20,
+      "properties": {
+        "deterministicUrlPrefix": "https://app.tryeraser.com/integration/gather/",
+        "url": "https://app.tryeraser.com/integration/gather/ZhfwNUmzDY49Bfsntable8"
+      },
+      "highlighted": "media/69d731ac1c528b018f437cb95f98475af84a41649134abe477f0d33aa3b5cfb9.png",
+      "_tags": [
+        "furniture",
+        "professional event",
+        "remote work"
+      ],
+      "templateId": "Whiteboard - tOsOBPYRTh6x_dMv_tzFn",
+      "zIndex": 82,
+      "type": 1,
+      "height": 2
+    },
+    "1m": {
+      "type": 0,
+      "color": "#cbdbfc",
+      "width": 1,
+      "offsetY": -9,
+      "offsetX": -12,
+      "_name": "Potted plant (small banana leaf)",
+      "id": "PottedPlantSmallBananaLeaf - jir8bbIJHVM9NI5umerHI_4277b203-81ab-440a-b2d0-6838eac98695",
+      "normal": "media/657eddfae5cac9e8ddb06924387d2d765e2aa59be256b547bbc48e515de62f49.png",
+      "templateId": "PottedPlantSmallBananaLeaf - jir8bbIJHVM9NI5umerHI",
+      "x": 16,
+      "properties": {},
+      "height": 2,
+      "orientation": 0,
+      "zIndex": 112,
+      "y": 19,
+      "_tags": [
+        "nature"
+      ]
+    },
+    "F": {
+      "height": 1,
+      "templateId": "l0gDHKshDtNr6xtrD65lM",
+      "properties": {},
+      "y": 32,
+      "zIndex": 15,
+      "x": 17,
+      "id": "l0gDHKshDtNr6xtrD65lM_4ffa6e95-d3aa-49bc-81a0-8cbd478514bd",
+      "_tags": [
+        "Custom"
+      ],
+      "offsetY": 29,
+      "width": 2,
+      "color": "default",
+      "orientation": 0,
+      "offsetX": 26,
+      "normal": "media/c6b838b7e5a1b9415e313341cc42d9f97b1c234a04e4570288faca3098d157f1.png",
+      "type": 0,
+      "_name": "games"
+    },
+    "1p": {
+      "y": 19,
+      "id": "PottedPlantPulmeria - aoRO76nJFb5MPXHqeN6aS_d540b306-837e-434c-afc3-56825c7c9e3a",
+      "properties": {},
+      "templateId": "PottedPlantPulmeria - aoRO76nJFb5MPXHqeN6aS",
+      "normal": "media/77f99efb0856121917e08f1b7e2919a5b1f92d38bb707a38e40a20dc1d4cb99b.png",
+      "orientation": 0,
+      "x": 34,
+      "width": 1,
+      "color": "#df7126",
+      "height": 2,
+      "_name": "Potted Plant (Plumeria)",
+      "type": 0,
+      "zIndex": 115
+    },
+    "g": {
+      "color": "#cbdbfc",
+      "width": 1,
+      "normal": "media/9a0d343011c3da80af3ec74ca8cf49b304e61c58af29de5e83f9f400bf3a0af7.png",
+      "_name": "Small Table (Square)",
+      "orientation": 0,
+      "id": "Small Table (Square) - C78CrSfAjzDz-OVI71vZt_48219fad-64f3-44c1-b1ab-bf7156177707",
+      "height": 1,
+      "y": 19,
+      "type": 0,
+      "scale": 1,
+      "zIndex": 42,
+      "offsetY": 9.060749246169586,
+      "properties": {},
+      "offsetX": -1.147952132832188,
+      "x": 24,
+      "_tags": [
+        "social",
+        "office",
+        "education",
+        "conference",
+        "furniture",
+        "furniture/table"
+      ],
+      "templateId": "qcHom0beTZ6esK6O-_dn"
+    },
+    "p": {
+      "_name": "Mod chair",
+      "normal": "media/fe6a7adea1a93e6973feb28c8ab41a468b278b2044053d3acf8551931b9a1340.png",
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_7cd3bee7-8993-4af6-a1b8-c4970bfd8600",
+      "x": 12,
+      "y": 24,
+      "color": "#8f563b",
+      "width": 1,
+      "zIndex": 51,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "type": 0,
+      "height": 1,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "properties": {},
+      "orientation": 3
+    },
+    "1q": {
+      "_name": "Potted plant (banana leaf)",
+      "zIndex": 116,
+      "width": 1,
+      "color": "#cbdbfc",
+      "height": 2,
+      "id": "PottedPlantBananaLeaf - AqCFlEG5M7Fpjhsm7H9uJ_c908e942-9c63-43e9-8922-2e034ad02b8f",
+      "type": 0,
+      "x": 7,
+      "_tags": [
+        "nature"
+      ],
+      "properties": {},
+      "normal": "media/a2cac0fd5eaf26d874b7e1ccfedbdac3d044f35f4f19fdbba20a47977196680c.png",
+      "y": 30,
+      "orientation": 0,
+      "templateId": "PottedPlantBananaLeaf - AqCFlEG5M7Fpjhsm7H9uJ"
+    },
+    "c": {
+      "_tags": [
+        "social",
+        "office",
+        "education",
+        "conference",
+        "furniture",
+        "furniture/table"
+      ],
+      "id": "Small Table (Square) - C78CrSfAjzDz-OVI71vZt_e2fff03e-5cb8-4ee5-85ca-756aad12f189",
+      "offsetX": -2.015935299072339,
+      "x": 22,
+      "offsetY": 9.889511145752138,
+      "normal": "media/9a0d343011c3da80af3ec74ca8cf49b304e61c58af29de5e83f9f400bf3a0af7.png",
+      "scale": 1,
+      "y": 19,
+      "_name": "Small Table (Square)",
+      "orientation": 0,
+      "zIndex": 38,
+      "type": 0,
+      "templateId": "qcHom0beTZ6esK6O-_dn",
+      "properties": {},
+      "height": 1,
+      "width": 1,
+      "color": "#cbdbfc"
+    },
+    "y": {
+      "_name": "Coffee table (oval)",
+      "orientation": 0,
+      "id": "CoffeeTableOval - C5xkHeVovJgyBXuPpyIQd_24a30aa2-dfca-4712-bc3e-54ebfc7f0027",
+      "zIndex": 60,
+      "color": "#cbdbfc",
+      "width": 2,
+      "type": 0,
+      "height": 1,
+      "y": 22,
+      "_tags": [
+        "furniture"
+      ],
+      "templateId": "Fq26TJIUTjKp161Td_Xx",
+      "normal": "media/8fba148c9736952435a5e1036014a83a0c1e736a9b6c738567fa1ca5c37e76f3.png",
+      "properties": {},
+      "x": 16
+    },
+    "2C": {
+      "type": 0,
+      "orientation": 0,
+      "color": "#cbdbfc",
+      "width": 1,
+      "height": 1,
+      "templateId": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba",
+      "_name": "Laptop",
+      "properties": {},
+      "zIndex": 140,
+      "id": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba_6d252efb-4f74-45e3-9752-70e6ef2b31b1",
+      "x": 19,
+      "normal": "media/41fcb543417952ec018df74c921383ed48dbcf8e14725b171e9dbb2bbb9f655c.png",
+      "y": 28,
+      "_tags": [
+        "decorations",
+        "remote work",
+        "cyberpunk"
+      ]
+    },
+    "2E": {
+      "_name": "Office Chair",
+      "zIndex": 142,
+      "height": 2,
+      "width": 1,
+      "color": "#696a6a",
+      "properties": {},
+      "templateId": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH",
+      "orientation": 2,
+      "type": 0,
+      "normal": "media/4f651356a0932efde44b3ebf4276675398752f6dbe96e7c6a5a278ee044ac553.png",
+      "id": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH_14767ed9-acf2-4432-be54-34ace965d91c",
+      "x": 16,
+      "y": 29
+    },
+    "1k": {
+      "id": "PottedPlantPhilodendron - aAgDCVHyoLzsFhoNs3tFw_26d33586-b6e6-4035-8b34-01e9d402f170",
+      "y": 18,
+      "x": 26,
+      "_tags": [
+        "nature"
+      ],
+      "normal": "media/14ada3894b8969256935bd9c61349b54d32cc49d5e459e8241307e4ab930343a.png",
+      "orientation": 2,
+      "offsetY": 23,
+      "offsetX": 2,
+      "width": 1,
+      "color": "#cbdbfc",
+      "type": 0,
+      "properties": {},
+      "height": 1,
+      "zIndex": 110,
+      "templateId": "PottedPlantPhilodendron - aAgDCVHyoLzsFhoNs3tFw",
+      "_name": "Potted plant (philodendron)"
+    },
+    "1Y": {
+      "y": 18,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_8103094a-a7bc-438e-a63b-d9ecfdbf114c",
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "height": 1,
+      "zIndex": 98,
+      "x": 11,
+      "orientation": 2,
+      "width": 1,
+      "color": "#fad2dc",
+      "offsetY": 31.545444151586707,
+      "offsetX": 12.181832482992036,
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "_name": "Mug",
+      "type": 0,
+      "normal": "media/1074d39c781bd354e1b32e9e04b976991138a8bc84e32a0be284c6b7f12c4804.png",
+      "properties": {}
+    },
+    "D": {
+      "_tags": [
+        "Custom"
+      ],
+      "id": "DtPou094jaBw0usGAq24o_f2c206c3-02ea-46c9-bec8-8392cb814e82",
+      "orientation": 0,
+      "offsetX": 18,
+      "offsetY": 29,
+      "zIndex": 13,
+      "type": 0,
+      "height": 1,
+      "y": 32,
+      "templateId": "DtPou094jaBw0usGAq24o",
+      "properties": {},
+      "_name": "meetings",
+      "normal": "media/674e572e6d77f50887380b5da998329693830703547f1e992607d06dd42ad5f7.png",
+      "width": 3,
+      "color": "default",
+      "x": 22
+    },
+    "1M": {
+      "zIndex": 86,
+      "properties": {},
+      "_name": "Antique Screen",
+      "templateId": "Screen - jXI0IlkfxQR0vdn57jb3g",
+      "id": "Screen - jXI0IlkfxQR0vdn57jb3g_66bf7173-1671-41ea-867b-1abd215246c2",
+      "height": 3,
+      "width": 1,
+      "color": "#639bff",
+      "_tags": [
+        "furniture",
+        "antique"
+      ],
+      "normal": "media/d440399c41a29fb0297b2d186e42a5c9370b41e49276796c3def15dfcc25bab7.png",
+      "x": 21,
+      "orientation": 2,
+      "type": 0,
+      "y": 19
+    },
+    "1l": {
+      "type": 0,
+      "_tags": [
+        "nature"
+      ],
+      "normal": "media/86d27881085391c40b2ec84e9b44fe0cebf33dac4b33fdba52d9aaec36e955ed.png",
+      "color": "#cbdbfc",
+      "width": 1,
+      "properties": {},
+      "x": 34,
+      "id": "PurpleHeart - 53l-ga4d5oqyArDJkxEsu_44359eca-747f-4f2a-a9c4-913ea7a7b35d",
+      "templateId": "PurpleHeart - 53l-ga4d5oqyArDJkxEsu",
+      "_name": "Potted plant (purple heart)",
+      "height": 2,
+      "y": 18,
+      "orientation": 0,
+      "offsetY": 23,
+      "offsetX": 3,
+      "zIndex": 111
+    },
+    "1a": {
+      "_tags": [
+        "nature"
+      ],
+      "x": 18,
+      "templateId": "PottedPlantBananaLeaf - AqCFlEG5M7Fpjhsm7H9uJ",
+      "y": 19,
+      "zIndex": 100,
+      "height": 2,
+      "properties": {},
+      "_name": "Potted plant (banana leaf)",
+      "type": 0,
+      "id": "PottedPlantBananaLeaf - AqCFlEG5M7Fpjhsm7H9uJ_13193c9f-4e70-46ca-8b0a-7d1cf9a84a7e",
+      "offsetX": 3.222222281091149,
+      "offsetY": -12.666666710818163,
+      "orientation": 0,
+      "color": "#cbdbfc",
+      "width": 1,
+      "normal": "media/a2cac0fd5eaf26d874b7e1ccfedbdac3d044f35f4f19fdbba20a47977196680c.png"
+    },
+    "2B": {
+      "x": 16,
+      "templateId": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba",
+      "properties": {},
+      "_name": "Laptop",
+      "zIndex": 139,
+      "height": 1,
+      "id": "Laptop - 8ZcCDnVHYfWVTU9msl4Ba_85901097-6204-42f5-a722-6089a131b94d",
+      "width": 1,
+      "color": "#cbdbfc",
+      "y": 28,
+      "_tags": [
+        "decorations",
+        "remote work",
+        "cyberpunk"
+      ],
+      "normal": "media/41fcb543417952ec018df74c921383ed48dbcf8e14725b171e9dbb2bbb9f655c.png",
+      "type": 0,
+      "orientation": 0
+    },
+    "1_": {
+      "height": 2,
+      "y": 26,
+      "zIndex": 127,
+      "x": 19,
+      "id": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH_04ab4bf4-293f-44aa-885f-a4d8fabc48a5",
+      "color": "#696a6a",
+      "width": 1,
+      "type": 0,
+      "normal": "media/78de027cbb535eb303c9bffa48486d8f97f95003241c7088f351abb1302501d0.png",
+      "_name": "Office Chair",
+      "properties": {},
+      "orientation": 0,
+      "templateId": "RollingOfficeChair - sJ0wCsUbzDbBrjYafrVTH"
+    }
+  },
+  "nooks": {
+    "Focus Booth 3": {
+      "requestedUsers": {
+        "users": {}
+      },
+      "allowedUsers": {
+        "users": []
+      },
+      "name": "Focus Booth 3",
+      "restricted": false,
+      "isAmbient": false,
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 20,
+            "x": 22
+          },
+          {
+            "x": 22,
+            "y": 19
+          }
+        ]
+      }
+    },
+    "Focus Booth 2": {
+      "isAmbient": false,
+      "name": "Focus Booth 2",
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 20,
+            "x": 20
+          },
+          {
+            "x": 20,
+            "y": 19
+          }
+        ]
+      },
+      "allowedUsers": {
+        "users": []
+      },
+      "restricted": false,
+      "requestedUsers": {
+        "users": {}
+      }
+    },
+    "desk-6": {
+      "name": "Desk 6",
+      "allowedUsers": {
+        "users": []
+      },
+      "isDesk": true,
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 21,
+            "y": 28
+          },
+          {
+            "x": 22,
+            "y": 28
+          },
+          {
+            "y": 28,
+            "x": 23
+          },
+          {
+            "y": 29,
+            "x": 23
+          },
+          {
+            "x": 22,
+            "y": 29
+          },
+          {
+            "y": 29,
+            "x": 21
+          },
+          {
+            "x": 21,
+            "y": 30
+          },
+          {
+            "x": 22,
+            "y": 30
+          },
+          {
+            "y": 30,
+            "x": 23
+          }
+        ]
+      }
+    },
+    "area-5": {
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 22,
+            "x": 9
+          },
+          {
+            "x": 10,
+            "y": 22
+          },
+          {
+            "y": 22,
+            "x": 11
+          },
+          {
+            "x": 12,
+            "y": 22
+          },
+          {
+            "x": 12,
+            "y": 23
+          },
+          {
+            "x": 12,
+            "y": 24
+          },
+          {
+            "x": 12,
+            "y": 25
+          },
+          {
+            "x": 12,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 11
+          },
+          {
+            "y": 26,
+            "x": 10
+          },
+          {
+            "y": 26,
+            "x": 9
+          },
+          {
+            "y": 25,
+            "x": 9
+          },
+          {
+            "x": 9,
+            "y": 24
+          },
+          {
+            "x": 9,
+            "y": 23
+          },
+          {
+            "y": 23,
+            "x": 10
+          },
+          {
+            "y": 23,
+            "x": 11
+          },
+          {
+            "x": 11,
+            "y": 24
+          },
+          {
+            "y": 25,
+            "x": 11
+          },
+          {
+            "y": 25,
+            "x": 10
+          },
+          {
+            "y": 24,
+            "x": 10
+          }
+        ]
+      },
+      "isAmbient": false,
+      "capacity": 8,
+      "allowedUsers": {
+        "users": []
+      },
+      "restricted": false,
+      "name": "Lunch Table"
+    },
+    "area-4": {
+      "isAmbient": false,
+      "name": "Coworking Table",
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 15,
+            "y": 21
+          },
+          {
+            "x": 16,
+            "y": 21
+          },
+          {
+            "y": 21,
+            "x": 17
+          },
+          {
+            "x": 18,
+            "y": 21
+          },
+          {
+            "y": 22,
+            "x": 18
+          },
+          {
+            "y": 22,
+            "x": 17
+          },
+          {
+            "y": 22,
+            "x": 16
+          },
+          {
+            "y": 22,
+            "x": 15
+          },
+          {
+            "x": 15,
+            "y": 23
+          },
+          {
+            "x": 16,
+            "y": 23
+          },
+          {
+            "x": 17,
+            "y": 23
+          },
+          {
+            "x": 18,
+            "y": 23
+          }
+        ]
+      },
+      "restricted": false,
+      "allowedUsers": {
+        "users": []
+      },
+      "capacity": 6
+    },
+    "desk-4": {
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 18,
+            "y": 28
+          },
+          {
+            "y": 28,
+            "x": 19
+          },
+          {
+            "y": 28,
+            "x": 20
+          },
+          {
+            "y": 29,
+            "x": 20
+          },
+          {
+            "x": 19,
+            "y": 29
+          },
+          {
+            "x": 18,
+            "y": 29
+          },
+          {
+            "y": 30,
+            "x": 18
+          },
+          {
+            "x": 19,
+            "y": 30
+          },
+          {
+            "y": 30,
+            "x": 20
+          }
+        ]
+      },
+      "name": "Desk 4",
+      "isDesk": true,
+      "allowedUsers": {
+        "users": []
+      }
+    },
+    "desk-5": {
+      "allowedUsers": {
+        "users": []
+      },
+      "name": "Desk 5",
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 25,
+            "x": 21
+          },
+          {
+            "x": 21,
+            "y": 26
+          },
+          {
+            "x": 21,
+            "y": 27
+          },
+          {
+            "x": 22,
+            "y": 27
+          },
+          {
+            "y": 26,
+            "x": 22
+          },
+          {
+            "x": 22,
+            "y": 25
+          },
+          {
+            "x": 23,
+            "y": 25
+          },
+          {
+            "y": 26,
+            "x": 23
+          },
+          {
+            "y": 27,
+            "x": 23
+          }
+        ]
+      },
+      "isDesk": true
+    },
+    "desk-3": {
+      "isDesk": true,
+      "allowedUsers": {
+        "users": []
+      },
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 18,
+            "y": 25
+          },
+          {
+            "x": 19,
+            "y": 25
+          },
+          {
+            "x": 20,
+            "y": 25
+          },
+          {
+            "y": 26,
+            "x": 20
+          },
+          {
+            "y": 26,
+            "x": 19
+          },
+          {
+            "y": 26,
+            "x": 18
+          },
+          {
+            "x": 18,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 19
+          },
+          {
+            "x": 20,
+            "y": 27
+          }
+        ]
+      },
+      "name": "Desk 3"
+    },
+    "desk-1": {
+      "name": "Desk 1",
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 25,
+            "x": 15
+          },
+          {
+            "y": 25,
+            "x": 16
+          },
+          {
+            "y": 25,
+            "x": 17
+          },
+          {
+            "y": 26,
+            "x": 17
+          },
+          {
+            "y": 26,
+            "x": 16
+          },
+          {
+            "x": 15,
+            "y": 26
+          },
+          {
+            "y": 27,
+            "x": 15
+          },
+          {
+            "y": 27,
+            "x": 16
+          },
+          {
+            "y": 27,
+            "x": 17
+          }
+        ]
+      },
+      "isDesk": true,
+      "allowedUsers": {
+        "users": []
+      }
+    },
+    "area-7": {
+      "allowedUsers": {
+        "users": []
+      },
+      "name": "Meeting Room",
+      "restricted": false,
+      "capacity": 12,
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 27,
+            "y": 21
+          },
+          {
+            "x": 28,
+            "y": 21
+          },
+          {
+            "y": 21,
+            "x": 29
+          },
+          {
+            "y": 21,
+            "x": 30
+          },
+          {
+            "y": 21,
+            "x": 31
+          },
+          {
+            "x": 32,
+            "y": 22
+          },
+          {
+            "x": 33,
+            "y": 22
+          },
+          {
+            "x": 33,
+            "y": 23
+          },
+          {
+            "x": 32,
+            "y": 21
+          },
+          {
+            "y": 22,
+            "x": 27
+          },
+          {
+            "x": 27,
+            "y": 23
+          },
+          {
+            "y": 24,
+            "x": 27
+          },
+          {
+            "y": 25,
+            "x": 27
+          },
+          {
+            "x": 27,
+            "y": 26
+          },
+          {
+            "x": 28,
+            "y": 26
+          },
+          {
+            "x": 28,
+            "y": 27
+          },
+          {
+            "x": 29,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 30
+          },
+          {
+            "y": 27,
+            "x": 31
+          },
+          {
+            "y": 27,
+            "x": 32
+          },
+          {
+            "x": 33,
+            "y": 27
+          },
+          {
+            "x": 34,
+            "y": 27
+          },
+          {
+            "y": 28,
+            "x": 32
+          },
+          {
+            "x": 31,
+            "y": 28
+          },
+          {
+            "y": 28,
+            "x": 30
+          },
+          {
+            "y": 27,
+            "x": 27
+          },
+          {
+            "x": 26,
+            "y": 27
+          },
+          {
+            "x": 29,
+            "y": 28
+          },
+          {
+            "x": 28,
+            "y": 28
+          },
+          {
+            "y": 28,
+            "x": 27
+          },
+          {
+            "y": 28,
+            "x": 26
+          },
+          {
+            "y": 28,
+            "x": 33
+          },
+          {
+            "x": 34,
+            "y": 28
+          },
+          {
+            "x": 34,
+            "y": 26
+          },
+          {
+            "y": 25,
+            "x": 34
+          },
+          {
+            "x": 34,
+            "y": 24
+          },
+          {
+            "y": 23,
+            "x": 34
+          },
+          {
+            "y": 22,
+            "x": 34
+          },
+          {
+            "x": 34,
+            "y": 21
+          },
+          {
+            "y": 20,
+            "x": 34
+          },
+          {
+            "x": 34,
+            "y": 19
+          },
+          {
+            "y": 18,
+            "x": 34
+          },
+          {
+            "x": 33,
+            "y": 19
+          },
+          {
+            "x": 32,
+            "y": 19
+          },
+          {
+            "x": 31,
+            "y": 19
+          },
+          {
+            "y": 18,
+            "x": 31
+          },
+          {
+            "x": 30,
+            "y": 18
+          },
+          {
+            "y": 18,
+            "x": 29
+          },
+          {
+            "x": 28,
+            "y": 18
+          },
+          {
+            "x": 27,
+            "y": 18
+          },
+          {
+            "y": 18,
+            "x": 26
+          },
+          {
+            "x": 32,
+            "y": 18
+          },
+          {
+            "x": 33,
+            "y": 18
+          },
+          {
+            "y": 19,
+            "x": 30
+          },
+          {
+            "y": 19,
+            "x": 29
+          },
+          {
+            "x": 28,
+            "y": 19
+          },
+          {
+            "x": 28,
+            "y": 20
+          },
+          {
+            "x": 27,
+            "y": 20
+          },
+          {
+            "y": 19,
+            "x": 27
+          },
+          {
+            "y": 20,
+            "x": 26
+          },
+          {
+            "x": 26,
+            "y": 21
+          },
+          {
+            "x": 29,
+            "y": 20
+          },
+          {
+            "y": 20,
+            "x": 30
+          },
+          {
+            "x": 31,
+            "y": 20
+          },
+          {
+            "x": 32,
+            "y": 20
+          },
+          {
+            "y": 21,
+            "x": 33
+          },
+          {
+            "y": 20,
+            "x": 33
+          },
+          {
+            "y": 19,
+            "x": 26
+          },
+          {
+            "y": 22,
+            "x": 26
+          },
+          {
+            "x": 26,
+            "y": 23
+          },
+          {
+            "y": 26,
+            "x": 26
+          },
+          {
+            "y": 25,
+            "x": 26
+          },
+          {
+            "x": 26,
+            "y": 24
+          },
+          {
+            "y": 23,
+            "x": 28
+          },
+          {
+            "y": 22,
+            "x": 28
+          },
+          {
+            "x": 29,
+            "y": 22
+          },
+          {
+            "y": 24,
+            "x": 28
+          },
+          {
+            "x": 28,
+            "y": 25
+          },
+          {
+            "x": 29,
+            "y": 24
+          },
+          {
+            "y": 23,
+            "x": 29
+          },
+          {
+            "y": 25,
+            "x": 29
+          },
+          {
+            "x": 29,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 30
+          },
+          {
+            "x": 30,
+            "y": 25
+          },
+          {
+            "y": 24,
+            "x": 31
+          },
+          {
+            "y": 23,
+            "x": 30
+          },
+          {
+            "x": 30,
+            "y": 22
+          },
+          {
+            "x": 31,
+            "y": 23
+          },
+          {
+            "y": 25,
+            "x": 31
+          },
+          {
+            "y": 24,
+            "x": 30
+          },
+          {
+            "y": 26,
+            "x": 31
+          },
+          {
+            "y": 25,
+            "x": 32
+          },
+          {
+            "x": 32,
+            "y": 24
+          },
+          {
+            "y": 23,
+            "x": 32
+          },
+          {
+            "x": 33,
+            "y": 24
+          },
+          {
+            "x": 33,
+            "y": 25
+          },
+          {
+            "x": 33,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 32
+          },
+          {
+            "x": 31,
+            "y": 22
+          }
+        ]
+      },
+      "isAmbient": false
+    },
+    "area-6": {
+      "name": "Succulent 1-on-1",
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 30,
+            "x": 32
+          },
+          {
+            "y": 30,
+            "x": 33
+          },
+          {
+            "x": 34,
+            "y": 30
+          }
+        ]
+      },
+      "isAmbient": false,
+      "capacity": 2,
+      "restricted": false,
+      "allowedUsers": {
+        "users": []
+      }
+    },
+    "area-9": {
+      "isAmbient": false,
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 32,
+            "y": 33
+          },
+          {
+            "y": 33,
+            "x": 33
+          },
+          {
+            "y": 33,
+            "x": 34
+          }
+        ]
+      },
+      "allowedUsers": {
+        "users": []
+      },
+      "restricted": false,
+      "name": "Flowers 1-on-1",
+      "capacity": 2
+    },
+    "area-8": {
+      "allowedUsers": {
+        "users": []
+      },
+      "name": "Waiting Room Table",
+      "restricted": false,
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 37,
+            "x": 17
+          },
+          {
+            "y": 37,
+            "x": 18
+          },
+          {
+            "x": 19,
+            "y": 37
+          },
+          {
+            "x": 19,
+            "y": 38
+          },
+          {
+            "y": 38,
+            "x": 18
+          },
+          {
+            "x": 17,
+            "y": 38
+          }
+        ]
+      },
+      "isAmbient": false
+    },
+    "desk-2": {
+      "isDesk": true,
+      "name": "Desk 2",
+      "allowedUsers": {
+        "users": []
+      },
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 28,
+            "x": 15
+          },
+          {
+            "x": 16,
+            "y": 28
+          },
+          {
+            "y": 28,
+            "x": 17
+          },
+          {
+            "y": 29,
+            "x": 17
+          },
+          {
+            "y": 29,
+            "x": 16
+          },
+          {
+            "y": 29,
+            "x": 15
+          },
+          {
+            "y": 30,
+            "x": 15
+          },
+          {
+            "x": 16,
+            "y": 30
+          },
+          {
+            "x": 17,
+            "y": 30
+          }
+        ]
+      }
+    },
+    "Focus Booth 4": {
+      "allowedUsers": {
+        "users": []
+      },
+      "name": "Focus Booth 4",
+      "restricted": false,
+      "requestedUsers": {
+        "users": {}
+      },
+      "isAmbient": false,
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 24,
+            "y": 20
+          },
+          {
+            "x": 24,
+            "y": 19
+          }
+        ]
+      }
+    }
+  },
+  "announcer": [],
+  "areas": {
+    "meeting room": {
+      "coords": [
+        {
+          "x1": 26,
+          "x2": 34,
+          "y2": 28,
+          "y1": 20
+        }
+      ]
+    },
+    "desk area": {
+      "coords": [
+        {
+          "x2": 24,
+          "y2": 32,
+          "y1": 24,
+          "x1": 14
+        }
+      ]
+    },
+    "social area": {
+      "coords": [
+        {
+          "x1": 0,
+          "y2": 35,
+          "y1": 30,
+          "x2": 5
+        }
+      ]
+    }
+  },
+  "name": "Main Office Floor",
+  "id": "office-main",
+  "floors": {}
+}

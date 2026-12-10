@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Walk helloworld</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script defer src="preview-data.js"></script>
+    <script defer src="preview.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Walk helloworld</h1>
+        <p id="location" role="status">Loading maps…</p>
+      </header>
+      <section class="viewer" aria-label="Map preview">
+        <div class="toolbar">
+          <nav aria-label="Maps">
+            <button type="button" data-map="office-main">Main Office Floor</button>
+            <button type="button" data-map="office-socials">Social Area</button>
+          </nav>
+          <label for="avatar">Avatar</label>
+          <select id="avatar">
+            <option value="sdk-example.png">Gather SDK avatar</option>
+            <option value="legacy-oldfemale-blue.png">Legacy blue avatar</option>
+            <option value="gather-classic-fallback.png">Classic silhouette</option>
+          </select>
+          <label for="desk-count">Workstations</label>
+          <select id="desk-count">
+            <option value="6">6 · Original</option>
+          </select>
+        </div>
+        <div class="stage">
+          <canvas
+            id="map"
+            aria-label="Interactive floor plan"
+            aria-describedby="instructions"
+            tabindex="0"
+          ></canvas>
+          <p id="error" role="alert" hidden></p>
+        </div>
+        <div class="toolbar">
+          <button type="button" id="overview" aria-pressed="false">Show whole map</button>
+          <button type="button" id="portal">Walk to portal</button>
+          <p id="instructions">
+            Use the arrow keys, WASD, or tap a floor tile. Blue tiles are portals.
+          </p>
+        </div>
+        <p class="desk-summary" id="desk-summary" aria-live="polite"></p>
+      </section>
+      <div class="directions" role="group" aria-label="Walk one tile">
+        <button type="button" data-direction="north" aria-label="Walk north">↑</button>
+        <button type="button" data-direction="west" aria-label="Walk west">←</button>
+        <button type="button" data-direction="south" aria-label="Walk south">↓</button>
+        <button type="button" data-direction="east" aria-label="Walk east">→</button>
+      </div>
+    </main>
+  </body>
+</html>

@@ -70,8 +70,14 @@ export const createWorkspaceSchema = z
       .union([z.literal('svg'), workspaceLayoutPresetSchema.exclude(['gather-hello-world'])])
       .optional(),
     privateOfficeCount: z.number().int().min(1).max(21).optional(),
+    deskCount: z.number().int().min(5).max(66).optional(),
   })
   .strict()
+  .refine(
+    ({ deskCount, roomCount, officeTemplate }) =>
+      deskCount === undefined || (officeTemplate === undefined && roomCount === undefined),
+    { path: ['deskCount'], message: 'Desk count applies to the default 50 Hello World map.' },
+  )
   .refine(({ roomCount, officeTemplate }) => roomCount === undefined || !officeTemplate, {
     path: ['roomCount'],
     message: 'Office templates and generated room counts are separate options.',

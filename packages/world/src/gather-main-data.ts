@@ -66,6 +66,12 @@ export const gatherMain = {
         tx: 16,
         ty: 51,
       },
+      bounds: {
+        tx: 15,
+        ty: 50,
+        width: 3,
+        height: 3,
+      },
       artwork: [167, 163, 162],
       removable: [
         {
@@ -87,6 +93,12 @@ export const gatherMain = {
       seat: {
         tx: 16,
         ty: 54,
+      },
+      bounds: {
+        tx: 15,
+        ty: 53,
+        width: 3,
+        height: 3,
       },
       artwork: [164, 169, 165],
       removable: [
@@ -122,6 +134,12 @@ export const gatherMain = {
         tx: 19,
         ty: 51,
       },
+      bounds: {
+        tx: 18,
+        ty: 50,
+        width: 3,
+        height: 3,
+      },
       artwork: [161, 179, 168, 171],
       removable: [
         {
@@ -143,6 +161,12 @@ export const gatherMain = {
       seat: {
         tx: 19,
         ty: 54,
+      },
+      bounds: {
+        tx: 18,
+        ty: 53,
+        width: 3,
+        height: 3,
       },
       artwork: [180, 166, 170, 172],
       removable: [
@@ -178,6 +202,12 @@ export const gatherMain = {
         tx: 22,
         ty: 51,
       },
+      bounds: {
+        tx: 21,
+        ty: 50,
+        width: 3,
+        height: 3,
+      },
       artwork: [173, 177, 174],
       removable: [
         {
@@ -199,6 +229,12 @@ export const gatherMain = {
       seat: {
         tx: 22,
         ty: 54,
+      },
+      bounds: {
+        tx: 21,
+        ty: 53,
+        width: 3,
+        height: 3,
       },
       artwork: [176, 175, 178],
       removable: [
@@ -234,6 +270,12 @@ export const gatherMain = {
         tx: 28,
         ty: 51,
       },
+      bounds: {
+        tx: 27,
+        ty: 50,
+        width: 3,
+        height: 3,
+      },
       artwork: [192, 189, 188],
       removable: [
         {
@@ -255,6 +297,12 @@ export const gatherMain = {
       seat: {
         tx: 28,
         ty: 54,
+      },
+      bounds: {
+        tx: 27,
+        ty: 53,
+        width: 3,
+        height: 3,
       },
       artwork: [193, 191, 190],
       removable: [
@@ -290,6 +338,12 @@ export const gatherMain = {
         tx: 31,
         ty: 51,
       },
+      bounds: {
+        tx: 30,
+        ty: 50,
+        width: 3,
+        height: 3,
+      },
       artwork: [194, 195, 198],
       removable: [
         {
@@ -311,6 +365,12 @@ export const gatherMain = {
       seat: {
         tx: 31,
         ty: 54,
+      },
+      bounds: {
+        tx: 30,
+        ty: 53,
+        width: 3,
+        height: 3,
       },
       artwork: [196, 197, 199],
       removable: [
@@ -346,6 +406,12 @@ export const gatherMain = {
         tx: 34,
         ty: 51,
       },
+      bounds: {
+        tx: 33,
+        ty: 50,
+        width: 3,
+        height: 3,
+      },
       artwork: [213, 216, 212],
       removable: [
         {
@@ -367,6 +433,12 @@ export const gatherMain = {
       seat: {
         tx: 34,
         ty: 54,
+      },
+      bounds: {
+        tx: 33,
+        ty: 53,
+        width: 3,
+        height: 3,
       },
       artwork: [215, 214, 217],
       removable: [
@@ -402,6 +474,12 @@ export const gatherMain = {
         tx: 37,
         ty: 51,
       },
+      bounds: {
+        tx: 36,
+        ty: 50,
+        width: 3,
+        height: 3,
+      },
       artwork: [200, 201, 204],
       removable: [
         {
@@ -423,6 +501,12 @@ export const gatherMain = {
       seat: {
         tx: 37,
         ty: 54,
+      },
+      bounds: {
+        tx: 36,
+        ty: 53,
+        width: 3,
+        height: 3,
       },
       artwork: [205, 202, 203],
       removable: [
@@ -458,6 +542,12 @@ export const gatherMain = {
         tx: 40,
         ty: 51,
       },
+      bounds: {
+        tx: 39,
+        ty: 50,
+        width: 3,
+        height: 3,
+      },
       artwork: [207, 210, 206],
       removable: [
         {
@@ -479,6 +569,12 @@ export const gatherMain = {
       seat: {
         tx: 40,
         ty: 54,
+      },
+      bounds: {
+        tx: 39,
+        ty: 53,
+        width: 3,
+        height: 3,
       },
       artwork: [209, 211, 208],
       removable: [
@@ -514,6 +610,12 @@ export const gatherMain = {
         tx: 43,
         ty: 51,
       },
+      bounds: {
+        tx: 42,
+        ty: 50,
+        width: 3,
+        height: 3,
+      },
       artwork: [222, 218, 219],
       removable: [
         {
@@ -535,6 +637,12 @@ export const gatherMain = {
       seat: {
         tx: 43,
         ty: 54,
+      },
+      bounds: {
+        tx: 42,
+        ty: 53,
+        width: 3,
+        height: 3,
       },
       artwork: [220, 223, 221],
       removable: [
@@ -570,6 +678,12 @@ export const gatherMain = {
         tx: 46,
         ty: 51,
       },
+      bounds: {
+        tx: 45,
+        ty: 50,
+        width: 3,
+        height: 3,
+      },
       artwork: [329, 330, 335],
       removable: [
         {
@@ -591,6 +705,12 @@ export const gatherMain = {
       seat: {
         tx: 46,
         ty: 54,
+      },
+      bounds: {
+        tx: 45,
+        ty: 53,
+        width: 3,
+        height: 3,
       },
       artwork: [331, 333, 337],
       removable: [
@@ -626,6 +746,12 @@ export const gatherMain = {
         tx: 49,
         ty: 51,
       },
+      bounds: {
+        tx: 48,
+        ty: 50,
+        width: 3,
+        height: 3,
+      },
       artwork: [327, 328, 336],
       removable: [
         {
@@ -647,6 +773,12 @@ export const gatherMain = {
       seat: {
         tx: 49,
         ty: 54,
+      },
+      bounds: {
+        tx: 48,
+        ty: 53,
+        width: 3,
+        height: 3,
       },
       artwork: [334, 332, 338],
       removable: [
@@ -682,6 +814,12 @@ export const gatherMain = {
         tx: 16,
         ty: 43,
       },
+      bounds: {
+        tx: 15,
+        ty: 42,
+        width: 3,
+        height: 3,
+      },
       artwork: [340, 339, 343],
       removable: [
         {
@@ -703,6 +841,12 @@ export const gatherMain = {
       seat: {
         tx: 16,
         ty: 46,
+      },
+      bounds: {
+        tx: 15,
+        ty: 45,
+        width: 3,
+        height: 3,
       },
       artwork: [341, 344, 342],
       removable: [
@@ -738,6 +882,12 @@ export const gatherMain = {
         tx: 19,
         ty: 43,
       },
+      bounds: {
+        tx: 18,
+        ty: 42,
+        width: 3,
+        height: 3,
+      },
       artwork: [346, 351, 347],
       removable: [
         {
@@ -759,6 +909,12 @@ export const gatherMain = {
       seat: {
         tx: 19,
         ty: 46,
+      },
+      bounds: {
+        tx: 18,
+        ty: 45,
+        width: 3,
+        height: 3,
       },
       artwork: [348, 349, 353],
       removable: [
@@ -794,6 +950,12 @@ export const gatherMain = {
         tx: 22,
         ty: 43,
       },
+      bounds: {
+        tx: 21,
+        ty: 42,
+        width: 3,
+        height: 3,
+      },
       artwork: [352, 345, 355, 357],
       removable: [
         {
@@ -815,6 +977,12 @@ export const gatherMain = {
       seat: {
         tx: 22,
         ty: 46,
+      },
+      bounds: {
+        tx: 21,
+        ty: 45,
+        width: 3,
+        height: 3,
       },
       artwork: [350, 356, 354, 358],
       removable: [
@@ -850,6 +1018,12 @@ export const gatherMain = {
         tx: 28,
         ty: 43,
       },
+      bounds: {
+        tx: 27,
+        ty: 42,
+        width: 3,
+        height: 3,
+      },
       artwork: [359, 363, 360],
       removable: [
         {
@@ -871,6 +1045,12 @@ export const gatherMain = {
       seat: {
         tx: 28,
         ty: 46,
+      },
+      bounds: {
+        tx: 27,
+        ty: 45,
+        width: 3,
+        height: 3,
       },
       artwork: [361, 362, 364],
       removable: [
@@ -906,6 +1086,12 @@ export const gatherMain = {
         tx: 31,
         ty: 43,
       },
+      bounds: {
+        tx: 30,
+        ty: 42,
+        width: 3,
+        height: 3,
+      },
       artwork: [366, 367, 371],
       removable: [
         {
@@ -927,6 +1113,12 @@ export const gatherMain = {
       seat: {
         tx: 31,
         ty: 46,
+      },
+      bounds: {
+        tx: 30,
+        ty: 45,
+        width: 3,
+        height: 3,
       },
       artwork: [368, 373, 369],
       removable: [
@@ -962,6 +1154,12 @@ export const gatherMain = {
         tx: 34,
         ty: 43,
       },
+      bounds: {
+        tx: 33,
+        ty: 42,
+        width: 3,
+        height: 3,
+      },
       artwork: [375, 377, 372, 365],
       removable: [
         {
@@ -983,6 +1181,12 @@ export const gatherMain = {
       seat: {
         tx: 34,
         ty: 46,
+      },
+      bounds: {
+        tx: 33,
+        ty: 45,
+        width: 3,
+        height: 3,
       },
       artwork: [376, 370, 374, 378],
       removable: [
@@ -1018,6 +1222,12 @@ export const gatherMain = {
         tx: 37,
         ty: 43,
       },
+      bounds: {
+        tx: 36,
+        ty: 42,
+        width: 3,
+        height: 3,
+      },
       artwork: [380, 383, 379],
       removable: [
         {
@@ -1039,6 +1249,12 @@ export const gatherMain = {
       seat: {
         tx: 37,
         ty: 46,
+      },
+      bounds: {
+        tx: 36,
+        ty: 45,
+        width: 3,
+        height: 3,
       },
       artwork: [384, 382, 381],
       removable: [
@@ -1074,6 +1290,12 @@ export const gatherMain = {
         tx: 40,
         ty: 43,
       },
+      bounds: {
+        tx: 39,
+        ty: 42,
+        width: 3,
+        height: 3,
+      },
       artwork: [386, 387, 391],
       removable: [
         {
@@ -1095,6 +1317,12 @@ export const gatherMain = {
       seat: {
         tx: 40,
         ty: 46,
+      },
+      bounds: {
+        tx: 39,
+        ty: 45,
+        width: 3,
+        height: 3,
       },
       artwork: [388, 389, 393],
       removable: [
@@ -1130,6 +1358,12 @@ export const gatherMain = {
         tx: 43,
         ty: 43,
       },
+      bounds: {
+        tx: 42,
+        ty: 42,
+        width: 3,
+        height: 3,
+      },
       artwork: [385, 392, 397, 395],
       removable: [
         {
@@ -1151,6 +1385,12 @@ export const gatherMain = {
       seat: {
         tx: 43,
         ty: 46,
+      },
+      bounds: {
+        tx: 42,
+        ty: 45,
+        width: 3,
+        height: 3,
       },
       artwork: [390, 398, 396, 394],
       removable: [
@@ -1186,6 +1426,12 @@ export const gatherMain = {
         tx: 46,
         ty: 43,
       },
+      bounds: {
+        tx: 45,
+        ty: 42,
+        width: 3,
+        height: 3,
+      },
       artwork: [400, 399, 403],
       removable: [
         {
@@ -1207,6 +1453,12 @@ export const gatherMain = {
       seat: {
         tx: 46,
         ty: 46,
+      },
+      bounds: {
+        tx: 45,
+        ty: 45,
+        width: 3,
+        height: 3,
       },
       artwork: [401, 402, 404],
       removable: [
@@ -1242,6 +1494,12 @@ export const gatherMain = {
         tx: 49,
         ty: 43,
       },
+      bounds: {
+        tx: 48,
+        ty: 42,
+        width: 3,
+        height: 3,
+      },
       artwork: [409, 405, 406],
       removable: [
         {
@@ -1263,6 +1521,12 @@ export const gatherMain = {
       seat: {
         tx: 49,
         ty: 46,
+      },
+      bounds: {
+        tx: 48,
+        ty: 45,
+        width: 3,
+        height: 3,
       },
       artwork: [408, 410, 407],
       removable: [
@@ -1298,6 +1562,12 @@ export const gatherMain = {
         tx: 16,
         ty: 35,
       },
+      bounds: {
+        tx: 15,
+        ty: 34,
+        width: 3,
+        height: 3,
+      },
       artwork: [423, 413, 411, 415],
       removable: [
         {
@@ -1319,6 +1589,12 @@ export const gatherMain = {
       seat: {
         tx: 16,
         ty: 38,
+      },
+      bounds: {
+        tx: 15,
+        ty: 37,
+        width: 3,
+        height: 3,
       },
       artwork: [412, 416, 414, 424],
       removable: [
@@ -1354,6 +1630,12 @@ export const gatherMain = {
         tx: 19,
         ty: 35,
       },
+      bounds: {
+        tx: 18,
+        ty: 34,
+        width: 3,
+        height: 3,
+      },
       artwork: [418, 417, 421],
       removable: [
         {
@@ -1375,6 +1657,12 @@ export const gatherMain = {
       seat: {
         tx: 19,
         ty: 38,
+      },
+      bounds: {
+        tx: 18,
+        ty: 37,
+        width: 3,
+        height: 3,
       },
       artwork: [420, 419, 422],
       removable: [
@@ -1410,6 +1698,12 @@ export const gatherMain = {
         tx: 22,
         ty: 35,
       },
+      bounds: {
+        tx: 21,
+        ty: 34,
+        width: 3,
+        height: 3,
+      },
       artwork: [440, 441, 444],
       removable: [
         {
@@ -1431,6 +1725,12 @@ export const gatherMain = {
       seat: {
         tx: 22,
         ty: 38,
+      },
+      bounds: {
+        tx: 21,
+        ty: 37,
+        width: 3,
+        height: 3,
       },
       artwork: [445, 443, 442],
       removable: [
@@ -1466,6 +1766,12 @@ export const gatherMain = {
         tx: 28,
         ty: 36,
       },
+      bounds: {
+        tx: 27,
+        ty: 35,
+        width: 3,
+        height: 3,
+      },
       artwork: [450, 446, 447],
       removable: [
         {
@@ -1487,6 +1793,12 @@ export const gatherMain = {
       seat: {
         tx: 28,
         ty: 39,
+      },
+      bounds: {
+        tx: 27,
+        ty: 38,
+        width: 3,
+        height: 3,
       },
       artwork: [448, 449, 451],
       removable: [
@@ -1522,6 +1834,12 @@ export const gatherMain = {
         tx: 31,
         ty: 36,
       },
+      bounds: {
+        tx: 30,
+        ty: 35,
+        width: 3,
+        height: 3,
+      },
       artwork: [452, 453, 456],
       removable: [
         {
@@ -1543,6 +1861,12 @@ export const gatherMain = {
       seat: {
         tx: 31,
         ty: 39,
+      },
+      bounds: {
+        tx: 30,
+        ty: 38,
+        width: 3,
+        height: 3,
       },
       artwork: [454, 455, 457],
       removable: [
@@ -1578,6 +1902,12 @@ export const gatherMain = {
         tx: 34,
         ty: 36,
       },
+      bounds: {
+        tx: 33,
+        ty: 35,
+        width: 3,
+        height: 3,
+      },
       artwork: [462, 459, 458],
       removable: [
         {
@@ -1599,6 +1929,12 @@ export const gatherMain = {
       seat: {
         tx: 34,
         ty: 39,
+      },
+      bounds: {
+        tx: 33,
+        ty: 38,
+        width: 3,
+        height: 3,
       },
       artwork: [460, 463, 461],
       removable: [
@@ -1634,6 +1970,12 @@ export const gatherMain = {
         tx: 37,
         ty: 36,
       },
+      bounds: {
+        tx: 36,
+        ty: 35,
+        width: 3,
+        height: 3,
+      },
       artwork: [468, 465, 464],
       removable: [
         {
@@ -1655,6 +1997,12 @@ export const gatherMain = {
       seat: {
         tx: 37,
         ty: 39,
+      },
+      bounds: {
+        tx: 36,
+        ty: 38,
+        width: 3,
+        height: 3,
       },
       artwork: [469, 466, 467],
       removable: [
@@ -1690,6 +2038,12 @@ export const gatherMain = {
         tx: 40,
         ty: 36,
       },
+      bounds: {
+        tx: 39,
+        ty: 35,
+        width: 3,
+        height: 3,
+      },
       artwork: [470, 474, 471],
       removable: [
         {
@@ -1711,6 +2065,12 @@ export const gatherMain = {
       seat: {
         tx: 40,
         ty: 39,
+      },
+      bounds: {
+        tx: 39,
+        ty: 38,
+        width: 3,
+        height: 3,
       },
       artwork: [472, 473, 475],
       removable: [
@@ -1746,6 +2106,12 @@ export const gatherMain = {
         tx: 16,
         ty: 27,
       },
+      bounds: {
+        tx: 15,
+        ty: 26,
+        width: 3,
+        height: 3,
+      },
       artwork: [477, 480, 476],
       removable: [
         {
@@ -1767,6 +2133,12 @@ export const gatherMain = {
       seat: {
         tx: 16,
         ty: 30,
+      },
+      bounds: {
+        tx: 15,
+        ty: 29,
+        width: 3,
+        height: 3,
       },
       artwork: [478, 479, 481],
       removable: [
@@ -1802,6 +2174,12 @@ export const gatherMain = {
         tx: 19,
         ty: 27,
       },
+      bounds: {
+        tx: 18,
+        ty: 26,
+        width: 3,
+        height: 3,
+      },
       artwork: [483, 486, 482],
       removable: [
         {
@@ -1823,6 +2201,12 @@ export const gatherMain = {
       seat: {
         tx: 19,
         ty: 30,
+      },
+      bounds: {
+        tx: 18,
+        ty: 29,
+        width: 3,
+        height: 3,
       },
       artwork: [485, 484, 487],
       removable: [
@@ -1858,6 +2242,12 @@ export const gatherMain = {
         tx: 22,
         ty: 27,
       },
+      bounds: {
+        tx: 21,
+        ty: 26,
+        width: 3,
+        height: 3,
+      },
       artwork: [488, 489, 492],
       removable: [
         {
@@ -1879,6 +2269,12 @@ export const gatherMain = {
       seat: {
         tx: 22,
         ty: 30,
+      },
+      bounds: {
+        tx: 21,
+        ty: 29,
+        width: 3,
+        height: 3,
       },
       artwork: [490, 491, 493],
       removable: [

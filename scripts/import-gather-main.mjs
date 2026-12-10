@@ -19,6 +19,12 @@ const desks = Object.entries(map.nooks)
     return {
       label: nook.name,
       seat: { tx: chair.x, ty: chair.y },
+      bounds: {
+        tx: Math.min(...cells.map(({ x }) => x)),
+        ty: Math.min(...cells.map(({ y }) => y)),
+        width: Math.max(...cells.map(({ x }) => x)) - Math.min(...cells.map(({ x }) => x)) + 1,
+        height: Math.max(...cells.map(({ y }) => y)) - Math.min(...cells.map(({ y }) => y)) + 1,
+      },
       artwork: furniture.map(({ zIndex }) => zIndex),
       removable: cells
         .filter(

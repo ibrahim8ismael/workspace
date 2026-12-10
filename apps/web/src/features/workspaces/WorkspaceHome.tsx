@@ -9,10 +9,11 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import type { WorkspaceDto, WorkspaceLayoutPreset } from '@gather/contracts';
+import type { WorkspaceDto } from '@gather/contracts';
 import { invitationCodeSchema } from '@gather/contracts';
 import {
-  DEFAULT_WORKSPACE_LAYOUT,
+  GATHER_MIN_DESKS,
+  GATHER_MAX_DESKS,
   TILE_SIZE_PX,
   WORKSPACE_LAYOUT_PRESETS,
   generateWorkspaceLayoutPreset,
@@ -92,12 +93,9 @@ export function WorkspaceHome({
 }: Props) {
   const [companyName, setCompanyName] = useState('');
   const [slug, setSlug] = useState('');
-  const [officeTemplate, setOfficeTemplate] = useState<WorkspaceLayoutPreset | 'svg'>(
-    'repo-campus-hall',
-  );
-  const [privateOfficeCount, setPrivateOfficeCount] = useState<number>(
-    WORKSPACE_LAYOUT_PRESETS['repo-campus-hall'].defaultPrivateOffices,
-  );
+  const preset = 'gather-hello-world';
+  const defaultDeskCount = WORKSPACE_LAYOUT_PRESETS[preset].defaultPrivateOffices;
+  const [deskCount, setDeskCount] = useState<number>(defaultDeskCount);
   const validInvitationLink =
     invitationRoute && invitationCodeSchema.safeParse(invitationToken).success;
   const [companyQuery, setCompanyQuery] = useState('');
@@ -219,18 +217,12 @@ export function WorkspaceHome({
     onUnauthorized();
   }
 
-  const preset = officeTemplate === 'svg' ? undefined : officeTemplate;
   const pilotPreview =
     dialog === 'create'
-      ? preset
-        ? generateWorkspaceLayoutPreset(
-            preset,
-            Math.min(
-              Math.max(Math.trunc(privateOfficeCount), 1),
-              WORKSPACE_LAYOUT_PRESETS[preset].maxPrivateOffices,
-            ),
-          )
-        : DEFAULT_WORKSPACE_LAYOUT
+      ? generateWorkspaceLayoutPreset(
+          preset,
+          Math.min(Math.max(deskCount, GATHER_MIN_DESKS), GATHER_MAX_DESKS),
+        )
       : [];
   const previewSize = getWorkspaceLayoutProfile(preset, pilotPreview).size;
 
@@ -239,8 +231,7 @@ export function WorkspaceHome({
     const input = {
       name: companyName,
       slug,
-      officeTemplate,
-      ...(officeTemplate !== 'svg' && { privateOfficeCount }),
+      deskCount,
     };
     const key = createKey.current.forPayload(input);
     const current = lifecycle.current;
@@ -259,8 +250,7 @@ export function WorkspaceHome({
       setCreateUncertain(false);
       setCompanyName('');
       setSlug('');
-      setOfficeTemplate('repo-campus-hall');
-      setPrivateOfficeCount(WORKSPACE_LAYOUT_PRESETS['repo-campus-hall'].defaultPrivateOffices);
+      setDeskCount(defaultDeskCount);
       closeDialog();
       onWorkspaces((rows) => [
         result.workspace,
@@ -678,43 +668,20 @@ export function WorkspaceHome({
                   </span>
                 </label>
                 <label className="dashboard-label">
-                  Office floor plan
-                  <select
-                    value={officeTemplate}
+                  Desks
+                  <input
+                    type="number"
+                    min={GATHER_MIN_DESKS}
+                    max={GATHER_MAX_DESKS}
+                    value={deskCount || ''}
+                    required
                     disabled={mutating}
                     onChange={(event) => {
-                      const choice = event.target.value as WorkspaceLayoutPreset | 'svg';
-                      setOfficeTemplate(choice);
-                      if (choice !== 'svg')
-                        setPrivateOfficeCount(
-                          WORKSPACE_LAYOUT_PRESETS[choice].defaultPrivateOffices,
-                        );
+                      setDeskCount(Math.trunc(Number(event.target.value)) || 0);
                       setCreateUncertain(false);
                     }}
-                  >
-                    <option value="repo-campus-hall">Office Campus · open hall</option>
-                    <option value="startup">Startup · two wings</option>
-                    <option value="corporate">Corporate · three wings</option>
-                    <option value="svg">Compact · four modules</option>
-                  </select>
+                  />
                 </label>
-                {preset && (
-                  <label className="dashboard-label">
-                    Private offices
-                    <input
-                      type="number"
-                      min={1}
-                      max={WORKSPACE_LAYOUT_PRESETS[preset].maxPrivateOffices}
-                      value={privateOfficeCount || ''}
-                      required
-                      disabled={mutating}
-                      onChange={(event) => {
-                        setPrivateOfficeCount(Number(event.target.value) || 0);
-                        setCreateUncertain(false);
-                      }}
-                    />
-                  </label>
-                )}
                 <svg
                   className="workspace-map-creation-preview"
                   viewBox={`0 0 ${previewSize.width * TILE_SIZE_PX} ${previewSize.height * TILE_SIZE_PX}`}

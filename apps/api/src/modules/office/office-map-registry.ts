@@ -21,7 +21,7 @@ import {
   getWorkspaceLayoutTemplate,
   generateWorkspaceOfficeGeometry,
   compileWorkspaceLayout,
-  gatherDeskLabel,
+  gatherDeskDetails,
   validateOfficeGeometry,
 } from '@gather/world';
 import commonsManifestJson from '@gather/assets/manifests/commons-map.json' with { type: 'json' };
@@ -33,8 +33,7 @@ export function claimableDesks(map: TrustedOfficeMap) {
     return map.geometry.objects.flatMap(({ seats }, group) =>
       seats.map((seat, index) => ({
         ...seat,
-        label: gatherDeskLabel(group * 10 + index),
-        claimArea: { ...seat.tile, width: 1, height: 1 },
+        ...gatherDeskDetails(group * 10 + index),
       })),
     );
   }

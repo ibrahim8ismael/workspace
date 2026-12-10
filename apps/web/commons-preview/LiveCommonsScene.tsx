@@ -180,7 +180,7 @@ function mountScene(
       ),
     ),
   );
-  const studio = classicStudio || orthogonalStudio;
+  const studio = classicStudio || orthogonalStudio || Boolean(gatherArt);
   const { catalog } = assets;
   const frames: Array<Frame | ObjectFrame> = [...assets.avatarFrames, ...assets.objectFrames];
   let disposed = false;
@@ -332,7 +332,11 @@ function mountScene(
             ...workspaceDoorGeometry,
             ...fixedDoors,
           ]) {
-            if (!lockedRoomIds.has(roomId)) continue;
+            if (
+              !lockedRoomIds.has(roomId) &&
+              !meetingZones.some(({ zoneId, meeting }) => zoneId === roomId && meeting?.locked)
+            )
+              continue;
             for (const { side, at, span } of entrances) {
               const horizontal = side === 'north' || side === 'south';
               const x =
@@ -460,7 +464,7 @@ function mountScene(
             String(svgLayout.filter(({ templateId }) => templateId === 'private-office').length),
           );
         }
-        const lighting = this.add.graphics().setDepth(10_000_000);
+        const lighting = this.add.graphics().setDepth(gatherArt ? 0.5 : 10_000_000);
         let displayedRoomId: string | null | undefined;
         const drawLighting = (zone: WorkspaceRoomLight | null) => {
           const nextRoomId = zone?.roomId ?? null;
@@ -534,10 +538,37 @@ function mountScene(
                 tileSize: zone.tileSize,
               }
             : null;
+        let currentMeetingZone = initialCurrentMeetingZone;
+        let gatherDesks: readonly OfficeDesk[] = [];
+        const drawGatherLighting = () => {
+          const local = latest.participants.find(
+            ({ participationId }) => participationId === localParticipationId,
+          );
+          const point = local && pixelToTile(local.position);
+          const desk =
+            point &&
+            gatherDesks.find(
+              ({ seatId, claimArea: area, status }) =>
+                (status === 'yours' || local?.seatId === seatId) &&
+                point.tx >= area.tx &&
+                point.tx < area.tx + area.width &&
+                point.ty >= area.ty &&
+                point.ty < area.ty + area.height,
+            );
+          drawLighting(
+            desk
+              ? { roomId: desk.seatId, label: desk.label, bounds: desk.claimArea, tileSize }
+              : meetingRoomLight(currentMeetingZone),
+          );
+        };
         applyMeetingZones(initialMeetingZones);
         if (!svgLayout || gatherArt) {
-          drawLighting(meetingRoomLight(initialCurrentMeetingZone));
-          applyCurrentMeetingZone = (zone) => drawLighting(meetingRoomLight(zone));
+          drawLighting(meetingRoomLight(currentMeetingZone));
+          applyCurrentMeetingZone = (zone) => {
+            currentMeetingZone = zone;
+            if (gatherArt) drawGatherLighting();
+            else drawLighting(meetingRoomLight(zone));
+          };
         }
 
         if (gatherArt) {
@@ -806,6 +837,10 @@ function mountScene(
         }
         const deskMarkers = this.add.group();
         applyDesks = (desks) => {
+          if (gatherArt) {
+            gatherDesks = desks;
+            drawGatherLighting();
+          }
           deskMarkers.clear(true, true);
           for (const { tile, status } of desks) {
             const { text, color } = deskDisplay[status];
@@ -1276,7 +1311,7 @@ function mountScene(
               view = {
                 image: image.setDepth(avatarDepth + participant.position.y),
                 name: name.setDepth(avatarDepth + participant.position.y + 1),
-                ...(orthogonalStudio && {
+                ...((orthogonalStudio || gatherArt) && {
                   playback: new AvatarPositionPlayback(participant.position, receivedAt),
                 }),
                 motion: {
@@ -1338,7 +1373,8 @@ function mountScene(
           const local = snapshot.participants.find(
             ({ participationId }) => participationId === localParticipationId,
           );
-          if (svgLayout && !gatherArt) drawWorkspaceRoomVisuals(snapshot);
+          if (gatherArt) drawGatherLighting();
+          else if (svgLayout) drawWorkspaceRoomVisuals(snapshot);
           if (local && bootstrap.layoutPreset) {
             const canvas = this.game.canvas;
             const { tx, ty } = pixelToTile(local.position);

@@ -4,6 +4,7 @@ import { gatherMain } from './gather-main-data.js';
 import type { OfficeGeometry, TilePoint } from './types.js';
 
 export const GATHER_MAIN_SIZE = { width: gatherMain.width, height: gatherMain.height };
+export const GATHER_MIN_DESKS = 5;
 export const GATHER_MAX_DESKS = gatherMain.desks.length;
 const neighbors = [
   { tx: 0, ty: 1 },
@@ -18,8 +19,8 @@ export function gatherDeskArtworkToHide(count: number) {
 }
 
 export function compileGatherMain(count: number) {
-  if (!Number.isInteger(count) || count < 5 || count > GATHER_MAX_DESKS)
-    throw new RangeError(`Choose a desk count from 5 to ${GATHER_MAX_DESKS}.`);
+  if (!Number.isInteger(count) || count < GATHER_MIN_DESKS || count > GATHER_MAX_DESKS)
+    throw new RangeError(`Choose a desk count from ${GATHER_MIN_DESKS} to ${GATHER_MAX_DESKS}.`);
   const { width, height, terrain, desks, zones } = gatherMain;
   const clear = new Set(desks.slice(count).flatMap(({ removable }) => removable.map(cell)));
   const blockedTiles = terrain
@@ -57,6 +58,8 @@ export function compileGatherMain(count: number) {
   return { geometry, validated: validateOfficeGeometry(geometry) };
 }
 
-export function gatherDeskLabel(index: number) {
-  return gatherMain.desks[index]?.label ?? 'Desk';
+export function gatherDeskDetails(index: number) {
+  const desk = gatherMain.desks[index];
+  if (!desk) throw new RangeError('Unknown Gather desk.');
+  return { label: desk.label, claimArea: desk.bounds };
 }

@@ -44,7 +44,7 @@ export function WorkspaceMapEditor({ api, workspace, onPublished }: Props) {
   const [placements, setPlacements] = useState<readonly Placement[]>([]);
   const [selectedId, setSelectedId] = useState('');
   const [preset, setPreset] = useState<WorkspaceLayoutPresetId>();
-  const [presetChoice, setPresetChoice] = useState<WorkspaceLayoutPresetId>('repo-campus-hall');
+  const [presetChoice, setPresetChoice] = useState<WorkspaceLayoutPresetId>('gather-hello-world');
   const [countInput, setCountInput] = useState('');
   const [moduleName, setModuleName] = useState<string>();
   const [confirmReplacement, setConfirmReplacement] = useState(false);
@@ -120,7 +120,7 @@ export function WorkspaceMapEditor({ api, workspace, onPublished }: Props) {
         setSnapshot(next);
         setPlacements(next.placements);
         setPreset(next.preset);
-        setPresetChoice('repo-campus-hall');
+        setPresetChoice('gather-hello-world');
         setCountInput('');
         setModuleName(undefined);
         setReplacement(null);
@@ -395,13 +395,6 @@ export function WorkspaceMapEditor({ api, workspace, onPublished }: Props) {
                 onChange={(event) => setPresetChoice(event.target.value as WorkspaceLayoutPresetId)}
               >
                 <option value="gather-hello-world">50 Hello World</option>
-                <option value="repo-campus-hall">Office Campus · open hall</option>
-                <option value="repo-campus">Office Campus · original layout</option>
-                <option value="studio-expandable">Studio · expandable floor plan</option>
-                <option value="studio-orthogonal">Studio · fixed floor plan</option>
-                <option value="studio">Classic Studio · central team office</option>
-                <option value="startup">Startup · two wings</option>
-                <option value="corporate">Corporate · three wings</option>
               </select>
             </label>
             <button

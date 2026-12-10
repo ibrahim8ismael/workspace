@@ -170,6 +170,7 @@ const layoutPlacementSchema = new Schema<WorkspaceLayoutPlacementDto>(
   {
     id: { type: String, required: true },
     name: { type: String },
+    deskCount: { type: Number, min: 5, max: 66 },
     templateId: {
       type: String,
       enum: [
@@ -200,6 +201,7 @@ const officeSchema = new Schema<OfficeRecord>(
     draftPreset: {
       type: String,
       enum: [
+        'gather-hello-world',
         'repo-campus-hall',
         'repo-campus',
         'studio-expandable',
@@ -212,6 +214,7 @@ const officeSchema = new Schema<OfficeRecord>(
     publishedPreset: {
       type: String,
       enum: [
+        'gather-hello-world',
         'repo-campus-hall',
         'repo-campus',
         'studio-expandable',

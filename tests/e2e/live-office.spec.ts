@@ -183,7 +183,7 @@ type LiveMediaOfficeFixture = {
 
 let liveMediaOfficeFixture: Promise<LiveMediaOfficeFixture> | null = null;
 
-function getLiveMediaOfficeFixture(): Promise<LiveMediaOfficeFixture> {
+function getLiveMediaOfficeFixture(useInviteLink = false): Promise<LiveMediaOfficeFixture> {
   liveMediaOfficeFixture ??= (async () => {
     const fixtureId = randomUUID();
     const ownerEmail = `cp085-owner-${fixtureId}@example.test`;
@@ -204,23 +204,41 @@ function getLiveMediaOfficeFixture(): Promise<LiveMediaOfficeFixture> {
     const workspaceBody = (await workspaceResponse.json()) as { workspace: { id: string } };
     const workspaceId = workspaceBody.workspace.id;
 
-    const invitation = await postJson(
-      owner.client,
-      `/api/workspaces/${workspaceId}/invitations`,
-      { email: memberEmail },
-      owner.csrf,
-      true,
-    );
-    expect(invitation.status()).toBe(201);
-    const invitationToken = await mailToken(memberEmail, 'Join a company');
-    const accepted = await postJson(
-      member.client,
-      '/api/invitations/accept',
-      { token: invitationToken },
-      member.csrf,
-      true,
-    );
-    expect(accepted.status()).toBe(200);
+    if (useInviteLink) {
+      const link = await owner.client.put(`/api/workspaces/${workspaceId}/invite-link`, {
+        data: { expectedGeneration: null },
+        headers: { 'X-CSRF-Token': owner.csrf, 'Idempotency-Key': randomUUID() },
+      });
+      const { url } = await json(link);
+      const token = new URLSearchParams(new URL(String(url)).hash.slice(1)).get('token');
+      expect(token).toBeTruthy();
+      const accepted = await postJson(
+        member.client,
+        '/api/invite-links/accept',
+        { token },
+        member.csrf,
+        true,
+      );
+      expect(accepted.status()).toBe(200);
+    } else {
+      const invitation = await postJson(
+        owner.client,
+        `/api/workspaces/${workspaceId}/invitations`,
+        { email: memberEmail },
+        owner.csrf,
+        true,
+      );
+      expect(invitation.status()).toBe(201);
+      const invitationToken = await mailToken(memberEmail, 'Join a company');
+      const accepted = await postJson(
+        member.client,
+        '/api/invitations/accept',
+        { token: invitationToken },
+        member.csrf,
+        true,
+      );
+      expect(accepted.status()).toBe(200);
+    }
     return { owner, member, workspaceId };
   })();
   return liveMediaOfficeFixture;
@@ -5962,5 +5980,100 @@ test('deployed SPA routes retain auth destinations, reload nested pages and deny
   } finally {
     await anonymous.close();
     await office.context.close();
+  }
+});
+
+test('50 Hello World office applies desk counts and synchronizes two accounts', async ({
+  browser,
+}) => {
+  test.skip(!enabled, 'Set LIVE_OFFICE_E2E=1 to use the local Docker stack.');
+  test.setTimeout(120_000);
+  const { owner, member, workspaceId } = await getLiveMediaOfficeFixture(true);
+  const ownerOffice = await companyPage(browser, owner.client, workspaceId);
+  const memberOffice = await companyPage(browser, member.client, workspaceId);
+  const detail = (await json(await owner.client.get(`/api/workspaces/${workspaceId}`)))
+    .workspace as { officeId: string };
+  const path = `/api/workspaces/${workspaceId}/offices/${detail.officeId}`;
+  try {
+    const page = ownerOffice.page;
+    await page.goto(`${appOrigin}/companies/${workspaceId}/settings`);
+    await page.getByRole('button', { name: 'Edit office map' }).click();
+    const editor = page.getByRole('region', { name: 'Office map editor' });
+    await editor.getByLabel('Replace with preset').selectOption('gather-hello-world');
+    await editor.getByRole('button', { name: 'Preview replacement' }).click();
+    await expect(editor.locator('[data-desk-count="50"]')).toBeVisible();
+    await editor.getByRole('button', { name: 'Confirm replacement' }).click();
+    for (const count of [5, 6, 10, 15, 50]) {
+      await editor.getByLabel('Desks', { exact: true }).fill(String(count));
+      await editor.getByRole('button', { name: 'Apply count' }).click();
+      await expect(editor.locator(`[data-desk-count="${count}"]`)).toBeVisible();
+      if (count === 5 || count === 50) {
+        await editor.getByRole('button', { name: 'Save draft' }).click();
+        await expect(editor.getByRole('status')).toHaveText('Draft saved.');
+        await editor.getByRole('button', { name: 'Publish map' }).click();
+        await expect(editor.getByRole('status')).toContainText('Map published.');
+        const office = await json(await member.client.get(path));
+        const geometry = office.geometry as OfficeGeometry;
+        expect(geometry.objects.flatMap(({ seats }) => seats)).toHaveLength(count);
+      }
+    }
+    const wsPositions = (tab: Page) => {
+      let position: { x: number; y: number } | undefined;
+      const observe = (raw: string | Buffer) => {
+        const data = String(raw);
+        if (!data.startsWith('42/office,')) return;
+        const [kind, payload] = JSON.parse(data.slice('42/office,'.length));
+        if (!['office:ready', 'world:snapshot', 'world:delta'].includes(kind)) return;
+        const participants =
+          payload.participants ?? payload.snapshot?.participants ?? payload.upserts ?? [];
+        const match = participants.find(
+          (item: { displayName: string }) => item.displayName === owner.account.displayName,
+        );
+        if (match) position = match.position;
+      };
+      tab.on('websocket', (ws) => ws.on('framereceived', ({ payload }) => observe(payload)));
+      return () => position;
+    };
+    const ownerPosition = wsPositions(page);
+    const memberPosition = wsPositions(memberOffice.page);
+    await Promise.all(
+      [page, memberOffice.page].map(async (tab) => {
+        await tab.goto(`${appOrigin}/companies/${workspaceId}/office`);
+        await tab.getByRole('button', { name: 'Join', exact: true }).click();
+        await expect(tab.getByRole('img', { name: /^50 Hello World live office/ })).toHaveAttribute(
+          'data-desk-count',
+          '50',
+        );
+        await expect(tab.getByText('2 people in the office', { exact: true })).toBeVisible();
+      }),
+    );
+    await expect.poll(memberPosition).toBeDefined();
+    const initialPosition = memberPosition();
+    await page
+      .getByRole('group', { name: 'Live Commons office map with server-positioned participants' })
+      .focus();
+    await page.keyboard.down('ArrowUp');
+    try {
+      await expect.poll(memberPosition).not.toEqual(initialPosition);
+    } finally {
+      await page.keyboard.up('ArrowUp');
+    }
+    await expect
+      .poll(() =>
+        Boolean(
+          ownerPosition() && JSON.stringify(ownerPosition()) === JSON.stringify(memberPosition()),
+        ),
+      )
+      .toBe(true);
+    const fixturePath = process.env['GATHER_LOCAL_FIXTURE_FILE'];
+    if (fixturePath) {
+      await writeFile(
+        fixturePath,
+        `Office: ${appOrigin}/companies/${workspaceId}/office\nEditor: ${appOrigin}/companies/${workspaceId}/settings\nOwner: ${owner.email}\nMember: ${member.email}\nPassword (both local accounts): ${password}\n`,
+        { mode: 0o600, flag: 'wx' },
+      );
+    }
+  } finally {
+    await Promise.all([ownerOffice.context.close(), memberOffice.context.close()]);
   }
 });

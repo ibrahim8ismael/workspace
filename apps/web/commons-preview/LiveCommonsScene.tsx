@@ -43,6 +43,7 @@ import { deskPlantUrl } from '../sprites/repoOfficeAssets';
 import { deskDisplay } from '../src/features/office/desk-claims';
 import { createCommonsSceneCleanup } from './scene-lifecycle';
 import './preview.css';
+import { gatherWorkspaceArt } from './gather-workspace-art';
 
 type Assets = ReturnType<typeof readPreview>;
 type Frame = Assets['avatarFrames'][number];
@@ -162,7 +163,10 @@ function mountScene(
     };
   }
   const geometry = bootstrap.geometry ?? assets.geometry;
-  const svgLayout = bootstrap.layout;
+  const gatherDeskCount =
+    bootstrap.layoutPreset === 'gather-hello-world' ? bootstrap.layout?.[0]?.deskCount : undefined;
+  const gatherArt = gatherDeskCount === undefined ? undefined : gatherWorkspaceArt(gatherDeskCount);
+  const svgLayout = gatherArt ? [] : bootstrap.layout;
   const classicStudio = bootstrap.layoutPreset === 'studio';
   const compactHall = bootstrap.layoutPreset === 'repo-campus-hall';
   const worldBounds = bootstrap.manifest.bounds;
@@ -211,6 +215,9 @@ function mountScene(
     scene: {
       preload(this: Phaser.Scene) {
         if (svgLayout) this.load.image(temporaryItemTexture, deskPlantUrl);
+        if (gatherArt)
+          for (const [key, url] of new Map(gatherArt.map(({ key, url }) => [key, url])))
+            this.load.image(key, url);
         for (const frame of frames) this.load.image(frame.key, frame.url);
         if (studio) {
           this.load.spritesheet(avatarTexture, campus ? campusAvatar : workspaceStudioAvatar, {
@@ -252,6 +259,7 @@ function mountScene(
           (orthogonalStudio &&
             (!this.textures.exists(orthogonalOpenAreaTexture) ||
               [...furniture.keys()].some((key) => !this.textures.exists(key)))) ||
+          (gatherArt && gatherArt.some(({ key }) => !this.textures.exists(key))) ||
           missingLayoutArt ||
           (compactHall && !this.textures.exists(northOfficeTexture)) ||
           frames.some((frame) => !this.textures.exists(frame.key))
@@ -297,7 +305,11 @@ function mountScene(
           this.game.canvas?.setAttribute(
             'aria-label',
             [
-              svgLayout ? 'Live workspace floor plan.' : 'Live Commons office map.',
+              gatherArt
+                ? '50 Hello World live office.'
+                : svgLayout
+                  ? 'Live workspace floor plan.'
+                  : 'Live Commons office map.',
               ...doorLabels,
               ...locked.map(({ label }) => `${label} locked`),
               ...workspaceDoorGeometry
@@ -361,7 +373,7 @@ function mountScene(
                 .setDepth(3),
             );
           }
-          if (!svgLayout) drawMeetingDoors(zones);
+          if (!svgLayout || gatherArt) drawMeetingDoors(zones);
           drawRoomLocks();
         };
         const drawDoorStates = (
@@ -440,6 +452,8 @@ function mountScene(
             })),
           );
         this.game.canvas?.setAttribute('data-map-version', bootstrap.mapVersion);
+        if (gatherDeskCount !== undefined)
+          this.game.canvas?.setAttribute('data-desk-count', String(gatherDeskCount));
         if (svgLayout) {
           this.game.canvas?.setAttribute(
             'data-private-office-count',
@@ -521,12 +535,32 @@ function mountScene(
               }
             : null;
         applyMeetingZones(initialMeetingZones);
-        if (!svgLayout) {
+        if (!svgLayout || gatherArt) {
           drawLighting(meetingRoomLight(initialCurrentMeetingZone));
           applyCurrentMeetingZone = (zone) => drawLighting(meetingRoomLight(zone));
         }
 
-        if (svgLayout) {
+        if (gatherArt) {
+          const floor = this.textures.createCanvas('gather-floor', mapWidth, mapHeight);
+          if (!floor) {
+            failed();
+            return;
+          }
+          const context = floor.getContext();
+          context.imageSmoothingEnabled = false;
+          for (const { key, x, y, width, height } of gatherArt) {
+            const sprite = this.textures.get(key).getSourceImage() as HTMLImageElement;
+            context.drawImage(
+              sprite,
+              x,
+              y,
+              width ?? sprite.naturalWidth,
+              height ?? sprite.naturalHeight,
+            );
+          }
+          floor.refresh();
+          this.add.image(0, 0, 'gather-floor').setOrigin(0).setDepth(-100);
+        } else if (svgLayout) {
           // Corridor patterns and room art are immutable after bootstrap. Rasterize them once.
           const floor = this.textures.createCanvas('workspace-floor', mapWidth, mapHeight);
           if (!floor) {
@@ -1304,7 +1338,7 @@ function mountScene(
           const local = snapshot.participants.find(
             ({ participationId }) => participationId === localParticipationId,
           );
-          if (svgLayout) drawWorkspaceRoomVisuals(snapshot);
+          if (svgLayout && !gatherArt) drawWorkspaceRoomVisuals(snapshot);
           if (local && bootstrap.layoutPreset) {
             const canvas = this.game.canvas;
             const { tx, ty } = pixelToTile(local.position);

@@ -1,4 +1,5 @@
 import { TILE_SIZE_PX, canStep, createTileCollision, isTileInBounds } from './collision.js';
+import { compileGatherMain, GATHER_MAIN_SIZE, GATHER_MAX_DESKS } from './gather-main.js';
 import { validateOfficeGeometry } from './geometry.js';
 import type { OfficeGeometry, OfficeObjectDefinition, TilePoint, TileRect } from './types.js';
 
@@ -163,6 +164,7 @@ export type EditableWorkspaceLayoutTemplateId = Exclude<
 export interface WorkspaceLayoutPlacement {
   readonly id: string;
   readonly name?: string | undefined;
+  readonly deskCount?: number | undefined;
   readonly templateId: WorkspaceLayoutTemplateId;
   readonly origin: TilePoint;
 }
@@ -184,6 +186,7 @@ export const WORKSPACE_LAYOUT_CORRIDORS: readonly TileRect[] = [
   { tx: 13, ty: 13, width: 4, height: 3 },
 ];
 export type WorkspaceLayoutPresetId =
+  | 'gather-hello-world'
   | 'repo-campus-hall'
   | 'repo-campus'
   | 'studio-expandable'
@@ -193,6 +196,11 @@ export type WorkspaceLayoutPresetId =
   | 'corporate';
 
 export const WORKSPACE_LAYOUT_PRESETS = {
+  'gather-hello-world': {
+    label: '50 Hello World',
+    defaultPrivateOffices: 50,
+    maxPrivateOffices: GATHER_MAX_DESKS,
+  },
   'repo-campus-hall': { label: 'Campus Hall', defaultPrivateOffices: 4, maxPrivateOffices: 16 },
   'repo-campus': { label: 'Office Campus', defaultPrivateOffices: 4, maxPrivateOffices: 16 },
   'studio-expandable': { label: 'Studio', defaultPrivateOffices: 4, maxPrivateOffices: 16 },
@@ -453,6 +461,8 @@ export function getWorkspaceLayoutProfile(
   if (preset === 'repo-campus-hall') return campusHallProfile(placements);
   if (preset === 'repo-campus') return campusProfile(placements);
   if (preset === 'studio-expandable') return expandableStudioProfile(placements);
+  if (preset === 'gather-hello-world')
+    return { size: GATHER_MAIN_SIZE, corridors: [], receptionOrigin: { tx: 18, ty: 70 } };
   return workspaceLayoutProfiles[preset ?? 'legacy'];
 }
 
@@ -460,6 +470,13 @@ export function generateWorkspaceLayoutPreset(
   preset: WorkspaceLayoutPresetId,
   count: number = WORKSPACE_LAYOUT_PRESETS[preset].defaultPrivateOffices,
 ): WorkspaceLayoutPlacement[] {
+  if (preset === 'gather-hello-world') {
+    if (!Number.isInteger(count) || count < 5 || count > GATHER_MAX_DESKS)
+      throw new RangeError('Choose a desk count within the Gather preset capacity.');
+    return [
+      { id: 'reception', templateId: 'reception', origin: { tx: 18, ty: 70 }, deskCount: count },
+    ];
+  }
   if (
     !Number.isInteger(count) ||
     count < 1 ||
@@ -893,6 +910,21 @@ export function compileWorkspaceLayout(
   placements: readonly WorkspaceLayoutPlacement[],
   preset?: WorkspaceLayoutPresetId,
 ) {
+  if (preset === 'gather-hello-world') {
+    const [plan] = placements;
+    if (
+      placements.length !== 1 ||
+      plan?.id !== 'reception' ||
+      plan.templateId !== 'reception' ||
+      plan.origin.tx !== 18 ||
+      plan.origin.ty !== 70 ||
+      plan.deskCount === undefined
+    )
+      throw new RangeError('The Gather floor plan must have one valid desk count.');
+    return compileGatherMain(plan.deskCount);
+  }
+  if (placements.some(({ deskCount }) => deskCount !== undefined))
+    throw new RangeError('A desk count requires the Gather floor plan.');
   const profile = getWorkspaceLayoutProfile(preset, placements);
   const bounds = {
     width: profile.size.width * TILE_SIZE_PX,

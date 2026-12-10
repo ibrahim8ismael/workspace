@@ -1,0 +1,5572 @@
+{
+  "collisions": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAQEBAAAAAAAAAAAAAQAAAAAAAAAAAQAAAAAAAAAAAAEBAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAABAQEAAAAAAQEBAAABAAAAAAAAAAABAAABAQEAAAAAAQEBAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAEBAQAAAAABAQEAAAAAAAAAAAAAAAAAAAEBAQAAAAABAQEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAEBAAAAAQEAAAABAQAAAAEBAAAAAQEAAAABAQAAAAEBAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAEBAAAAAQEAAAABAQAAAAEBAAAAAQEAAAABAQAAAAEBAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAEBAAAAAQEAAAABAQAAAAEBAAAAAQEAAAABAQAAAAEBAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAEBAQEBAQEBAQEBAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAAAAAAAAAAEBAQAAAAAAAAEBAQEAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAEBAAAAAAAAAQAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAQEAAAAAAAABAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAABAQAAAAAAAAEAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAEBAAAAAAAAAQAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQAAAAAAAAEBAQEAAAAAAAABAQEBAAAAAAAAAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "floors": {},
+  "objects": {
+    "0": {
+      "height": 1,
+      "normal": "media/2eceb9e44cb98dc408bbed3494b4a98f4a6e670e2ee5ed12fa1e6895385d623c.png",
+      "width": 1,
+      "orientation": 2,
+      "zIndex": 0,
+      "_tags": [
+        "nature"
+      ],
+      "properties": {},
+      "_name": "Duck",
+      "templateId": "Duck - bM6DbpsCTN5iSWbuFzmHJ",
+      "x": 21,
+      "color": "#639bff",
+      "id": "Duck - bM6DbpsCTN5iSWbuFzmHJ_ec2e94bb-bcf0-403a-997c-0dc8be7ca171",
+      "y": 47,
+      "type": 0
+    },
+    "1": {
+      "previewMessage": "Press x to view poster",
+      "height": 5,
+      "normal": "media/4e65eee996dd1178631e8ab09e70becee52e257eb5e2a002ca56a2b9658ee62e.png",
+      "distThreshold": 1,
+      "_name": "Poster set",
+      "color": "#639bff",
+      "zIndex": 1,
+      "type": 2,
+      "orientation": 0,
+      "highlighted": "media/7121dfb03206f574e9b03518af2fd149f7bcf6a0f73e7181232915dbb7dfa598.png",
+      "templateId": "Poster Set - isyWyOHjAHgBf65LqC3DO",
+      "y": 44,
+      "width": 3,
+      "properties": {
+        "blurb": "",
+        "preview": "media/554f244622f60ce27cc913e4bbc80f62bf41dfbe927832e675df677dfdfc4c97.png",
+        "image": "media/554f244622f60ce27cc913e4bbc80f62bf41dfbe927832e675df677dfdfc4c97.png"
+      },
+      "id": "Poster Set - isyWyOHjAHgBf65LqC3DO_7b266314-16de-4731-bccf-79b75d5404ee",
+      "_tags": [
+        "furniture",
+        "professional event"
+      ],
+      "x": 30
+    },
+    "2": {
+      "normal": "media/ee4b4153a3b64ef3fabeb77b75d7131b9f500ef18c9bfad6fca617c2ce193560.png",
+      "y": 45,
+      "height": 5,
+      "orientation": 2,
+      "x": 41,
+      "zIndex": 2,
+      "_name": "Bar (1x4)",
+      "color": "#639bff",
+      "_tags": [
+        "furniture",
+        "social event",
+        "cafe",
+        "diner"
+      ],
+      "id": "Bar (1x4) - -eaDMwT8a83eHc-DeRks_92bf1e9e-9b1b-4318-a7dc-141c58f09f43",
+      "type": 0,
+      "templateId": "1MlZJ--6QVuwhSVvSe2x",
+      "properties": {},
+      "width": 1
+    },
+    "3": {
+      "properties": {
+        "url": "https://www.google.com/docs/about/"
+      },
+      "previewMessage": "Press x to view document",
+      "_tags": [
+        "decorations",
+        "professional event",
+        "remote work"
+      ],
+      "templateId": "Document - Wo5K9aajeD0udOrewjpss",
+      "width": 1,
+      "id": "Document - Wo5K9aajeD0udOrewjpss_3c55fe06-5198-459d-8483-7d0161131f44",
+      "y": 46,
+      "distThreshold": 3,
+      "normal": "media/284eb56402d86375cef09fbf02127cddafe23571332bef2430fd04f1a3419c53.png",
+      "type": 1,
+      "height": 1,
+      "orientation": 1,
+      "highlighted": "media/bfd9ed7f07d566ee4e5831618238bf150ef7eb3086d48ae552d8fc6e558dc980.png",
+      "_name": "Document",
+      "color": "a",
+      "zIndex": 3,
+      "x": 41
+    },
+    "4": {
+      "previewMessage": "Press x to view document",
+      "color": "a",
+      "_name": "Document",
+      "id": "Document - Wo5K9aajeD0udOrewjpss_0be5181f-3f76-4133-b6ba-0a8007f8178b",
+      "type": 1,
+      "height": 1,
+      "distThreshold": 3,
+      "normal": "media/dbe5b1ac492414510c1ff780a9aa89790d03cd94d1f0405c6a65f71c5503c9e4.png",
+      "y": 47,
+      "highlighted": "media/a55be0137457ccf95a2ac44a9a32b98e06fcb3e19afa097922d048f53155b2f9.png",
+      "orientation": 0,
+      "width": 1,
+      "x": 41,
+      "zIndex": 4,
+      "_tags": [
+        "decorations",
+        "professional event",
+        "remote work"
+      ],
+      "templateId": "Document - Wo5K9aajeD0udOrewjpss",
+      "properties": {
+        "url": "https://www.google.com/docs/about/"
+      }
+    },
+    "5": {
+      "y": 45,
+      "_name": "Bulletin (note)",
+      "color": "a",
+      "distThreshold": 2,
+      "type": 6,
+      "templateId": "Bulletin (Note) - BgaTeaDUwpoAobpTSTwOU",
+      "x": 40,
+      "properties": {
+        "message": "Consider adding links and documents on this table.  \\n\\n https://support.gather.town/help/note-objects \\n https://support.gather.town/help/embedded-websites"
+      },
+      "highlighted": "media/cbef4d4b1d6ee187de3ab13d68a7d9eff9064c47847d94887badd95b11eae7e9.png",
+      "orientation": 0,
+      "height": 2,
+      "previewMessage": "Consider adding links and documents on this table. ",
+      "normal": "media/becb0b44487252550811218ae4fb09f9bbd76f7e838833471d02fd41042b6d40.png",
+      "width": 1,
+      "id": "Bulletin (Note) - BgaTeaDUwpoAobpTSTwOU_20f07eca-56ae-4971-9f81-3336d28b407b",
+      "zIndex": 5,
+      "_tags": [
+        "decorations",
+        "professional event",
+        "industrial"
+      ]
+    },
+    "6": {
+      "type": 0,
+      "width": 1,
+      "_tags": [
+        "nature"
+      ],
+      "_name": "Potted plant (bird of paradise)",
+      "zIndex": 6,
+      "color": "#f0b829",
+      "y": 48,
+      "id": "PottedPlantBirdofParadise - D4xFpTfkL0hJO9x3MzpN_d81464b1-f4c2-4c13-8b21-c95be780cd23",
+      "height": 2,
+      "x": 41,
+      "templateId": "PottedPlantBirdofParadise - _D4xFpTfkL0hJO9x3MzpN",
+      "orientation": 0,
+      "normal": "media/a8324c7d4557c7b48e103dd773bb1731e77f3d990a274375050bfb5e6c2c4764.png",
+      "properties": {}
+    },
+    "7": {
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "properties": {},
+      "zIndex": 7,
+      "_name": "Diner booth (corner)",
+      "color": "#CBDBFC",
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "height": 3,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_7b234674-0558-4b70-beb0-cc301e385e8f",
+      "type": 0,
+      "y": 40,
+      "orientation": 1,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "width": 2,
+      "x": 31
+    },
+    "8": {
+      "type": 0,
+      "width": 2,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_4f4b86d7-a78a-4ec7-946b-00844231fc2e",
+      "orientation": 1,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "y": 37,
+      "_name": "Diner booth (corner)",
+      "properties": {},
+      "zIndex": 8,
+      "color": "#CBDBFC",
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "height": 3,
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "x": 31
+    },
+    "9": {
+      "orientation": 0,
+      "y": 37,
+      "zIndex": 9,
+      "_name": "Diner booth (corner)",
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "color": "#CBDBFC",
+      "x": 29,
+      "height": 3,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_b7285deb-49b6-4fa0-ad0a-458b688bcb9f",
+      "type": 0,
+      "properties": {},
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "width": 2
+    },
+    "10": {
+      "properties": {},
+      "y": 40,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "color": "#CBDBFC",
+      "_name": "Diner booth (corner)",
+      "x": 49,
+      "orientation": 0,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "type": 0,
+      "zIndex": 64,
+      "width": 2,
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "height": 3,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_5c358e0a-3654-4a6f-8065-578530ed9e62"
+    },
+    "11": {
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "x": 51,
+      "type": 0,
+      "y": 34,
+      "width": 2,
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "properties": {},
+      "height": 3,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_3b3c0b93-d2d1-44c8-b96f-4b047a9d9ab8",
+      "zIndex": 65,
+      "_name": "Diner booth (corner)",
+      "color": "#CBDBFC",
+      "orientation": 1
+    },
+    "12": {
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "height": 3,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_c46f2fb8-a45d-47ec-b44f-3bef2444b691",
+      "orientation": 1,
+      "color": "#CBDBFC",
+      "_name": "Diner booth (corner)",
+      "zIndex": 66,
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "y": 37,
+      "properties": {},
+      "x": 51,
+      "width": 2,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg"
+    },
+    "13": {
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "x": 51,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "height": 3,
+      "type": 0,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_8270d2ef-24d2-4ab9-8278-a9d848b70b26",
+      "width": 2,
+      "y": 40,
+      "zIndex": 67,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "properties": {},
+      "color": "#CBDBFC",
+      "_name": "Diner booth (corner)",
+      "orientation": 1
+    },
+    "14": {
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_641b5ffb-8ad2-403f-92da-36c05b2532a1",
+      "x": 50,
+      "y": 35,
+      "type": 0,
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "properties": {},
+      "_name": "Coffee Table",
+      "color": "#d9a066",
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "_tags": [
+        "furniture"
+      ],
+      "height": 1,
+      "orientation": 0,
+      "zIndex": 68,
+      "width": 2
+    },
+    "15": {
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "x": 50,
+      "zIndex": 69,
+      "properties": {},
+      "orientation": 0,
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "color": "#d9a066",
+      "y": 38,
+      "_name": "Coffee Table",
+      "type": 0,
+      "height": 1,
+      "_tags": [
+        "furniture"
+      ],
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_f2838e8c-ad51-4003-961c-c6f2d808ac9c",
+      "width": 2
+    },
+    "16": {
+      "width": 2,
+      "properties": {},
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_960420be-bf2b-46e0-814d-f8e87e7ebf5a",
+      "_tags": [
+        "furniture"
+      ],
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "color": "#d9a066",
+      "x": 50,
+      "height": 1,
+      "_name": "Coffee Table",
+      "type": 0,
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "zIndex": 70,
+      "orientation": 0,
+      "y": 41
+    },
+    "17": {
+      "height": 3,
+      "width": 2,
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "zIndex": 71,
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "properties": {},
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "_name": "Diner booth (corner)",
+      "color": "#CBDBFC",
+      "y": 34,
+      "orientation": 0,
+      "x": 54,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_aec83f65-430d-4cfb-90bd-09e023ccde0f"
+    },
+    "18": {
+      "zIndex": 72,
+      "_name": "Diner booth (corner)",
+      "color": "#CBDBFC",
+      "type": 0,
+      "height": 3,
+      "properties": {},
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_50a63028-ec06-4099-a2d0-ddfd27ee3331",
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "orientation": 0,
+      "y": 37,
+      "width": 2,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "x": 54
+    },
+    "19": {
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "width": 2,
+      "properties": {},
+      "y": 40,
+      "x": 54,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "type": 0,
+      "height": 3,
+      "_name": "Diner booth (corner)",
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "color": "#CBDBFC",
+      "zIndex": 73,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_88d5cf23-554f-4953-9f59-b82be0001964",
+      "orientation": 0
+    },
+    "w": {
+      "properties": {},
+      "_name": "Diner booth (corner)",
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "color": "#CBDBFC",
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_512e8003-f9ad-4be3-a32b-2d949609a499",
+      "zIndex": 58,
+      "x": 46,
+      "width": 2,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "height": 3,
+      "type": 0,
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "y": 40,
+      "orientation": 1
+    },
+    "e": {
+      "properties": {},
+      "id": "Chair (Small) - JCnSdxNsBW4aBViiH1Ei_e8de4bdc-77f1-40b0-be21-416188bcd57c",
+      "type": 0,
+      "_name": "Chair (small)",
+      "templateId": "Chair (Small) - JCnSdxNsBW4_aBViiH1Ei",
+      "color": "#639bff",
+      "orientation": 0,
+      "_tags": [
+        "furniture"
+      ],
+      "x": 47,
+      "zIndex": 40,
+      "normal": "media/fddd3de8119d6ce3f84ba2d42be91671ff7a5be135e351918647c26034a5da0f.png",
+      "y": 28,
+      "width": 1,
+      "height": 1
+    },
+    "1X": {
+      "orientation": 2,
+      "type": 0,
+      "x": 55,
+      "zIndex": 97,
+      "id": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F_9e557c62-e118-44ba-8b74-89cbeffdcb6a",
+      "_name": "Retro diner booth (corner)",
+      "y": 29,
+      "normal": "media/a4873e33908c7d0b45ab46f622f0af2b35934c86b541c112c013c46119a511ea.png",
+      "color": "#639BFF",
+      "properties": {},
+      "height": 3,
+      "templateId": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "width": 2
+    },
+    "s": {
+      "zIndex": 54,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "_name": "Diner booth (corner)",
+      "properties": {},
+      "y": 37,
+      "color": "#CBDBFC",
+      "x": 44,
+      "height": 3,
+      "type": 0,
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_851acb93-8756-4cf5-926d-b45727514fff",
+      "width": 2,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "orientation": 0
+    },
+    "j": {
+      "templateId": "Microphone - fdXqdLkY2mEDWq9Ud9c2P",
+      "width": 1,
+      "zIndex": 45,
+      "type": 0,
+      "properties": {},
+      "orientation": 0,
+      "height": 1,
+      "offsetX": 31.916641238663942,
+      "_tags": [
+        "decorations",
+        "social event",
+        "music",
+        "cafe"
+      ],
+      "normal": "media/5f569f909776cc54c77fa0099c16d63236270ca03be48fa0550323ef7d8528c9.png",
+      "color": "#323c39",
+      "y": 32,
+      "_name": "Microphone",
+      "id": "Microphone - fdXqdLkY2mEDWq9Ud9c2P_0ac1fe5a-be9d-4208-8823-d23b9f810526",
+      "offsetY": 15.749968856574469,
+      "x": 45
+    },
+    "1i": {
+      "zIndex": 108,
+      "templateId": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F",
+      "y": 28,
+      "width": 2,
+      "properties": {},
+      "type": 0,
+      "height": 3,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "normal": "media/4a6b473e3f393a91536df46d953e05ecc7db43d23763cb6712c9aeb920105e76.png",
+      "x": 59,
+      "_name": "Retro diner booth (corner)",
+      "id": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F_9fcbc908-3067-43e9-b470-e049a5ea04c2",
+      "color": "#639BFF",
+      "orientation": 3
+    },
+    "c": {
+      "color": "#639bff",
+      "height": 1,
+      "_name": "Chair (small)",
+      "type": 0,
+      "id": "Chair (Small) - JCnSdxNsBW4aBViiH1Ei_a46e426b-3c6a-4ad7-98ee-8c33966df14e",
+      "orientation": 0,
+      "normal": "media/fddd3de8119d6ce3f84ba2d42be91671ff7a5be135e351918647c26034a5da0f.png",
+      "zIndex": 38,
+      "properties": {},
+      "y": 28,
+      "width": 1,
+      "templateId": "Chair (Small) - JCnSdxNsBW4_aBViiH1Ei",
+      "x": 43,
+      "_tags": [
+        "furniture"
+      ]
+    },
+    "1U": {
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "width": 2,
+      "orientation": 0,
+      "type": 0,
+      "zIndex": 94,
+      "id": "Retrodinerbooth - h8WXGdF-CFwJ-qGwqbAtu_a26755f7-931b-45cc-b4d4-43dfbf6fbc07",
+      "y": 29,
+      "x": 53,
+      "templateId": "Retrodinerbooth - h8WXGdF-CFwJ-qGwqbAtu",
+      "_name": "Retro diner booth",
+      "normal": "media/08358c2cfb38d4e98fb025e491138d9c17621ebd539d38acb1babbda08e189b0.png",
+      "color": "#639BFF",
+      "height": 1,
+      "properties": {}
+    },
+    "U": {
+      "distThreshold": 1,
+      "properties": {
+        "image": "media/554f244622f60ce27cc913e4bbc80f62bf41dfbe927832e675df677dfdfc4c97.png",
+        "preview": "media/554f244622f60ce27cc913e4bbc80f62bf41dfbe927832e675df677dfdfc4c97.png",
+        "blurb": ""
+      },
+      "templateId": "Poster Set - isyWyOHjAHgBf65LqC3DO",
+      "y": 44,
+      "x": 50,
+      "_name": "Poster set",
+      "color": "#639bff",
+      "orientation": 0,
+      "highlighted": "media/7121dfb03206f574e9b03518af2fd149f7bcf6a0f73e7181232915dbb7dfa598.png",
+      "previewMessage": "Press x to view poster",
+      "_tags": [
+        "furniture",
+        "professional event"
+      ],
+      "zIndex": 30,
+      "normal": "media/4e65eee996dd1178631e8ab09e70becee52e257eb5e2a002ca56a2b9658ee62e.png",
+      "type": 2,
+      "width": 3,
+      "height": 5,
+      "id": "Poster Set - isyWyOHjAHgBf65LqC3DO_991b0df6-a903-4190-838a-5a011251f2dd"
+    },
+    "r": {
+      "orientation": 0,
+      "type": 0,
+      "_name": "Diner booth (corner)",
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_a34417ed-f36b-4d24-914d-edef9500f7b1",
+      "color": "#CBDBFC",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "zIndex": 53,
+      "x": 44,
+      "y": 34,
+      "width": 2,
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "properties": {},
+      "height": 3,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg"
+    },
+    "F": {
+      "color": "#CBDBFC",
+      "_name": "Diner booth (corner)",
+      "properties": {},
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "height": 3,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_8815fc02-633a-4cba-9d62-dac1a7dddfbb",
+      "x": 34,
+      "width": 2,
+      "type": 0,
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "orientation": 0,
+      "zIndex": 15,
+      "y": 37,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ]
+    },
+    "v": {
+      "color": "#CBDBFC",
+      "_name": "Diner booth (corner)",
+      "zIndex": 57,
+      "y": 37,
+      "type": 0,
+      "properties": {},
+      "height": 3,
+      "x": 46,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_0d8a8b4f-58d5-42c5-aac4-364dae58ba02",
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "orientation": 1,
+      "width": 2,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ]
+    },
+    "1g": {
+      "templateId": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F",
+      "height": 3,
+      "color": "#639BFF",
+      "id": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F_d06b74da-b5e2-404c-87b1-a6204ae086b6",
+      "_name": "Retro diner booth (corner)",
+      "orientation": 1,
+      "properties": {},
+      "normal": "media/964a198c7b72338c4437330762dba359a05f2636d1b7c93f076fa8613a5e543c.png",
+      "zIndex": 106,
+      "x": 62,
+      "width": 2,
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "y": 30
+    },
+    "q": {
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_58b88289-d83b-4e16-9381-98c2e1da2c0e",
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "x": 39,
+      "height": 3,
+      "y": 34,
+      "type": 0,
+      "zIndex": 52,
+      "color": "#CBDBFC",
+      "_name": "Diner booth (corner)",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "properties": {},
+      "orientation": 0,
+      "width": 2
+    },
+    "g": {
+      "width": 1,
+      "id": "Chair (Small) - JCnSdxNsBW4aBViiH1Ei_9d317dd7-a44e-43e5-b35e-b5b5b7a509f2",
+      "templateId": "Chair (Small) - JCnSdxNsBW4_aBViiH1Ei",
+      "_tags": [
+        "furniture"
+      ],
+      "properties": {},
+      "color": "#639bff",
+      "height": 1,
+      "x": 49,
+      "_name": "Chair (small)",
+      "normal": "media/fddd3de8119d6ce3f84ba2d42be91671ff7a5be135e351918647c26034a5da0f.png",
+      "type": 0,
+      "orientation": 0,
+      "zIndex": 42,
+      "y": 28
+    },
+    "1P": {
+      "zIndex": 89,
+      "properties": {},
+      "width": 2,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "height": 3,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_a316dc50-c10e-4c94-b677-127cdf83e7b9",
+      "x": 31,
+      "_name": "Diner booth (corner)",
+      "color": "#CBDBFC",
+      "orientation": 1,
+      "type": 0,
+      "y": 34
+    },
+    "R": {
+      "orientation": 0,
+      "properties": {},
+      "type": 0,
+      "_tags": [
+        "furniture"
+      ],
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "width": 2,
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_1d8bba6b-6223-4525-b9d1-dc28cb1211d7",
+      "x": 40,
+      "zIndex": 27,
+      "_name": "Coffee Table",
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "y": 38,
+      "color": "#d9a066",
+      "height": 1
+    },
+    "O": {
+      "height": 1,
+      "width": 2,
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "x": 35,
+      "orientation": 0,
+      "zIndex": 24,
+      "_tags": [
+        "furniture"
+      ],
+      "y": 38,
+      "properties": {},
+      "_name": "Coffee Table",
+      "color": "#d9a066",
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_bf927b6d-48e4-4ae9-8801-3f2c192c6e8b",
+      "type": 0
+    },
+    "o": {
+      "y": 51,
+      "_tags": [
+        "decorations"
+      ],
+      "offsetX": 15.857157841021035,
+      "id": "Fountainmedium - -ux2AVOliBGMUz6a0k7l_f7a66046-23a2-4d48-ae94-15c74b156f74",
+      "width": 5,
+      "x": 43,
+      "normal": "media/8798b8fb0c381dd4584c4c2b0bb932f7e3cb8965715f7bc0211b8d661459aeee.png",
+      "templateId": "Fountainmedium - -_ux2AVOliBGMUz6a0k7l",
+      "properties": {},
+      "height": 4,
+      "type": 0,
+      "offsetY": 30.71430967048741,
+      "_name": "Fountain (medium)",
+      "zIndex": 50,
+      "color": "#cbdbfc",
+      "orientation": 0
+    },
+    "C": {
+      "width": 2,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_9da2f485-bd05-48ae-beba-98325fe8cc23",
+      "orientation": 0,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "x": 34,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "color": "#CBDBFC",
+      "zIndex": 12,
+      "_name": "Diner booth (corner)",
+      "type": 0,
+      "properties": {},
+      "height": 3,
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "y": 40
+    },
+    "1H": {
+      "y": 37,
+      "zIndex": 81,
+      "_name": "Diner booth (corner)",
+      "color": "#CBDBFC",
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "orientation": 0,
+      "height": 3,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_a88dc319-26de-4961-aa7a-a542be16bd9f",
+      "x": 59,
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "width": 2,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "properties": {}
+    },
+    "G": {
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "properties": {},
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "height": 3,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_d66b4ec1-22f1-4de2-83fd-5492fcc91ea1",
+      "zIndex": 16,
+      "width": 2,
+      "type": 0,
+      "x": 36,
+      "orientation": 1,
+      "y": 37,
+      "color": "#CBDBFC",
+      "_name": "Diner booth (corner)"
+    },
+    "k": {
+      "zIndex": 46,
+      "type": 0,
+      "templateId": "MicrophoneCable - kEU259O-uk-sOxdpq1NPQ",
+      "color": "#323c39",
+      "id": "MicrophoneCable - kEU259O-uk-sOxdpq1NPQ_f5106abf-e870-4456-a32d-244ae7c71ff8",
+      "_name": "Microphone cable",
+      "normal": "media/62c10abcbfefb2ccc239617fd96fc7d17f01940874f1c6dec53133babe045def.png",
+      "height": 1,
+      "properties": {},
+      "offsetY": 15.749968856574469,
+      "_tags": [
+        "decorations",
+        "social event",
+        "music",
+        "cafe"
+      ],
+      "x": 46,
+      "orientation": 0,
+      "y": 32,
+      "width": 1,
+      "offsetX": 31.58330664701043
+    },
+    "P": {
+      "width": 2,
+      "properties": {},
+      "orientation": 0,
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_f3a83322-9856-401a-99bb-34d5dfa50a0e",
+      "_tags": [
+        "furniture"
+      ],
+      "height": 1,
+      "_name": "Coffee Table",
+      "color": "#d9a066",
+      "type": 0,
+      "x": 35,
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "zIndex": 25,
+      "y": 35
+    },
+    "M": {
+      "_tags": [
+        "furniture"
+      ],
+      "orientation": 0,
+      "y": 41,
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_0530a226-4f0c-41e0-835b-5348a01c3963",
+      "x": 30,
+      "width": 2,
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "type": 0,
+      "properties": {},
+      "zIndex": 22,
+      "color": "#d9a066",
+      "_name": "Coffee Table",
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "height": 1
+    },
+    "1l": {
+      "height": 3,
+      "normal": "media/2b38a0c77f591a34e11f0f304d866bcc789faaf422984dd6c69613155dca46a3.png",
+      "_name": "Retro diner booth (corner)",
+      "color": "#639BFF",
+      "zIndex": 111,
+      "type": 0,
+      "orientation": 0,
+      "width": 2,
+      "id": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F_ae8f6acd-8d33-471e-9432-5f0a2b4ee9dd",
+      "y": 30,
+      "x": 35,
+      "templateId": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "properties": {}
+    },
+    "1M": {
+      "type": 0,
+      "color": "#d9a066",
+      "_name": "Coffee Table",
+      "orientation": 0,
+      "x": 60,
+      "_tags": [
+        "furniture"
+      ],
+      "zIndex": 86,
+      "properties": {},
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_c4ea7a41-7155-4c74-b9fc-dde8e88a6340",
+      "width": 2,
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "y": 35,
+      "height": 1,
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L"
+    },
+    "1L": {
+      "width": 2,
+      "x": 61,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_c2c5fb82-73c2-4cef-bcc8-c9fa335aced7",
+      "y": 40,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "orientation": 1,
+      "height": 3,
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "_name": "Diner booth (corner)",
+      "color": "#CBDBFC",
+      "properties": {},
+      "zIndex": 85,
+      "type": 0,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg"
+    },
+    "l": {
+      "_tags": [
+        "decorations",
+        "social event",
+        "music",
+        "cafe"
+      ],
+      "orientation": 0,
+      "offsetY": 16.583302156793934,
+      "width": 1,
+      "normal": "media/62c10abcbfefb2ccc239617fd96fc7d17f01940874f1c6dec53133babe045def.png",
+      "height": 1,
+      "y": 32,
+      "properties": {},
+      "x": 47,
+      "type": 0,
+      "offsetX": 31.666638705466767,
+      "zIndex": 47,
+      "_name": "Microphone cable",
+      "color": "#323c39",
+      "templateId": "MicrophoneCable - kEU259O-uk-sOxdpq1NPQ",
+      "id": "MicrophoneCable - kEU259O-uk-sOxdpq1NPQ_38a8318a-0979-4f42-8a9f-dc3d8c1a170c"
+    },
+    "p": {
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_f46d9fbe-e15f-4def-96d2-357a83434f78",
+      "color": "#CBDBFC",
+      "_name": "Diner booth (corner)",
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "type": 0,
+      "height": 3,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "y": 34,
+      "properties": {},
+      "x": 34,
+      "width": 2,
+      "orientation": 0,
+      "zIndex": 51
+    },
+    "1V": {
+      "orientation": 2,
+      "x": 53,
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "cyberpunk"
+      ],
+      "width": 3,
+      "id": "CyberpunkTable2x3 - z-bquNFszN3NEnJo3u29z_b1110729-69f3-448e-b26e-37393568cf54",
+      "properties": {},
+      "templateId": "wzlysCmmRqu-YodJBkMz",
+      "y": 30,
+      "normal": "media/8dbc2d8ffd7a26c03cb8520f822113656f02f3c736577774924e9b14c4dd92ec.png",
+      "height": 3,
+      "_name": "Cyberpunk table (2x3)",
+      "color": "#cbdbfc",
+      "zIndex": 95
+    },
+    "-": {
+      "width": 2,
+      "orientation": 0,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "type": 0,
+      "_name": "Diner booth (corner)",
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_ff707a3d-b3d4-4bbd-9e25-e1919095a5eb",
+      "properties": {},
+      "zIndex": 62,
+      "color": "#CBDBFC",
+      "x": 49,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "height": 3,
+      "y": 34,
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png"
+    },
+    "f": {
+      "y": 28,
+      "templateId": "Chair (Small) - JCnSdxNsBW4_aBViiH1Ei",
+      "_tags": [
+        "furniture"
+      ],
+      "zIndex": 41,
+      "id": "Chair (Small) - JCnSdxNsBW4aBViiH1Ei_9d219fb9-ac53-40a7-bb1f-af231d7bae39",
+      "properties": {},
+      "normal": "media/fddd3de8119d6ce3f84ba2d42be91671ff7a5be135e351918647c26034a5da0f.png",
+      "width": 1,
+      "height": 1,
+      "x": 48,
+      "type": 0,
+      "_name": "Chair (small)",
+      "orientation": 0,
+      "color": "#639bff"
+    },
+    "y": {
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_af167d49-39b8-4378-81aa-657e4574358b",
+      "_name": "Coffee Table",
+      "x": 45,
+      "color": "#d9a066",
+      "y": 38,
+      "height": 1,
+      "properties": {},
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "width": 2,
+      "zIndex": 60,
+      "type": 0,
+      "_tags": [
+        "furniture"
+      ],
+      "orientation": 0
+    },
+    "x": {
+      "type": 0,
+      "_name": "Coffee Table",
+      "y": 35,
+      "color": "#d9a066",
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "orientation": 0,
+      "properties": {},
+      "x": 45,
+      "height": 1,
+      "width": 2,
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_0f4f5ff4-915b-4ae0-b732-b6f65455a2cb",
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "zIndex": 59,
+      "_tags": [
+        "furniture"
+      ]
+    },
+    "1j": {
+      "_tags": [
+        "furniture",
+        "cyberpunk"
+      ],
+      "normal": "media/977ab3e184bed1d391e29b2a2dcacbe68e49f772637270856764eb5d56b0ba8a.png",
+      "x": 36,
+      "height": 3,
+      "templateId": "wzlysCmmRqu-YodJBkMz",
+      "y": 30,
+      "zIndex": 109,
+      "width": 3,
+      "properties": {},
+      "type": 0,
+      "id": "CyberpunkTable2x3 - z-bquNFszN3NEnJo3u29z_820c3a4e-b0d5-4968-8bf7-a3e5d1a5e0db",
+      "orientation": 0,
+      "color": "#cbdbfc",
+      "_name": "Cyberpunk table (2x3)"
+    },
+    "X": {
+      "x": 61,
+      "type": 1,
+      "_name": "Document",
+      "color": "a",
+      "y": 47,
+      "distThreshold": 3,
+      "normal": "media/dbe5b1ac492414510c1ff780a9aa89790d03cd94d1f0405c6a65f71c5503c9e4.png",
+      "highlighted": "media/a55be0137457ccf95a2ac44a9a32b98e06fcb3e19afa097922d048f53155b2f9.png",
+      "orientation": 0,
+      "id": "Document - Wo5K9aajeD0udOrewjpss_4335c35b-879b-49db-9d34-792b869c0c76",
+      "height": 1,
+      "_tags": [
+        "decorations",
+        "professional event",
+        "remote work"
+      ],
+      "templateId": "Document - Wo5K9aajeD0udOrewjpss",
+      "width": 1,
+      "previewMessage": "Press x to view document",
+      "zIndex": 33,
+      "properties": {
+        "url": "https://www.google.com/docs/about/"
+      }
+    },
+    "u": {
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "height": 3,
+      "properties": {},
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "width": 2,
+      "zIndex": 56,
+      "type": 0,
+      "y": 34,
+      "orientation": 1,
+      "_name": "Diner booth (corner)",
+      "x": 46,
+      "color": "#CBDBFC",
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_99fdebb5-85e9-452b-97ab-02e18843932d"
+    },
+    "n": {
+      "x": 45,
+      "color": "#323c38",
+      "offsetX": 3.166642381086376,
+      "_name": "Microphone cable",
+      "properties": {},
+      "y": 32,
+      "templateId": "MicrophoneCable - kEU259O-uk-sOxdpq1NPQ",
+      "zIndex": 49,
+      "offsetY": 25.33330180910025,
+      "width": 1,
+      "_tags": [
+        "decorations",
+        "social event",
+        "music",
+        "cafe"
+      ],
+      "id": "MicrophoneCable - kEU259O-uk-sOxdpq1NPQ_0b73db5b-0061-4bc5-82b9-bcd2bcbabc21",
+      "height": 1,
+      "orientation": 2,
+      "normal": "media/a5586316e813ebf566b59dc9d546f6761005a42b236fb780a1f11e734f23d53a.png",
+      "type": 0
+    },
+    "1n": {
+      "width": 2,
+      "x": 37,
+      "y": 32,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "orientation": 2,
+      "id": "Retrodinerbooth - h8WXGdF-CFwJ-qGwqbAtu_4ffe32ff-af73-48f6-8835-3f03cbaf9247",
+      "zIndex": 113,
+      "color": "#639BFF",
+      "_name": "Retro diner booth",
+      "height": 1,
+      "properties": {},
+      "type": 0,
+      "templateId": "Retrodinerbooth - h8WXGdF-CFwJ-qGwqbAtu",
+      "normal": "media/91dbf7dc4ef817aaf1e1c65c6da1026b9235c76e01a5171ab6d8f1c11852f395.png"
+    },
+    "1h": {
+      "color": "#639BFF",
+      "_name": "Retro diner booth (corner)",
+      "x": 59,
+      "y": 30,
+      "width": 2,
+      "zIndex": 107,
+      "type": 0,
+      "height": 3,
+      "templateId": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F",
+      "id": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F_d1f4303f-f4fa-4876-a207-7f1a9e299220",
+      "orientation": 0,
+      "properties": {},
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "normal": "media/2b38a0c77f591a34e11f0f304d866bcc789faaf422984dd6c69613155dca46a3.png"
+    },
+    "1A": {
+      "orientation": 1,
+      "properties": {},
+      "height": 3,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "color": "#CBDBFC",
+      "_name": "Diner booth (corner)",
+      "zIndex": 74,
+      "type": 0,
+      "y": 34,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_4e2825fb-5624-4386-8160-0c4aadd94cc0",
+      "width": 2,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "x": 56
+    },
+    "1W": {
+      "templateId": "Retrodinerbooth - h8WXGdF-CFwJ-qGwqbAtu",
+      "zIndex": 96,
+      "properties": {},
+      "normal": "media/91dbf7dc4ef817aaf1e1c65c6da1026b9235c76e01a5171ab6d8f1c11852f395.png",
+      "_name": "Retro diner booth",
+      "height": 1,
+      "color": "#639BFF",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "y": 32,
+      "x": 53,
+      "type": 0,
+      "orientation": 2,
+      "width": 2,
+      "id": "Retrodinerbooth - h8WXGdF-CFwJ-qGwqbAtu_844bf357-1369-41e2-82b1-9416e47989b5"
+    },
+    "1B": {
+      "zIndex": 75,
+      "y": 37,
+      "x": 56,
+      "_name": "Diner booth (corner)",
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "color": "#CBDBFC",
+      "height": 3,
+      "type": 0,
+      "orientation": 1,
+      "properties": {},
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "width": 2,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_4fb69421-546e-44f1-94a5-e25888dbd101"
+    },
+    "1p": {
+      "_tags": [
+        "decorations",
+        "christmas"
+      ],
+      "zIndex": 115,
+      "normal": "media/87571d5f8bf5b9b0ce80d07b04d257d6fb710c038cd1fe7197f3d8795c2cbb0c.png",
+      "type": 0,
+      "width": 4,
+      "height": 2,
+      "x": 56,
+      "id": "SwansSwimmingPainting - x3M3SYoRsZb3tvDoWBWdc_c64a6fc5-1494-456c-a370-b7d17cd7b6e9",
+      "templateId": "SwansSwimmingPainting - x3M3SYoRsZb3tvDoWBWdc",
+      "orientation": 0,
+      "properties": {},
+      "_name": "Swans swimming painting",
+      "y": 26,
+      "color": "#8f563b"
+    },
+    "1c": {
+      "orientation": 0,
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "width": 2,
+      "id": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F_cab925c8-fcd5-4050-8cce-412d16aba89f",
+      "properties": {},
+      "templateId": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F",
+      "normal": "media/2b38a0c77f591a34e11f0f304d866bcc789faaf422984dd6c69613155dca46a3.png",
+      "x": 28,
+      "height": 3,
+      "_name": "Retro diner booth (corner)",
+      "color": "#639BFF",
+      "y": 30,
+      "zIndex": 102
+    },
+    "h": {
+      "normal": "media/d8322a851c9467400d6ff5ce94e5fa0119e665c9755aa6da3497680c9002c0a7.png",
+      "id": "Fancyrug2x2 - JkalNDi9GRx299c2hW-d_1e7db8c6-f060-4a92-b4d5-f64083fa674b",
+      "height": 4,
+      "templateId": "Fancyrug2x2 - JkalNDi9_GRx299c2hW-d",
+      "zIndex": 43,
+      "properties": {},
+      "color": "#cbdbfc",
+      "type": 0,
+      "_name": "Fancy rug (neutral) (2x2)",
+      "x": 44,
+      "_tags": [
+        "rugs"
+      ],
+      "orientation": 0,
+      "y": 30,
+      "width": 4
+    },
+    "d": {
+      "y": 28,
+      "normal": "media/fddd3de8119d6ce3f84ba2d42be91671ff7a5be135e351918647c26034a5da0f.png",
+      "height": 1,
+      "color": "#639bff",
+      "_name": "Chair (small)",
+      "orientation": 0,
+      "zIndex": 39,
+      "x": 44,
+      "templateId": "Chair (Small) - JCnSdxNsBW4_aBViiH1Ei",
+      "type": 0,
+      "id": "Chair (Small) - JCnSdxNsBW4aBViiH1Ei_c5021707-5229-400a-ad8d-19cdd0f8091f",
+      "_tags": [
+        "furniture"
+      ],
+      "properties": {},
+      "width": 1
+    },
+    "Z": {
+      "color": "#f0b829",
+      "_name": "Potted plant (bird of paradise)",
+      "orientation": 0,
+      "x": 61,
+      "id": "PottedPlantBirdofParadise - D4xFpTfkL0hJO9x3MzpN_8b39da8d-674a-4fa3-a9f1-4515aaa2c538",
+      "properties": {},
+      "y": 48,
+      "templateId": "PottedPlantBirdofParadise - _D4xFpTfkL0hJO9x3MzpN",
+      "width": 1,
+      "zIndex": 35,
+      "type": 0,
+      "height": 2,
+      "_tags": [
+        "nature"
+      ],
+      "normal": "media/a8324c7d4557c7b48e103dd773bb1731e77f3d990a274375050bfb5e6c2c4764.png"
+    },
+    "1T": {
+      "zIndex": 93,
+      "width": 1,
+      "id": "Chair (Small) - JCnSdxNsBW4aBViiH1Ei_c95448fe-7e23-42e9-a260-1e88914eb964",
+      "type": 0,
+      "height": 1,
+      "_tags": [
+        "furniture"
+      ],
+      "normal": "media/fddd3de8119d6ce3f84ba2d42be91671ff7a5be135e351918647c26034a5da0f.png",
+      "orientation": 0,
+      "y": 28,
+      "_name": "Chair (small)",
+      "color": "#639bff",
+      "properties": {},
+      "x": 46,
+      "templateId": "Chair (Small) - JCnSdxNsBW4_aBViiH1Ei"
+    },
+    "1o": {
+      "type": 0,
+      "color": "#8f563b",
+      "_name": "Ladies dancing painting",
+      "x": 32,
+      "id": "LadiesDancingPainting - 6in3L7fF97p3l90Qpfusx_6d9fb6c5-292a-4420-a951-d1df0566418b",
+      "properties": {},
+      "normal": "media/ec35efda5751f8a4922e6af0c28d0e51c6780fac2eb67cb4a27f7885e73a5b2a.png",
+      "templateId": "LadiesDancingPainting - 6in3L7fF97p3l90Qpfusx",
+      "_tags": [
+        "decorations",
+        "christmas"
+      ],
+      "height": 2,
+      "orientation": 0,
+      "width": 5,
+      "y": 26,
+      "zIndex": 114
+    },
+    "J": {
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "orientation": 1,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "properties": {},
+      "height": 3,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_cdd92917-4387-4f94-873f-9727e6d41623",
+      "zIndex": 19,
+      "width": 2,
+      "type": 0,
+      "x": 41,
+      "y": 37,
+      "color": "#CBDBFC",
+      "_name": "Diner booth (corner)"
+    },
+    "S": {
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "orientation": 0,
+      "y": 41,
+      "properties": {},
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_ce21e3b9-f32a-4de5-a631-d98bc5fa979a",
+      "x": 40,
+      "color": "#d9a066",
+      "_name": "Coffee Table",
+      "_tags": [
+        "furniture"
+      ],
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "height": 1,
+      "type": 0,
+      "zIndex": 28,
+      "width": 2
+    },
+    "t": {
+      "height": 3,
+      "color": "#CBDBFC",
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "_name": "Diner booth (corner)",
+      "zIndex": 55,
+      "type": 0,
+      "orientation": 0,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "y": 40,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_c3e665b4-034a-4502-a9be-d7bb912ac410",
+      "properties": {},
+      "width": 2,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "x": 44
+    },
+    "1J": {
+      "x": 61,
+      "_name": "Diner booth (corner)",
+      "color": "#CBDBFC",
+      "y": 34,
+      "height": 3,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_fc4214ee-e923-443c-b2b6-5edad693b890",
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "width": 2,
+      "orientation": 1,
+      "zIndex": 83,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "properties": {}
+    },
+    "V": {
+      "id": "Bar (1x4) - -eaDMwT8a83eHc-DeRks_78406cc3-4fb0-47c6-bd7a-ee221ec29057",
+      "width": 1,
+      "x": 61,
+      "y": 45,
+      "_tags": [
+        "furniture",
+        "social event",
+        "cafe",
+        "diner"
+      ],
+      "orientation": 2,
+      "zIndex": 31,
+      "properties": {},
+      "_name": "Bar (1x4)",
+      "templateId": "1MlZJ--6QVuwhSVvSe2x",
+      "color": "#639bff",
+      "type": 0,
+      "height": 5,
+      "normal": "media/ee4b4153a3b64ef3fabeb77b75d7131b9f500ef18c9bfad6fca617c2ce193560.png"
+    },
+    "1a": {
+      "properties": {},
+      "width": 2,
+      "templateId": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F",
+      "orientation": 2,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "x": 31,
+      "type": 0,
+      "_name": "Retro diner booth (corner)",
+      "zIndex": 100,
+      "color": "#639BFF",
+      "id": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F_eebfe5dc-d146-4ec0-b5c8-428ef7b7c784",
+      "height": 3,
+      "normal": "media/a4873e33908c7d0b45ab46f622f0af2b35934c86b541c112c013c46119a511ea.png",
+      "y": 28
+    },
+    "1K": {
+      "width": 2,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_caf34db2-a70a-4ca6-abfe-44092f839ad4",
+      "x": 61,
+      "height": 3,
+      "color": "#CBDBFC",
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "_name": "Diner booth (corner)",
+      "orientation": 1,
+      "zIndex": 84,
+      "properties": {},
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "y": 37,
+      "type": 0
+    },
+    "a": {
+      "id": "CompanyLogoUpload - CH0qvgOBhigJMBkOmeVAu_50f24885-15cd-4a68-b282-af45c6a7edab",
+      "normal": "media/a04a0e32315dadc9a71cb0c336b4b82f3172be09f6cbdefe4f8dbe269e57a4f4.png",
+      "distThreshold": 1,
+      "x": 43,
+      "height": 2,
+      "templateId": "CompanyLogoUpload - CH0qvgOBhigJMBkOmeVAu",
+      "previewMessage": "Press X to upload logo",
+      "y": 26,
+      "offsetY": 7.749976803859909,
+      "type": 8,
+      "color": "a",
+      "zIndex": 36,
+      "properties": {
+        "componentModal": "uploadLogo"
+      },
+      "_name": "Company Logo (Upload)",
+      "highlighted": "media/94b1c5d03d1ca8b1680b985b4d9c256bd5a35bc072ad4a2eafb7b6a8774c158b.png",
+      "orientation": 0,
+      "_tags": [
+        "logo",
+        "office",
+        "remote work",
+        "office decor",
+        "company",
+        "sign"
+      ],
+      "offsetX": 12.583311216699713,
+      "width": 5
+    },
+    "H": {
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_fcf2126c-5527-43e0-95f2-98652322304f",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "zIndex": 17,
+      "orientation": 1,
+      "width": 2,
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "height": 3,
+      "y": 40,
+      "type": 0,
+      "color": "#CBDBFC",
+      "properties": {},
+      "_name": "Diner booth (corner)",
+      "x": 36,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg"
+    },
+    "1d": {
+      "zIndex": 103,
+      "color": "#639BFF",
+      "_name": "Retro diner booth (corner)",
+      "id": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F_16040146-04f2-4352-ae79-b4df00a8021d",
+      "height": 3,
+      "normal": "media/4a6b473e3f393a91536df46d953e05ecc7db43d23763cb6712c9aeb920105e76.png",
+      "orientation": 3,
+      "x": 28,
+      "width": 2,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "templateId": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F",
+      "properties": {},
+      "y": 28,
+      "type": 0
+    },
+    "1G": {
+      "color": "#CBDBFC",
+      "_name": "Diner booth (corner)",
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "type": 0,
+      "y": 34,
+      "height": 3,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "orientation": 0,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_b0981940-56a0-4877-ad58-c5f4bd329a12",
+      "properties": {},
+      "x": 59,
+      "width": 2,
+      "zIndex": 80
+    },
+    "1C": {
+      "width": 2,
+      "height": 3,
+      "orientation": 1,
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_1f44ed59-6690-4545-b04b-69d6dc32afb5",
+      "zIndex": 76,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "_name": "Diner booth (corner)",
+      "color": "#CBDBFC",
+      "properties": {},
+      "type": 0,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "x": 56,
+      "y": 40
+    },
+    "N": {
+      "width": 2,
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "zIndex": 23,
+      "properties": {},
+      "height": 1,
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "_tags": [
+        "furniture"
+      ],
+      "x": 35,
+      "_name": "Coffee Table",
+      "type": 0,
+      "color": "#d9a066",
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_6d2f55a1-283b-4c81-8ad6-d3d7e76ababc",
+      "orientation": 0,
+      "y": 41
+    },
+    "z": {
+      "type": 0,
+      "width": 2,
+      "orientation": 0,
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_dfc13c7a-39e0-4360-b85f-da8f092b80c7",
+      "_tags": [
+        "furniture"
+      ],
+      "_name": "Coffee Table",
+      "zIndex": 61,
+      "color": "#d9a066",
+      "y": 41,
+      "height": 1,
+      "x": 45,
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "properties": {},
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png"
+    },
+    "K": {
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_e977a342-b4ae-425b-93af-9e188bc321eb",
+      "height": 1,
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "_name": "Coffee Table",
+      "color": "#d9a066",
+      "zIndex": 20,
+      "properties": {},
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "x": 30,
+      "width": 2,
+      "type": 0,
+      "orientation": 0,
+      "_tags": [
+        "furniture"
+      ],
+      "y": 35
+    },
+    "B": {
+      "height": 3,
+      "width": 2,
+      "x": 29,
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "orientation": 0,
+      "zIndex": 11,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_274472c2-7d4c-477e-a5d9-b6f671509735",
+      "y": 40,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "_name": "Diner booth (corner)",
+      "color": "#CBDBFC",
+      "type": 0,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "properties": {}
+    },
+    "1F": {
+      "orientation": 0,
+      "color": "#d9a066",
+      "_name": "Coffee Table",
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_ec79b421-853e-4834-8196-006dd9556306",
+      "properties": {},
+      "y": 41,
+      "_tags": [
+        "furniture"
+      ],
+      "type": 0,
+      "zIndex": 79,
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "width": 2,
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "x": 55,
+      "height": 1
+    },
+    "D": {
+      "y": 40,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "x": 39,
+      "width": 2,
+      "type": 0,
+      "orientation": 0,
+      "zIndex": 13,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_14a12ec4-4090-46b7-9b28-22e723426311",
+      "_name": "Diner booth (corner)",
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "color": "#CBDBFC",
+      "properties": {},
+      "height": 3
+    },
+    "A": {
+      "_name": "Diner booth (corner)",
+      "x": 29,
+      "color": "#CBDBFC",
+      "y": 34,
+      "orientation": 0,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_51f67c7e-a9db-4d41-b458-d7118e0e7581",
+      "height": 3,
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "width": 2,
+      "zIndex": 10,
+      "type": 0,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "properties": {}
+    },
+    "1D": {
+      "properties": {},
+      "y": 35,
+      "zIndex": 77,
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "_name": "Coffee Table",
+      "orientation": 0,
+      "color": "#d9a066",
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "height": 1,
+      "x": 55,
+      "type": 0,
+      "_tags": [
+        "furniture"
+      ],
+      "width": 2,
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_3b4ba24b-b9c6-4f33-812b-8eb64354fe84"
+    },
+    "_": {
+      "y": 37,
+      "x": 49,
+      "_name": "Diner booth (corner)",
+      "color": "#CBDBFC",
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_82d3608c-1e18-43fe-af50-b749eaf45a84",
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "zIndex": 63,
+      "properties": {},
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "orientation": 0,
+      "type": 0,
+      "width": 2,
+      "height": 3
+    },
+    "1N": {
+      "color": "#d9a066",
+      "_name": "Coffee Table",
+      "type": 0,
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_17aaaf8c-d341-45ed-95d8-fc0f73d5764d",
+      "properties": {},
+      "height": 1,
+      "width": 2,
+      "orientation": 0,
+      "y": 38,
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "x": 60,
+      "zIndex": 87,
+      "_tags": [
+        "furniture"
+      ]
+    },
+    "1Q": {
+      "height": 3,
+      "width": 2,
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "zIndex": 90,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_b508e38c-434a-4e09-91e2-f05ae474c275",
+      "properties": {},
+      "y": 34,
+      "_name": "Diner booth (corner)",
+      "color": "#CBDBFC",
+      "orientation": 1,
+      "x": 36
+    },
+    "m": {
+      "id": "MicrophoneCable - kEU259O-uk-sOxdpq1NPQ_4225a889-399c-45a1-b5e5-6726fff6488d",
+      "height": 1,
+      "color": "#323c38",
+      "_name": "Microphone cable",
+      "orientation": 3,
+      "x": 49,
+      "normal": "media/aa295e52c6d71ed2bc96f31b653f86af17324d7f11f0e4fdddfbd1b88d55d300.png",
+      "offsetY": 18.24996875723332,
+      "templateId": "MicrophoneCable - kEU259O-uk-sOxdpq1NPQ",
+      "y": 32,
+      "zIndex": 48,
+      "properties": {},
+      "width": 1,
+      "type": 0,
+      "offsetX": 0.1666374140327207,
+      "_tags": [
+        "decorations",
+        "social event",
+        "music",
+        "cafe"
+      ]
+    },
+    "E": {
+      "_name": "Diner booth (corner)",
+      "color": "#CBDBFC",
+      "type": 0,
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "height": 3,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_04aad4e7-6d8c-46ca-9f24-521036aa8339",
+      "y": 37,
+      "x": 39,
+      "width": 2,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "orientation": 0,
+      "properties": {},
+      "zIndex": 14
+    },
+    "1R": {
+      "x": 41,
+      "width": 2,
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_b00539d4-89f0-4ac3-bce9-ec5eddd1892e",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "y": 34,
+      "properties": {},
+      "height": 3,
+      "_name": "Diner booth (corner)",
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "color": "#CBDBFC",
+      "zIndex": 91,
+      "type": 0,
+      "orientation": 1
+    },
+    "1k": {
+      "normal": "media/4a6b473e3f393a91536df46d953e05ecc7db43d23763cb6712c9aeb920105e76.png",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "height": 3,
+      "properties": {},
+      "width": 2,
+      "templateId": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F",
+      "id": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F_7605fcb3-9d87-453d-a363-2f01791dd606",
+      "zIndex": 110,
+      "orientation": 3,
+      "type": 0,
+      "y": 29,
+      "color": "#639BFF",
+      "x": 35,
+      "_name": "Retro diner booth (corner)"
+    },
+    "T": {
+      "y": 41,
+      "templateId": "TreeStumplarge - OykaOh8yneI0cNKwOome3",
+      "color": "#c4824e",
+      "orientation": 0,
+      "x": 74,
+      "properties": {},
+      "_name": "Tree stump (large)",
+      "_tags": [
+        "nature"
+      ],
+      "normal": "media/7a8383adcc75748d265a0b837968508909e6f1fdc620e3627c5a7647ce9676c8.png",
+      "id": "TreeStumplarge - OykaOh8yneI0cNKwOome3_5d3b70d8-382e-4394-b405-217b3d7d2fee",
+      "height": 2,
+      "type": 0,
+      "zIndex": 29,
+      "width": 3
+    },
+    "1e": {
+      "normal": "media/3f60181ec78ab76c91f0240ae1a79bc277777b867713a551c789981dfccdefcb.png",
+      "height": 3,
+      "type": 0,
+      "zIndex": 104,
+      "color": "#cbdbfc",
+      "orientation": 0,
+      "_name": "Cyberpunk table (3x3)",
+      "_tags": [
+        "furniture",
+        "cyberpunk"
+      ],
+      "x": 60,
+      "id": "CyberpunkTable3x3 - B6mG3gt-A2aBmr07RPTw6_15b7265a-6448-45f0-9b95-3e690cc57b8a",
+      "templateId": "cVEa5fw9RQiecpR1uE9M",
+      "y": 29,
+      "properties": {},
+      "width": 3
+    },
+    "Q": {
+      "_tags": [
+        "furniture"
+      ],
+      "type": 0,
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_2895373c-8f07-4d5e-a053-d15cd4b1d54c",
+      "width": 2,
+      "properties": {},
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "x": 40,
+      "orientation": 0,
+      "height": 1,
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "color": "#d9a066",
+      "_name": "Coffee Table",
+      "y": 35,
+      "zIndex": 26
+    },
+    "1S": {
+      "orientation": 0,
+      "templateId": "Chair (Small) - JCnSdxNsBW4_aBViiH1Ei",
+      "width": 1,
+      "properties": {},
+      "_tags": [
+        "furniture"
+      ],
+      "color": "#639bff",
+      "id": "Chair (Small) - JCnSdxNsBW4aBViiH1Ei_b1929320-4f8a-4e5d-82c4-bc762430e6a0",
+      "x": 45,
+      "_name": "Chair (small)",
+      "zIndex": 92,
+      "type": 0,
+      "height": 1,
+      "y": 28,
+      "normal": "media/fddd3de8119d6ce3f84ba2d42be91671ff7a5be135e351918647c26034a5da0f.png"
+    },
+    "1I": {
+      "orientation": 0,
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_04784229-9f6a-4687-97da-b868ba6ee5ab",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "type": 0,
+      "x": 59,
+      "y": 40,
+      "width": 2,
+      "properties": {},
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "zIndex": 82,
+      "color": "#CBDBFC",
+      "normal": "media/5f16ca5152c9e982d10e4599e40e9ba9aa6c9d9cbdce76e9f95610f897f74f38.png",
+      "_name": "Diner booth (corner)",
+      "height": 3
+    },
+    "L": {
+      "width": 2,
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_e29b0d69-fe76-4340-8a90-ec4cb12573d4",
+      "x": 30,
+      "y": 38,
+      "_tags": [
+        "furniture"
+      ],
+      "type": 0,
+      "_name": "Coffee Table",
+      "zIndex": 21,
+      "color": "#d9a066",
+      "height": 1,
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "orientation": 0,
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "properties": {}
+    },
+    "1f": {
+      "height": 3,
+      "normal": "media/a4873e33908c7d0b45ab46f622f0af2b35934c86b541c112c013c46119a511ea.png",
+      "y": 28,
+      "_name": "Retro diner booth (corner)",
+      "id": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F_e00e7e7c-bf08-4d3d-96d4-98abff0e7d26",
+      "color": "#639BFF",
+      "type": 0,
+      "orientation": 2,
+      "zIndex": 105,
+      "x": 62,
+      "properties": {},
+      "templateId": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F",
+      "width": 2,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ]
+    },
+    "1Y": {
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "templateId": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F",
+      "normal": "media/964a198c7b72338c4437330762dba359a05f2636d1b7c93f076fa8613a5e543c.png",
+      "properties": {},
+      "x": 55,
+      "height": 3,
+      "y": 30,
+      "zIndex": 98,
+      "width": 2,
+      "type": 0,
+      "orientation": 1,
+      "id": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F_3700087e-353f-49e1-9e4d-e58b07a98137",
+      "color": "#639BFF",
+      "_name": "Retro diner booth (corner)"
+    },
+    "1m": {
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "id": "Retrodinerbooth - h8WXGdF-CFwJ-qGwqbAtu_2f9a1ce2-b185-45cb-ad7f-1893c036e9a6",
+      "width": 2,
+      "y": 29,
+      "templateId": "Retrodinerbooth - h8WXGdF-CFwJ-qGwqbAtu",
+      "properties": {},
+      "zIndex": 112,
+      "orientation": 0,
+      "normal": "media/08358c2cfb38d4e98fb025e491138d9c17621ebd539d38acb1babbda08e189b0.png",
+      "x": 37,
+      "type": 0,
+      "color": "#639BFF",
+      "height": 1,
+      "_name": "Retro diner booth"
+    },
+    "I": {
+      "zIndex": 18,
+      "_name": "Diner booth (corner)",
+      "y": 40,
+      "color": "#CBDBFC",
+      "properties": {},
+      "type": 0,
+      "height": 3,
+      "x": 41,
+      "normal": "media/4cb06183c6d06c30c8ae83563b95b9d113c80e499f11c430bf95ac735d360f94.png",
+      "id": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg_7dc3a614-d854-40bf-bb09-307c9db64639",
+      "templateId": "DinerBoothCorner - F1JhIxAsZkgASnw594HKg",
+      "width": 2,
+      "orientation": 1,
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ]
+    },
+    "1b": {
+      "y": 30,
+      "color": "#639BFF",
+      "properties": {},
+      "_name": "Retro diner booth (corner)",
+      "templateId": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F",
+      "x": 31,
+      "normal": "media/964a198c7b72338c4437330762dba359a05f2636d1b7c93f076fa8613a5e543c.png",
+      "type": 0,
+      "id": "Retrodinerboothcorner - T-4-qsx1mAuQ4qRFYO77F_177d1de6-bee9-4462-b7db-2021ff4454b9",
+      "_tags": [
+        "furniture",
+        "retro",
+        "cafe",
+        "diner"
+      ],
+      "height": 3,
+      "width": 2,
+      "orientation": 1,
+      "zIndex": 101
+    },
+    "W": {
+      "id": "Document - Wo5K9aajeD0udOrewjpss_4d52d10e-730b-4639-a283-e1923d632da8",
+      "width": 1,
+      "previewMessage": "Press x to view document",
+      "orientation": 1,
+      "highlighted": "media/bfd9ed7f07d566ee4e5831618238bf150ef7eb3086d48ae552d8fc6e558dc980.png",
+      "distThreshold": 3,
+      "_tags": [
+        "decorations",
+        "professional event",
+        "remote work"
+      ],
+      "_name": "Document",
+      "type": 1,
+      "zIndex": 32,
+      "color": "a",
+      "x": 61,
+      "properties": {
+        "url": "https://www.google.com/docs/about/"
+      },
+      "height": 1,
+      "y": 46,
+      "templateId": "Document - Wo5K9aajeD0udOrewjpss",
+      "normal": "media/284eb56402d86375cef09fbf02127cddafe23571332bef2430fd04f1a3419c53.png"
+    },
+    "Y": {
+      "normal": "media/becb0b44487252550811218ae4fb09f9bbd76f7e838833471d02fd41042b6d40.png",
+      "_tags": [
+        "decorations",
+        "professional event",
+        "industrial"
+      ],
+      "height": 2,
+      "type": 6,
+      "templateId": "Bulletin (Note) - BgaTeaDUwpoAobpTSTwOU",
+      "width": 1,
+      "previewMessage": "Consider adding links and documents on this table. ",
+      "properties": {
+        "message": "Consider adding links and documents on this table.  \\n\\n https://support.gather.town/help/note-objects \\n https://support.gather.town/help/embedded-websites"
+      },
+      "distThreshold": 2,
+      "zIndex": 34,
+      "orientation": 0,
+      "highlighted": "media/cbef4d4b1d6ee187de3ab13d68a7d9eff9064c47847d94887badd95b11eae7e9.png",
+      "x": 60,
+      "color": "a",
+      "id": "Bulletin (Note) - BgaTeaDUwpoAobpTSTwOU_886f584d-0951-4b98-94b1-5db61005159b",
+      "y": 45,
+      "_name": "Bulletin (note)"
+    },
+    "1E": {
+      "y": 38,
+      "zIndex": 78,
+      "orientation": 0,
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png",
+      "color": "#d9a066",
+      "x": 55,
+      "_name": "Coffee Table",
+      "height": 1,
+      "_tags": [
+        "furniture"
+      ],
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "properties": {},
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_006dee7c-7b89-474f-8869-56b500e0a41c",
+      "type": 0,
+      "width": 2
+    },
+    "1O": {
+      "templateId": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L",
+      "id": "Coffee Table - 3jPgxRkDs6NpoYNGXzj7L_70dfaf81-f545-45aa-b6f3-16b549fda7d8",
+      "properties": {},
+      "width": 2,
+      "_tags": [
+        "furniture"
+      ],
+      "type": 0,
+      "zIndex": 88,
+      "y": 41,
+      "color": "#d9a066",
+      "_name": "Coffee Table",
+      "orientation": 0,
+      "height": 1,
+      "x": 60,
+      "normal": "media/a1b5f1b9bda51d2cf765348b3b1c90a76b53d4016bb855f6534030b7664c12d8.png"
+    },
+    "i": {
+      "id": "Microphone - fdXqdLkY2mEDWq9Ud9c2P_d6a071b8-978b-4f53-af6c-c1f8ff8bf70d",
+      "_name": "Microphone",
+      "offsetX": 2.333309080866684,
+      "color": "#323c39",
+      "orientation": 3,
+      "templateId": "Microphone - fdXqdLkY2mEDWq9Ud9c2P",
+      "type": 0,
+      "y": 32,
+      "normal": "media/7ce7c2887925f25689a7432f01bd1159d026f1304aedf29c678cc70f956ab04a.png",
+      "height": 1,
+      "properties": {},
+      "_tags": [
+        "decorations",
+        "social event",
+        "music",
+        "cafe"
+      ],
+      "width": 1,
+      "offsetY": 15.333302206464623,
+      "x": 45,
+      "zIndex": 44
+    },
+    "1Z": {
+      "y": 29,
+      "height": 3,
+      "width": 3,
+      "type": 0,
+      "normal": "media/56c0f23dce2ff2a204b529e337fb29f9003f73c9f00b1c72bd53ff7b5d80d69b.png",
+      "zIndex": 99,
+      "_tags": [
+        "furniture",
+        "cyberpunk"
+      ],
+      "orientation": 2,
+      "x": 29,
+      "properties": {},
+      "color": "#cbdbfc",
+      "_name": "Cyberpunk table (3x3)",
+      "templateId": "cVEa5fw9RQiecpR1uE9M",
+      "id": "CyberpunkTable3x3 - B6mG3gt-A2aBmr07RPTw6_9f77113f-d4b8-4a25-83bf-f7cfde062b54"
+    },
+    "b": {
+      "width": 1,
+      "type": 0,
+      "properties": {},
+      "y": 28,
+      "orientation": 0,
+      "templateId": "Chair (Small) - JCnSdxNsBW4_aBViiH1Ei",
+      "x": 42,
+      "_tags": [
+        "furniture"
+      ],
+      "height": 1,
+      "_name": "Chair (small)",
+      "color": "#639bff",
+      "normal": "media/fddd3de8119d6ce3f84ba2d42be91671ff7a5be135e351918647c26034a5da0f.png",
+      "zIndex": 37,
+      "id": "Chair (Small) - JCnSdxNsBW4aBViiH1Ei_cf2682ca-8b9e-43bb-ba70-3bfe8c6cf466"
+    }
+  },
+  "mostRecentUpdateId": 6376842571102133,
+  "backgroundImagePath": "media/d0b97a9d28f681cd1271af7eec6c5b4169ed8da7e8fbb7040113a4caf3b352ff.png",
+  "announcer": [],
+  "useDrawnBG": false,
+  "dimensions": [
+    92,
+    72
+  ],
+  "spawns": [
+    {
+      "y": 51,
+      "x": 33
+    },
+    {
+      "y": 51,
+      "x": 34
+    },
+    {
+      "y": 51,
+      "x": 38
+    },
+    {
+      "y": 51,
+      "x": 37
+    },
+    {
+      "x": 36,
+      "y": 51
+    },
+    {
+      "y": 51,
+      "x": 35
+    },
+    {
+      "x": 33,
+      "y": 52
+    },
+    {
+      "x": 34,
+      "y": 52
+    },
+    {
+      "y": 52,
+      "x": 35
+    },
+    {
+      "x": 36,
+      "y": 52
+    },
+    {
+      "y": 52,
+      "x": 37
+    },
+    {
+      "y": 52,
+      "x": 38
+    },
+    {
+      "y": 51,
+      "x": 53
+    },
+    {
+      "y": 51,
+      "x": 54
+    },
+    {
+      "y": 51,
+      "x": 58
+    },
+    {
+      "x": 57,
+      "y": 51
+    },
+    {
+      "y": 51,
+      "x": 56
+    },
+    {
+      "y": 51,
+      "x": 55
+    },
+    {
+      "x": 53,
+      "y": 52
+    },
+    {
+      "y": 52,
+      "x": 54
+    },
+    {
+      "x": 55,
+      "y": 52
+    },
+    {
+      "x": 56,
+      "y": 52
+    },
+    {
+      "x": 57,
+      "y": 52
+    },
+    {
+      "x": 58,
+      "y": 52
+    }
+  ],
+  "nooks": {
+    "area-30": {
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 28,
+            "y": 28
+          },
+          {
+            "y": 28,
+            "x": 29
+          },
+          {
+            "x": 30,
+            "y": 28
+          },
+          {
+            "x": 31,
+            "y": 28
+          },
+          {
+            "y": 28,
+            "x": 32
+          },
+          {
+            "x": 32,
+            "y": 29
+          },
+          {
+            "y": 29,
+            "x": 31
+          },
+          {
+            "y": 29,
+            "x": 30
+          },
+          {
+            "x": 29,
+            "y": 29
+          },
+          {
+            "x": 28,
+            "y": 29
+          },
+          {
+            "x": 28,
+            "y": 30
+          },
+          {
+            "y": 30,
+            "x": 29
+          },
+          {
+            "y": 30,
+            "x": 30
+          },
+          {
+            "y": 30,
+            "x": 31
+          },
+          {
+            "y": 30,
+            "x": 32
+          },
+          {
+            "y": 31,
+            "x": 32
+          },
+          {
+            "x": 31,
+            "y": 31
+          },
+          {
+            "y": 31,
+            "x": 30
+          },
+          {
+            "y": 31,
+            "x": 29
+          },
+          {
+            "y": 31,
+            "x": 28
+          },
+          {
+            "y": 32,
+            "x": 29
+          },
+          {
+            "x": 30,
+            "y": 32
+          },
+          {
+            "x": 31,
+            "y": 32
+          },
+          {
+            "x": 32,
+            "y": 32
+          },
+          {
+            "y": 32,
+            "x": 28
+          },
+          {
+            "y": 30,
+            "x": 35
+          },
+          {
+            "x": 35,
+            "y": 31
+          },
+          {
+            "y": 32,
+            "x": 35
+          },
+          {
+            "y": 32,
+            "x": 36
+          },
+          {
+            "x": 36,
+            "y": 31
+          },
+          {
+            "x": 37,
+            "y": 31
+          },
+          {
+            "y": 30,
+            "x": 37
+          },
+          {
+            "x": 36,
+            "y": 30
+          },
+          {
+            "x": 37,
+            "y": 29
+          },
+          {
+            "y": 29,
+            "x": 36
+          },
+          {
+            "y": 29,
+            "x": 35
+          },
+          {
+            "x": 38,
+            "y": 29
+          },
+          {
+            "y": 30,
+            "x": 38
+          },
+          {
+            "y": 31,
+            "x": 38
+          },
+          {
+            "x": 38,
+            "y": 32
+          },
+          {
+            "x": 37,
+            "y": 32
+          },
+          {
+            "x": 41,
+            "y": 28
+          },
+          {
+            "y": 28,
+            "x": 42
+          },
+          {
+            "y": 28,
+            "x": 43
+          },
+          {
+            "x": 44,
+            "y": 28
+          },
+          {
+            "y": 28,
+            "x": 45
+          },
+          {
+            "x": 46,
+            "y": 28
+          },
+          {
+            "x": 47,
+            "y": 28
+          },
+          {
+            "y": 28,
+            "x": 48
+          },
+          {
+            "y": 28,
+            "x": 49
+          },
+          {
+            "x": 50,
+            "y": 28
+          },
+          {
+            "y": 30,
+            "x": 55
+          },
+          {
+            "x": 54,
+            "y": 30
+          },
+          {
+            "x": 53,
+            "y": 30
+          },
+          {
+            "y": 31,
+            "x": 53
+          },
+          {
+            "y": 31,
+            "x": 54
+          },
+          {
+            "y": 31,
+            "x": 55
+          },
+          {
+            "x": 56,
+            "y": 31
+          },
+          {
+            "x": 56,
+            "y": 30
+          },
+          {
+            "y": 29,
+            "x": 56
+          },
+          {
+            "x": 55,
+            "y": 29
+          },
+          {
+            "y": 29,
+            "x": 54
+          },
+          {
+            "y": 32,
+            "x": 53
+          },
+          {
+            "x": 54,
+            "y": 32
+          },
+          {
+            "y": 32,
+            "x": 55
+          },
+          {
+            "y": 32,
+            "x": 56
+          },
+          {
+            "x": 57,
+            "y": 32
+          },
+          {
+            "y": 31,
+            "x": 57
+          },
+          {
+            "x": 53,
+            "y": 29
+          },
+          {
+            "x": 57,
+            "y": 30
+          },
+          {
+            "y": 29,
+            "x": 57
+          },
+          {
+            "x": 60,
+            "y": 28
+          },
+          {
+            "y": 29,
+            "x": 60
+          },
+          {
+            "y": 30,
+            "x": 59
+          },
+          {
+            "y": 31,
+            "x": 59
+          },
+          {
+            "x": 60,
+            "y": 31
+          },
+          {
+            "y": 31,
+            "x": 61
+          },
+          {
+            "y": 31,
+            "x": 62
+          },
+          {
+            "x": 62,
+            "y": 30
+          },
+          {
+            "y": 30,
+            "x": 61
+          },
+          {
+            "x": 61,
+            "y": 29
+          },
+          {
+            "y": 30,
+            "x": 60
+          },
+          {
+            "x": 62,
+            "y": 29
+          },
+          {
+            "x": 63,
+            "y": 29
+          },
+          {
+            "y": 28,
+            "x": 62
+          },
+          {
+            "x": 61,
+            "y": 28
+          },
+          {
+            "x": 60,
+            "y": 32
+          },
+          {
+            "y": 32,
+            "x": 61
+          },
+          {
+            "x": 62,
+            "y": 32
+          },
+          {
+            "y": 32,
+            "x": 63
+          },
+          {
+            "y": 31,
+            "x": 63
+          },
+          {
+            "x": 63,
+            "y": 30
+          },
+          {
+            "y": 28,
+            "x": 63
+          },
+          {
+            "x": 59,
+            "y": 28
+          },
+          {
+            "y": 29,
+            "x": 59
+          },
+          {
+            "x": 59,
+            "y": 32
+          },
+          {
+            "x": 30,
+            "y": 35
+          },
+          {
+            "y": 35,
+            "x": 29
+          },
+          {
+            "y": 35,
+            "x": 31
+          },
+          {
+            "y": 35,
+            "x": 32
+          },
+          {
+            "x": 32,
+            "y": 36
+          },
+          {
+            "y": 36,
+            "x": 31
+          },
+          {
+            "x": 30,
+            "y": 36
+          },
+          {
+            "x": 29,
+            "y": 36
+          },
+          {
+            "y": 35,
+            "x": 35
+          },
+          {
+            "y": 36,
+            "x": 35
+          },
+          {
+            "y": 36,
+            "x": 36
+          },
+          {
+            "x": 37,
+            "y": 36
+          },
+          {
+            "x": 37,
+            "y": 35
+          },
+          {
+            "y": 35,
+            "x": 34
+          },
+          {
+            "y": 35,
+            "x": 36
+          },
+          {
+            "y": 36,
+            "x": 34
+          },
+          {
+            "x": 38,
+            "y": 36
+          },
+          {
+            "y": 36,
+            "x": 39
+          },
+          {
+            "x": 39,
+            "y": 35
+          },
+          {
+            "x": 40,
+            "y": 35
+          },
+          {
+            "x": 41,
+            "y": 36
+          },
+          {
+            "y": 36,
+            "x": 40
+          },
+          {
+            "x": 41,
+            "y": 35
+          },
+          {
+            "y": 35,
+            "x": 42
+          },
+          {
+            "x": 42,
+            "y": 36
+          },
+          {
+            "y": 35,
+            "x": 43
+          },
+          {
+            "y": 35,
+            "x": 44
+          },
+          {
+            "x": 45,
+            "y": 35
+          },
+          {
+            "x": 46,
+            "y": 35
+          },
+          {
+            "y": 35,
+            "x": 47
+          },
+          {
+            "x": 46,
+            "y": 36
+          },
+          {
+            "x": 45,
+            "y": 36
+          },
+          {
+            "y": 36,
+            "x": 44
+          },
+          {
+            "y": 36,
+            "x": 47
+          },
+          {
+            "y": 36,
+            "x": 48
+          },
+          {
+            "x": 48,
+            "y": 35
+          },
+          {
+            "y": 34,
+            "x": 49
+          },
+          {
+            "x": 50,
+            "y": 34
+          },
+          {
+            "y": 34,
+            "x": 51
+          },
+          {
+            "x": 52,
+            "y": 34
+          },
+          {
+            "y": 35,
+            "x": 52
+          },
+          {
+            "y": 36,
+            "x": 52
+          },
+          {
+            "x": 51,
+            "y": 36
+          },
+          {
+            "x": 50,
+            "y": 36
+          },
+          {
+            "x": 49,
+            "y": 36
+          },
+          {
+            "x": 49,
+            "y": 35
+          },
+          {
+            "y": 35,
+            "x": 50
+          },
+          {
+            "x": 51,
+            "y": 35
+          },
+          {
+            "y": 36,
+            "x": 53
+          },
+          {
+            "y": 36,
+            "x": 54
+          },
+          {
+            "y": 36,
+            "x": 55
+          },
+          {
+            "y": 36,
+            "x": 56
+          },
+          {
+            "y": 36,
+            "x": 57
+          },
+          {
+            "y": 36,
+            "x": 58
+          },
+          {
+            "x": 59,
+            "y": 36
+          },
+          {
+            "x": 59,
+            "y": 35
+          },
+          {
+            "y": 35,
+            "x": 58
+          },
+          {
+            "y": 35,
+            "x": 56
+          },
+          {
+            "y": 34,
+            "x": 54
+          },
+          {
+            "y": 34,
+            "x": 53
+          },
+          {
+            "x": 53,
+            "y": 35
+          },
+          {
+            "y": 35,
+            "x": 54
+          },
+          {
+            "y": 35,
+            "x": 55
+          },
+          {
+            "y": 35,
+            "x": 57
+          },
+          {
+            "x": 60,
+            "y": 35
+          },
+          {
+            "y": 35,
+            "x": 61
+          },
+          {
+            "y": 35,
+            "x": 62
+          },
+          {
+            "x": 61,
+            "y": 36
+          },
+          {
+            "y": 36,
+            "x": 60
+          },
+          {
+            "x": 62,
+            "y": 36
+          },
+          {
+            "y": 37,
+            "x": 61
+          },
+          {
+            "y": 37,
+            "x": 60
+          },
+          {
+            "y": 37,
+            "x": 59
+          },
+          {
+            "x": 57,
+            "y": 38
+          },
+          {
+            "y": 38,
+            "x": 55
+          },
+          {
+            "x": 53,
+            "y": 38
+          },
+          {
+            "x": 51,
+            "y": 38
+          },
+          {
+            "y": 37,
+            "x": 49
+          },
+          {
+            "x": 48,
+            "y": 37
+          },
+          {
+            "x": 47,
+            "y": 37
+          },
+          {
+            "x": 46,
+            "y": 37
+          },
+          {
+            "y": 37,
+            "x": 45
+          },
+          {
+            "y": 37,
+            "x": 44
+          },
+          {
+            "x": 43,
+            "y": 37
+          },
+          {
+            "y": 37,
+            "x": 42
+          },
+          {
+            "x": 41,
+            "y": 37
+          },
+          {
+            "y": 37,
+            "x": 40
+          },
+          {
+            "x": 33,
+            "y": 37
+          },
+          {
+            "y": 37,
+            "x": 32
+          },
+          {
+            "y": 37,
+            "x": 31
+          },
+          {
+            "y": 38,
+            "x": 31
+          },
+          {
+            "y": 38,
+            "x": 30
+          },
+          {
+            "x": 29,
+            "y": 38
+          },
+          {
+            "x": 32,
+            "y": 38
+          },
+          {
+            "x": 31,
+            "y": 39
+          },
+          {
+            "x": 30,
+            "y": 39
+          },
+          {
+            "y": 39,
+            "x": 29
+          },
+          {
+            "x": 32,
+            "y": 39
+          },
+          {
+            "x": 33,
+            "y": 39
+          },
+          {
+            "x": 34,
+            "y": 39
+          },
+          {
+            "x": 35,
+            "y": 39
+          },
+          {
+            "y": 39,
+            "x": 36
+          },
+          {
+            "y": 39,
+            "x": 37
+          },
+          {
+            "y": 39,
+            "x": 38
+          },
+          {
+            "x": 36,
+            "y": 38
+          },
+          {
+            "x": 35,
+            "y": 38
+          },
+          {
+            "y": 37,
+            "x": 36
+          },
+          {
+            "x": 37,
+            "y": 37
+          },
+          {
+            "y": 38,
+            "x": 37
+          },
+          {
+            "y": 38,
+            "x": 34
+          },
+          {
+            "x": 39,
+            "y": 39
+          },
+          {
+            "x": 38,
+            "y": 38
+          },
+          {
+            "x": 39,
+            "y": 38
+          },
+          {
+            "y": 38,
+            "x": 40
+          },
+          {
+            "y": 38,
+            "x": 41
+          },
+          {
+            "x": 40,
+            "y": 39
+          },
+          {
+            "x": 42,
+            "y": 38
+          },
+          {
+            "y": 38,
+            "x": 43
+          },
+          {
+            "y": 39,
+            "x": 43
+          },
+          {
+            "x": 42,
+            "y": 39
+          },
+          {
+            "y": 39,
+            "x": 41
+          },
+          {
+            "y": 39,
+            "x": 44
+          },
+          {
+            "x": 45,
+            "y": 39
+          },
+          {
+            "x": 47,
+            "y": 38
+          },
+          {
+            "y": 38,
+            "x": 48
+          },
+          {
+            "x": 49,
+            "y": 38
+          },
+          {
+            "x": 50,
+            "y": 38
+          },
+          {
+            "y": 38,
+            "x": 46
+          },
+          {
+            "x": 45,
+            "y": 38
+          },
+          {
+            "y": 38,
+            "x": 44
+          },
+          {
+            "y": 39,
+            "x": 46
+          },
+          {
+            "x": 47,
+            "y": 39
+          },
+          {
+            "x": 48,
+            "y": 39
+          },
+          {
+            "x": 52,
+            "y": 38
+          },
+          {
+            "y": 39,
+            "x": 52
+          },
+          {
+            "x": 51,
+            "y": 39
+          },
+          {
+            "y": 39,
+            "x": 50
+          },
+          {
+            "x": 49,
+            "y": 39
+          },
+          {
+            "x": 53,
+            "y": 39
+          },
+          {
+            "y": 39,
+            "x": 54
+          },
+          {
+            "x": 55,
+            "y": 39
+          },
+          {
+            "y": 39,
+            "x": 56
+          },
+          {
+            "x": 57,
+            "y": 39
+          },
+          {
+            "y": 39,
+            "x": 58
+          },
+          {
+            "x": 59,
+            "y": 39
+          },
+          {
+            "y": 40,
+            "x": 52
+          },
+          {
+            "x": 50,
+            "y": 37
+          },
+          {
+            "x": 51,
+            "y": 37
+          },
+          {
+            "y": 37,
+            "x": 52
+          },
+          {
+            "x": 54,
+            "y": 37
+          },
+          {
+            "y": 37,
+            "x": 55
+          },
+          {
+            "x": 56,
+            "y": 38
+          },
+          {
+            "x": 57,
+            "y": 40
+          },
+          {
+            "y": 40,
+            "x": 56
+          },
+          {
+            "x": 54,
+            "y": 38
+          },
+          {
+            "x": 58,
+            "y": 38
+          },
+          {
+            "y": 38,
+            "x": 60
+          },
+          {
+            "x": 61,
+            "y": 38
+          },
+          {
+            "y": 38,
+            "x": 62
+          },
+          {
+            "y": 39,
+            "x": 61
+          },
+          {
+            "x": 60,
+            "y": 39
+          },
+          {
+            "y": 38,
+            "x": 59
+          },
+          {
+            "x": 62,
+            "y": 39
+          },
+          {
+            "y": 39,
+            "x": 63
+          },
+          {
+            "x": 62,
+            "y": 40
+          },
+          {
+            "y": 40,
+            "x": 61
+          },
+          {
+            "x": 61,
+            "y": 41
+          },
+          {
+            "y": 41,
+            "x": 60
+          },
+          {
+            "x": 60,
+            "y": 42
+          },
+          {
+            "y": 42,
+            "x": 61
+          },
+          {
+            "x": 62,
+            "y": 42
+          },
+          {
+            "x": 62,
+            "y": 41
+          },
+          {
+            "y": 41,
+            "x": 59
+          },
+          {
+            "y": 41,
+            "x": 58
+          },
+          {
+            "x": 58,
+            "y": 42
+          },
+          {
+            "x": 59,
+            "y": 42
+          },
+          {
+            "y": 42,
+            "x": 57
+          },
+          {
+            "x": 56,
+            "y": 41
+          },
+          {
+            "x": 55,
+            "y": 41
+          },
+          {
+            "x": 54,
+            "y": 40
+          },
+          {
+            "y": 41,
+            "x": 54
+          },
+          {
+            "x": 55,
+            "y": 42
+          },
+          {
+            "y": 42,
+            "x": 56
+          },
+          {
+            "x": 57,
+            "y": 41
+          },
+          {
+            "x": 54,
+            "y": 42
+          },
+          {
+            "y": 43,
+            "x": 54
+          },
+          {
+            "x": 53,
+            "y": 41
+          },
+          {
+            "x": 53,
+            "y": 42
+          },
+          {
+            "x": 52,
+            "y": 41
+          },
+          {
+            "x": 51,
+            "y": 41
+          },
+          {
+            "x": 50,
+            "y": 41
+          },
+          {
+            "y": 41,
+            "x": 49
+          },
+          {
+            "x": 51,
+            "y": 42
+          },
+          {
+            "y": 42,
+            "x": 52
+          },
+          {
+            "y": 41,
+            "x": 48
+          },
+          {
+            "x": 47,
+            "y": 41
+          },
+          {
+            "y": 42,
+            "x": 48
+          },
+          {
+            "y": 42,
+            "x": 49
+          },
+          {
+            "x": 50,
+            "y": 42
+          },
+          {
+            "y": 42,
+            "x": 47
+          },
+          {
+            "x": 46,
+            "y": 42
+          },
+          {
+            "x": 45,
+            "y": 42
+          },
+          {
+            "y": 42,
+            "x": 44
+          },
+          {
+            "x": 43,
+            "y": 41
+          },
+          {
+            "y": 41,
+            "x": 42
+          },
+          {
+            "y": 41,
+            "x": 44
+          },
+          {
+            "x": 46,
+            "y": 41
+          },
+          {
+            "x": 43,
+            "y": 42
+          },
+          {
+            "y": 40,
+            "x": 47
+          },
+          {
+            "y": 40,
+            "x": 46
+          },
+          {
+            "x": 45,
+            "y": 40
+          },
+          {
+            "y": 41,
+            "x": 45
+          },
+          {
+            "x": 42,
+            "y": 43
+          },
+          {
+            "x": 42,
+            "y": 42
+          },
+          {
+            "y": 42,
+            "x": 41
+          },
+          {
+            "x": 40,
+            "y": 41
+          },
+          {
+            "x": 39,
+            "y": 41
+          },
+          {
+            "x": 39,
+            "y": 42
+          },
+          {
+            "y": 42,
+            "x": 40
+          },
+          {
+            "x": 41,
+            "y": 41
+          },
+          {
+            "y": 41,
+            "x": 38
+          },
+          {
+            "x": 38,
+            "y": 42
+          },
+          {
+            "x": 37,
+            "y": 42
+          },
+          {
+            "y": 42,
+            "x": 36
+          },
+          {
+            "y": 41,
+            "x": 37
+          },
+          {
+            "y": 41,
+            "x": 36
+          },
+          {
+            "y": 41,
+            "x": 35
+          },
+          {
+            "x": 35,
+            "y": 42
+          },
+          {
+            "y": 41,
+            "x": 34
+          },
+          {
+            "x": 33,
+            "y": 41
+          },
+          {
+            "x": 33,
+            "y": 42
+          },
+          {
+            "y": 42,
+            "x": 34
+          },
+          {
+            "x": 32,
+            "y": 42
+          },
+          {
+            "x": 31,
+            "y": 42
+          },
+          {
+            "y": 41,
+            "x": 30
+          },
+          {
+            "x": 32,
+            "y": 41
+          },
+          {
+            "y": 41,
+            "x": 31
+          },
+          {
+            "y": 41,
+            "x": 29
+          },
+          {
+            "x": 29,
+            "y": 42
+          },
+          {
+            "x": 30,
+            "y": 42
+          },
+          {
+            "x": 30,
+            "y": 44
+          },
+          {
+            "y": 44,
+            "x": 31
+          },
+          {
+            "y": 44,
+            "x": 32
+          },
+          {
+            "x": 33,
+            "y": 44
+          },
+          {
+            "y": 44,
+            "x": 34
+          },
+          {
+            "x": 35,
+            "y": 44
+          },
+          {
+            "y": 44,
+            "x": 36
+          },
+          {
+            "y": 44,
+            "x": 37
+          },
+          {
+            "y": 44,
+            "x": 38
+          },
+          {
+            "x": 39,
+            "y": 44
+          },
+          {
+            "x": 40,
+            "y": 44
+          },
+          {
+            "x": 41,
+            "y": 44
+          },
+          {
+            "y": 44,
+            "x": 50
+          },
+          {
+            "y": 44,
+            "x": 51
+          },
+          {
+            "x": 52,
+            "y": 44
+          },
+          {
+            "y": 44,
+            "x": 53
+          },
+          {
+            "x": 54,
+            "y": 44
+          },
+          {
+            "y": 44,
+            "x": 55
+          },
+          {
+            "y": 44,
+            "x": 56
+          },
+          {
+            "x": 57,
+            "y": 44
+          },
+          {
+            "y": 44,
+            "x": 58
+          },
+          {
+            "y": 44,
+            "x": 59
+          },
+          {
+            "x": 60,
+            "y": 44
+          },
+          {
+            "y": 44,
+            "x": 61
+          },
+          {
+            "x": 26,
+            "y": 43
+          },
+          {
+            "x": 27,
+            "y": 43
+          },
+          {
+            "y": 43,
+            "x": 28
+          },
+          {
+            "y": 43,
+            "x": 29
+          },
+          {
+            "x": 30,
+            "y": 43
+          },
+          {
+            "y": 43,
+            "x": 31
+          },
+          {
+            "x": 32,
+            "y": 43
+          },
+          {
+            "y": 43,
+            "x": 33
+          },
+          {
+            "x": 34,
+            "y": 43
+          },
+          {
+            "y": 43,
+            "x": 35
+          },
+          {
+            "x": 36,
+            "y": 43
+          },
+          {
+            "x": 37,
+            "y": 43
+          },
+          {
+            "y": 43,
+            "x": 38
+          },
+          {
+            "x": 39,
+            "y": 43
+          },
+          {
+            "y": 43,
+            "x": 40
+          },
+          {
+            "x": 41,
+            "y": 43
+          },
+          {
+            "y": 43,
+            "x": 43
+          },
+          {
+            "x": 44,
+            "y": 43
+          },
+          {
+            "y": 43,
+            "x": 45
+          },
+          {
+            "y": 43,
+            "x": 46
+          },
+          {
+            "x": 49,
+            "y": 44
+          },
+          {
+            "y": 43,
+            "x": 47
+          },
+          {
+            "y": 43,
+            "x": 48
+          },
+          {
+            "x": 49,
+            "y": 43
+          },
+          {
+            "y": 43,
+            "x": 50
+          },
+          {
+            "x": 51,
+            "y": 43
+          },
+          {
+            "y": 43,
+            "x": 52
+          },
+          {
+            "y": 43,
+            "x": 53
+          },
+          {
+            "y": 43,
+            "x": 55
+          },
+          {
+            "y": 43,
+            "x": 56
+          },
+          {
+            "x": 57,
+            "y": 43
+          },
+          {
+            "y": 43,
+            "x": 62
+          },
+          {
+            "x": 63,
+            "y": 43
+          },
+          {
+            "x": 64,
+            "y": 43
+          },
+          {
+            "x": 65,
+            "y": 43
+          },
+          {
+            "y": 43,
+            "x": 61
+          },
+          {
+            "x": 60,
+            "y": 43
+          },
+          {
+            "x": 59,
+            "y": 43
+          },
+          {
+            "x": 58,
+            "y": 43
+          },
+          {
+            "x": 27,
+            "y": 42
+          },
+          {
+            "x": 28,
+            "y": 42
+          },
+          {
+            "x": 63,
+            "y": 42
+          },
+          {
+            "y": 41,
+            "x": 63
+          },
+          {
+            "x": 64,
+            "y": 41
+          },
+          {
+            "y": 41,
+            "x": 65
+          },
+          {
+            "x": 64,
+            "y": 42
+          },
+          {
+            "y": 42,
+            "x": 65
+          },
+          {
+            "y": 41,
+            "x": 27
+          },
+          {
+            "x": 28,
+            "y": 41
+          },
+          {
+            "y": 41,
+            "x": 26
+          },
+          {
+            "x": 26,
+            "y": 42
+          },
+          {
+            "y": 40,
+            "x": 26
+          },
+          {
+            "y": 40,
+            "x": 27
+          },
+          {
+            "x": 28,
+            "y": 40
+          },
+          {
+            "y": 40,
+            "x": 29
+          },
+          {
+            "y": 40,
+            "x": 30
+          },
+          {
+            "x": 31,
+            "y": 40
+          },
+          {
+            "y": 40,
+            "x": 32
+          },
+          {
+            "y": 40,
+            "x": 33
+          },
+          {
+            "x": 34,
+            "y": 40
+          },
+          {
+            "x": 35,
+            "y": 40
+          },
+          {
+            "y": 40,
+            "x": 36
+          },
+          {
+            "x": 37,
+            "y": 40
+          },
+          {
+            "y": 40,
+            "x": 38
+          },
+          {
+            "x": 39,
+            "y": 40
+          },
+          {
+            "y": 40,
+            "x": 55
+          },
+          {
+            "x": 58,
+            "y": 40
+          },
+          {
+            "y": 40,
+            "x": 59
+          },
+          {
+            "x": 60,
+            "y": 40
+          },
+          {
+            "y": 40,
+            "x": 63
+          },
+          {
+            "y": 40,
+            "x": 64
+          },
+          {
+            "x": 65,
+            "y": 40
+          },
+          {
+            "y": 40,
+            "x": 53
+          },
+          {
+            "y": 40,
+            "x": 51
+          },
+          {
+            "y": 40,
+            "x": 50
+          },
+          {
+            "x": 49,
+            "y": 40
+          },
+          {
+            "y": 40,
+            "x": 48
+          },
+          {
+            "x": 44,
+            "y": 40
+          },
+          {
+            "y": 40,
+            "x": 43
+          },
+          {
+            "x": 42,
+            "y": 40
+          },
+          {
+            "x": 41,
+            "y": 40
+          },
+          {
+            "y": 40,
+            "x": 40
+          },
+          {
+            "y": 39,
+            "x": 26
+          },
+          {
+            "x": 27,
+            "y": 39
+          },
+          {
+            "x": 28,
+            "y": 39
+          },
+          {
+            "y": 39,
+            "x": 64
+          },
+          {
+            "y": 39,
+            "x": 65
+          },
+          {
+            "x": 65,
+            "y": 38
+          },
+          {
+            "x": 64,
+            "y": 38
+          },
+          {
+            "y": 38,
+            "x": 63
+          },
+          {
+            "y": 38,
+            "x": 27
+          },
+          {
+            "y": 38,
+            "x": 26
+          },
+          {
+            "x": 28,
+            "y": 38
+          },
+          {
+            "y": 37,
+            "x": 30
+          },
+          {
+            "y": 37,
+            "x": 26
+          },
+          {
+            "y": 37,
+            "x": 27
+          },
+          {
+            "x": 28,
+            "y": 37
+          },
+          {
+            "x": 29,
+            "y": 37
+          },
+          {
+            "y": 37,
+            "x": 34
+          },
+          {
+            "y": 37,
+            "x": 35
+          },
+          {
+            "x": 38,
+            "y": 37
+          },
+          {
+            "x": 39,
+            "y": 37
+          },
+          {
+            "y": 36,
+            "x": 43
+          },
+          {
+            "x": 53,
+            "y": 37
+          },
+          {
+            "y": 37,
+            "x": 62
+          },
+          {
+            "y": 37,
+            "x": 63
+          },
+          {
+            "y": 37,
+            "x": 64
+          },
+          {
+            "x": 65,
+            "y": 37
+          },
+          {
+            "x": 56,
+            "y": 37
+          },
+          {
+            "x": 57,
+            "y": 37
+          },
+          {
+            "y": 37,
+            "x": 58
+          },
+          {
+            "x": 33,
+            "y": 38
+          },
+          {
+            "y": 36,
+            "x": 26
+          },
+          {
+            "x": 26,
+            "y": 35
+          },
+          {
+            "x": 27,
+            "y": 35
+          },
+          {
+            "y": 35,
+            "x": 28
+          },
+          {
+            "x": 27,
+            "y": 36
+          },
+          {
+            "y": 36,
+            "x": 28
+          },
+          {
+            "y": 35,
+            "x": 33
+          },
+          {
+            "y": 36,
+            "x": 33
+          },
+          {
+            "x": 38,
+            "y": 35
+          },
+          {
+            "y": 35,
+            "x": 63
+          },
+          {
+            "x": 64,
+            "y": 36
+          },
+          {
+            "y": 36,
+            "x": 65
+          },
+          {
+            "y": 36,
+            "x": 63
+          },
+          {
+            "x": 64,
+            "y": 35
+          },
+          {
+            "y": 35,
+            "x": 65
+          },
+          {
+            "x": 65,
+            "y": 34
+          },
+          {
+            "x": 64,
+            "y": 34
+          },
+          {
+            "y": 34,
+            "x": 63
+          },
+          {
+            "x": 62,
+            "y": 34
+          },
+          {
+            "y": 34,
+            "x": 61
+          },
+          {
+            "y": 34,
+            "x": 59
+          },
+          {
+            "x": 44,
+            "y": 34
+          },
+          {
+            "y": 34,
+            "x": 43
+          },
+          {
+            "x": 42,
+            "y": 34
+          },
+          {
+            "y": 34,
+            "x": 41
+          },
+          {
+            "y": 34,
+            "x": 40
+          },
+          {
+            "x": 39,
+            "y": 34
+          },
+          {
+            "y": 34,
+            "x": 38
+          },
+          {
+            "x": 37,
+            "y": 33
+          },
+          {
+            "y": 33,
+            "x": 36
+          },
+          {
+            "y": 33,
+            "x": 35
+          },
+          {
+            "y": 33,
+            "x": 34
+          },
+          {
+            "x": 33,
+            "y": 33
+          },
+          {
+            "y": 33,
+            "x": 32
+          },
+          {
+            "x": 32,
+            "y": 34
+          },
+          {
+            "y": 34,
+            "x": 31
+          },
+          {
+            "y": 34,
+            "x": 30
+          },
+          {
+            "x": 29,
+            "y": 34
+          },
+          {
+            "y": 34,
+            "x": 28
+          },
+          {
+            "x": 27,
+            "y": 34
+          },
+          {
+            "y": 34,
+            "x": 26
+          },
+          {
+            "x": 33,
+            "y": 34
+          },
+          {
+            "y": 34,
+            "x": 34
+          },
+          {
+            "x": 35,
+            "y": 34
+          },
+          {
+            "y": 34,
+            "x": 36
+          },
+          {
+            "x": 37,
+            "y": 34
+          },
+          {
+            "x": 45,
+            "y": 34
+          },
+          {
+            "x": 55,
+            "y": 34
+          },
+          {
+            "x": 56,
+            "y": 34
+          },
+          {
+            "y": 34,
+            "x": 57
+          },
+          {
+            "x": 58,
+            "y": 34
+          },
+          {
+            "x": 60,
+            "y": 34
+          },
+          {
+            "x": 46,
+            "y": 34
+          },
+          {
+            "y": 34,
+            "x": 47
+          },
+          {
+            "x": 48,
+            "y": 34
+          },
+          {
+            "y": 33,
+            "x": 26
+          },
+          {
+            "x": 27,
+            "y": 33
+          },
+          {
+            "y": 33,
+            "x": 28
+          },
+          {
+            "y": 33,
+            "x": 29
+          },
+          {
+            "x": 30,
+            "y": 33
+          },
+          {
+            "x": 27,
+            "y": 29
+          },
+          {
+            "y": 28,
+            "x": 27
+          },
+          {
+            "y": 28,
+            "x": 26
+          },
+          {
+            "x": 26,
+            "y": 29
+          },
+          {
+            "y": 30,
+            "x": 26
+          },
+          {
+            "x": 26,
+            "y": 31
+          },
+          {
+            "y": 32,
+            "x": 26
+          },
+          {
+            "x": 27,
+            "y": 32
+          },
+          {
+            "x": 27,
+            "y": 31
+          },
+          {
+            "x": 27,
+            "y": 30
+          },
+          {
+            "y": 33,
+            "x": 31
+          },
+          {
+            "y": 31,
+            "x": 33
+          },
+          {
+            "x": 33,
+            "y": 30
+          },
+          {
+            "x": 33,
+            "y": 29
+          },
+          {
+            "y": 29,
+            "x": 34
+          },
+          {
+            "x": 34,
+            "y": 30
+          },
+          {
+            "x": 33,
+            "y": 32
+          },
+          {
+            "y": 32,
+            "x": 34
+          },
+          {
+            "x": 34,
+            "y": 31
+          },
+          {
+            "y": 28,
+            "x": 34
+          },
+          {
+            "x": 35,
+            "y": 28
+          },
+          {
+            "x": 36,
+            "y": 28
+          },
+          {
+            "y": 28,
+            "x": 33
+          },
+          {
+            "y": 29,
+            "x": 39
+          },
+          {
+            "y": 29,
+            "x": 40
+          },
+          {
+            "y": 30,
+            "x": 39
+          },
+          {
+            "x": 39,
+            "y": 31
+          },
+          {
+            "y": 28,
+            "x": 37
+          },
+          {
+            "x": 38,
+            "y": 28
+          },
+          {
+            "x": 39,
+            "y": 28
+          },
+          {
+            "y": 33,
+            "x": 38
+          },
+          {
+            "y": 33,
+            "x": 39
+          },
+          {
+            "y": 32,
+            "x": 39
+          },
+          {
+            "y": 30,
+            "x": 40
+          },
+          {
+            "x": 41,
+            "y": 30
+          },
+          {
+            "y": 29,
+            "x": 41
+          },
+          {
+            "y": 31,
+            "x": 41
+          },
+          {
+            "y": 33,
+            "x": 40
+          },
+          {
+            "x": 40,
+            "y": 32
+          },
+          {
+            "y": 32,
+            "x": 41
+          },
+          {
+            "y": 28,
+            "x": 40
+          },
+          {
+            "x": 49,
+            "y": 29
+          },
+          {
+            "y": 29,
+            "x": 50
+          },
+          {
+            "x": 51,
+            "y": 29
+          },
+          {
+            "y": 29,
+            "x": 52
+          },
+          {
+            "x": 48,
+            "y": 30
+          },
+          {
+            "y": 30,
+            "x": 46
+          },
+          {
+            "x": 45,
+            "y": 30
+          },
+          {
+            "x": 44,
+            "y": 29
+          },
+          {
+            "y": 29,
+            "x": 43
+          },
+          {
+            "y": 30,
+            "x": 43
+          },
+          {
+            "x": 42,
+            "y": 30
+          },
+          {
+            "x": 40,
+            "y": 31
+          },
+          {
+            "y": 29,
+            "x": 42
+          },
+          {
+            "x": 45,
+            "y": 29
+          },
+          {
+            "x": 46,
+            "y": 29
+          },
+          {
+            "x": 47,
+            "y": 29
+          },
+          {
+            "y": 29,
+            "x": 48
+          },
+          {
+            "y": 30,
+            "x": 50
+          },
+          {
+            "x": 51,
+            "y": 30
+          },
+          {
+            "y": 31,
+            "x": 50
+          },
+          {
+            "x": 49,
+            "y": 31
+          },
+          {
+            "x": 48,
+            "y": 31
+          },
+          {
+            "x": 47,
+            "y": 31
+          },
+          {
+            "y": 31,
+            "x": 46
+          },
+          {
+            "y": 31,
+            "x": 45
+          },
+          {
+            "x": 44,
+            "y": 31
+          },
+          {
+            "x": 44,
+            "y": 30
+          },
+          {
+            "x": 47,
+            "y": 30
+          },
+          {
+            "y": 30,
+            "x": 49
+          },
+          {
+            "y": 31,
+            "x": 51
+          },
+          {
+            "x": 47,
+            "y": 32
+          },
+          {
+            "y": 32,
+            "x": 46
+          },
+          {
+            "y": 31,
+            "x": 43
+          },
+          {
+            "y": 31,
+            "x": 42
+          },
+          {
+            "x": 49,
+            "y": 32
+          },
+          {
+            "x": 48,
+            "y": 32
+          },
+          {
+            "y": 33,
+            "x": 47
+          },
+          {
+            "x": 46,
+            "y": 33
+          },
+          {
+            "y": 33,
+            "x": 45
+          },
+          {
+            "y": 33,
+            "x": 44
+          },
+          {
+            "y": 32,
+            "x": 44
+          },
+          {
+            "x": 43,
+            "y": 32
+          },
+          {
+            "y": 32,
+            "x": 42
+          },
+          {
+            "x": 41,
+            "y": 33
+          },
+          {
+            "y": 33,
+            "x": 42
+          },
+          {
+            "x": 43,
+            "y": 33
+          },
+          {
+            "y": 33,
+            "x": 48
+          },
+          {
+            "x": 50,
+            "y": 32
+          },
+          {
+            "y": 32,
+            "x": 51
+          },
+          {
+            "y": 32,
+            "x": 52
+          },
+          {
+            "y": 32,
+            "x": 45
+          },
+          {
+            "y": 33,
+            "x": 50
+          },
+          {
+            "x": 51,
+            "y": 33
+          },
+          {
+            "x": 49,
+            "y": 33
+          },
+          {
+            "y": 33,
+            "x": 53
+          },
+          {
+            "x": 54,
+            "y": 33
+          },
+          {
+            "y": 33,
+            "x": 55
+          },
+          {
+            "y": 33,
+            "x": 56
+          },
+          {
+            "x": 52,
+            "y": 33
+          },
+          {
+            "x": 52,
+            "y": 31
+          },
+          {
+            "x": 52,
+            "y": 30
+          },
+          {
+            "y": 28,
+            "x": 51
+          },
+          {
+            "x": 52,
+            "y": 28
+          },
+          {
+            "y": 28,
+            "x": 53
+          },
+          {
+            "x": 54,
+            "y": 28
+          },
+          {
+            "x": 55,
+            "y": 28
+          },
+          {
+            "x": 56,
+            "y": 28
+          },
+          {
+            "x": 56,
+            "y": 27
+          },
+          {
+            "x": 57,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 58
+          },
+          {
+            "x": 58,
+            "y": 28
+          },
+          {
+            "x": 58,
+            "y": 29
+          },
+          {
+            "y": 28,
+            "x": 57
+          },
+          {
+            "x": 58,
+            "y": 32
+          },
+          {
+            "y": 31,
+            "x": 58
+          },
+          {
+            "x": 58,
+            "y": 30
+          },
+          {
+            "y": 33,
+            "x": 57
+          },
+          {
+            "y": 33,
+            "x": 58
+          },
+          {
+            "x": 59,
+            "y": 33
+          },
+          {
+            "x": 60,
+            "y": 33
+          },
+          {
+            "y": 33,
+            "x": 61
+          },
+          {
+            "x": 62,
+            "y": 33
+          },
+          {
+            "x": 63,
+            "y": 33
+          },
+          {
+            "x": 64,
+            "y": 33
+          },
+          {
+            "y": 33,
+            "x": 65
+          },
+          {
+            "x": 65,
+            "y": 32
+          },
+          {
+            "y": 32,
+            "x": 64
+          },
+          {
+            "x": 64,
+            "y": 31
+          },
+          {
+            "x": 65,
+            "y": 31
+          },
+          {
+            "x": 65,
+            "y": 30
+          },
+          {
+            "y": 30,
+            "x": 64
+          },
+          {
+            "x": 64,
+            "y": 29
+          },
+          {
+            "y": 29,
+            "x": 65
+          },
+          {
+            "x": 65,
+            "y": 28
+          },
+          {
+            "x": 64,
+            "y": 28
+          },
+          {
+            "y": 27,
+            "x": 26
+          },
+          {
+            "y": 26,
+            "x": 26
+          },
+          {
+            "x": 27,
+            "y": 26
+          },
+          {
+            "x": 28,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 29
+          },
+          {
+            "x": 29,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 30
+          },
+          {
+            "x": 31,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 32
+          },
+          {
+            "y": 27,
+            "x": 33
+          },
+          {
+            "x": 34,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 28
+          },
+          {
+            "y": 27,
+            "x": 27
+          },
+          {
+            "x": 35,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 36
+          },
+          {
+            "y": 27,
+            "x": 37
+          },
+          {
+            "y": 26,
+            "x": 30
+          },
+          {
+            "x": 31,
+            "y": 26
+          },
+          {
+            "x": 32,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 33
+          },
+          {
+            "x": 34,
+            "y": 26
+          },
+          {
+            "x": 35,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 36
+          },
+          {
+            "x": 37,
+            "y": 26
+          },
+          {
+            "x": 38,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 39
+          },
+          {
+            "x": 40,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 41
+          },
+          {
+            "y": 26,
+            "x": 42
+          },
+          {
+            "x": 41,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 40
+          },
+          {
+            "x": 39,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 38
+          },
+          {
+            "x": 42,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 43
+          },
+          {
+            "x": 44,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 45
+          },
+          {
+            "y": 27,
+            "x": 46
+          },
+          {
+            "x": 47,
+            "y": 27
+          },
+          {
+            "x": 48,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 49
+          },
+          {
+            "x": 50,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 51
+          },
+          {
+            "x": 52,
+            "y": 26
+          },
+          {
+            "x": 53,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 51
+          },
+          {
+            "x": 50,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 49
+          },
+          {
+            "y": 26,
+            "x": 48
+          },
+          {
+            "x": 47,
+            "y": 26
+          },
+          {
+            "x": 46,
+            "y": 26
+          },
+          {
+            "x": 45,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 44
+          },
+          {
+            "x": 43,
+            "y": 26
+          },
+          {
+            "y": 27,
+            "x": 59
+          },
+          {
+            "x": 59,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 58
+          },
+          {
+            "x": 57,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 56
+          },
+          {
+            "y": 26,
+            "x": 55
+          },
+          {
+            "x": 54,
+            "y": 26
+          },
+          {
+            "x": 54,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 53
+          },
+          {
+            "y": 27,
+            "x": 52
+          },
+          {
+            "x": 55,
+            "y": 27
+          },
+          {
+            "x": 60,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 61
+          },
+          {
+            "x": 62,
+            "y": 27
+          },
+          {
+            "x": 62,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 63
+          },
+          {
+            "y": 26,
+            "x": 64
+          },
+          {
+            "y": 26,
+            "x": 65
+          },
+          {
+            "y": 27,
+            "x": 65
+          },
+          {
+            "x": 64,
+            "y": 27
+          },
+          {
+            "x": 63,
+            "y": 27
+          },
+          {
+            "x": 60,
+            "y": 26
+          },
+          {
+            "x": 61,
+            "y": 26
+          }
+        ]
+      },
+      "name": "All-Hands",
+      "restricted": false,
+      "capacity": 150,
+      "isAmbient": false
+    }
+  },
+  "name": "All-Hands Room",
+  "assets": [],
+  "id": "gGk5iv1MrkQ_WJInbftP8",
+  "mostRecentNonOverwritableUpdateId": 6376842571102133,
+  "updatedAt": "2023-06-28T18:40:50.836Z",
+  "portals": [
+    {
+      "y": 55,
+      "targetY": 19,
+      "targetMap": "office-main",
+      "targetX": 26,
+      "x": 35
+    },
+    {
+      "y": 55,
+      "targetY": 19,
+      "targetMap": "office-main",
+      "x": 36,
+      "targetX": 27
+    },
+    {
+      "targetX": 26,
+      "y": 55,
+      "x": 34,
+      "targetMap": "office-main",
+      "targetY": 19
+    },
+    {
+      "x": 33,
+      "targetX": 26,
+      "y": 55,
+      "targetY": 19,
+      "targetMap": "office-main"
+    },
+    {
+      "targetMap": "office-main",
+      "y": 55,
+      "targetY": 19,
+      "targetX": 27,
+      "x": 37
+    },
+    {
+      "targetMap": "office-main",
+      "targetY": 19,
+      "y": 55,
+      "x": 38,
+      "targetX": 27
+    },
+    {
+      "targetY": 19,
+      "x": 55,
+      "targetMap": "office-main",
+      "y": 55,
+      "targetX": 40
+    },
+    {
+      "y": 55,
+      "targetY": 19,
+      "targetMap": "office-main",
+      "targetX": 41,
+      "x": 56
+    },
+    {
+      "y": 55,
+      "targetY": 19,
+      "targetX": 40,
+      "targetMap": "office-main",
+      "x": 54
+    },
+    {
+      "targetMap": "office-main",
+      "y": 55,
+      "targetX": 40,
+      "targetY": 19,
+      "x": 53
+    },
+    {
+      "targetY": 19,
+      "y": 55,
+      "targetMap": "office-main",
+      "x": 57,
+      "targetX": 41
+    },
+    {
+      "y": 55,
+      "targetY": 19,
+      "x": 58,
+      "targetX": 41,
+      "targetMap": "office-main"
+    }
+  ],
+  "walls": {}
+}

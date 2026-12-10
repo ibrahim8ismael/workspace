@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>50 Hello World | Map atlas</title>
+    <style>
+      :root {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #243245;
+        background: #f2f2ec;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 1180px;
+        margin: auto;
+        padding: 1.25rem;
+      }
+      h1 {
+        margin: 0 0 0.6rem;
+        font:
+          700 clamp(1.65rem, 4vw, 2.5rem) Georgia,
+          serif;
+      }
+      .toolbar,
+      .key {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem 1.2rem;
+      }
+      select {
+        font: inherit;
+        min-height: 2.5rem;
+        border: 1px solid #9ba4a5;
+        padding: 0.3rem;
+        background: #fff;
+        color: inherit;
+      }
+      #details {
+        min-height: 1.5rem;
+        margin: 0.75rem 0;
+      }
+      .viewport {
+        overflow: auto;
+        max-height: 74vh;
+        background: #25303d;
+      }
+      canvas {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: auto;
+        image-rendering: pixelated;
+        cursor: crosshair;
+      }
+      canvas.full {
+        max-width: none;
+        margin: 0;
+      }
+      .key {
+        margin: 0.5rem 0 0;
+        font-size: 0.9rem;
+      }
+      i {
+        display: inline-block;
+        width: 0.7rem;
+        height: 0.7rem;
+        margin-inline-end: 0.35rem;
+      }
+      .desks {
+        background: #387de0;
+      }
+      .meeting {
+        background: #c157b8;
+      }
+      .common {
+        background: #51996c;
+      }
+      .portal {
+        background: #ecbc53;
+      }
+      :focus-visible {
+        outline: 3px solid #006c8b;
+        outline-offset: 2px;
+      }
+    </style>
+    <script defer src="atlas-data.js"></script>
+    <script defer src="atlas.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>50 Hello World map atlas</h1>
+      <div class="toolbar">
+        <div>
+          <label for="floor">Map</label>
+          <select id="floor"></select>
+        </div>
+        <label><input id="zones" type="checkbox" checked /> Show zones</label>
+        <label><input id="full" type="checkbox" /> Actual-size pixels</label>
+      </div>
+      <p id="details" role="status" aria-live="polite"></p>
+      <div class="viewport">
+        <canvas id="map" aria-label="Gather map and named zones"></canvas>
+      </div>
+      <div class="key">
+        <span><i class="desks"></i>Desks</span>
+        <span><i class="meeting"></i>Meeting and focus</span>
+        <span><i class="common"></i>Common space</span>
+        <span><i class="portal"></i>Portal</span>
+      </div>
+      <p>Click a zone marker for its source label and configured capacity.</p>
+    </main>
+  </body>
+</html>

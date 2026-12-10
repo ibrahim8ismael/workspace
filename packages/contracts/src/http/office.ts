@@ -43,6 +43,7 @@ export const workspaceLayoutPlacementSchema = z
     id: layoutIdSchema,
     name: z.string().trim().min(1).max(60).optional(),
     templateId: workspaceLayoutTemplateSchema,
+    deskCount: z.number().int().min(5).max(66).optional(),
     origin: tilePointSchema,
   })
   .strict();

@@ -21,6 +21,7 @@ import {
   getWorkspaceLayoutTemplate,
   generateWorkspaceOfficeGeometry,
   compileWorkspaceLayout,
+  gatherDeskLabel,
   validateOfficeGeometry,
 } from '@gather/world';
 import commonsManifestJson from '@gather/assets/manifests/commons-map.json' with { type: 'json' };
@@ -28,6 +29,15 @@ import vivoManifestJson from '@gather/assets/manifests/vivo-map.json' with { typ
 import type { OfficeGeometry, OfficeSeatDefinition, ValidatedOfficeGeometry } from '@gather/world';
 
 export function claimableDesks(map: TrustedOfficeMap) {
+  if (map.layoutPreset === 'gather-hello-world') {
+    return map.geometry.objects.flatMap(({ seats }, group) =>
+      seats.map((seat, index) => ({
+        ...seat,
+        label: gatherDeskLabel(group * 10 + index),
+        claimArea: { ...seat.tile, width: 1, height: 1 },
+      })),
+    );
+  }
   if (map.manifest.mapId === 'vivo') return VIVO_DESK_SEATS;
   const objects = new Map(map.geometry.objects.map((object) => [object.objectId, object]));
   return (map.layout ?? []).flatMap((placement) => {
@@ -147,9 +157,10 @@ export function workspaceLayoutOfficeMap(
   layoutPreset?: WorkspaceLayoutPreset,
 ): TrustedOfficeMap {
   // Mongoose field ordering can differ from input ordering after a restart.
-  layout = layout.map(({ id, name, templateId, origin: { tx, ty } }) => ({
+  layout = layout.map(({ id, name, deskCount, templateId, origin: { tx, ty } }) => ({
     id,
     ...(name && { name }),
+    ...(deskCount !== undefined && { deskCount }),
     templateId,
     origin: { tx, ty },
   }));

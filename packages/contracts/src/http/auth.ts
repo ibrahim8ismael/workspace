@@ -47,6 +47,7 @@ export const workspaceMemberRoleSchema = z.enum(['admin', 'member']);
 export type WorkspaceRole = z.infer<typeof workspaceRoleSchema>;
 export type WorkspaceMemberRole = z.infer<typeof workspaceMemberRoleSchema>;
 export const workspaceLayoutPresetSchema = z.enum([
+  'gather-hello-world',
   'repo-campus-hall',
   'repo-campus',
   'studio-expandable',
@@ -65,7 +66,9 @@ export const createWorkspaceSchema = z
       .max(60)
       .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     roomCount: z.number().int().min(1).max(100).optional(),
-    officeTemplate: z.union([z.literal('svg'), workspaceLayoutPresetSchema]).optional(),
+    officeTemplate: z
+      .union([z.literal('svg'), workspaceLayoutPresetSchema.exclude(['gather-hello-world'])])
+      .optional(),
     privateOfficeCount: z.number().int().min(1).max(21).optional(),
   })
   .strict()

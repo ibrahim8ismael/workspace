@@ -70,9 +70,13 @@ export function WorkspaceMapEditor({ api, workspace, onPublished }: Props) {
   const { size } = getWorkspaceLayoutProfile(visiblePreset, replacement?.placements ?? placements);
   const width = size.width * tileSize;
   const height = size.height * tileSize;
-  const officeCount = placements.filter(({ templateId }) => templateId === 'private-office').length;
-  const editableTemplates =
-    preset === 'studio-expandable' || preset === 'repo-campus' || preset === 'repo-campus-hall'
+  const gather = preset === 'gather-hello-world';
+  const officeCount = gather
+    ? (placements[0]?.deskCount ?? 50)
+    : placements.filter(({ templateId }) => templateId === 'private-office').length;
+  const editableTemplates = gather
+    ? []
+    : preset === 'studio-expandable' || preset === 'repo-campus' || preset === 'repo-campus-hall'
       ? (['private-office'] as const)
       : preset
         ? presetTemplates
@@ -238,6 +242,18 @@ export function WorkspaceMapEditor({ api, workspace, onPublished }: Props) {
   function changeCount(count = Number(countInput || officeCount)) {
     if (!preset) return;
     if (count === officeCount) return;
+    if (gather) {
+      try {
+        setPlacements(generateWorkspaceLayoutPreset(preset, count));
+        setCountInput('');
+        setError('');
+        setStatus(`Draft now has ${count} desks.`);
+      } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+        setError(error.message);
+      }
+      return;
+    }
     const candidate = resizeWorkspaceLayoutPrivateOffices(placements, count, preset);
     if (!candidate) {
       setError(
@@ -378,6 +394,7 @@ export function WorkspaceMapEditor({ api, workspace, onPublished }: Props) {
                 disabled={busy}
                 onChange={(event) => setPresetChoice(event.target.value as WorkspaceLayoutPresetId)}
               >
+                <option value="gather-hello-world">50 Hello World</option>
                 <option value="repo-campus-hall">Office Campus · open hall</option>
                 <option value="repo-campus">Office Campus · original layout</option>
                 <option value="studio-expandable">Studio · expandable floor plan</option>
@@ -398,10 +415,10 @@ export function WorkspaceMapEditor({ api, workspace, onPublished }: Props) {
             {preset && (
               <>
                 <label className="dashboard-label">
-                  Private offices
+                  {gather ? 'Desks' : 'Private offices'}
                   <input
                     type="number"
-                    min={1}
+                    min={gather ? 5 : 1}
                     max={WORKSPACE_LAYOUT_PRESETS[preset].maxPrivateOffices}
                     value={countInput || String(officeCount)}
                     disabled={busy}

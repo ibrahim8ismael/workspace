@@ -7,7 +7,17 @@ config({ jitless: true });
 
 const params = new URLSearchParams(location.search);
 const root = createRoot(document.getElementById('root')!);
-if (import.meta.env.DEV && params.get('commons-preview') === '1') {
+if (
+  (import.meta.env.DEV || import.meta.env.VITE_GATHER_MAP_PREVIEW === 'true') &&
+  params.get('gather-map-preview') === '1'
+) {
+  void import('./src/gather-preview/GatherMapPreview')
+    .then(({ GatherMapPreview }) => root.render(<GatherMapPreview />))
+    .catch((error: unknown) => {
+      console.error('Could not load the Gather map preview.', error);
+      root.render(<p role="alert">Could not load the Gather map preview.</p>);
+    });
+} else if (import.meta.env.DEV && params.get('commons-preview') === '1') {
   void import('./commons-preview/CommonsPreview')
     .then(({ CommonsPreview }) => root.render(<CommonsPreview />))
     .catch(() => root.render(<p role="alert">Could not load the Commons preview.</p>));

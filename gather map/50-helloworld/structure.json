@@ -1,0 +1,4020 @@
+{
+  "space": "50 Hello World",
+  "units": "Gather tiles, zero-based origin at top left",
+  "mainOffice": {
+    "deskBanks": [
+      {
+        "id": "W1",
+        "bounds": {
+          "left": 15,
+          "top": 26,
+          "right": 23,
+          "bottom": 31
+        },
+        "desks": [
+          "desk-61",
+          "desk-63",
+          "desk-65",
+          "desk-66",
+          "desk-62",
+          "desk-64"
+        ]
+      },
+      {
+        "id": "W2",
+        "bounds": {
+          "left": 15,
+          "top": 34,
+          "right": 23,
+          "bottom": 39
+        },
+        "desks": [
+          "desk-47",
+          "desk-50",
+          "desk-45",
+          "desk-49",
+          "desk-48",
+          "desk-46"
+        ]
+      },
+      {
+        "id": "W3",
+        "bounds": {
+          "left": 15,
+          "top": 42,
+          "right": 23,
+          "bottom": 47
+        },
+        "desks": [
+          "desk-25",
+          "desk-27",
+          "desk-28",
+          "desk-26",
+          "desk-24",
+          "desk-23"
+        ]
+      },
+      {
+        "id": "W4",
+        "bounds": {
+          "left": 15,
+          "top": 50,
+          "right": 23,
+          "bottom": 55
+        },
+        "desks": [
+          "desk-6",
+          "desk-5",
+          "desk-4",
+          "desk-1",
+          "desk-3",
+          "desk-2"
+        ]
+      },
+      {
+        "id": "C1",
+        "bounds": {
+          "left": 27,
+          "top": 35,
+          "right": 41,
+          "bottom": 40
+        },
+        "desks": [
+          "desk-54",
+          "desk-51",
+          "desk-52",
+          "desk-53",
+          "desk-59",
+          "desk-55",
+          "desk-56",
+          "desk-57",
+          "desk-58",
+          "desk-60"
+        ]
+      },
+      {
+        "id": "C2",
+        "bounds": {
+          "left": 27,
+          "top": 42,
+          "right": 50,
+          "bottom": 47
+        },
+        "desks": [
+          "desk-35",
+          "desk-29",
+          "desk-44",
+          "desk-31",
+          "desk-33",
+          "desk-40",
+          "desk-34",
+          "desk-30",
+          "desk-43",
+          "desk-37",
+          "desk-42",
+          "desk-39",
+          "desk-36",
+          "desk-38",
+          "desk-32",
+          "desk-41"
+        ]
+      },
+      {
+        "id": "C3",
+        "bounds": {
+          "left": 27,
+          "top": 50,
+          "right": 50,
+          "bottom": 55
+        },
+        "desks": [
+          "desk-16",
+          "desk-11",
+          "desk-22",
+          "desk-7",
+          "desk-19",
+          "desk-18",
+          "desk-20",
+          "desk-21",
+          "desk-17",
+          "desk-10",
+          "desk-14",
+          "desk-15",
+          "desk-8",
+          "desk-12",
+          "desk-13",
+          "desk-9"
+        ]
+      }
+    ],
+    "walkableSpine": {
+      "left": 24,
+      "top": 26,
+      "right": 26,
+      "bottom": 55
+    }
+  },
+  "maps": [
+    {
+      "id": "office-main",
+      "name": "Main Office Floor",
+      "dimensions": [
+        87,
+        85
+      ],
+      "mapTiles": 7395,
+      "background": "media/b2475857a44953f365f3f918ef4e81446a8c254a91ddc0628b72e739561d6e23.png",
+      "foreground": null,
+      "spawn": {
+        "x": 18,
+        "y": 70
+      },
+      "walkable": 6520,
+      "reachable": 2145,
+      "namedWalkable": 897,
+      "reachableOutsideNamedNooks": 1257,
+      "objectCount": 637,
+      "objectTypes": [
+        {
+          "name": "Laptop",
+          "count": 83
+        },
+        {
+          "name": "Office Chair",
+          "count": 67
+        },
+        {
+          "name": "Desk with Drawers",
+          "count": 66
+        },
+        {
+          "name": "Mod chair",
+          "count": 55
+        },
+        {
+          "name": "Art deco armchair",
+          "count": 20
+        },
+        {
+          "name": "Couch",
+          "count": 15
+        },
+        {
+          "name": "Mug",
+          "count": 13
+        },
+        {
+          "name": "Window (day)",
+          "count": 13
+        },
+        {
+          "name": "Adirondack chair",
+          "count": 12
+        },
+        {
+          "name": "Dining chair (round)",
+          "count": 12
+        },
+        {
+          "name": "Woven bamboo chair",
+          "count": 12
+        },
+        {
+          "name": "Antique parlor chair",
+          "count": 10
+        },
+        {
+          "name": "Captain's marbletop table",
+          "count": 8
+        },
+        {
+          "name": "Eames chair",
+          "count": 8
+        },
+        {
+          "name": "Go-kart",
+          "count": 8
+        },
+        {
+          "name": "Pastry",
+          "count": 7
+        },
+        {
+          "name": "Small Table (Square)",
+          "count": 7
+        },
+        {
+          "name": "Stool",
+          "count": 7
+        },
+        {
+          "name": "Antique Screen",
+          "count": 6
+        },
+        {
+          "name": "Armchair",
+          "count": 6
+        },
+        {
+          "name": "Coffee table (oval)",
+          "count": 5
+        },
+        {
+          "name": "Fancy rug (neutral) (3x3)",
+          "count": 5
+        },
+        {
+          "name": "Potted plant (banana leaf)",
+          "count": 5
+        },
+        {
+          "name": "Simple Door: Light Oak",
+          "count": 5
+        },
+        {
+          "name": "Window (ground)",
+          "count": 5
+        },
+        {
+          "name": "Bookshelf [tall] (2x2)",
+          "count": 4
+        },
+        {
+          "name": "Cushion",
+          "count": 4
+        },
+        {
+          "name": "Drum",
+          "count": 4
+        },
+        {
+          "name": "North American rugs",
+          "count": 4
+        },
+        {
+          "name": "Potted plant (philodendron)",
+          "count": 4
+        },
+        {
+          "name": "Potted plant (small banana leaf)",
+          "count": 4
+        },
+        {
+          "name": "Succulent (aloe vera)",
+          "count": 4
+        },
+        {
+          "name": "Succulent (hawthoria)",
+          "count": 4
+        },
+        {
+          "name": "Table (2x2)",
+          "count": 4
+        },
+        {
+          "name": "Curtain (thin)",
+          "count": 3
+        },
+        {
+          "name": "Curtain valence",
+          "count": 3
+        },
+        {
+          "name": "Fancy rug (neutral) (4x6)",
+          "count": 3
+        },
+        {
+          "name": "Large urn",
+          "count": 3
+        },
+        {
+          "name": "Rose bush",
+          "count": 3
+        },
+        {
+          "name": "Small table (square)",
+          "count": 3
+        },
+        {
+          "name": "Succulent (colorata)",
+          "count": 3
+        },
+        {
+          "name": "Succulent (triplet cactus)",
+          "count": 3
+        },
+        {
+          "name": "Table (2x3)",
+          "count": 3
+        },
+        {
+          "name": "all hands",
+          "count": 2
+        },
+        {
+          "name": "Antique plant stand (wooden)",
+          "count": 2
+        },
+        {
+          "name": "Arbor vitae",
+          "count": 2
+        },
+        {
+          "name": "Bonsai tree",
+          "count": 2
+        },
+        {
+          "name": "Bookshelf (2x3)",
+          "count": 2
+        },
+        {
+          "name": "Bookshelf [tall] (1x2)",
+          "count": 2
+        },
+        {
+          "name": "Cabinet",
+          "count": 2
+        },
+        {
+          "name": "Coffee pot",
+          "count": 2
+        },
+        {
+          "name": "Document",
+          "count": 2
+        },
+        {
+          "name": "Fancy rug (neutral) (5x5)",
+          "count": 2
+        },
+        {
+          "name": "focus",
+          "count": 2
+        },
+        {
+          "name": "Garden bench",
+          "count": 2
+        },
+        {
+          "name": "Large plate",
+          "count": 2
+        },
+        {
+          "name": "Medium sign back (standing)",
+          "count": 2
+        },
+        {
+          "name": "Planter box",
+          "count": 2
+        },
+        {
+          "name": "Potted Plant (Plumeria)",
+          "count": 2
+        },
+        {
+          "name": "Succulent (green prince)",
+          "count": 2
+        },
+        {
+          "name": "Table (3x3)",
+          "count": 2
+        },
+        {
+          "name": "Terrarium (floor)",
+          "count": 2
+        },
+        {
+          "name": "Timer (Pomodoro)",
+          "count": 2
+        },
+        {
+          "name": "Window planter box",
+          "count": 2
+        },
+        {
+          "name": "Acoustic guitar on stand",
+          "count": 1
+        },
+        {
+          "name": "Antique gramophone",
+          "count": 1
+        },
+        {
+          "name": "Antique radio",
+          "count": 1
+        },
+        {
+          "name": "Art (circular)",
+          "count": 1
+        },
+        {
+          "name": "Art (sepia portraits)",
+          "count": 1
+        },
+        {
+          "name": "Baby grand piano",
+          "count": 1
+        },
+        {
+          "name": "Bar (1x4)",
+          "count": 1
+        },
+        {
+          "name": "Basket of apples",
+          "count": 1
+        },
+        {
+          "name": "Bookshelf [short] (2x2)",
+          "count": 1
+        },
+        {
+          "name": "Boulder (2x2)",
+          "count": 1
+        },
+        {
+          "name": "Boulder (3x3)",
+          "count": 1
+        },
+        {
+          "name": "Bouquet of lillies",
+          "count": 1
+        },
+        {
+          "name": "Bowl",
+          "count": 1
+        },
+        {
+          "name": "bridge",
+          "count": 1
+        },
+        {
+          "name": "Cafe sign (standing)",
+          "count": 1
+        },
+        {
+          "name": "Candlestand",
+          "count": 1
+        },
+        {
+          "name": "Chair (piano stool)",
+          "count": 1
+        },
+        {
+          "name": "Chippendale table (3x3)",
+          "count": 1
+        },
+        {
+          "name": "Clock (wall)",
+          "count": 1
+        },
+        {
+          "name": "Coffee Table",
+          "count": 1
+        },
+        {
+          "name": "Company Logo (Upload)",
+          "count": 1
+        },
+        {
+          "name": "Computer monitor",
+          "count": 1
+        },
+        {
+          "name": "Counter (1x4)",
+          "count": 1
+        },
+        {
+          "name": "Crystal ball",
+          "count": 1
+        },
+        {
+          "name": "Cubby shelf",
+          "count": 1
+        },
+        {
+          "name": "Cyberpunk kiosk",
+          "count": 1
+        },
+        {
+          "name": "Cyberpunk noodle stall",
+          "count": 1
+        },
+        {
+          "name": "Cyberpunk poster",
+          "count": 1
+        },
+        {
+          "name": "Fax machine",
+          "count": 1
+        },
+        {
+          "name": "Fern",
+          "count": 1
+        },
+        {
+          "name": "Floral rug (neutral) (5x5)",
+          "count": 1
+        },
+        {
+          "name": "Framed butterflies",
+          "count": 1
+        },
+        {
+          "name": "games",
+          "count": 1
+        },
+        {
+          "name": "Go-kart station",
+          "count": 1
+        },
+        {
+          "name": "Harp (celtic)",
+          "count": 1
+        },
+        {
+          "name": "Kitchen sink",
+          "count": 1
+        },
+        {
+          "name": "Koi pond",
+          "count": 1
+        },
+        {
+          "name": "Lucky bamboo",
+          "count": 1
+        },
+        {
+          "name": "meetings",
+          "count": 1
+        },
+        {
+          "name": "MiaB placeholder",
+          "count": 1
+        },
+        {
+          "name": "Persian table",
+          "count": 1
+        },
+        {
+          "name": "Pet",
+          "count": 1
+        },
+        {
+          "name": "Pet bed",
+          "count": 1
+        },
+        {
+          "name": "Potted plant (bird of paradise)",
+          "count": 1
+        },
+        {
+          "name": "Potted plant (plumeria)",
+          "count": 1
+        },
+        {
+          "name": "Potted plant (purple heart)",
+          "count": 1
+        },
+        {
+          "name": "Refrigerator (retro)",
+          "count": 1
+        },
+        {
+          "name": "Round desk",
+          "count": 1
+        },
+        {
+          "name": "Shofar",
+          "count": 1
+        },
+        {
+          "name": "Side table",
+          "count": 1
+        },
+        {
+          "name": "Skull",
+          "count": 1
+        },
+        {
+          "name": "Small table (round)",
+          "count": 1
+        },
+        {
+          "name": "Small urn",
+          "count": 1
+        },
+        {
+          "name": "Statue",
+          "count": 1
+        },
+        {
+          "name": "Statue pedestal (short)",
+          "count": 1
+        },
+        {
+          "name": "Succulent (blue dude)",
+          "count": 1
+        },
+        {
+          "name": "Succulent (cactus)",
+          "count": 1
+        },
+        {
+          "name": "Succulent (twin cactus)",
+          "count": 1
+        },
+        {
+          "name": "Swans swimming painting",
+          "count": 1
+        },
+        {
+          "name": "Table (1x3)",
+          "count": 1
+        },
+        {
+          "name": "Table light",
+          "count": 1
+        },
+        {
+          "name": "Table with tablecloth (2x3)",
+          "count": 1
+        },
+        {
+          "name": "Tapestry (tree of life)",
+          "count": 1
+        },
+        {
+          "name": "team",
+          "count": 1
+        },
+        {
+          "name": "Terrarium (tabletop)",
+          "count": 1
+        },
+        {
+          "name": "To-go coffee",
+          "count": 1
+        },
+        {
+          "name": "Water cooler",
+          "count": 1
+        },
+        {
+          "name": "Watering can",
+          "count": 1
+        },
+        {
+          "name": "Wheat wreath",
+          "count": 1
+        },
+        {
+          "name": "Whiteboard",
+          "count": 1
+        },
+        {
+          "name": "Zen screen",
+          "count": 1
+        },
+        {
+          "name": "Zen teaset",
+          "count": 1
+        }
+      ],
+      "categoryCounts": {
+        "desk": 66,
+        "focus": 7,
+        "food": 7,
+        "small-meeting-table": 2,
+        "waiting": 3,
+        "room-library": 7,
+        "one-to-one": 6,
+        "open-coworking": 4
+      },
+      "zones": [
+        {
+          "id": "desk-16",
+          "name": "Desk 16",
+          "category": "desk",
+          "bounds": {
+            "left": 39,
+            "top": 53,
+            "right": 41,
+            "bottom": 55
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-54",
+          "name": "Desk 54",
+          "category": "desk",
+          "bounds": {
+            "left": 30,
+            "top": 38,
+            "right": 32,
+            "bottom": 40
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-11",
+          "name": "Desk 11",
+          "category": "desk",
+          "bounds": {
+            "left": 33,
+            "top": 50,
+            "right": 35,
+            "bottom": 52
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "Focus Booth 2",
+          "name": "Focus Booth 2",
+          "category": "focus",
+          "bounds": {
+            "left": 31,
+            "top": 18,
+            "right": 31,
+            "bottom": 19
+          },
+          "tiles": 2,
+          "walkable": 1,
+          "reachable": 1,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-6",
+          "name": "Lunch Table 2",
+          "category": "food",
+          "bounds": {
+            "left": 10,
+            "top": 27,
+            "right": 13,
+            "bottom": 30
+          },
+          "tiles": 16,
+          "walkable": 12,
+          "reachable": 12,
+          "capacity": 6,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-61",
+          "name": "Desk 61",
+          "category": "desk",
+          "bounds": {
+            "left": 15,
+            "top": 26,
+            "right": 17,
+            "bottom": 28
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-51",
+          "name": "Desk 51",
+          "category": "desk",
+          "bounds": {
+            "left": 27,
+            "top": 35,
+            "right": 29,
+            "bottom": 37
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-101",
+          "name": "Tiny Meeting Table",
+          "category": "small-meeting-table",
+          "bounds": {
+            "left": 46,
+            "top": 30,
+            "right": 48,
+            "bottom": 32
+          },
+          "tiles": 9,
+          "walkable": 8,
+          "reachable": 8,
+          "capacity": 4,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-22",
+          "name": "Desk 22",
+          "category": "desk",
+          "bounds": {
+            "left": 48,
+            "top": 53,
+            "right": 50,
+            "bottom": 55
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-52",
+          "name": "Desk 52",
+          "category": "desk",
+          "bounds": {
+            "left": 27,
+            "top": 38,
+            "right": 29,
+            "bottom": 40
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-7",
+          "name": "Desk 7",
+          "category": "desk",
+          "bounds": {
+            "left": 27,
+            "top": 50,
+            "right": 29,
+            "bottom": 52
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-19",
+          "name": "Desk 19",
+          "category": "desk",
+          "bounds": {
+            "left": 45,
+            "top": 50,
+            "right": 47,
+            "bottom": 52
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-18",
+          "name": "Desk 18",
+          "category": "desk",
+          "bounds": {
+            "left": 42,
+            "top": 53,
+            "right": 44,
+            "bottom": 55
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-53",
+          "name": "Desk 53",
+          "category": "desk",
+          "bounds": {
+            "left": 30,
+            "top": 35,
+            "right": 32,
+            "bottom": 37
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-35",
+          "name": "Desk 35",
+          "category": "desk",
+          "bounds": {
+            "left": 36,
+            "top": 42,
+            "right": 38,
+            "bottom": 44
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-47",
+          "name": "Desk 47",
+          "category": "desk",
+          "bounds": {
+            "left": 18,
+            "top": 34,
+            "right": 20,
+            "bottom": 36
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-6",
+          "name": "Desk 6",
+          "category": "desk",
+          "bounds": {
+            "left": 21,
+            "top": 53,
+            "right": 23,
+            "bottom": 55
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-59",
+          "name": "Desk 59",
+          "category": "desk",
+          "bounds": {
+            "left": 39,
+            "top": 35,
+            "right": 41,
+            "bottom": 37
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-20",
+          "name": "Desk 20",
+          "category": "desk",
+          "bounds": {
+            "left": 45,
+            "top": 53,
+            "right": 47,
+            "bottom": 55
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-29",
+          "name": "Desk 29",
+          "category": "desk",
+          "bounds": {
+            "left": 27,
+            "top": 42,
+            "right": 29,
+            "bottom": 44
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-21",
+          "name": "Desk 21",
+          "category": "desk",
+          "bounds": {
+            "left": 48,
+            "top": 50,
+            "right": 50,
+            "bottom": 52
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-17",
+          "name": "Desk 17",
+          "category": "desk",
+          "bounds": {
+            "left": 42,
+            "top": 50,
+            "right": 44,
+            "bottom": 52
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-44",
+          "name": "Desk 44",
+          "category": "desk",
+          "bounds": {
+            "left": 48,
+            "top": 45,
+            "right": 50,
+            "bottom": 47
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-10",
+          "name": "Desk 10",
+          "category": "desk",
+          "bounds": {
+            "left": 30,
+            "top": 53,
+            "right": 32,
+            "bottom": 55
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-10",
+          "name": "Waiting Room Table-2",
+          "category": "waiting",
+          "bounds": {
+            "left": 15,
+            "top": 66,
+            "right": 17,
+            "bottom": 67
+          },
+          "tiles": 6,
+          "walkable": 4,
+          "reachable": 4,
+          "capacity": 4,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-55",
+          "name": "Desk 55",
+          "category": "desk",
+          "bounds": {
+            "left": 33,
+            "top": 35,
+            "right": 35,
+            "bottom": 37
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-31",
+          "name": "Desk 31",
+          "category": "desk",
+          "bounds": {
+            "left": 30,
+            "top": 42,
+            "right": 32,
+            "bottom": 44
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-63",
+          "name": "Desk 63",
+          "category": "desk",
+          "bounds": {
+            "left": 18,
+            "top": 26,
+            "right": 20,
+            "bottom": 28
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-103",
+          "name": "Tea Table",
+          "category": "food",
+          "bounds": {
+            "left": 60,
+            "top": 54,
+            "right": 61,
+            "bottom": 56
+          },
+          "tiles": 6,
+          "walkable": 4,
+          "reachable": 4,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-5",
+          "name": "Desk 5",
+          "category": "desk",
+          "bounds": {
+            "left": 21,
+            "top": 50,
+            "right": 23,
+            "bottom": 52
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-50",
+          "name": "Desk 50",
+          "category": "desk",
+          "bounds": {
+            "left": 21,
+            "top": 37,
+            "right": 23,
+            "bottom": 39
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-104",
+          "name": "Tiny Meeting Table-2",
+          "category": "small-meeting-table",
+          "bounds": {
+            "left": 56,
+            "top": 39,
+            "right": 58,
+            "bottom": 41
+          },
+          "tiles": 9,
+          "walkable": 8,
+          "reachable": 8,
+          "capacity": 4,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-45",
+          "name": "Desk 45",
+          "category": "desk",
+          "bounds": {
+            "left": 15,
+            "top": 34,
+            "right": 17,
+            "bottom": 36
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-87",
+          "name": "Lunch Table 5",
+          "category": "food",
+          "bounds": {
+            "left": 8,
+            "top": 32,
+            "right": 12,
+            "bottom": 34
+          },
+          "tiles": 15,
+          "walkable": 12,
+          "reachable": 12,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "Focus Booth 12",
+          "name": "Focus Booth 12",
+          "category": "focus",
+          "bounds": {
+            "left": 51,
+            "top": 18,
+            "right": 51,
+            "bottom": 19
+          },
+          "tiles": 2,
+          "walkable": 1,
+          "reachable": 1,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-65",
+          "name": "Desk 65",
+          "category": "desk",
+          "bounds": {
+            "left": 21,
+            "top": 26,
+            "right": 23,
+            "bottom": 28
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-14",
+          "name": "Desk 14",
+          "category": "desk",
+          "bounds": {
+            "left": 36,
+            "top": 53,
+            "right": 38,
+            "bottom": 55
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-5",
+          "name": "Lunch Table 1",
+          "category": "food",
+          "bounds": {
+            "left": 9,
+            "top": 21,
+            "right": 12,
+            "bottom": 25
+          },
+          "tiles": 20,
+          "walkable": 14,
+          "reachable": 14,
+          "capacity": 10,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-13",
+          "name": "Orchard Room",
+          "category": "room-library",
+          "bounds": {
+            "left": 55,
+            "top": 60,
+            "right": 62,
+            "bottom": 68
+          },
+          "tiles": 68,
+          "walkable": 22,
+          "reachable": 22,
+          "capacity": 6,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-15",
+          "name": "Desk 15",
+          "category": "desk",
+          "bounds": {
+            "left": 39,
+            "top": 50,
+            "right": 41,
+            "bottom": 52
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "Focus Booth 9",
+          "name": "Focus Booth 9",
+          "category": "focus",
+          "bounds": {
+            "left": 45,
+            "top": 18,
+            "right": 45,
+            "bottom": 19
+          },
+          "tiles": 2,
+          "walkable": 1,
+          "reachable": 1,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-49",
+          "name": "Desk 49",
+          "category": "desk",
+          "bounds": {
+            "left": 21,
+            "top": 34,
+            "right": 23,
+            "bottom": 36
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-33",
+          "name": "Desk 33",
+          "category": "desk",
+          "bounds": {
+            "left": 33,
+            "top": 42,
+            "right": 35,
+            "bottom": 44
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-25",
+          "name": "Desk 25",
+          "category": "desk",
+          "bounds": {
+            "left": 18,
+            "top": 42,
+            "right": 20,
+            "bottom": 44
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-16",
+          "name": "Succulent 1-on-1 ",
+          "category": "one-to-one",
+          "bounds": {
+            "left": 41,
+            "top": 30,
+            "right": 41,
+            "bottom": 32
+          },
+          "tiles": 3,
+          "walkable": 2,
+          "reachable": 2,
+          "capacity": 2,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-21",
+          "name": "Coworking Area 3",
+          "category": "open-coworking",
+          "bounds": {
+            "left": 45,
+            "top": 23,
+            "right": 49,
+            "bottom": 27
+          },
+          "tiles": 25,
+          "walkable": 24,
+          "reachable": 24,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-124",
+          "name": "Desert Room",
+          "category": "room-library",
+          "bounds": {
+            "left": 56,
+            "top": 43,
+            "right": 61,
+            "bottom": 52
+          },
+          "tiles": 60,
+          "walkable": 36,
+          "reachable": 36,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-27",
+          "name": "Desk 27",
+          "category": "desk",
+          "bounds": {
+            "left": 21,
+            "top": 42,
+            "right": 23,
+            "bottom": 44
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-8",
+          "name": "Desk 8",
+          "category": "desk",
+          "bounds": {
+            "left": 27,
+            "top": 53,
+            "right": 29,
+            "bottom": 55
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-12",
+          "name": "Desk 12",
+          "category": "desk",
+          "bounds": {
+            "left": 33,
+            "top": 53,
+            "right": 35,
+            "bottom": 55
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-56",
+          "name": "Desk 56",
+          "category": "desk",
+          "bounds": {
+            "left": 33,
+            "top": 38,
+            "right": 35,
+            "bottom": 40
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-13",
+          "name": "Desk 13",
+          "category": "desk",
+          "bounds": {
+            "left": 36,
+            "top": 50,
+            "right": 38,
+            "bottom": 52
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-40",
+          "name": "Desk 40",
+          "category": "desk",
+          "bounds": {
+            "left": 42,
+            "top": 45,
+            "right": 44,
+            "bottom": 47
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-14",
+          "name": "Coworking Area 1",
+          "category": "open-coworking",
+          "bounds": {
+            "left": 27,
+            "top": 25,
+            "right": 31,
+            "bottom": 29
+          },
+          "tiles": 25,
+          "walkable": 24,
+          "reachable": 24,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-4",
+          "name": "Desk 4",
+          "category": "desk",
+          "bounds": {
+            "left": 18,
+            "top": 53,
+            "right": 20,
+            "bottom": 55
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-88",
+          "name": "Modern Room",
+          "category": "room-library",
+          "bounds": {
+            "left": 56,
+            "top": 28,
+            "right": 61,
+            "bottom": 37
+          },
+          "tiles": 60,
+          "walkable": 40,
+          "reachable": 40,
+          "capacity": 8,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-9",
+          "name": "Desk 9",
+          "category": "desk",
+          "bounds": {
+            "left": 30,
+            "top": 50,
+            "right": 32,
+            "bottom": 52
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-34",
+          "name": "Desk 34",
+          "category": "desk",
+          "bounds": {
+            "left": 33,
+            "top": 45,
+            "right": 35,
+            "bottom": 47
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-28",
+          "name": "Desk 28",
+          "category": "desk",
+          "bounds": {
+            "left": 21,
+            "top": 45,
+            "right": 23,
+            "bottom": 47
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "Focus Booth 3",
+          "name": "Focus Booth 3",
+          "category": "focus",
+          "bounds": {
+            "left": 33,
+            "top": 18,
+            "right": 33,
+            "bottom": 19
+          },
+          "tiles": 2,
+          "walkable": 1,
+          "reachable": 1,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-30",
+          "name": "Desk 30",
+          "category": "desk",
+          "bounds": {
+            "left": 27,
+            "top": 45,
+            "right": 29,
+            "bottom": 47
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-48",
+          "name": "Desk 48",
+          "category": "desk",
+          "bounds": {
+            "left": 18,
+            "top": 37,
+            "right": 20,
+            "bottom": 39
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-24",
+          "name": "Fern 1-on-1",
+          "category": "one-to-one",
+          "bounds": {
+            "left": 16,
+            "top": 23,
+            "right": 18,
+            "bottom": 23
+          },
+          "tiles": 3,
+          "walkable": 2,
+          "reachable": 2,
+          "capacity": 2,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "Focus Booth 10",
+          "name": "Focus Booth 10",
+          "category": "focus",
+          "bounds": {
+            "left": 47,
+            "top": 18,
+            "right": 47,
+            "bottom": 19
+          },
+          "tiles": 2,
+          "walkable": 1,
+          "reachable": 1,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-9",
+          "name": "Lunch Table 3",
+          "category": "food",
+          "bounds": {
+            "left": 10,
+            "top": 36,
+            "right": 13,
+            "bottom": 39
+          },
+          "tiles": 16,
+          "walkable": 12,
+          "reachable": 12,
+          "capacity": 6,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-43",
+          "name": "Desk 43",
+          "category": "desk",
+          "bounds": {
+            "left": 48,
+            "top": 42,
+            "right": 50,
+            "bottom": 44
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-86",
+          "name": "Cactus 1-on-1",
+          "category": "one-to-one",
+          "bounds": {
+            "left": 22,
+            "top": 21,
+            "right": 22,
+            "bottom": 23
+          },
+          "tiles": 3,
+          "walkable": 2,
+          "reachable": 2,
+          "capacity": 2,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "Focus Booth 4",
+          "name": "Focus Booth 4",
+          "category": "focus",
+          "bounds": {
+            "left": 35,
+            "top": 18,
+            "right": 35,
+            "bottom": 19
+          },
+          "tiles": 2,
+          "walkable": 1,
+          "reachable": 1,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-22",
+          "name": "Coworking Area 4",
+          "category": "open-coworking",
+          "bounds": {
+            "left": 45,
+            "top": 36,
+            "right": 49,
+            "bottom": 38
+          },
+          "tiles": 15,
+          "walkable": 13,
+          "reachable": 13,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-46",
+          "name": "Desk 46",
+          "category": "desk",
+          "bounds": {
+            "left": 15,
+            "top": 37,
+            "right": 17,
+            "bottom": 39
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-1",
+          "name": "Desk 1",
+          "category": "desk",
+          "bounds": {
+            "left": 15,
+            "top": 50,
+            "right": 17,
+            "bottom": 52
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-66",
+          "name": "Desk 66",
+          "category": "desk",
+          "bounds": {
+            "left": 21,
+            "top": 29,
+            "right": 23,
+            "bottom": 31
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-37",
+          "name": "Desk 37",
+          "category": "desk",
+          "bounds": {
+            "left": 39,
+            "top": 42,
+            "right": 41,
+            "bottom": 44
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-62",
+          "name": "Desk 62",
+          "category": "desk",
+          "bounds": {
+            "left": 15,
+            "top": 29,
+            "right": 17,
+            "bottom": 31
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-23",
+          "name": "Waiting Room Table-3",
+          "category": "waiting",
+          "bounds": {
+            "left": 22,
+            "top": 67,
+            "right": 24,
+            "bottom": 68
+          },
+          "tiles": 6,
+          "walkable": 4,
+          "reachable": 4,
+          "capacity": 4,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-19",
+          "name": "Terrarium 1-on-1 ",
+          "category": "one-to-one",
+          "bounds": {
+            "left": 16,
+            "top": 20,
+            "right": 18,
+            "bottom": 20
+          },
+          "tiles": 3,
+          "walkable": 2,
+          "reachable": 2,
+          "capacity": 2,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-42",
+          "name": "Desk 42",
+          "category": "desk",
+          "bounds": {
+            "left": 45,
+            "top": 45,
+            "right": 47,
+            "bottom": 47
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-7",
+          "name": "Bright Library",
+          "category": "room-library",
+          "bounds": {
+            "left": 53,
+            "top": 17,
+            "right": 61,
+            "bottom": 27
+          },
+          "tiles": 99,
+          "walkable": 66,
+          "reachable": 57,
+          "capacity": 12,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-3",
+          "name": "Desk 3",
+          "category": "desk",
+          "bounds": {
+            "left": 18,
+            "top": 50,
+            "right": 20,
+            "bottom": 52
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-123",
+          "name": "Plant Room",
+          "category": "room-library",
+          "bounds": {
+            "left": 43,
+            "top": 60,
+            "right": 53,
+            "bottom": 69
+          },
+          "tiles": 106,
+          "walkable": 61,
+          "reachable": 61,
+          "capacity": 12,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-39",
+          "name": "Desk 39",
+          "category": "desk",
+          "bounds": {
+            "left": 42,
+            "top": 42,
+            "right": 44,
+            "bottom": 44
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-2",
+          "name": "Desk 2",
+          "category": "desk",
+          "bounds": {
+            "left": 15,
+            "top": 53,
+            "right": 17,
+            "bottom": 55
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-11",
+          "name": "Music Room",
+          "category": "room-library",
+          "bounds": {
+            "left": 26,
+            "top": 60,
+            "right": 34,
+            "bottom": 69
+          },
+          "tiles": 86,
+          "walkable": 48,
+          "reachable": 48,
+          "capacity": 12,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-64",
+          "name": "Desk 64",
+          "category": "desk",
+          "bounds": {
+            "left": 18,
+            "top": 29,
+            "right": 20,
+            "bottom": 31
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-18",
+          "name": "Aloe 1-on-1",
+          "category": "one-to-one",
+          "bounds": {
+            "left": 35,
+            "top": 31,
+            "right": 37,
+            "bottom": 31
+          },
+          "tiles": 3,
+          "walkable": 2,
+          "reachable": 2,
+          "capacity": 2,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-8",
+          "name": "Waiting Room Table",
+          "category": "waiting",
+          "bounds": {
+            "left": 15,
+            "top": 62,
+            "right": 17,
+            "bottom": 63
+          },
+          "tiles": 6,
+          "walkable": 4,
+          "reachable": 4,
+          "capacity": 4,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-15",
+          "name": "Coworking Area 2",
+          "category": "open-coworking",
+          "bounds": {
+            "left": 34,
+            "top": 26,
+            "right": 38,
+            "bottom": 28
+          },
+          "tiles": 15,
+          "walkable": 13,
+          "reachable": 13,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-36",
+          "name": "Desk 36",
+          "category": "desk",
+          "bounds": {
+            "left": 36,
+            "top": 45,
+            "right": 38,
+            "bottom": 47
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-26",
+          "name": "Desk 26",
+          "category": "desk",
+          "bounds": {
+            "left": 18,
+            "top": 45,
+            "right": 20,
+            "bottom": 47
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-57",
+          "name": "Desk 57",
+          "category": "desk",
+          "bounds": {
+            "left": 36,
+            "top": 35,
+            "right": 38,
+            "bottom": 37
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-102",
+          "name": "Noodle Stall",
+          "category": "food",
+          "bounds": {
+            "left": 8,
+            "top": 51,
+            "right": 10,
+            "bottom": 53
+          },
+          "tiles": 9,
+          "walkable": 3,
+          "reachable": 3,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-17",
+          "name": "Flowers 1-on-1",
+          "category": "one-to-one",
+          "bounds": {
+            "left": 41,
+            "top": 26,
+            "right": 41,
+            "bottom": 28
+          },
+          "tiles": 3,
+          "walkable": 2,
+          "reachable": 2,
+          "capacity": 2,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-24",
+          "name": "Desk 24",
+          "category": "desk",
+          "bounds": {
+            "left": 15,
+            "top": 45,
+            "right": 17,
+            "bottom": 47
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-38",
+          "name": "Desk 38",
+          "category": "desk",
+          "bounds": {
+            "left": 39,
+            "top": 45,
+            "right": 41,
+            "bottom": 47
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "area-20",
+          "name": "Lunch Table 4",
+          "category": "food",
+          "bounds": {
+            "left": 9,
+            "top": 41,
+            "right": 12,
+            "bottom": 45
+          },
+          "tiles": 20,
+          "walkable": 14,
+          "reachable": 14,
+          "capacity": 10,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "Focus Booth 11",
+          "name": "Focus Booth 11",
+          "category": "focus",
+          "bounds": {
+            "left": 49,
+            "top": 18,
+            "right": 49,
+            "bottom": 19
+          },
+          "tiles": 2,
+          "walkable": 1,
+          "reachable": 1,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-12",
+          "name": "Dark Library",
+          "category": "room-library",
+          "bounds": {
+            "left": 36,
+            "top": 60,
+            "right": 41,
+            "bottom": 69
+          },
+          "tiles": 56,
+          "walkable": 36,
+          "reachable": 36,
+          "capacity": 12,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "desk-32",
+          "name": "Desk 32",
+          "category": "desk",
+          "bounds": {
+            "left": 30,
+            "top": 45,
+            "right": 32,
+            "bottom": 47
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-41",
+          "name": "Desk 41",
+          "category": "desk",
+          "bounds": {
+            "left": 45,
+            "top": 42,
+            "right": 47,
+            "bottom": 44
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-58",
+          "name": "Desk 58",
+          "category": "desk",
+          "bounds": {
+            "left": 36,
+            "top": 38,
+            "right": 38,
+            "bottom": 40
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-23",
+          "name": "Desk 23",
+          "category": "desk",
+          "bounds": {
+            "left": 15,
+            "top": 42,
+            "right": 17,
+            "bottom": 44
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        },
+        {
+          "id": "desk-60",
+          "name": "Desk 60",
+          "category": "desk",
+          "bounds": {
+            "left": 39,
+            "top": 38,
+            "right": 41,
+            "bottom": 40
+          },
+          "tiles": 9,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": null,
+          "restricted": null,
+          "ambient": null
+        }
+      ],
+      "effectAreas": [
+        {
+          "id": "desk area",
+          "rectangles": [
+            {
+              "y1": 25,
+              "x2": 24,
+              "y2": 32,
+              "x1": 14
+            },
+            {
+              "x2": 24,
+              "y2": 40,
+              "y1": 33,
+              "x1": 14
+            },
+            {
+              "x1": 14,
+              "x2": 24,
+              "y2": 48,
+              "y1": 41
+            },
+            {
+              "x1": 14,
+              "y1": 49,
+              "x2": 24,
+              "y2": 56
+            },
+            {
+              "x1": 26,
+              "y1": 34,
+              "y2": 41,
+              "x2": 42
+            },
+            {
+              "x2": 51,
+              "y2": 56,
+              "y1": 41,
+              "x1": 26
+            }
+          ]
+        },
+        {
+          "id": "meeting room",
+          "rectangles": [
+            {
+              "x1": 53,
+              "x2": 61,
+              "y2": 22,
+              "y1": 19
+            },
+            {
+              "x1": 56,
+              "y2": 37,
+              "x2": 61,
+              "y1": 29
+            },
+            {
+              "y1": 45,
+              "x2": 61,
+              "y2": 52,
+              "x1": 56
+            },
+            {
+              "x1": 26,
+              "x2": 34,
+              "y2": 69,
+              "y1": 62
+            },
+            {
+              "x1": 36,
+              "x2": 42,
+              "y2": 65,
+              "y1": 62
+            },
+            {
+              "x1": 43,
+              "x2": 53,
+              "y2": 69,
+              "y1": 62
+            }
+          ]
+        },
+        {
+          "id": "social area",
+          "rectangles": [
+            {
+              "y2": 60,
+              "x2": 5,
+              "y1": 58,
+              "x1": 0
+            }
+          ]
+        }
+      ],
+      "outbound": [
+        {
+          "source": {
+            "x": 20,
+            "y": 17
+          },
+          "targetMap": "office-roof",
+          "targetName": "Rooftop",
+          "arrival": {
+            "x": 31,
+            "y": 29
+          },
+          "sourceWalkable": false,
+          "reachableApproaches": [
+            {
+              "x": 20,
+              "y": 18
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 21,
+            "y": 17
+          },
+          "targetMap": "office-roof",
+          "targetName": "Rooftop",
+          "arrival": {
+            "x": 32,
+            "y": 29
+          },
+          "sourceWalkable": false,
+          "reachableApproaches": [
+            {
+              "x": 21,
+              "y": 18
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 1,
+            "y": 58
+          },
+          "targetMap": "office-socials",
+          "targetName": "Social Area",
+          "arrival": {
+            "x": 62,
+            "y": 35
+          },
+          "sourceWalkable": false,
+          "reachableApproaches": [
+            {
+              "x": 2,
+              "y": 58
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 1,
+            "y": 59
+          },
+          "targetMap": "office-socials",
+          "targetName": "Social Area",
+          "arrival": {
+            "x": 62,
+            "y": 36
+          },
+          "sourceWalkable": false,
+          "reachableApproaches": [
+            {
+              "x": 2,
+              "y": 59
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 26,
+            "y": 17
+          },
+          "targetMap": "gGk5iv1MrkQ_WJInbftP8",
+          "targetName": "All-Hands Room",
+          "arrival": {
+            "x": 35,
+            "y": 50
+          },
+          "sourceWalkable": false,
+          "reachableApproaches": [
+            {
+              "x": 26,
+              "y": 18
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 27,
+            "y": 17
+          },
+          "targetMap": "gGk5iv1MrkQ_WJInbftP8",
+          "targetName": "All-Hands Room",
+          "arrival": {
+            "x": 36,
+            "y": 50
+          },
+          "sourceWalkable": false,
+          "reachableApproaches": [
+            {
+              "x": 27,
+              "y": 18
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 40,
+            "y": 17
+          },
+          "targetMap": "gGk5iv1MrkQ_WJInbftP8",
+          "targetName": "All-Hands Room",
+          "arrival": {
+            "x": 55,
+            "y": 50
+          },
+          "sourceWalkable": false,
+          "reachableApproaches": [
+            {
+              "x": 40,
+              "y": 18
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 41,
+            "y": 17
+          },
+          "targetMap": "gGk5iv1MrkQ_WJInbftP8",
+          "targetName": "All-Hands Room",
+          "arrival": {
+            "x": 56,
+            "y": 50
+          },
+          "sourceWalkable": false,
+          "reachableApproaches": [
+            {
+              "x": 41,
+              "y": 18
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        }
+      ]
+    },
+    {
+      "id": "office-roof",
+      "name": "Rooftop",
+      "dimensions": [
+        62,
+        51
+      ],
+      "mapTiles": 3162,
+      "background": "media/45cc99c015a8c22949b7be38b222ba231bfae9801003dd6bc9968dfecab88062.png",
+      "foreground": null,
+      "spawn": {
+        "x": 31,
+        "y": 28
+      },
+      "walkable": 2957,
+      "reachable": 574,
+      "namedWalkable": 142,
+      "reachableOutsideNamedNooks": 432,
+      "objectCount": 110,
+      "objectTypes": [
+        {
+          "name": "Mug",
+          "count": 16
+        },
+        {
+          "name": "Couch",
+          "count": 12
+        },
+        {
+          "name": "Mod chair",
+          "count": 8
+        },
+        {
+          "name": "Adirondack chair",
+          "count": 7
+        },
+        {
+          "name": "Stool",
+          "count": 5
+        },
+        {
+          "name": "Floral rug (neutral) (3x3)",
+          "count": 4
+        },
+        {
+          "name": "Hosta (large leaf)",
+          "count": 4
+        },
+        {
+          "name": "Hosta (small leaf)",
+          "count": 4
+        },
+        {
+          "name": "Lavender",
+          "count": 4
+        },
+        {
+          "name": "Round table with tablecloth (Fancy)",
+          "count": 4
+        },
+        {
+          "name": "Terrarium (tabletop)",
+          "count": 4
+        },
+        {
+          "name": "Bar (1x1)",
+          "count": 3
+        },
+        {
+          "name": "Floral rug (neutral) (5x5)",
+          "count": 3
+        },
+        {
+          "name": "Garden bench",
+          "count": 3
+        },
+        {
+          "name": "Round table with tablecloth (3x3)",
+          "count": 3
+        },
+        {
+          "name": "Stepping stone (set 2)",
+          "count": 3
+        },
+        {
+          "name": "Terrarium (floor)",
+          "count": 3
+        },
+        {
+          "name": "Chair (piano stool)",
+          "count": 2
+        },
+        {
+          "name": "Garden (raised bed 2x3)",
+          "count": 2
+        },
+        {
+          "name": "Park bench (large)",
+          "count": 2
+        },
+        {
+          "name": "Stepping stone (set 1)",
+          "count": 2
+        },
+        {
+          "name": "Acoustic guitar on stand",
+          "count": 1
+        },
+        {
+          "name": "Baby grand piano",
+          "count": 1
+        },
+        {
+          "name": "Bar (right hook)",
+          "count": 1
+        },
+        {
+          "name": "Coffee pot",
+          "count": 1
+        },
+        {
+          "name": "Espresso machine",
+          "count": 1
+        },
+        {
+          "name": "Fire pit (lit)",
+          "count": 1
+        },
+        {
+          "name": "Kitchen sink",
+          "count": 1
+        },
+        {
+          "name": "Microphone",
+          "count": 1
+        },
+        {
+          "name": "Potted plant (bird of paradise)",
+          "count": 1
+        },
+        {
+          "name": "Shelf (2x3)",
+          "count": 1
+        },
+        {
+          "name": "Spotlight indicator",
+          "count": 1
+        },
+        {
+          "name": "Zen plant",
+          "count": 1
+        }
+      ],
+      "categoryCounts": {
+        "social-seating": 8,
+        "amenity": 2
+      },
+      "zones": [
+        {
+          "id": "area-9",
+          "name": "Small Table 4",
+          "category": "social-seating",
+          "bounds": {
+            "left": 44,
+            "top": 29,
+            "right": 46,
+            "bottom": 31
+          },
+          "tiles": 9,
+          "walkable": 8,
+          "reachable": 8,
+          "capacity": 2,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-10",
+          "name": "Small Table 3",
+          "category": "social-seating",
+          "bounds": {
+            "left": 37,
+            "top": 30,
+            "right": 39,
+            "bottom": 32
+          },
+          "tiles": 9,
+          "walkable": 8,
+          "reachable": 8,
+          "capacity": 2,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-2",
+          "name": "Bar",
+          "category": "amenity",
+          "bounds": {
+            "left": 43,
+            "top": 18,
+            "right": 48,
+            "bottom": 22
+          },
+          "tiles": 30,
+          "walkable": 18,
+          "reachable": 18,
+          "capacity": 6,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-3",
+          "name": "Private Benches",
+          "category": "social-seating",
+          "bounds": {
+            "left": 20,
+            "top": 32,
+            "right": 25,
+            "bottom": 32
+          },
+          "tiles": 6,
+          "walkable": 6,
+          "reachable": 6,
+          "capacity": 6,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-5",
+          "name": "Large Table 2",
+          "category": "social-seating",
+          "bounds": {
+            "left": 20,
+            "top": 22,
+            "right": 24,
+            "bottom": 26
+          },
+          "tiles": 25,
+          "walkable": 18,
+          "reachable": 18,
+          "capacity": 8,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-1",
+          "name": "Fire Pit",
+          "category": "amenity",
+          "bounds": {
+            "left": 29,
+            "top": 19,
+            "right": 34,
+            "bottom": 24
+          },
+          "tiles": 36,
+          "walkable": 32,
+          "reachable": 32,
+          "capacity": 15,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-6",
+          "name": "Large Table 3",
+          "category": "social-seating",
+          "bounds": {
+            "left": 12,
+            "top": 26,
+            "right": 16,
+            "bottom": 30
+          },
+          "tiles": 25,
+          "walkable": 18,
+          "reachable": 18,
+          "capacity": 8,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-8",
+          "name": "Small Table 2",
+          "category": "social-seating",
+          "bounds": {
+            "left": 45,
+            "top": 24,
+            "right": 47,
+            "bottom": 26
+          },
+          "tiles": 9,
+          "walkable": 8,
+          "reachable": 8,
+          "capacity": 2,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-4",
+          "name": "Large Table 1",
+          "category": "social-seating",
+          "bounds": {
+            "left": 12,
+            "top": 19,
+            "right": 16,
+            "bottom": 23
+          },
+          "tiles": 25,
+          "walkable": 18,
+          "reachable": 18,
+          "capacity": 8,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "area-7",
+          "name": "Small Table 1",
+          "category": "social-seating",
+          "bounds": {
+            "left": 38,
+            "top": 25,
+            "right": 40,
+            "bottom": 27
+          },
+          "tiles": 9,
+          "walkable": 8,
+          "reachable": 8,
+          "capacity": 2,
+          "restricted": false,
+          "ambient": false
+        }
+      ],
+      "effectAreas": [],
+      "outbound": [
+        {
+          "source": {
+            "x": 31,
+            "y": 31
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 19,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 31,
+              "y": 30
+            },
+            {
+              "x": 32,
+              "y": 31
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 32,
+            "y": 31
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 20,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 32,
+              "y": 30
+            },
+            {
+              "x": 31,
+              "y": 31
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        }
+      ]
+    },
+    {
+      "id": "office-socials",
+      "name": "Social Area",
+      "dimensions": [
+        87,
+        65
+      ],
+      "mapTiles": 5655,
+      "background": "media/0529946eb6cf369fd85263646d0260080979569c8b65eb1b50b27e502b0e5462.png",
+      "foreground": "media/e270c8e409b802a959a4387a1fc34d8322a1301d5eeea6d6189e1e55eeac90aa.png",
+      "spawn": {
+        "x": 35,
+        "y": 55
+      },
+      "walkable": 5234,
+      "reachable": 5226,
+      "namedWalkable": 200,
+      "reachableOutsideNamedNooks": 5026,
+      "objectCount": 140,
+      "objectTypes": [
+        {
+          "name": "1",
+          "count": 32
+        },
+        {
+          "name": "Park bench (small)",
+          "count": 16
+        },
+        {
+          "name": "Calling bird",
+          "count": 13
+        },
+        {
+          "name": "Garden bench",
+          "count": 8
+        },
+        {
+          "name": "Hosta (small leaf)",
+          "count": 8
+        },
+        {
+          "name": "Lavender",
+          "count": 8
+        },
+        {
+          "name": "Stool",
+          "count": 8
+        },
+        {
+          "name": "Window (day)",
+          "count": 6
+        },
+        {
+          "name": "Adirondack chair",
+          "count": 4
+        },
+        {
+          "name": "Bar (1x4)",
+          "count": 4
+        },
+        {
+          "name": "Chippendale table (2x2)",
+          "count": 4
+        },
+        {
+          "name": "Rock (1x1)",
+          "count": 3
+        },
+        {
+          "name": "Garden (raised bed, 3x3)",
+          "count": 2
+        },
+        {
+          "name": "Hosta (large leaf)",
+          "count": 2
+        },
+        {
+          "name": "Jugendstil bench",
+          "count": 2
+        },
+        {
+          "name": "Microphone",
+          "count": 2
+        },
+        {
+          "name": "Small table (round)",
+          "count": 2
+        },
+        {
+          "name": "Spotlight indicator",
+          "count": 2
+        },
+        {
+          "name": "Arrow (chalk)",
+          "count": 1
+        },
+        {
+          "name": "board",
+          "count": 1
+        },
+        {
+          "name": "Boulder (3x3)",
+          "count": 1
+        },
+        {
+          "name": "Bridge",
+          "count": 1
+        },
+        {
+          "name": "Draw battle",
+          "count": 1
+        },
+        {
+          "name": "Fire pit (lit)",
+          "count": 1
+        },
+        {
+          "name": "Fountain (large)",
+          "count": 1
+        },
+        {
+          "name": "Interaction instructions (chalk)",
+          "count": 1
+        },
+        {
+          "name": "Large boulder (3x3)",
+          "count": 1
+        },
+        {
+          "name": "Movement instructions (chalk)",
+          "count": 1
+        },
+        {
+          "name": "office",
+          "count": 1
+        },
+        {
+          "name": "Rec Room",
+          "count": 1
+        },
+        {
+          "name": "Top Four",
+          "count": 1
+        },
+        {
+          "name": "Unnamed",
+          "count": 1
+        }
+      ],
+      "categoryCounts": {
+        "activity": 1,
+        "social-seating": 6,
+        "amenity": 1
+      },
+      "zones": [
+        {
+          "id": "1",
+          "name": "Chess Nook",
+          "category": "activity",
+          "bounds": {
+            "left": 14,
+            "top": 29,
+            "right": 25,
+            "bottom": 40
+          },
+          "tiles": 144,
+          "walkable": 128,
+          "reachable": 128,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "4",
+          "name": "Southwest Table",
+          "category": "social-seating",
+          "bounds": {
+            "left": 28,
+            "top": 40,
+            "right": 31,
+            "bottom": 43
+          },
+          "tiles": 16,
+          "walkable": 12,
+          "reachable": 12,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "5",
+          "name": "Northwest Table",
+          "category": "social-seating",
+          "bounds": {
+            "left": 28,
+            "top": 29,
+            "right": 31,
+            "bottom": 32
+          },
+          "tiles": 16,
+          "walkable": 12,
+          "reachable": 12,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "6",
+          "name": "Northeast Table",
+          "category": "social-seating",
+          "bounds": {
+            "left": 52,
+            "top": 29,
+            "right": 55,
+            "bottom": 32
+          },
+          "tiles": 16,
+          "walkable": 12,
+          "reachable": 12,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "7",
+          "name": "Southeast Table",
+          "category": "social-seating",
+          "bounds": {
+            "left": 52,
+            "top": 40,
+            "right": 55,
+            "bottom": 43
+          },
+          "tiles": 16,
+          "walkable": 12,
+          "reachable": 12,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "18",
+          "name": "Fire Pit",
+          "category": "amenity",
+          "bounds": {
+            "left": 57,
+            "top": 25,
+            "right": 59,
+            "bottom": 27
+          },
+          "tiles": 9,
+          "walkable": 8,
+          "reachable": 8,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "small table 2",
+          "name": "Small Table 2",
+          "category": "social-seating",
+          "bounds": {
+            "left": 47,
+            "top": 41,
+            "right": 49,
+            "bottom": 43
+          },
+          "tiles": 9,
+          "walkable": 8,
+          "reachable": 8,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        },
+        {
+          "id": "small table 1",
+          "name": "Small Table 1",
+          "category": "social-seating",
+          "bounds": {
+            "left": 34,
+            "top": 41,
+            "right": 36,
+            "bottom": 43
+          },
+          "tiles": 9,
+          "walkable": 8,
+          "reachable": 8,
+          "capacity": null,
+          "restricted": false,
+          "ambient": false
+        }
+      ],
+      "effectAreas": [
+        {
+          "id": "lobby",
+          "rectangles": [
+            {
+              "y1": 49,
+              "y2": 57,
+              "x2": 51,
+              "x1": 33
+            }
+          ]
+        },
+        {
+          "id": "quad",
+          "rectangles": [
+            {
+              "y1": 23,
+              "x2": 56,
+              "y2": 45,
+              "x1": 27
+            }
+          ]
+        }
+      ],
+      "outbound": [
+        {
+          "source": {
+            "x": 63,
+            "y": 35
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 2,
+            "y": 58
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 64,
+              "y": 35
+            },
+            {
+              "x": 63,
+              "y": 36
+            },
+            {
+              "x": 62,
+              "y": 35
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 63,
+            "y": 36
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 2,
+            "y": 59
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 63,
+              "y": 35
+            },
+            {
+              "x": 64,
+              "y": 36
+            },
+            {
+              "x": 62,
+              "y": 36
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        }
+      ]
+    },
+    {
+      "id": "gGk5iv1MrkQ_WJInbftP8",
+      "name": "All-Hands Room",
+      "dimensions": [
+        92,
+        72
+      ],
+      "mapTiles": 6624,
+      "background": "media/d0b97a9d28f681cd1271af7eec6c5b4169ed8da7e8fbb7040113a4caf3b352ff.png",
+      "foreground": null,
+      "spawn": {
+        "x": 33,
+        "y": 51
+      },
+      "walkable": 6254,
+      "reachable": 900,
+      "namedWalkable": 570,
+      "reachableOutsideNamedNooks": 330,
+      "objectCount": 116,
+      "objectTypes": [
+        {
+          "name": "Diner booth (corner)",
+          "count": 42
+        },
+        {
+          "name": "Coffee Table",
+          "count": 21
+        },
+        {
+          "name": "Retro diner booth (corner)",
+          "count": 12
+        },
+        {
+          "name": "Chair (small)",
+          "count": 8
+        },
+        {
+          "name": "Document",
+          "count": 4
+        },
+        {
+          "name": "Microphone cable",
+          "count": 4
+        },
+        {
+          "name": "Retro diner booth",
+          "count": 4
+        },
+        {
+          "name": "Bar (1x4)",
+          "count": 2
+        },
+        {
+          "name": "Bulletin (note)",
+          "count": 2
+        },
+        {
+          "name": "Cyberpunk table (2x3)",
+          "count": 2
+        },
+        {
+          "name": "Cyberpunk table (3x3)",
+          "count": 2
+        },
+        {
+          "name": "Microphone",
+          "count": 2
+        },
+        {
+          "name": "Poster set",
+          "count": 2
+        },
+        {
+          "name": "Potted plant (bird of paradise)",
+          "count": 2
+        },
+        {
+          "name": "Company Logo (Upload)",
+          "count": 1
+        },
+        {
+          "name": "Duck",
+          "count": 1
+        },
+        {
+          "name": "Fancy rug (neutral) (2x2)",
+          "count": 1
+        },
+        {
+          "name": "Fountain (medium)",
+          "count": 1
+        },
+        {
+          "name": "Ladies dancing painting",
+          "count": 1
+        },
+        {
+          "name": "Swans swimming painting",
+          "count": 1
+        },
+        {
+          "name": "Tree stump (large)",
+          "count": 1
+        }
+      ],
+      "categoryCounts": {
+        "all-hands": 1
+      },
+      "zones": [
+        {
+          "id": "area-30",
+          "name": "All-Hands",
+          "category": "all-hands",
+          "bounds": {
+            "left": 26,
+            "top": 26,
+            "right": 65,
+            "bottom": 44
+          },
+          "tiles": 745,
+          "walkable": 570,
+          "reachable": 570,
+          "capacity": 150,
+          "restricted": false,
+          "ambient": false
+        }
+      ],
+      "effectAreas": [],
+      "outbound": [
+        {
+          "source": {
+            "x": 35,
+            "y": 55
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 26,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 35,
+              "y": 54
+            },
+            {
+              "x": 36,
+              "y": 55
+            },
+            {
+              "x": 35,
+              "y": 56
+            },
+            {
+              "x": 34,
+              "y": 55
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 36,
+            "y": 55
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 27,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 36,
+              "y": 54
+            },
+            {
+              "x": 37,
+              "y": 55
+            },
+            {
+              "x": 36,
+              "y": 56
+            },
+            {
+              "x": 35,
+              "y": 55
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 34,
+            "y": 55
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 26,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 34,
+              "y": 54
+            },
+            {
+              "x": 35,
+              "y": 55
+            },
+            {
+              "x": 34,
+              "y": 56
+            },
+            {
+              "x": 33,
+              "y": 55
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 33,
+            "y": 55
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 26,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 33,
+              "y": 54
+            },
+            {
+              "x": 34,
+              "y": 55
+            },
+            {
+              "x": 33,
+              "y": 56
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 37,
+            "y": 55
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 27,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 37,
+              "y": 54
+            },
+            {
+              "x": 38,
+              "y": 55
+            },
+            {
+              "x": 37,
+              "y": 56
+            },
+            {
+              "x": 36,
+              "y": 55
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 38,
+            "y": 55
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 27,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 38,
+              "y": 54
+            },
+            {
+              "x": 38,
+              "y": 56
+            },
+            {
+              "x": 37,
+              "y": 55
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 55,
+            "y": 55
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 40,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 55,
+              "y": 54
+            },
+            {
+              "x": 56,
+              "y": 55
+            },
+            {
+              "x": 55,
+              "y": 56
+            },
+            {
+              "x": 54,
+              "y": 55
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 56,
+            "y": 55
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 41,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 56,
+              "y": 54
+            },
+            {
+              "x": 57,
+              "y": 55
+            },
+            {
+              "x": 56,
+              "y": 56
+            },
+            {
+              "x": 55,
+              "y": 55
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 54,
+            "y": 55
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 40,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 54,
+              "y": 54
+            },
+            {
+              "x": 55,
+              "y": 55
+            },
+            {
+              "x": 54,
+              "y": 56
+            },
+            {
+              "x": 53,
+              "y": 55
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 53,
+            "y": 55
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 40,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 53,
+              "y": 54
+            },
+            {
+              "x": 54,
+              "y": 55
+            },
+            {
+              "x": 53,
+              "y": 56
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 57,
+            "y": 55
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 41,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 57,
+              "y": 54
+            },
+            {
+              "x": 58,
+              "y": 55
+            },
+            {
+              "x": 57,
+              "y": 56
+            },
+            {
+              "x": 56,
+              "y": 55
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        },
+        {
+          "source": {
+            "x": 58,
+            "y": 55
+          },
+          "targetMap": "office-main",
+          "targetName": "Main Office Floor",
+          "arrival": {
+            "x": 41,
+            "y": 19
+          },
+          "sourceWalkable": true,
+          "reachableApproaches": [
+            {
+              "x": 58,
+              "y": 54
+            },
+            {
+              "x": 58,
+              "y": 56
+            },
+            {
+              "x": 57,
+              "y": 55
+            }
+          ],
+          "arrivalWalkable": true,
+          "targetSpawnComponent": true
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "maps": 4,
+    "objects": 1003,
+    "nooks": 121,
+    "deskNooks": 66,
+    "mediaReferences": 357,
+    "mediaFiles": 356,
+    "mediaTypes": {
+      "png": 354,
+      "mp3": 2
+    },
+    "missingMedia": 0
+  }
+}

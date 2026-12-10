@@ -56,3 +56,4 @@ export type {
   WorkspaceLayoutPresetId,
   WorkspaceLayoutTemplateId,
 } from './workspace-layout.js';
+export { gatherDeskLabel, gatherDeskArtworkToHide, GATHER_MAX_DESKS } from './gather-main.js';

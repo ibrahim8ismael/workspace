@@ -97,7 +97,12 @@ function layoutSnapshot(office: OfficeRecord): WorkspaceLayoutSnapshot {
     publishedMapVersion: office.mapVersion,
     hasUnpublishedChanges:
       (office.draftPreset ?? office.publishedPreset) !== office.publishedPreset ||
-      !isDeepStrictEqual(placements, office.publishedLayout),
+      !isDeepStrictEqual(placements, office.publishedLayout) ||
+      // A legacy Gather floor can have the same placement count but different bounds.
+      (office.publishedPreset === 'gather-hello-world' &&
+        office.publishedLayout !== undefined &&
+        workspaceLayoutOfficeMap(office.publishedLayout, office.publishedPreset).manifest
+          .mapVersion !== office.mapVersion),
   });
 }
 

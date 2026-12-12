@@ -605,9 +605,6 @@ export function WorkspaceHome({
           {dialog === 'create' ? (
             <>
               <h2 id="company-action-title">Create a company</h2>
-              <p className="dashboard-dialog-lead">
-                Set up a company workspace and its first office.
-              </p>
               <form
                 className="dashboard-company-form"
                 onSubmit={(event) => void createCompany(event)}
@@ -657,6 +654,7 @@ export function WorkspaceHome({
                   <output htmlFor="creation-desk-count">{deskCount}</output>
                   <input
                     id="creation-desk-count"
+                    aria-valuetext={`${deskCount} desks`}
                     type="range"
                     min={GATHER_MIN_DESKS}
                     max={GATHER_MAX_DESKS}

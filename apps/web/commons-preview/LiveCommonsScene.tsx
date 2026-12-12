@@ -12,8 +12,8 @@ import type {
 } from '@gather/contracts';
 import {
   createTileCollision,
+  GATHER_RECEPTION,
   getWorkspaceLayoutProfile,
-  gatherFloorViewport,
   usesSquareStudioOffices,
   pixelToTile,
   WORKSPACE_STUDIO_OPEN_AREA,
@@ -173,10 +173,13 @@ function mountScene(
   const gatherArt =
     gatherDeskCount === undefined
       ? undefined
-      : gatherWorkspaceArt(
-          gatherDeskCount,
-          geometry.widthTiles !== gatherFloorViewport(gatherDeskCount).width,
-        );
+      : gatherWorkspaceArt(gatherDeskCount, {
+          // Anchor existing versions to the server's reception tile.
+          tx: GATHER_RECEPTION.tx - pixelToTile(geometry.spawn).tx,
+          ty: GATHER_RECEPTION.ty - pixelToTile(geometry.spawn).ty,
+          width: geometry.widthTiles,
+          height: geometry.heightTiles,
+        });
   const svgLayout = gatherArt ? [] : bootstrap.layout;
   const classicStudio = bootstrap.layoutPreset === 'studio';
   const compactHall = bootstrap.layoutPreset === 'repo-campus-hall';
@@ -1043,7 +1046,12 @@ function mountScene(
         const canvas = this.game.canvas;
         let viewportWidth = canvas.width;
         let viewportHeight = canvas.height;
-        const fitScale = () => Math.min(viewportWidth / mapWidth, viewportHeight / mapHeight);
+        // Keep the front row and its tooltip clear of the floating toolbar.
+        // Padding belongs to the camera, never to the walkable office.
+        const edgePadding = () =>
+          gatherArt && geometry.heightTiles <= 25 ? Math.min(52, viewportHeight * 0.1) : 0;
+        const fitScale = () =>
+          Math.min(viewportWidth / mapWidth, (viewportHeight - edgePadding() * 2) / mapHeight);
         const openingZoom = () =>
           Math.max(gatherArt ? 1.5 : 0.75, viewportWidth / mapWidth, viewportHeight / mapHeight) /
           fitScale();
@@ -1057,7 +1065,10 @@ function mountScene(
           zoomLevel = zoom;
           camera.setZoom(zoom * fitScale());
           const boundsWidth = Math.max(mapWidth, viewportWidth / camera.zoom);
-          const boundsHeight = Math.max(mapHeight, viewportHeight / camera.zoom);
+          const boundsHeight = Math.max(
+            mapHeight + (2 * edgePadding()) / camera.zoom,
+            viewportHeight / camera.zoom,
+          );
           camera.setBounds(
             (mapWidth - boundsWidth) / 2,
             (mapHeight - boundsHeight) / 2,

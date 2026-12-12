@@ -93,9 +93,10 @@ describe('Gather layout versions', () => {
     const preset = 'gather-hello-world';
     const layout = generateWorkspaceLayoutPreset(preset, 5);
     const compact = workspaceLayoutOfficeMap(layout, preset);
-    const published = workspaceLayoutOfficeMap(layout, preset, true);
+    const published = workspaceLayoutOfficeMap(layout, preset, 'full');
+    const earlier = workspaceLayoutOfficeMap(layout, preset, 'compact-v1');
     expect(compact.manifest.mapVersion).not.toBe(published.manifest.mapVersion);
-    for (const map of [published, compact]) {
+    for (const map of [published, earlier, compact]) {
       const version = map.manifest.mapVersion;
       const resolved = trustedOfficeMap(version, layout, preset);
       expect(resolved?.geometry).toEqual(map.geometry);
@@ -104,7 +105,8 @@ describe('Gather layout versions', () => {
       ).toBeNull();
     }
     expect(claimableDesks(published)[0]).toMatchObject({ claimArea: { tx: 15, ty: 50 } });
-    expect(claimableDesks(compact)[0]).toMatchObject({ claimArea: { tx: 5, ty: 3 } });
+    expect(claimableDesks(earlier)[0]).toMatchObject({ claimArea: { tx: 5, ty: 3 } });
+    expect(claimableDesks(compact)[0]).toMatchObject({ claimArea: { tx: 1, ty: 1 } });
   });
 });
 

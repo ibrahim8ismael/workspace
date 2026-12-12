@@ -57,6 +57,8 @@ export type {
   WorkspaceLayoutTemplateId,
 } from './workspace-layout.js';
 export {
+  GATHER_RECEPTION,
+  type GatherFloorSize,
   gatherDeskDetails,
   gatherFloorViewport,
   gatherDeskArtworkToHide,

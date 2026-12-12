@@ -6014,11 +6014,21 @@ test('50 Hello World office applies desk counts and synchronizes two accounts', 
     await editor.getByRole('button', { name: 'Preview replacement' }).click();
     await expect(editor.locator('[data-desk-count="50"]')).toBeVisible();
     await editor.getByRole('button', { name: 'Confirm replacement' }).click();
-    for (const count of [5, 6, 10, 15, 50]) {
+    for (const [count, widthTiles, heightTiles] of [
+      [5, 22, 24],
+      [6, 22, 24],
+      [10, 29, 24],
+      [15, 31, 26],
+      [50, 87, 85],
+    ] as const) {
       await editor.getByLabel('Desks', { exact: true }).fill(String(count));
       await editor.getByRole('button', { name: 'Apply count' }).click();
       await expect(editor.locator(`[data-desk-count="${count}"]`)).toBeVisible();
-      if (count === 5 || count === 50) {
+      await expect(editor.locator('svg.workspace-map-canvas')).toHaveAttribute(
+        'viewBox',
+        `0 0 ${widthTiles * 32} ${heightTiles * 32}`,
+      );
+      if (count === 5 || count === 10 || count === 50) {
         await editor.getByRole('button', { name: 'Save draft' }).click();
         await expect(editor.getByRole('status')).toHaveText('Draft saved.');
         await editor.getByRole('button', { name: 'Publish map' }).click();
@@ -6026,6 +6036,7 @@ test('50 Hello World office applies desk counts and synchronizes two accounts', 
         const office = await json(await member.client.get(path));
         const geometry = office.geometry as OfficeGeometry;
         expect(geometry.objects.flatMap(({ seats }) => seats)).toHaveLength(count);
+        expect(geometry).toMatchObject({ widthTiles, heightTiles });
       }
     }
     const wsPositions = (tab: Page) => {
@@ -6311,7 +6322,8 @@ test('Compact Gather office supports creation, walking, desk focus and standing'
     await page.getByRole('button', { name: 'Join', exact: true }).click();
     const map = page.getByRole('img', { name: /^50 Hello World live office/ });
     await expect(map).toHaveAttribute('data-desk-count', '10');
-    await expect(map).toHaveAttribute('data-world-width', String(33 * 32));
+    await expect(map).toHaveAttribute('data-world-width', String(29 * 32));
+    await expect(map).toHaveAttribute('data-world-height', String(24 * 32));
     const group = page.getByRole('group', {
       name: 'Live Commons office map with server-positioned participants',
     });
@@ -6333,7 +6345,7 @@ test('Compact Gather office supports creation, walking, desk focus and standing'
     }
     await page.getByRole('button', { name: 'Fit map', exact: true }).click();
     await expect(map).toHaveAttribute('data-camera-zoom', '1.00');
-    const point = await studioPoint(page, 6, 4, map);
+    const point = await studioPoint(page, 2, 2, map);
     await page.mouse.move(point.x, point.y);
     await expect(map).toHaveAttribute('data-hovered-seat', 'gather-desks-1:0');
     await page.mouse.click(point.x, point.y);

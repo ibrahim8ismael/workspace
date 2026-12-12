@@ -9,8 +9,7 @@ const media = import.meta.glob<string>('../../../gather map/50-helloworld/media/
 });
 const main = atlas.find(({ id }) => id === 'office-main')!;
 
-export function gatherWorkspaceArt(deskCount: number, original = false) {
-  const viewport = gatherFloorViewport(deskCount, original);
+export function gatherWorkspaceArt(deskCount: number, viewport = gatherFloorViewport(deskCount)) {
   const hidden = gatherDeskArtworkToHide(deskCount);
   const sprites = main.objects
     .filter(({ zIndex }) => zIndex === undefined || !hidden.has(zIndex))

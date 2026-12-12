@@ -26,7 +26,12 @@ import {
 } from '@gather/world';
 import commonsManifestJson from '@gather/assets/manifests/commons-map.json' with { type: 'json' };
 import vivoManifestJson from '@gather/assets/manifests/vivo-map.json' with { type: 'json' };
-import type { OfficeGeometry, OfficeSeatDefinition, ValidatedOfficeGeometry } from '@gather/world';
+import type {
+  GatherFloorSize,
+  OfficeGeometry,
+  OfficeSeatDefinition,
+  ValidatedOfficeGeometry,
+} from '@gather/world';
 
 export function claimableDesks(map: TrustedOfficeMap) {
   if (map.layoutPreset === 'gather-hello-world') {
@@ -154,7 +159,7 @@ const maxCachedEditedMaps = 64;
 export function workspaceLayoutOfficeMap(
   layout: WorkspaceLayoutPlacementDto[],
   layoutPreset?: WorkspaceLayoutPreset,
-  originalGatherSize = false,
+  gatherSize: GatherFloorSize = 'fit',
 ): TrustedOfficeMap {
   // Mongoose field ordering can differ from input ordering after a restart.
   layout = layout.map(({ id, name, deskCount, templateId, origin: { tx, ty } }) => ({
@@ -164,7 +169,7 @@ export function workspaceLayoutOfficeMap(
     templateId,
     origin: { tx, ty },
   }));
-  const { geometry, validated } = compileWorkspaceLayout(layout, layoutPreset, originalGatherSize);
+  const { geometry, validated } = compileWorkspaceLayout(layout, layoutPreset, gatherSize);
   const assetManifestVersion = commonsMap.manifest.assetManifestVersion;
   const contentHash = createHash('sha256')
     .update(
@@ -216,7 +221,10 @@ export function trustedOfficeMap(
     let map = workspaceLayoutOfficeMap(layout, layoutPreset);
     if (map.manifest.mapVersion !== version && layoutPreset === 'gather-hello-world') {
       // Old published layouts keep their map version until their owner updates them.
-      map = workspaceLayoutOfficeMap(layout, layoutPreset, true);
+      for (const size of ['compact-v1', 'full'] as const) {
+        map = workspaceLayoutOfficeMap(layout, layoutPreset, size);
+        if (map.manifest.mapVersion === version) break;
+      }
     }
     if (map.manifest.mapVersion !== version) return null;
     if (editedMapsByVersion.size >= maxCachedEditedMaps) {

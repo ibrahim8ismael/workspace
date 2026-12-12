@@ -1,5 +1,11 @@
 import { TILE_SIZE_PX, canStep, createTileCollision, isTileInBounds } from './collision.js';
-import { compileGatherMain, gatherFloorViewport, GATHER_MAX_DESKS } from './gather-main.js';
+import {
+  GATHER_RECEPTION,
+  type GatherFloorSize,
+  compileGatherMain,
+  gatherFloorViewport,
+  GATHER_MAX_DESKS,
+} from './gather-main.js';
 import { validateOfficeGeometry } from './geometry.js';
 import type { OfficeGeometry, OfficeObjectDefinition, TilePoint, TileRect } from './types.js';
 
@@ -466,7 +472,7 @@ export function getWorkspaceLayoutProfile(
     return {
       size: { width, height },
       corridors: [],
-      receptionOrigin: { tx: 18 - tx, ty: 70 - ty },
+      receptionOrigin: { tx: GATHER_RECEPTION.tx - tx, ty: GATHER_RECEPTION.ty - ty },
     };
   }
   return workspaceLayoutProfiles[preset ?? 'legacy'];
@@ -480,7 +486,12 @@ export function generateWorkspaceLayoutPreset(
     if (!Number.isInteger(count) || count < 5 || count > GATHER_MAX_DESKS)
       throw new RangeError('Choose a desk count within the Gather preset capacity.');
     return [
-      { id: 'reception', templateId: 'reception', origin: { tx: 18, ty: 70 }, deskCount: count },
+      {
+        id: 'reception',
+        templateId: 'reception',
+        origin: { ...GATHER_RECEPTION },
+        deskCount: count,
+      },
     ];
   }
   if (
@@ -915,7 +926,7 @@ function roomEdges(
 export function compileWorkspaceLayout(
   placements: readonly WorkspaceLayoutPlacement[],
   preset?: WorkspaceLayoutPresetId,
-  originalGatherSize = false,
+  gatherSize: GatherFloorSize = 'fit',
 ) {
   if (preset === 'gather-hello-world') {
     const [plan] = placements;
@@ -923,12 +934,12 @@ export function compileWorkspaceLayout(
       placements.length !== 1 ||
       plan?.id !== 'reception' ||
       plan.templateId !== 'reception' ||
-      plan.origin.tx !== 18 ||
-      plan.origin.ty !== 70 ||
+      plan.origin.tx !== GATHER_RECEPTION.tx ||
+      plan.origin.ty !== GATHER_RECEPTION.ty ||
       plan.deskCount === undefined
     )
       throw new RangeError('The Gather floor plan must have one valid desk count.');
-    return compileGatherMain(plan.deskCount, originalGatherSize);
+    return compileGatherMain(plan.deskCount, gatherSize);
   }
   if (placements.some(({ deskCount }) => deskCount !== undefined))
     throw new RangeError('A desk count requires the Gather floor plan.');

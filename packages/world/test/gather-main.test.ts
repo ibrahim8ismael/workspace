@@ -34,15 +34,29 @@ describe('Gather desk layouts', () => {
       }
     }
   });
+  it.each([
+    [5, 22, 24],
+    [10, 29, 24],
+    [15, 31, 26],
+    [20, 42, 26],
+    [27, 42, 33],
+    [50, 87, 85],
+  ])('fits %i desks to the active floor', (count, widthTiles, heightTiles) => {
+    const layout = generateWorkspaceLayoutPreset(preset, count);
+    expect(compileWorkspaceLayout(layout, preset).geometry).toMatchObject({
+      widthTiles,
+      heightTiles,
+    });
+  });
   it('retains the original floor for previously published small offices', () => {
     const layout = generateWorkspaceLayoutPreset(preset, 5);
-    expect(compileWorkspaceLayout(layout, preset, true).geometry).toMatchObject({
+    expect(compileWorkspaceLayout(layout, preset, 'full').geometry).toMatchObject({
       widthTiles: 87,
       heightTiles: 85,
     });
     expect(compileWorkspaceLayout(layout, preset).geometry).toMatchObject({
-      widthTiles: 26,
-      heightTiles: 28,
+      widthTiles: 22,
+      heightTiles: 24,
     });
   });
 });

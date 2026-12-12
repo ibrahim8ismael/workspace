@@ -21,13 +21,27 @@ import {
   getWorkspaceLayoutTemplate,
   generateWorkspaceOfficeGeometry,
   compileWorkspaceLayout,
+  gatherDeskDetails,
   validateOfficeGeometry,
 } from '@gather/world';
 import commonsManifestJson from '@gather/assets/manifests/commons-map.json' with { type: 'json' };
 import vivoManifestJson from '@gather/assets/manifests/vivo-map.json' with { type: 'json' };
-import type { OfficeGeometry, OfficeSeatDefinition, ValidatedOfficeGeometry } from '@gather/world';
+import type {
+  GatherFloorSize,
+  OfficeGeometry,
+  OfficeSeatDefinition,
+  ValidatedOfficeGeometry,
+} from '@gather/world';
 
 export function claimableDesks(map: TrustedOfficeMap) {
+  if (map.layoutPreset === 'gather-hello-world') {
+    return map.geometry.objects.flatMap(({ seats }, group) =>
+      seats.map((seat, index) => ({
+        ...seat,
+        ...gatherDeskDetails(group * 10 + index, seat.tile),
+      })),
+    );
+  }
   if (map.manifest.mapId === 'vivo') return VIVO_DESK_SEATS;
   const objects = new Map(map.geometry.objects.map((object) => [object.objectId, object]));
   return (map.layout ?? []).flatMap((placement) => {
@@ -145,15 +159,17 @@ const maxCachedEditedMaps = 64;
 export function workspaceLayoutOfficeMap(
   layout: WorkspaceLayoutPlacementDto[],
   layoutPreset?: WorkspaceLayoutPreset,
+  gatherSize: GatherFloorSize = 'fit',
 ): TrustedOfficeMap {
   // Mongoose field ordering can differ from input ordering after a restart.
-  layout = layout.map(({ id, name, templateId, origin: { tx, ty } }) => ({
+  layout = layout.map(({ id, name, deskCount, templateId, origin: { tx, ty } }) => ({
     id,
     ...(name && { name }),
+    ...(deskCount !== undefined && { deskCount }),
     templateId,
     origin: { tx, ty },
   }));
-  const { geometry, validated } = compileWorkspaceLayout(layout, layoutPreset);
+  const { geometry, validated } = compileWorkspaceLayout(layout, layoutPreset, gatherSize);
   const assetManifestVersion = commonsMap.manifest.assetManifestVersion;
   const contentHash = createHash('sha256')
     .update(
@@ -202,7 +218,14 @@ export function trustedOfficeMap(
     const cached = editedMapsByVersion.get(version);
     if (cached && cached.layoutPreset === layoutPreset && isDeepStrictEqual(cached.layout, layout))
       return cached;
-    const map = workspaceLayoutOfficeMap(layout, layoutPreset);
+    let map = workspaceLayoutOfficeMap(layout, layoutPreset);
+    if (map.manifest.mapVersion !== version && layoutPreset === 'gather-hello-world') {
+      // Old published layouts keep their map version until their owner updates them.
+      for (const size of ['compact-v1', 'full'] as const) {
+        map = workspaceLayoutOfficeMap(layout, layoutPreset, size);
+        if (map.manifest.mapVersion === version) break;
+      }
+    }
     if (map.manifest.mapVersion !== version) return null;
     if (editedMapsByVersion.size >= maxCachedEditedMaps) {
       const oldest = editedMapsByVersion.keys().next().value;

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { gatherWorkspaceArt } from './gather-workspace-art';
 import {
   TILE_SIZE_PX,
   WORKSPACE_STUDIO_LANDSCAPE,
@@ -34,6 +35,16 @@ export function WorkspaceMapLayer({
 }) {
   const patternId = useId();
   const courtyardPatternId = useId();
+  if (preset === 'gather-hello-world') {
+    const count = placements[0]?.deskCount ?? 50;
+    return (
+      <g data-desk-count={count}>
+        {gatherWorkspaceArt(count).map(({ url, x, y, width, height }, index) => (
+          <image key={index} href={url} x={x} y={y} width={width} height={height} />
+        ))}
+      </g>
+    );
+  }
   const expanded = preset === 'studio-expandable';
   const compactHall = preset === 'repo-campus-hall';
   const campus = compactHall || preset === 'repo-campus';

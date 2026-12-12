@@ -1,0 +1,213 @@
+{
+  "checkedOn": "2026-12-06",
+  "publicClient": {
+    "url": "https://app.gather.town/bundle.7316a67c19de76292a71.js",
+    "sha256": "8c0f6804bd434bcbab300ab77b55580b53709782b65b5910f6c4d66586f109c4",
+    "clientPrediction": {
+      "moveBaseIntervalMs": 142.85714285714286,
+      "portalOverridesStaticCollision": true,
+      "serverAcknowledgementField": "lastInputId",
+      "activeSpeakerEvent": "playerActivelySpeaks"
+    },
+    "scope": "Published Classic browser client. Server authority and two-client timings were not measured."
+  },
+  "mapReadback": [
+    {
+      "space": "Hello World",
+      "id": "office-main",
+      "name": "Main Office Floor",
+      "revision": 3487842921888321,
+      "sourceUpdatedAt": "2023-06-26T14:14:40.634Z",
+      "sameRevision": true,
+      "sameGeometry": true,
+      "objectCount": 143,
+      "nookCount": 15,
+      "desks": 6
+    },
+    {
+      "space": "Hello World",
+      "id": "office-socials",
+      "name": "Social Area",
+      "revision": 4826975651712863,
+      "sourceUpdatedAt": "2023-01-19T14:42:04.531Z",
+      "sameRevision": true,
+      "sameGeometry": true,
+      "objectCount": 140,
+      "nookCount": 8,
+      "desks": 0
+    },
+    {
+      "space": "50 Hello World",
+      "id": "office-main",
+      "name": "Main Office Floor",
+      "revision": 908260728479265,
+      "sourceUpdatedAt": "2023-06-26T14:16:53.405Z",
+      "sameRevision": true,
+      "sameGeometry": true,
+      "objectCount": 637,
+      "nookCount": 102,
+      "desks": 66
+    },
+    {
+      "space": "50 Hello World",
+      "id": "office-roof",
+      "name": "Rooftop",
+      "revision": 4019233026140405,
+      "sourceUpdatedAt": "2023-01-19T14:49:01.219Z",
+      "sameRevision": true,
+      "sameGeometry": true,
+      "objectCount": 110,
+      "nookCount": 10,
+      "desks": 0
+    },
+    {
+      "space": "50 Hello World",
+      "id": "office-socials",
+      "name": "Social Area",
+      "revision": 8600255546461853,
+      "sourceUpdatedAt": "2023-01-19T14:49:01.220Z",
+      "sameRevision": true,
+      "sameGeometry": true,
+      "objectCount": 140,
+      "nookCount": 8,
+      "desks": 0
+    },
+    {
+      "space": "50 Hello World",
+      "id": "gGk5iv1MrkQ_WJInbftP8",
+      "name": "All-Hands Room",
+      "revision": 6376842571102133,
+      "sourceUpdatedAt": "2023-06-28T18:40:50.836Z",
+      "sameRevision": true,
+      "sameGeometry": true,
+      "objectCount": 116,
+      "nookCount": 1,
+      "desks": 0
+    }
+  ],
+  "media": {
+    "originalHelloWorld": {
+      "references": 162,
+      "files": 162,
+      "missing": 0
+    },
+    "expandedHelloWorld": {
+      "references": 357,
+      "files": 356,
+      "missing": 0
+    }
+  },
+  "expandedSpace": {
+    "portals": [
+      {
+        "map": "Main Office Floor",
+        "records": 8,
+        "blockedSources": 8,
+        "reachableApproaches": 8,
+        "walkableArrivals": 8
+      },
+      {
+        "map": "Rooftop",
+        "records": 2,
+        "blockedSources": 0,
+        "reachableApproaches": 2,
+        "walkableArrivals": 2
+      },
+      {
+        "map": "Social Area",
+        "records": 2,
+        "blockedSources": 0,
+        "reachableApproaches": 2,
+        "walkableArrivals": 2
+      },
+      {
+        "map": "All-Hands Room",
+        "records": 12,
+        "blockedSources": 0,
+        "reachableApproaches": 12,
+        "walkableArrivals": 12
+      }
+    ],
+    "deskNooks": 66
+  },
+  "avatars": {
+    "sheetCount": 3,
+    "walk": {
+      "south": {
+        "sequence": [
+          1,
+          0,
+          2,
+          0
+        ],
+        "fps": 7,
+        "loop": true
+      },
+      "west": {
+        "sequence": [
+          4,
+          3,
+          5,
+          3
+        ],
+        "fps": 7,
+        "loop": true
+      },
+      "north": {
+        "sequence": [
+          7,
+          6,
+          8,
+          6
+        ],
+        "fps": 7,
+        "loop": true
+      },
+      "east": {
+        "sequence": [
+          10,
+          9,
+          11,
+          9
+        ],
+        "fps": 7,
+        "loop": true
+      }
+    },
+    "frames": [
+      {
+        "file": "sdk-example.png",
+        "frameSize": [
+          32,
+          64
+        ],
+        "sha256": "1830c2095be4d9eeb0c609a5d560ee1877a264c6520bfc52affe0c8af1825187"
+      },
+      {
+        "file": "gather-classic-fallback.png",
+        "frameSize": [
+          32,
+          64
+        ],
+        "sha256": "01eb6bc9a9e9c2d37e749ca2a9ab351c145a9f6f56549969561d0511569306da"
+      },
+      {
+        "file": "legacy-oldfemale-blue.png",
+        "frameSize": [
+          32,
+          32
+        ],
+        "sha256": "5e9ec0ea0b2347fa4b61c57473b1050f90b8286fad08409a1f53667aa31440a3"
+      }
+    ]
+  },
+  "liveObservations": {
+    "sessions": 1,
+    "observed": [
+      "Expanded floor",
+      "Desk assignment prompt",
+      "Walk to desk control"
+    ],
+    "multiplayerBehaviorVerified": false
+  }
+}

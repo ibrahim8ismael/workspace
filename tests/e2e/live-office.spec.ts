@@ -181,10 +181,15 @@ type LiveMediaOfficeFixture = {
   workspaceId: string;
 };
 
-let liveMediaOfficeFixture: Promise<LiveMediaOfficeFixture> | null = null;
+const liveMediaOfficeFixtures = new Map<string, Promise<LiveMediaOfficeFixture>>();
 
-function getLiveMediaOfficeFixture(): Promise<LiveMediaOfficeFixture> {
-  liveMediaOfficeFixture ??= (async () => {
+function getLiveMediaOfficeFixture(
+  useInviteLink = false,
+  fixtureKey = useInviteLink ? 'invite-link' : 'legacy-invite',
+): Promise<LiveMediaOfficeFixture> {
+  const existing = liveMediaOfficeFixtures.get(fixtureKey);
+  if (existing) return existing;
+  const fixture = (async () => {
     const fixtureId = randomUUID();
     const ownerEmail = `cp085-owner-${fixtureId}@example.test`;
     const memberEmail = `cp085-member-${fixtureId}@example.test`;
@@ -204,34 +209,54 @@ function getLiveMediaOfficeFixture(): Promise<LiveMediaOfficeFixture> {
     const workspaceBody = (await workspaceResponse.json()) as { workspace: { id: string } };
     const workspaceId = workspaceBody.workspace.id;
 
-    const invitation = await postJson(
-      owner.client,
-      `/api/workspaces/${workspaceId}/invitations`,
-      { email: memberEmail },
-      owner.csrf,
-      true,
-    );
-    expect(invitation.status()).toBe(201);
-    const invitationToken = await mailToken(memberEmail, 'Join a company');
-    const accepted = await postJson(
-      member.client,
-      '/api/invitations/accept',
-      { token: invitationToken },
-      member.csrf,
-      true,
-    );
-    expect(accepted.status()).toBe(200);
+    if (useInviteLink) {
+      const link = await owner.client.put(`/api/workspaces/${workspaceId}/invite-link`, {
+        data: { expectedGeneration: null },
+        headers: { 'X-CSRF-Token': owner.csrf, 'Idempotency-Key': randomUUID() },
+      });
+      const { url } = await json(link);
+      const token = new URLSearchParams(new URL(String(url)).hash.slice(1)).get('token');
+      expect(token).toBeTruthy();
+      const accepted = await postJson(
+        member.client,
+        '/api/invite-links/accept',
+        { token },
+        member.csrf,
+        true,
+      );
+      expect(accepted.status()).toBe(200);
+    } else {
+      const invitation = await postJson(
+        owner.client,
+        `/api/workspaces/${workspaceId}/invitations`,
+        { email: memberEmail },
+        owner.csrf,
+        true,
+      );
+      expect(invitation.status()).toBe(201);
+      const invitationToken = await mailToken(memberEmail, 'Join a company');
+      const accepted = await postJson(
+        member.client,
+        '/api/invitations/accept',
+        { token: invitationToken },
+        member.csrf,
+        true,
+      );
+      expect(accepted.status()).toBe(200);
+    }
     return { owner, member, workspaceId };
   })();
-  return liveMediaOfficeFixture;
+  liveMediaOfficeFixtures.set(fixtureKey, fixture);
+  return fixture;
 }
 
 test.afterAll(async () => {
-  if (!liveMediaOfficeFixture) return;
-  const fixture = await liveMediaOfficeFixture.catch(() => null);
-  if (!fixture) return;
-  await fixture.owner.client.dispose();
-  await fixture.member.client.dispose();
+  const fixtures = await Promise.allSettled(liveMediaOfficeFixtures.values());
+  for (const fixture of fixtures) {
+    if (fixture.status !== 'fulfilled') continue;
+    await fixture.value.owner.client.dispose();
+    await fixture.value.member.client.dispose();
+  }
 });
 
 async function participantPosition(page: import('@playwright/test').Page, displayName: string) {
@@ -1094,8 +1119,12 @@ async function inviteStudioMember(
 
 const studioMap = (page: Page) => page.getByRole('img', { name: /^Live workspace floor plan/ });
 
-async function studioClick(page: Page, tx: number, ty: number) {
-  const map = studioMap(page);
+async function studioClick(page: Page, tx: number, ty: number, map = studioMap(page)) {
+  const point = await studioPoint(page, tx, ty, map);
+  await page.mouse.click(point.x, point.y);
+}
+
+async function studioPoint(page: Page, tx: number, ty: number, map = studioMap(page)) {
   const rectangle = await map.boundingBox();
   if (!rectangle) throw new Error('Studio canvas must be visible.');
   const { x, y } = await map.evaluate(
@@ -1111,7 +1140,7 @@ async function studioClick(page: Page, tx: number, ty: number) {
     },
     { tx, ty },
   );
-  await page.mouse.click(rectangle.x + rectangle.width * x, rectangle.y + rectangle.height * y);
+  return { x: rectangle.x + rectangle.width * x, y: rectangle.y + rectangle.height * y };
 }
 
 async function enterStudio(page: Page, count = 6, avatarStyle = 'studio') {
@@ -5962,5 +5991,484 @@ test('deployed SPA routes retain auth destinations, reload nested pages and deny
   } finally {
     await anonymous.close();
     await office.context.close();
+  }
+});
+
+test('50 Hello World office applies desk counts and synchronizes two accounts', async ({
+  browser,
+}) => {
+  test.skip(!enabled, 'Set LIVE_OFFICE_E2E=1 to use the local Docker stack.');
+  test.setTimeout(120_000);
+  const { owner, member, workspaceId } = await getLiveMediaOfficeFixture(true);
+  const ownerOffice = await companyPage(browser, owner.client, workspaceId);
+  const memberOffice = await companyPage(browser, member.client, workspaceId);
+  const detail = (await json(await owner.client.get(`/api/workspaces/${workspaceId}`)))
+    .workspace as { officeId: string };
+  const path = `/api/workspaces/${workspaceId}/offices/${detail.officeId}`;
+  try {
+    const page = ownerOffice.page;
+    await page.goto(`${appOrigin}/companies/${workspaceId}/settings`);
+    await page.getByRole('button', { name: 'Edit office map' }).click();
+    const editor = page.getByRole('region', { name: 'Office map editor' });
+    await editor.getByLabel('Replace with preset').selectOption('gather-hello-world');
+    await editor.getByRole('button', { name: 'Preview replacement' }).click();
+    await expect(editor.locator('[data-desk-count="50"]')).toBeVisible();
+    await editor.getByRole('button', { name: 'Confirm replacement' }).click();
+    for (const [count, widthTiles, heightTiles] of [
+      [5, 22, 24],
+      [6, 22, 24],
+      [10, 29, 24],
+      [15, 31, 26],
+      [50, 87, 85],
+    ] as const) {
+      await editor.getByLabel('Desks', { exact: true }).fill(String(count));
+      await editor.getByRole('button', { name: 'Apply count' }).click();
+      await expect(editor.locator(`[data-desk-count="${count}"]`)).toBeVisible();
+      await expect(editor.locator('svg.workspace-map-canvas')).toHaveAttribute(
+        'viewBox',
+        `0 0 ${widthTiles * 32} ${heightTiles * 32}`,
+      );
+      if (count === 5 || count === 10 || count === 50) {
+        await editor.getByRole('button', { name: 'Save draft' }).click();
+        await expect(editor.getByRole('status')).toHaveText('Draft saved.');
+        await editor.getByRole('button', { name: 'Publish map' }).click();
+        await expect(editor.getByRole('status')).toContainText('Map published.');
+        const office = await json(await member.client.get(path));
+        const geometry = office.geometry as OfficeGeometry;
+        expect(geometry.objects.flatMap(({ seats }) => seats)).toHaveLength(count);
+        expect(geometry).toMatchObject({ widthTiles, heightTiles });
+      }
+    }
+    const wsPositions = (tab: Page) => {
+      let position: { x: number; y: number } | undefined;
+      const observe = (raw: string | Buffer) => {
+        const data = String(raw);
+        if (!data.startsWith('42/office,')) return;
+        const [kind, payload] = JSON.parse(data.slice('42/office,'.length));
+        if (!['office:ready', 'world:snapshot', 'world:delta'].includes(kind)) return;
+        const participants =
+          payload.participants ?? payload.snapshot?.participants ?? payload.upserts ?? [];
+        const match = participants.find(
+          (item: { displayName: string }) => item.displayName === owner.account.displayName,
+        );
+        if (match) position = match.position;
+      };
+      tab.on('websocket', (ws) => ws.on('framereceived', ({ payload }) => observe(payload)));
+      return () => position;
+    };
+    const ownerPosition = wsPositions(page);
+    const memberPosition = wsPositions(memberOffice.page);
+    await Promise.all(
+      [page, memberOffice.page].map(async (tab) => {
+        await tab.goto(`${appOrigin}/companies/${workspaceId}/office`);
+        await tab.getByRole('button', { name: 'Join', exact: true }).click();
+        await expect(tab.getByRole('img', { name: /^50 Hello World live office/ })).toHaveAttribute(
+          'data-desk-count',
+          '50',
+        );
+        await expect(tab.getByText('2 people in the office', { exact: true })).toBeVisible();
+      }),
+    );
+    await expect.poll(memberPosition).toBeDefined();
+    const initialPosition = memberPosition();
+    await page
+      .getByRole('group', { name: 'Live Commons office map with server-positioned participants' })
+      .focus();
+    await page.keyboard.down('ArrowUp');
+    try {
+      await expect.poll(memberPosition).not.toEqual(initialPosition);
+      const avatar = page.getByRole('img', { name: /^50 Hello World live office/ });
+      await expect(avatar).toHaveAttribute('data-avatar-facing', 'north');
+      await expect(avatar).toHaveAttribute('data-avatar-pose', 'walking');
+    } finally {
+      await page.keyboard.up('ArrowUp');
+    }
+    await expect
+      .poll(() =>
+        Boolean(
+          ownerPosition() && JSON.stringify(ownerPosition()) === JSON.stringify(memberPosition()),
+        ),
+      )
+      .toBe(true);
+    const fixturePath = process.env['GATHER_LOCAL_FIXTURE_FILE'];
+    if (fixturePath) {
+      await writeFile(
+        fixturePath,
+        `Office: ${appOrigin}/companies/${workspaceId}/office\nEditor: ${appOrigin}/companies/${workspaceId}/settings\nOwner: ${owner.email}\nMember: ${member.email}\nPassword (both local accounts): ${password}\n`,
+        { mode: 0o600, flag: 'wx' },
+      );
+    }
+  } finally {
+    await Promise.all([ownerOffice.context.close(), memberOffice.context.close()]);
+  }
+});
+
+async function zoomOutGather(page: Page, map: Locator) {
+  await expect(page.getByRole('group', { name: 'Map view' })).toHaveCount(0);
+  await expect(page.locator('.commons-scene-status')).toHaveCount(0);
+  await map.hover();
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 1200);
+  await expect(map).toHaveAttribute('data-camera-zoom', '1.00');
+}
+
+test('Gather Classic avatar shows live microphone activity and room locks on two clients', async ({
+  browser,
+}) => {
+  test.skip(!enabled || !mediaEnabled, 'Requires the local OrbStack media-e2e profile.');
+  test.setTimeout(150_000);
+  const { owner, member, workspaceId } = await getLiveMediaOfficeFixture(
+    true,
+    'gather-voice-and-lock',
+  );
+  const detail = (await json(await owner.client.get(`/api/workspaces/${workspaceId}`)))
+    .workspace as { officeId: string };
+  const office = await json(
+    await owner.client.get(`/api/workspaces/${workspaceId}/offices/${detail.officeId}`),
+  );
+  expect(office.layoutPreset).toBe('gather-hello-world');
+  const geometry = office.geometry as OfficeGeometry;
+  const bounds = {
+    width: geometry.widthTiles * geometry.tileSize,
+    height: geometry.heightTiles * geometry.tileSize,
+  };
+  const collision = createTileCollision(geometry);
+  const spawn = pixelToTile(geometry.spawn);
+  const routeOptions = { occupied: new Set<string>(), adjacent: false };
+  const entrances = geometry.zones
+    .flatMap((zone) => {
+      const { tx, ty, width, height } = zone.bounds;
+      const entrancePairs = [
+        ...Array.from({ length: width }, (_, x) => [
+          { inside: { tx: tx + x, ty }, outside: { tx: tx + x, ty: ty - 1 } },
+          { inside: { tx: tx + x, ty: ty + height - 1 }, outside: { tx: tx + x, ty: ty + height } },
+        ]).flat(),
+        ...Array.from({ length: height }, (_, y) => [
+          { inside: { tx, ty: ty + y }, outside: { tx: tx - 1, ty: ty + y } },
+          { inside: { tx: tx + width - 1, ty: ty + y }, outside: { tx: tx + width, ty: ty + y } },
+        ]).flat(),
+      ];
+      return entrancePairs.flatMap(({ inside, outside }) => {
+        if (workspaceRoute(outside, inside, bounds, collision, routeOptions)?.length !== 1)
+          return [];
+        const route = workspaceRoute(spawn, outside, bounds, collision, routeOptions);
+        return route ? [{ zone, inside, outside, steps: route.length }] : [];
+      });
+    })
+    .sort((a, b) => a.steps - b.steps);
+  const doorway = entrances[0]!;
+  expect(doorway).toBeDefined();
+  const accounts = [owner, member];
+  const offices: Awaited<ReturnType<typeof companyPage>>[] = [];
+  const map = (page: Page) => page.getByRole('img', { name: /^50 Hello World live office/ });
+  const source = (page: Page, audible: boolean) =>
+    page.evaluate((value) => {
+      (window as unknown as { __gatherMic: (active: boolean) => void }).__gatherMic(value);
+    }, audible);
+
+  try {
+    for (const account of accounts) {
+      const office = await companyPage(browser, account.client, workspaceId);
+      offices.push(office);
+      await office.page.evaluate(() => {
+        // Count device opens separately from the screen picker. Tracks publish through LiveKit.
+        const opens = { microphone: 0, camera: 0 };
+        Object.assign(window, { __deviceOpens: opens });
+        const videoStream = async () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 320;
+          canvas.height = 180;
+          const context = canvas.getContext('2d')!;
+          const stream = canvas.captureStream(15);
+          const paint = () => {
+            if (stream.getVideoTracks()[0]?.readyState !== 'live') return;
+            context.fillStyle = Math.round(performance.now() / 100) % 2 ? '#19684f' : '#9cddd1';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            setTimeout(paint, 70);
+          };
+          paint();
+          return stream;
+        };
+        navigator.mediaDevices.getDisplayMedia = videoStream;
+        let context: AudioContext;
+        let gain: GainNode;
+        Object.assign(window, {
+          __gatherMic: (audible: boolean) =>
+            gain?.gain.setValueAtTime(audible ? 0.35 : 0, context.currentTime),
+        });
+        // Drive the actual published microphone track; LiveKit still does transport and VAD.
+        navigator.mediaDevices.getUserMedia = async (constraints) => {
+          if (constraints?.video) {
+            opens.camera++;
+            return videoStream();
+          }
+          opens.microphone++;
+          context = new AudioContext();
+          await context.resume();
+          const oscillator = context.createOscillator();
+          oscillator.frequency.value = 440;
+          gain = context.createGain();
+          gain.gain.value = 0;
+          const output = context.createMediaStreamDestination();
+          oscillator.connect(gain).connect(output);
+          oscillator.start();
+          return output.stream;
+        };
+      });
+      await office.page.getByRole('button', { name: 'Join', exact: true }).click();
+    }
+    for (const { page } of offices) {
+      await expect(map(page)).toHaveAttribute('data-avatar-style', 'gather-classic');
+      await expect(page.getByText('2 people in the office', { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: /^(Activate|Unmute) proximity microphone$/ }).click();
+    }
+    for (const { page } of offices) {
+      await expect(page.locator('#office-microphone-help')).toHaveText('Your microphone is on.', {
+        timeout: 25_000,
+      });
+      await expect(page.locator('.office-proximity-audio-output audio')).toHaveCount(1, {
+        timeout: 25_000,
+      });
+    }
+
+    const [host, guest] = offices.map(({ page }) => page) as [Page, Page];
+    const guestRow = guest
+      .locator('.office-person-row')
+      .filter({ hasText: owner.account.displayName });
+    await guestRow.getByRole('button').click();
+    const actions = guest.getByRole('dialog', { name: 'Member actions' });
+    await actions
+      .getByRole('button', { name: `Wave to ${owner.account.displayName}`, exact: true })
+      .click();
+    await expect(
+      host.getByText(`${member.account.displayName} waved to you.`, { exact: true }),
+    ).toBeVisible();
+    await actions.getByRole('button', { name: 'Close member actions' }).click();
+    const verifySharing = async () => {
+      const controls = host.getByRole('group', { name: 'Office connection controls' });
+      const share = controls.getByRole('button', { name: 'Share screen', exact: true });
+      await expect(share).toHaveAttribute('aria-disabled', 'false', { timeout: 15000 });
+      await share.click();
+      const remote = guest.getByRole('region', { name: 'Meeting screen share' });
+      await expect
+        .poll(
+          () =>
+            remote
+              .locator('video')
+              .evaluateAll((nodes) =>
+                nodes.some((node) => (node as HTMLVideoElement).videoWidth > 0),
+              ),
+          { timeout: 20000 },
+        )
+        .toBe(true);
+      await controls.getByRole('button', { name: 'Stop sharing', exact: true }).click();
+      await expect(remote).toHaveCount(0);
+    };
+    for (const [sender, receiver] of [
+      [host, guest],
+      [guest, host],
+    ] as const) {
+      await source(sender, true);
+      await expect(map(sender)).toHaveAttribute('data-self-speaking', 'true', { timeout: 12_000 });
+      await expect(map(receiver)).toHaveAttribute('data-remote-speakers', '1', { timeout: 12_000 });
+      await expect(map(receiver)).toHaveAttribute('data-self-speaking', 'false');
+      await source(sender, false);
+      await expect(map(receiver)).toHaveAttribute('data-remote-speakers', '0', { timeout: 12_000 });
+    }
+    await source(host, true);
+    await expect(map(guest)).toHaveAttribute('data-remote-speakers', '1', { timeout: 12_000 });
+    await host.getByRole('button', { name: 'Mute proximity microphone', exact: true }).click();
+    await expect(map(guest)).toHaveAttribute('data-remote-speakers', '0', { timeout: 12_000 });
+    await source(host, false);
+
+    await verifySharing();
+    for (const page of [guest, host]) await zoomOutGather(page, map(page));
+    const outside = await studioPoint(guest, doorway.outside.tx, doorway.outside.ty, map(guest));
+    await guest.mouse.dblclick(outside.x, outside.y);
+    await expect(map(guest)).toHaveAttribute(
+      'data-local-tile',
+      `${doorway.outside.tx},${doorway.outside.ty}`,
+      { timeout: 25_000 },
+    );
+    const inside = await studioPoint(host, doorway.inside.tx, doorway.inside.ty, map(host));
+    await host.mouse.dblclick(inside.x, inside.y);
+    const lock = host.getByRole('button', { name: 'Lock meeting room', exact: true });
+    await expect(lock).toBeVisible({ timeout: 25_000 });
+    await lock.click();
+    for (const page of [host, guest])
+      await expect(map(page)).toHaveAttribute(
+        'aria-label',
+        new RegExp(doorway.zone.label + ' locked'),
+      );
+    const move =
+      doorway.inside.tx > doorway.outside.tx
+        ? 'ArrowRight'
+        : doorway.inside.tx < doorway.outside.tx
+          ? 'ArrowLeft'
+          : doorway.inside.ty > doorway.outside.ty
+            ? 'ArrowDown'
+            : 'ArrowUp';
+    await guest
+      .getByRole('group', { name: 'Live Commons office map with server-positioned participants' })
+      .focus();
+    await guest.keyboard.down(move);
+    try {
+      await expect(guest.getByText('Waiting for approval', { exact: true })).toBeVisible();
+    } finally {
+      await guest.keyboard.up(move);
+    }
+    await expect(map(guest)).toHaveAttribute(
+      'data-local-tile',
+      `${doorway.outside.tx},${doorway.outside.ty}`,
+    );
+    await host.getByRole('button', { name: `Decline ${member.account.displayName}` }).click();
+    await expect(guest.getByText('Entry declined', { exact: true })).toBeVisible();
+    await guest.keyboard.down(move);
+    try {
+      await expect(guest.getByText('Waiting for approval', { exact: true })).toBeVisible();
+    } finally {
+      await guest.keyboard.up(move);
+    }
+    await host.getByRole('button', { name: `Approve ${member.account.displayName}` }).click();
+    await expect(
+      guest.getByText('Approved. You can enter the room.', { exact: true }),
+    ).toBeVisible();
+    await guest.keyboard.down(move);
+    try {
+      await expect(map(guest)).toHaveAttribute('data-active-room-id', doorway.zone.zoneId);
+    } finally {
+      await guest.keyboard.up(move);
+    }
+    for (const page of [host, guest]) {
+      await expect(page.getByRole('group', { name: 'Office view' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Share screen', exact: true })).toBeEnabled({
+        timeout: 15000,
+      });
+    }
+    const opens = () =>
+      host.evaluate(
+        () =>
+          (window as unknown as { __deviceOpens: { microphone: number; camera: number } })
+            .__deviceOpens,
+      );
+    const before = await opens();
+    const controls = host.getByRole('group', { name: 'Office connection controls' });
+    for (const cycle of [1, 2]) {
+      await controls
+        .getByRole('button', { name: 'Unmute proximity microphone', exact: true })
+        .click();
+      await controls.getByRole('button', { name: 'Turn camera on in this room' }).click();
+      const mute = controls.getByRole('button', { name: 'Mute proximity microphone', exact: true });
+      const stopCamera = controls.getByRole('button', { name: 'Turn camera off', exact: true });
+      await expect(mute).toBeEnabled();
+      await expect(stopCamera).toBeEnabled();
+      expect(await opens()).toEqual({
+        microphone: before.microphone + cycle,
+        camera: before.camera + cycle,
+      });
+      if (cycle === 1) await verifySharing();
+      await stopCamera.click();
+      await mute.click();
+    }
+    await host.getByRole('button', { name: 'Unlock meeting room', exact: true }).click();
+    for (const page of [host, guest])
+      await expect(map(page)).not.toHaveAttribute(
+        'aria-label',
+        new RegExp(doorway.zone.label + ' locked'),
+      );
+  } finally {
+    await Promise.all(offices.map(({ context }) => context.close()));
+  }
+});
+
+test('Compact Gather office supports creation, walking, desk focus and standing', async ({
+  browser,
+}) => {
+  test.skip(!enabled, 'Set LIVE_OFFICE_E2E=1 to use the local Docker stack.');
+  test.setTimeout(90000);
+  const stamp = randomUUID().slice(0, 8);
+  const owner = await createAccount(`compact-${stamp}@example.test`);
+  const context = await browser.newContext({
+    storageState: await owner.client.storageState(),
+    ignoreHTTPSErrors: true,
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(appOrigin + '/companies');
+    await page.getByRole('button', { name: 'Create company', exact: true }).first().click();
+    const dialog = page.getByRole('dialog', { name: 'Create a company' });
+    await dialog.getByLabel('Company name').fill('Compact ' + stamp);
+    const slider = dialog.getByRole('slider', { name: 'Desks', exact: true });
+    for (const count of ['5', '10']) {
+      await slider.fill(count);
+      await expect(dialog.locator('output')).toHaveText(count);
+    }
+    await expect(dialog.getByRole('img', { name: 'Workspace floor plan preview' })).toHaveCount(0);
+    const creating = page.waitForResponse(
+      (r) => r.url().endsWith('/api/workspaces') && r.request().method() === 'POST',
+    );
+    await dialog.getByRole('button', { name: 'Create company', exact: true }).click();
+    const created = await creating;
+    expect(created.status()).toBe(201);
+    const {
+      workspace: { id },
+    } = (await created.json()) as { workspace: { id: string } };
+    await page.goto(appOrigin + '/companies/' + id + '/office');
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
+    const map = page.getByRole('img', { name: /^50 Hello World live office/ });
+    await expect(map).toHaveAttribute('data-desk-count', '10');
+    await expect(map).toHaveAttribute('data-world-width', String(29 * 32));
+    await expect(map).toHaveAttribute('data-world-height', String(24 * 32));
+    const group = page.getByRole('group', {
+      name: 'Live Commons office map with server-positioned participants',
+    });
+    await group.focus();
+    for (const [key, heading] of [
+      ['w', 'north'],
+      ['ArrowRight', 'east'],
+      ['a', 'west'],
+      ['ArrowDown', 'south'],
+    ] as const) {
+      await page.keyboard.down(key);
+      try {
+        await expect(map).toHaveAttribute('data-avatar-facing', heading);
+        await expect(map).toHaveAttribute('data-avatar-pose', 'walking');
+      } finally {
+        await page.keyboard.up(key);
+      }
+      await expect(map).toHaveAttribute('data-avatar-pose', 'idle');
+    }
+    const picker = page
+      .getByRole('group', { name: 'Office connection controls' })
+      .getByRole('button', { name: 'Set availability' });
+    await expect(page.locator('.office-map-heading')).toBeHidden();
+    for (const label of ['Busy', 'Available']) {
+      await picker.click();
+      await page
+        .getByRole('group', { name: 'Availability' })
+        .getByRole('button', { name: label, exact: true })
+        .click();
+      await expect(picker).toHaveAttribute('aria-description', label);
+    }
+    await zoomOutGather(page, map);
+    const point = await studioPoint(page, 2, 2, map);
+    await page.mouse.move(point.x, point.y);
+    await expect(map).toHaveAttribute('data-hovered-seat', 'gather-desks-1:0');
+    const before = await map.getAttribute('data-local-tile');
+    await page.mouse.click(point.x, point.y);
+    await page.waitForTimeout(500);
+    expect(await map.getAttribute('data-local-tile')).toBe(before);
+    await expect(map).not.toHaveAttribute('data-last-clicked-tile', '2,2');
+    await page.mouse.dblclick(point.x, point.y);
+    await expect(map).toHaveAttribute('data-avatar-pose', 'seated', { timeout: 20000 });
+    await expect(map).toHaveAttribute('data-avatar-facing', 'south');
+    await page.getByRole('button', { name: 'Claim desk', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Release desk', exact: true })).toBeVisible();
+    await expect(map).toHaveAttribute('data-room-lighting', 'dimmed');
+    await group.focus();
+    await page.keyboard.press('e');
+    await expect(map).toHaveAttribute('data-avatar-pose', 'idle');
+  } finally {
+    await context.close();
+    await owner.client.dispose();
   }
 });

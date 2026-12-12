@@ -2418,6 +2418,8 @@ export class OfficeRuntimeService {
     office.roomAccess.expire(now);
     const seconds = elapsedMs / 1000;
     const pixels = OFFICE_LIMITS.movementSpeedPixelsPerSecond * seconds;
+    const fastRoute = office.map.layoutPreset === 'gather-hello-world';
+    let waypointReached = false;
     this.reconcileMeetingState(office, now);
     for (const [participationId, participant] of office.participants) {
       office.roomAccess.track(participant.publicState, participant.userId);
@@ -2572,8 +2574,10 @@ export class OfficeRuntimeService {
         // Align with the corridor before crossing an edge, then stop at the server-owned center.
         const moveAlongX = here.tx === waypoint.tx ? previous.x !== x : previous.y === y;
         const offset = moveAlongX ? x - previous.x : y - previous.y;
-        const arrivesOnAxis = Math.abs(offset) <= pixels;
-        const step = arrivesOnAxis ? offset : Math.sign(offset) * pixels;
+        // A waypoint was validated as adjacent. Never cross its center or skip the room check.
+        const routePixels = fastRoute ? pixels * 2 : pixels;
+        const arrivesOnAxis = Math.abs(offset) <= routePixels;
+        const step = arrivesOnAxis ? offset : Math.sign(offset) * routePixels;
         const candidate = moveAlongX
           ? { x: arrivesOnAxis ? x : previous.x + step, y: previous.y }
           : { x: previous.x, y: arrivesOnAxis ? y : previous.y + step };
@@ -2583,8 +2587,10 @@ export class OfficeRuntimeService {
           nextPosition = candidate;
           dx = moveAlongX ? step : 0;
           dy = moveAlongX ? 0 : step;
-          if (candidate.x === x && candidate.y === y)
+          if (candidate.x === x && candidate.y === y) {
             participant.inputIntent = { dx: 0, dy: 0, expiresAt: 0 };
+            waypointReached = fastRoute;
+          }
         }
       } else if (seconds > 0 && (dx !== 0 || dy !== 0)) {
         const magnitude = Math.hypot(dx, dy);
@@ -2637,7 +2643,8 @@ export class OfficeRuntimeService {
     this.reconcileMeetingState(office, performance.now());
     if (
       office.dirtyParticipants.size === 0 ||
-      now - office.lastBroadcastAt < 1000 / OFFICE_LIMITS.broadcastHz
+      // The client waits for the confirmed center before sending its next tile.
+      (!waypointReached && now - office.lastBroadcastAt < 1000 / OFFICE_LIMITS.broadcastHz)
     )
       return null;
 

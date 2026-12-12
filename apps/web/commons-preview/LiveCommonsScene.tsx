@@ -12,6 +12,7 @@ import type {
 } from '@gather/contracts';
 import {
   createTileCollision,
+  GATHER_RECEPTION,
   getWorkspaceLayoutProfile,
   usesSquareStudioOffices,
   pixelToTile,
@@ -43,6 +44,9 @@ import { deskPlantUrl } from '../sprites/repoOfficeAssets';
 import { deskDisplay } from '../src/features/office/desk-claims';
 import { createCommonsSceneCleanup } from './scene-lifecycle';
 import './preview.css';
+import gatherAvatarUrl from '../../../gather map/gather-v1-originals/avatars/sdk-example.png?url';
+import gatherAvatarFrames from '../../../gather map/gather-v1-originals/avatars/manifest.json';
+import { gatherWorkspaceArt } from './gather-workspace-art';
 
 type Assets = ReturnType<typeof readPreview>;
 type Frame = Assets['avatarFrames'][number];
@@ -74,6 +78,7 @@ type Pose = 'standing' | 'sitting';
 type AvatarView = {
   image: Phaser.GameObjects.Image;
   name: Phaser.GameObjects.Text;
+  shadow?: Phaser.GameObjects.Ellipse;
   speech?: { badge: Phaser.GameObjects.Graphics; phase: number };
   playback?: AvatarPositionPlayback;
   motion: {
@@ -82,6 +87,7 @@ type AvatarView = {
     seated: boolean;
     movedAt: number;
     walkDistance: number;
+    walkingSince: number;
     frame: number;
   };
 };
@@ -162,7 +168,19 @@ function mountScene(
     };
   }
   const geometry = bootstrap.geometry ?? assets.geometry;
-  const svgLayout = bootstrap.layout;
+  const gatherDeskCount =
+    bootstrap.layoutPreset === 'gather-hello-world' ? bootstrap.layout?.[0]?.deskCount : undefined;
+  const gatherArt =
+    gatherDeskCount === undefined
+      ? undefined
+      : gatherWorkspaceArt(gatherDeskCount, {
+          // Anchor existing versions to the server's reception tile.
+          tx: GATHER_RECEPTION.tx - pixelToTile(geometry.spawn).tx,
+          ty: GATHER_RECEPTION.ty - pixelToTile(geometry.spawn).ty,
+          width: geometry.widthTiles,
+          height: geometry.heightTiles,
+        });
+  const svgLayout = gatherArt ? [] : bootstrap.layout;
   const classicStudio = bootstrap.layoutPreset === 'studio';
   const compactHall = bootstrap.layoutPreset === 'repo-campus-hall';
   const worldBounds = bootstrap.manifest.bounds;
@@ -176,7 +194,7 @@ function mountScene(
       ),
     ),
   );
-  const studio = classicStudio || orthogonalStudio;
+  const studio = classicStudio || orthogonalStudio || Boolean(gatherArt);
   const { catalog } = assets;
   const frames: Array<Frame | ObjectFrame> = [...assets.avatarFrames, ...assets.objectFrames];
   let disposed = false;
@@ -211,12 +229,16 @@ function mountScene(
     scene: {
       preload(this: Phaser.Scene) {
         if (svgLayout) this.load.image(temporaryItemTexture, deskPlantUrl);
+        if (gatherArt)
+          for (const [key, url] of new Map(gatherArt.map(({ key, url }) => [key, url])))
+            this.load.image(key, url);
         for (const frame of frames) this.load.image(frame.key, frame.url);
         if (studio) {
-          this.load.spritesheet(avatarTexture, campus ? campusAvatar : workspaceStudioAvatar, {
-            frameWidth: 48,
-            frameHeight: 48,
-          });
+          this.load.spritesheet(
+            avatarTexture,
+            gatherArt ? gatherAvatarUrl : campus ? campusAvatar : workspaceStudioAvatar,
+            { frameWidth: gatherArt ? 32 : 48, frameHeight: gatherArt ? 64 : 48 },
+          );
           if (classicStudio) this.load.image(landscapeTexture, workspaceStudioLandscape);
           if (orthogonalStudio) {
             this.load.image(
@@ -252,6 +274,7 @@ function mountScene(
           (orthogonalStudio &&
             (!this.textures.exists(orthogonalOpenAreaTexture) ||
               [...furniture.keys()].some((key) => !this.textures.exists(key)))) ||
+          (gatherArt && gatherArt.some(({ key }) => !this.textures.exists(key))) ||
           missingLayoutArt ||
           (compactHall && !this.textures.exists(northOfficeTexture)) ||
           frames.some((frame) => !this.textures.exists(frame.key))
@@ -297,7 +320,11 @@ function mountScene(
           this.game.canvas?.setAttribute(
             'aria-label',
             [
-              svgLayout ? 'Live workspace floor plan.' : 'Live Commons office map.',
+              gatherArt
+                ? '50 Hello World live office.'
+                : svgLayout
+                  ? 'Live workspace floor plan.'
+                  : 'Live Commons office map.',
               ...doorLabels,
               ...locked.map(({ label }) => `${label} locked`),
               ...workspaceDoorGeometry
@@ -320,7 +347,11 @@ function mountScene(
             ...workspaceDoorGeometry,
             ...fixedDoors,
           ]) {
-            if (!lockedRoomIds.has(roomId)) continue;
+            if (
+              !lockedRoomIds.has(roomId) &&
+              !meetingZones.some(({ zoneId, meeting }) => zoneId === roomId && meeting?.locked)
+            )
+              continue;
             for (const { side, at, span } of entrances) {
               const horizontal = side === 'north' || side === 'south';
               const x =
@@ -361,7 +392,7 @@ function mountScene(
                 .setDepth(3),
             );
           }
-          if (!svgLayout) drawMeetingDoors(zones);
+          if (!svgLayout || gatherArt) drawMeetingDoors(zones);
           drawRoomLocks();
         };
         const drawDoorStates = (
@@ -440,13 +471,16 @@ function mountScene(
             })),
           );
         this.game.canvas?.setAttribute('data-map-version', bootstrap.mapVersion);
+        if (gatherDeskCount !== undefined)
+          this.game.canvas?.setAttribute('data-desk-count', String(gatherDeskCount));
+        if (gatherArt) this.game.canvas?.setAttribute('data-avatar-style', 'gather-classic');
         if (svgLayout) {
           this.game.canvas?.setAttribute(
             'data-private-office-count',
             String(svgLayout.filter(({ templateId }) => templateId === 'private-office').length),
           );
         }
-        const lighting = this.add.graphics().setDepth(10_000_000);
+        const lighting = this.add.graphics().setDepth(gatherArt ? 0.5 : 10_000_000);
         let displayedRoomId: string | null | undefined;
         const drawLighting = (zone: WorkspaceRoomLight | null) => {
           const nextRoomId = zone?.roomId ?? null;
@@ -520,13 +554,60 @@ function mountScene(
                 tileSize: zone.tileSize,
               }
             : null;
+        let currentMeetingZone = initialCurrentMeetingZone;
+        let gatherDesks: readonly OfficeDesk[] = [];
+        const drawGatherLighting = () => {
+          const local = latest.participants.find(
+            ({ participationId }) => participationId === localParticipationId,
+          );
+          const point = local && pixelToTile(local.position);
+          const desk =
+            point &&
+            gatherDesks.find(
+              ({ seatId, claimArea: area, status }) =>
+                (status === 'yours' || local?.seatId === seatId) &&
+                point.tx >= area.tx &&
+                point.tx < area.tx + area.width &&
+                point.ty >= area.ty &&
+                point.ty < area.ty + area.height,
+            );
+          drawLighting(
+            desk
+              ? { roomId: desk.seatId, label: desk.label, bounds: desk.claimArea, tileSize }
+              : meetingRoomLight(currentMeetingZone),
+          );
+        };
         applyMeetingZones(initialMeetingZones);
-        if (!svgLayout) {
-          drawLighting(meetingRoomLight(initialCurrentMeetingZone));
-          applyCurrentMeetingZone = (zone) => drawLighting(meetingRoomLight(zone));
+        if (!svgLayout || gatherArt) {
+          drawLighting(meetingRoomLight(currentMeetingZone));
+          applyCurrentMeetingZone = (zone) => {
+            currentMeetingZone = zone;
+            if (gatherArt) drawGatherLighting();
+            else drawLighting(meetingRoomLight(zone));
+          };
         }
 
-        if (svgLayout) {
+        if (gatherArt) {
+          const floor = this.textures.createCanvas('gather-floor', mapWidth, mapHeight);
+          if (!floor) {
+            failed();
+            return;
+          }
+          const context = floor.getContext();
+          context.imageSmoothingEnabled = false;
+          for (const { key, x, y, width, height } of gatherArt) {
+            const sprite = this.textures.get(key).getSourceImage() as HTMLImageElement;
+            context.drawImage(
+              sprite,
+              x,
+              y,
+              width ?? sprite.naturalWidth,
+              height ?? sprite.naturalHeight,
+            );
+          }
+          floor.refresh();
+          this.add.image(0, 0, 'gather-floor').setOrigin(0).setDepth(-100);
+        } else if (svgLayout) {
           // Corridor patterns and room art are immutable after bootstrap. Rasterize them once.
           const floor = this.textures.createCanvas('workspace-floor', mapWidth, mapHeight);
           if (!floor) {
@@ -747,6 +828,15 @@ function mountScene(
         const avatars = new Map<string, AvatarView>();
         let followedAvatar: Phaser.GameObjects.Image | null = null;
         const seatDefinitions = geometry.objects.flatMap(({ seats }) => seats);
+        // Opposite desk rows share a table. Its edge is the blocked side of the chair.
+        const deskFacing = new Map<string, Direction>();
+        if (gatherArt) {
+          for (const { seatId, tile, exits } of seatDefinitions) {
+            const up = exits.some((exit) => exit.ty < tile.ty);
+            const down = exits.some((exit) => exit.ty > tile.ty);
+            if (up !== down) deskFacing.set(seatId, up ? 'south' : 'north');
+          }
+        }
         const navigationBounds = { width: mapWidth, height: mapHeight };
         const navigationCollision = createTileCollision({
           blockedEdges: geometry.blockedEdges,
@@ -770,10 +860,74 @@ function mountScene(
             invalidate();
           };
         }
+        const hover = gatherArt ? this.add.graphics().setDepth(2) : undefined;
+        const deskHint = gatherArt
+          ? this.add
+              .text(0, 0, '', {
+                fontFamily: 'Arial, sans-serif',
+                fontSize: '12px',
+                color: '#ffffff',
+                padding: { x: 6, y: 4 },
+                resolution: 2,
+              })
+              .setOrigin(0.5, 1)
+              .setDepth(10_000_002)
+              .setVisible(false)
+          : undefined;
+        let hoveredSeat: string | undefined;
+        const showSeat = (desk?: OfficeDesk) => {
+          if (!hover || hoveredSeat === desk?.seatId) return;
+          hoveredSeat = desk?.seatId;
+          hover.clear();
+          deskHint?.setVisible(Boolean(desk));
+          if (desk) {
+            const { text, color } = deskDisplay[desk.status];
+            deskHint
+              ?.setText(desk.label + ' · ' + text)
+              .setBackgroundColor(color)
+              .setPosition((desk.tile.tx + 0.5) * tileSize, desk.tile.ty * tileSize - 5);
+            const { tx, ty, width, height } = desk.claimArea;
+            hover
+              .fillStyle(0xffffff, 0.13)
+              .fillRect(tx * tileSize, ty * tileSize, width * tileSize, height * tileSize);
+            hover
+              .lineStyle(2, 0xffffff, 0.95)
+              .strokeRoundedRect(
+                desk.tile.tx * tileSize + 1,
+                desk.tile.ty * tileSize + 1,
+                tileSize - 2,
+                tileSize - 2,
+                5,
+              );
+            this.game.canvas.dataset.hoveredSeat = desk.seatId;
+          } else delete this.game.canvas.dataset.hoveredSeat;
+          invalidate();
+        };
         const deskMarkers = this.add.group();
         applyDesks = (desks) => {
+          if (gatherArt) {
+            showSeat();
+            gatherDesks = desks;
+            drawGatherLighting();
+          }
           deskMarkers.clear(true, true);
           for (const { tile, status } of desks) {
+            if (gatherArt) {
+              // Leave the chair visible. Full status is available on hover.
+              if (status !== 'available')
+                deskMarkers.add(
+                  this.add
+                    .circle(
+                      (tile.tx + 0.86) * tileSize,
+                      (tile.ty + 0.2) * tileSize,
+                      4,
+                      status === 'yours' ? 0x225ce0 : 0x475569,
+                    )
+                    .setStrokeStyle(1.5, 0xffffff)
+                    .setDepth(3),
+                );
+              continue;
+            }
             const { text, color } = deskDisplay[status];
             deskMarkers.add(
               this.add
@@ -887,15 +1041,21 @@ function mountScene(
           };
           if (memberId) actions.onNavigationResult?.(memberId, 'moving');
         };
-        let follow = !svgLayout;
+        let follow = Boolean(gatherArt) || !svgLayout;
         const camera = this.cameras.main;
         const canvas = this.game.canvas;
         let viewportWidth = canvas.width;
         let viewportHeight = canvas.height;
-        const fitScale = () => Math.min(viewportWidth / mapWidth, viewportHeight / mapHeight);
+        // Keep the front row and its tooltip clear of the floating toolbar.
+        // Padding belongs to the camera, never to the walkable office.
+        const edgePadding = () =>
+          gatherArt && geometry.heightTiles <= 25 ? Math.min(52, viewportHeight * 0.1) : 0;
+        const fitScale = () =>
+          Math.min(viewportWidth / mapWidth, (viewportHeight - edgePadding() * 2) / mapHeight);
         const openingZoom = () =>
-          Math.max(0.75, viewportWidth / mapWidth, viewportHeight / mapHeight) / fitScale();
-        let useOpeningView = compactHall;
+          Math.max(gatherArt ? 1.5 : 0.75, viewportWidth / mapWidth, viewportHeight / mapHeight) /
+          fitScale();
+        let useOpeningView = compactHall || Boolean(gatherArt);
         let zoomLevel = 1;
         const cameraCenter = () => ({
           x: camera.scrollX + viewportWidth / 2,
@@ -905,7 +1065,10 @@ function mountScene(
           zoomLevel = zoom;
           camera.setZoom(zoom * fitScale());
           const boundsWidth = Math.max(mapWidth, viewportWidth / camera.zoom);
-          const boundsHeight = Math.max(mapHeight, viewportHeight / camera.zoom);
+          const boundsHeight = Math.max(
+            mapHeight + (2 * edgePadding()) / camera.zoom,
+            viewportHeight / camera.zoom,
+          );
           camera.setBounds(
             (mapWidth - boundsWidth) / 2,
             (mapHeight - boundsHeight) / 2,
@@ -916,6 +1079,7 @@ function mountScene(
         canvas.dataset.worldWidth = String(mapWidth);
         canvas.dataset.worldHeight = String(mapHeight);
         const cameraChanged = () => {
+          showSeat();
           invalidate();
           const { x, y } = cameraCenter();
           canvas.dataset.cameraZoom = zoomLevel.toFixed(2);
@@ -962,7 +1126,7 @@ function mountScene(
           invalidate();
           followUntil = next ? performance.now() + 800 : 0;
           follow = next;
-          setCameraZoom(next ? 1.85 : 1);
+          setCameraZoom(next ? (gatherArt ? openingZoom() : 1.85) : 1);
           updateCamera();
           if (!next) camera.centerOn(mapWidth / 2, mapHeight / 2);
           cameraChanged();
@@ -990,7 +1154,12 @@ function mountScene(
             }
             return { x: pointer.x, y: pointer.y };
           };
+          const worldPoint = (point: { x: number; y: number }) => ({
+            x: camera.scrollX + viewportWidth / 2 + (point.x - viewportWidth / 2) / camera.zoom,
+            y: camera.scrollY + viewportHeight / 2 + (point.y - viewportHeight / 2) / camera.zoom,
+          });
           let dragged = false;
+          let firstTap: { x: number; y: number; at: number } | undefined;
           const stopFollowing = () => {
             if (!follow) return;
             follow = false;
@@ -1009,7 +1178,13 @@ function mountScene(
             stopFollowing();
             const center = cameraCenter();
             const oldScale = camera.zoom;
-            setCameraZoom(Phaser.Math.Clamp(zoomLevel * factor, 1, Math.max(5, zoomLevel)));
+            setCameraZoom(
+              Phaser.Math.Clamp(
+                zoomLevel * factor,
+                1,
+                Math.max(gatherArt ? 3 / fitScale() : 5, zoomLevel),
+              ),
+            );
             const offsetScale = 1 / oldScale - 1 / camera.zoom;
             camera.centerOn(
               center.x + (point.x - viewportWidth / 2) * offsetScale,
@@ -1018,6 +1193,7 @@ function mountScene(
             cameraChanged();
           };
           const wheel = (event: WheelEvent) => {
+            firstTap = undefined;
             const rect = canvas.getBoundingClientRect();
             if (!rect.width || !rect.height) return;
             event.preventDefault();
@@ -1046,26 +1222,38 @@ function mountScene(
             camera.centerOn(mapWidth / 2, mapHeight / 2);
             cameraChanged();
           };
+          if (hover) this.input.on('gameout', () => showSeat());
           this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+            showSeat();
             if (isInputPaused()) return;
             dragStart = pointerOnCanvas(pointer);
             dragged = false;
           });
           this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+            if (hover && !pointer.isDown && !isInputPaused() && !currentSelf()?.seatId) {
+              const tile = pixelToTile(worldPoint(pointerOnCanvas(pointer)));
+              showSeat(
+                gatherDesks.find((desk) => desk.tile.tx === tile.tx && desk.tile.ty === tile.ty),
+              );
+            }
             if (isInputPaused() || !dragStart || !pointer.isDown || zoomLevel <= 1) return;
             const point = pointerOnCanvas(pointer);
             const dx = dragStart.x - point.x;
             const dy = dragStart.y - point.y;
             if (!dragged && Math.hypot(dx, dy) < 5) return;
+            firstTap = undefined;
             dragged = true;
             stopFollowing();
             pan(dx / camera.zoom, dy / camera.zoom);
             dragStart = point;
           });
           this.input.on('pointerupoutside', () => {
+            firstTap = undefined;
             dragStart = undefined;
           });
           this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+            const previousTap = firstTap;
+            firstTap = undefined;
             const startedInside = Boolean(dragStart);
             dragStart = undefined;
             if (isInputPaused() || !startedInside || dragged || pointer.button !== 0) return;
@@ -1075,13 +1263,12 @@ function mountScene(
               return;
             // Camera matrices commit on the next Phaser frame. Use the current
             // axis-aligned camera for clicks immediately after Fit or wheel zoom.
-            const target = {
-              x: camera.scrollX + viewportWidth / 2 + (point.x - viewportWidth / 2) / camera.zoom,
-              y: camera.scrollY + viewportHeight / 2 + (point.y - viewportHeight / 2) / camera.zoom,
-            };
+            const target = worldPoint(point);
             for (const [id, view] of avatars) {
               if (
                 id !== localParticipationId &&
+                // The top 24 pixels of the Classic strip are transparent.
+                (!gatherArt || target.y >= view.image.y - 34) &&
                 view.image.getBounds().contains(target.x, target.y)
               ) {
                 actions.onSelect?.(id, parent.parentElement ?? undefined);
@@ -1090,6 +1277,18 @@ function mountScene(
             }
             const self = currentSelf();
             if (self?.seatId) return;
+            if (gatherArt) {
+              // Recognize both double clicks and touch double taps. Member selection stays single-click.
+              const at = performance.now();
+              if (
+                !previousTap ||
+                at - previousTap.at > 420 ||
+                Math.hypot(previousTap.x - point.x, previousTap.y - point.y) > 10
+              ) {
+                firstTap = { ...point, at };
+                return;
+              }
+            }
             const tile = pixelToTile(target);
             this.game.canvas.dataset.lastClickedTile = keyFor(tile);
             const seat = seatDefinitions.find((entry) => keyFor(entry.tile) === keyFor(tile));
@@ -1121,7 +1320,10 @@ function mountScene(
         const placeSpeechBadge = (view: AvatarView) => {
           const { image, speech } = view;
           speech?.badge
-            .setPosition(image.x + (studio ? 21 : 16), image.y - (studio ? 35 : 25))
+            .setPosition(
+              image.x + (gatherArt ? 20 : studio ? 21 : 16),
+              image.y - (studio ? 35 : 25),
+            )
             .setDepth(image.depth + 2);
         };
         const drawSpeakers = (time: number) => {
@@ -1146,6 +1348,13 @@ function mountScene(
             });
             invalidate();
           }
+          if (gatherArt) {
+            const visible = [...speakerIds].filter((id) => avatars.get(id)?.speech);
+            this.game.canvas.dataset.selfSpeaking = String(visible.includes(localParticipationId));
+            this.game.canvas.dataset.remoteSpeakers = String(
+              visible.filter((id) => id !== localParticipationId).length,
+            );
+          }
         };
         applySpeakers = (ids) => {
           const nextIds = new Set(ids);
@@ -1166,15 +1375,22 @@ function mountScene(
           const motion = view.motion;
           const now = this.time.now;
           if (!motion.seated && !reduceMotion.matches) {
-            if (now - motion.movedAt >= 240) motion.walkDistance = 0;
+            if (now - motion.movedAt >= 240) {
+              motion.walkDistance = 0;
+              motion.walkingSince = now;
+            }
             motion.walkDistance += distance;
             motion.movedAt = now;
           }
+          view.shadow?.setPosition(x, y);
           view.image.setPosition(x, y).setDepth(avatarDepth + y);
           view.name.setPosition(x, y - (studio ? 47 : 35)).setDepth(avatarDepth + y + 1);
           placeSpeechBadge(view);
           invalidate();
-          if (follow && id === localParticipationId) followUntil = performance.now() + 800;
+          if (follow && id === localParticipationId) {
+            showSeat();
+            followUntil = performance.now() + 800;
+          }
         };
         let displayedSnapshot: WorldSnapshot | undefined;
         const drawSnapshot = (snapshot: WorldSnapshot) => {
@@ -1199,6 +1415,7 @@ function mountScene(
           for (const [id, view] of avatars) {
             if (!ids.has(id)) {
               invalidate();
+              view.shadow?.destroy();
               view.image.destroy();
               view.name.destroy();
               view.speech?.badge.destroy();
@@ -1223,7 +1440,7 @@ function mountScene(
                 )
                 .setOrigin(
                   studio ? 24 / 48 : frame.footOrigin.x / frame.width,
-                  studio ? 43 / 48 : frame.footOrigin.y / frame.height,
+                  gatherArt ? 58 / 64 : studio ? 43 / 48 : frame.footOrigin.y / frame.height,
                 );
               const name = this.add
                 .text(
@@ -1232,18 +1449,33 @@ function mountScene(
                   participant.displayName,
                   {
                     fontFamily: 'Arial, sans-serif',
-                    fontSize: compactHall ? '14px' : '10px',
-                    color: '#26352e',
-                    backgroundColor: '#fffdf0',
+                    fontSize: compactHall ? '14px' : gatherArt ? '11px' : '10px',
+                    resolution: gatherArt ? 2 : 1,
+                    color: gatherArt ? '#ffffff' : '#26352e',
+                    backgroundColor: gatherArt
+                      ? participant.participationId === localParticipationId
+                        ? '#224fb8'
+                        : '#223148'
+                      : '#fffdf0',
                     padding: { x: 3, y: 2 },
                   },
                 )
                 .setOrigin(0.5, 1);
+              const localAvatar = participant.participationId === localParticipationId;
               view = {
+                ...(gatherArt && {
+                  shadow: this.add
+                    .ellipse(participant.position.x, participant.position.y, 23, 8, 0x152438, 0.3)
+                    .setDepth(4),
+                }),
                 image: image.setDepth(avatarDepth + participant.position.y),
                 name: name.setDepth(avatarDepth + participant.position.y + 1),
-                ...(orthogonalStudio && {
-                  playback: new AvatarPositionPlayback(participant.position, receivedAt),
+                ...((orthogonalStudio || gatherArt) && {
+                  playback: new AvatarPositionPlayback(
+                    participant.position,
+                    receivedAt,
+                    gatherArt && localAvatar ? 60 : undefined,
+                  ),
                 }),
                 motion: {
                   facing: participant.facing,
@@ -1251,6 +1483,7 @@ function mountScene(
                   seated: !!participant.seatId,
                   movedAt: Number.NEGATIVE_INFINITY,
                   walkDistance: 0,
+                  walkingSince: 0,
                   frame: -1,
                 },
               };
@@ -1266,10 +1499,11 @@ function mountScene(
                 Math.hypot(last.x - participant.position.x, last.y - participant.position.y) >
                   tileSize * 2;
               const snap = seatChanged || seated || !!jumped || reduceMotion.matches;
-              motion.facing = participant.facing;
+              motion.facing =
+                (participant.seatId && deskFacing.get(participant.seatId)) || participant.facing;
               motion.seated = seated;
               if (snap) {
-                motion.displayedFacing = participant.facing;
+                motion.displayedFacing = motion.facing;
                 motion.movedAt = Number.NEGATIVE_INFINITY;
                 motion.walkDistance = 0;
               }
@@ -1304,7 +1538,8 @@ function mountScene(
           const local = snapshot.participants.find(
             ({ participationId }) => participationId === localParticipationId,
           );
-          if (svgLayout) drawWorkspaceRoomVisuals(snapshot);
+          if (gatherArt) drawGatherLighting();
+          else if (svgLayout) drawWorkspaceRoomVisuals(snapshot);
           if (local && bootstrap.layoutPreset) {
             const canvas = this.game.canvas;
             const { tx, ty } = pixelToTile(local.position);
@@ -1334,18 +1569,33 @@ function mountScene(
           key?.on('up', () => held.delete(code));
         }
         const isHeld = (code: string) => Boolean(held.get(code)?.isDown);
+        const cardinal = new Map<string, readonly [number, number]>([
+          ['LEFT', [-1, 0]],
+          ['A', [-1, 0]],
+          ['RIGHT', [1, 0]],
+          ['D', [1, 0]],
+          ['UP', [0, -1]],
+          ['W', [0, -1]],
+          ['DOWN', [0, 1]],
+          ['S', [0, 1]],
+        ]);
         let lastInputAt = 0;
         let lastDx = 0;
         let lastDy = 0;
         this.events.on('update', (time: number) => {
           const paused = isInputPaused();
           const focused = !paused && parent.parentElement?.contains(document.activeElement);
-          const dx = focused
+          let dx = focused
             ? Number(isHeld('RIGHT') || isHeld('D')) - Number(isHeld('LEFT') || isHeld('A'))
             : 0;
-          const dy = focused
+          let dy = focused
             ? Number(isHeld('DOWN') || isHeld('S')) - Number(isHeld('UP') || isHeld('W'))
             : 0;
+          if (gatherArt && focused && held.size > 1) {
+            const mostRecent = [...held.keys()].findLast(isHeld);
+            const direction = mostRecent && cardinal.get(mostRecent);
+            if (direction) [dx, dy] = direction;
+          }
           if (studio) {
             const now = performance.now();
             for (const [id, view] of avatars) {
@@ -1367,31 +1617,53 @@ function mountScene(
                     : motion.facing;
                 displayPosition(id, view, position.x, position.y);
               }
-              const walking = time - motion.movedAt < 240;
+              const walking = time - motion.movedAt < (gatherArt ? 150 : 240);
+              if (gatherArt) {
+                // The standing frame also appears mid-stride. Sitting may keep
+                // that frame, so apply the pose independently of frame changes.
+                const origin = (motion.seated ? 53 : 58) / 64;
+                if (image.originY !== origin) {
+                  image.setOrigin(0.5, origin);
+                  if (motion.seated) image.setCrop(0, 0, 32, 52);
+                  else image.setCrop();
+                  view.shadow?.setVisible(!motion.seated);
+                  invalidate();
+                }
+              }
               const column = motion.seated
                 ? 3
                 : walking && !reduceMotion.matches
                   ? 1 + (Math.floor(motion.walkDistance / 20) % 2)
                   : 0;
               const facing = playback ? motion.displayedFacing : motion.facing;
-              const nextFrame = avatarRows[facing] * 4 + column;
+              const walk = gatherAvatarFrames.walk[facing];
+              const nextFrame = gatherArt
+                ? walking && !motion.seated && !reduceMotion.matches
+                  ? walk.sequence[
+                      Math.floor(((time - motion.walkingSince) * walk.fps) / 1000) %
+                        walk.sequence.length
+                    ]!
+                  : gatherAvatarFrames.idle[facing]
+                : avatarRows[facing] * 4 + column;
               if (nextFrame !== motion.frame) {
                 invalidate();
                 image.setFrame(nextFrame);
                 motion.frame = nextFrame;
-                if (id === localParticipationId) {
-                  this.game.canvas.dataset.avatarPose = motion.seated
-                    ? 'seated'
-                    : column
-                      ? 'walking'
-                      : 'idle';
-                  this.game.canvas.dataset.avatarFacing = facing;
-                }
+              }
+              if (id === localParticipationId) {
+                const pose = motion.seated ? 'seated' : column ? 'walking' : 'idle';
+                if (canvas.dataset.avatarPose !== pose) canvas.dataset.avatarPose = pose;
+                if (canvas.dataset.avatarFacing !== facing) canvas.dataset.avatarFacing = facing;
               }
             }
           }
+          if (gatherArt && follow && (paintPending || performance.now() < followUntil)) {
+            const { x, y } = cameraCenter();
+            canvas.dataset.cameraPan = `${x - mapWidth / 2},${y - mapHeight / 2}`;
+          }
           if (speakerIds.size) drawSpeakers(time);
           if (paused) {
+            showSeat();
             held.clear();
             dragStart = undefined;
             if (route) stopRoute('stopped');
@@ -1399,6 +1671,10 @@ function mountScene(
             lastDx = 0;
             lastDy = 0;
             return;
+          }
+          if (gatherArt && !follow && (dx || dy) && zoomLevel > 1) {
+            follow = true;
+            updateCamera();
           }
           if ((dx || dy) && route) stopRoute('stopped');
           const self = currentSelf();
@@ -1451,7 +1727,7 @@ function mountScene(
             lastDy = 0;
             return;
           }
-          if (time - lastInputAt < 100) return;
+          if (time - lastInputAt < 100 && (!gatherArt || (dx === lastDx && dy === lastDy))) return;
           lastInputAt = time;
           lastDx = dx;
           lastDy = dy;
@@ -1524,7 +1800,7 @@ export function LiveCommonsScene({
   currentActions.current = actions;
   const renderer = useRef<ReturnType<typeof mountScene> | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [follow, setFollow] = useState(false);
+  const [follow, setFollow] = useState(bootstrap.layoutPreset === 'gather-hello-world');
   const firstSnapshot = useRef(snapshot);
   const latestSnapshot = useRef(snapshot);
   const latestSpeakers = useRef(speakingIds);
@@ -1563,6 +1839,7 @@ export function LiveCommonsScene({
         localParticipationId,
         () => {
           setStatus('ready');
+          setFollow(bootstrap.layoutPreset === 'gather-hello-world');
           renderer.current?.updateSnapshot(latestSnapshot.current);
           renderer.current?.updateSpeakers(latestSpeakers.current);
           renderer.current?.updateAreas(latestAreas.current);
@@ -1639,59 +1916,68 @@ export function LiveCommonsScene({
 
   return (
     <div className="live-commons-scene">
-      <p className="commons-scene-status" role="status">
-        {status === 'loading'
-          ? 'Loading live office…'
-          : status === 'error'
-            ? 'Could not load the approved office map.'
-            : bootstrap.layout
-              ? 'Click to walk. Scroll to zoom and drag to pan. Press E at a chair.'
-              : 'Live office map. Use arrow keys or WASD to move.'}
-      </p>
-      {bootstrap.layoutPreset && status === 'ready' && (
-        <div className="workspace-camera-toolbar" role="group" aria-label="Map view">
-          <button
-            type="button"
-            className="dashboard-secondary workspace-camera-control"
-            aria-pressed={follow}
-            onClick={() => {
-              renderer.current?.setFollow(!follow);
-              setFollow(!follow);
-              host.current?.focus();
-            }}
-          >
-            {follow ? 'Show overview' : 'Follow me'}
-          </button>
-          <button
-            type="button"
-            className="dashboard-secondary"
-            aria-label="Zoom out"
-            onClick={() => renderer.current?.zoomBy(1 / 1.25)}
-          >
-            −
-          </button>
-          <button
-            type="button"
-            className="dashboard-secondary"
-            aria-label="Zoom in"
-            onClick={() => renderer.current?.zoomBy(1.25)}
-          >
-            +
-          </button>
-          <button
-            type="button"
-            className="dashboard-secondary"
-            onClick={() => renderer.current?.showOverview()}
-          >
-            Fit map
-          </button>
-        </div>
+      {(status !== 'ready' || bootstrap.layoutPreset !== 'gather-hello-world') && (
+        <p className="commons-scene-status" role="status">
+          {status === 'loading'
+            ? 'Loading live office…'
+            : status === 'error'
+              ? 'Could not load the approved office map.'
+              : bootstrap.layout
+                ? 'Click to walk. Scroll to zoom and drag to pan. Press E at a chair.'
+                : 'Live office map. Use arrow keys or WASD to move.'}
+        </p>
       )}
+      {bootstrap.layoutPreset &&
+        bootstrap.layoutPreset !== 'gather-hello-world' &&
+        status === 'ready' && (
+          <div className="workspace-camera-toolbar" role="group" aria-label="Map view">
+            <button
+              type="button"
+              className="dashboard-secondary workspace-camera-control"
+              aria-pressed={follow}
+              onClick={() => {
+                renderer.current?.setFollow(!follow);
+                setFollow(!follow);
+                host.current?.focus();
+              }}
+            >
+              {follow ? 'Show overview' : 'Follow me'}
+            </button>
+            <button
+              type="button"
+              className="dashboard-secondary"
+              aria-label="Zoom out"
+              onClick={() => renderer.current?.zoomBy(1 / 1.25)}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className="dashboard-secondary"
+              aria-label="Zoom in"
+              onClick={() => renderer.current?.zoomBy(1.25)}
+            >
+              +
+            </button>
+            <button
+              type="button"
+              className="dashboard-secondary"
+              onClick={() => renderer.current?.showOverview()}
+            >
+              Fit map
+            </button>
+          </div>
+        )}
       <div
         className="commons-scene-host"
         role="group"
         tabIndex={0}
         aria-label="Live Commons office map with server-positioned participants"
+        aria-description={
+          bootstrap.layoutPreset === 'gather-hello-world'
+            ? 'Double-click a destination or use the arrow keys or WASD to move. Press E at a chair.'
+            : undefined
+        }
         onPointerDown={(event) => {
           if (!(event.target instanceof Element && event.target.closest('.room-access-overlay')))
             event.currentTarget.focus();

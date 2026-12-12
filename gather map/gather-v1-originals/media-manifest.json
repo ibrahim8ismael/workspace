@@ -1,0 +1,2638 @@
+[
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/NxFoamp3V2K1u7IUwd4LeA",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "background"
+      }
+    ],
+    "file": "media/b7b743408801bd553ab41abbb721a7fc17c0ecf3c60c8b799751cfbfcdd4b332.png",
+    "sha256": "b7b743408801bd553ab41abbb721a7fc17c0ecf3c60c8b799751cfbfcdd4b332",
+    "bytes": 508691
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FzsiRjlj9TLSlRIVr",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.0.normal"
+      }
+    ],
+    "file": "media/c145ad6c2fbc1407f2cc31de746abdac3f6eb69f8f89284e5224e1b29f9dfa83.png",
+    "sha256": "c145ad6c2fbc1407f2cc31de746abdac3f6eb69f8f89284e5224e1b29f9dfa83",
+    "bytes": 773
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/j5qDvjk9dFU2827K3aB6X",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1.normal"
+      }
+    ],
+    "file": "media/a04a0e32315dadc9a71cb0c336b4b82f3172be09f6cbdefe4f8dbe269e57a4f4.png",
+    "sha256": "a04a0e32315dadc9a71cb0c336b4b82f3172be09f6cbdefe4f8dbe269e57a4f4",
+    "bytes": 1483
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/taAu9UfP9qUrTCTSodzBN",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1.highlighted"
+      }
+    ],
+    "file": "media/94b1c5d03d1ca8b1680b985b4d9c256bd5a35bc072ad4a2eafb7b6a8774c158b.png",
+    "sha256": "94b1c5d03d1ca8b1680b985b4d9c256bd5a35bc072ad4a2eafb7b6a8774c158b",
+    "bytes": 2212
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/_Sl05pWZoz2bfkY8FtOuP",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.2.normal"
+      }
+    ],
+    "file": "media/1ce686ad2949490b5c7f88df384996a2188bcb4b7d79308520c5ad539d11b273.png",
+    "sha256": "1ce686ad2949490b5c7f88df384996a2188bcb4b7d79308520c5ad539d11b273",
+    "bytes": 1625
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FbUx7IqgxTNbsMUPu",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.3.normal"
+      }
+    ],
+    "file": "media/f0156ab00f5a1a7b0bac70495c43a1f828423a8a0cb9631fa4b1550c287eb6a6.png",
+    "sha256": "f0156ab00f5a1a7b0bac70495c43a1f828423a8a0cb9631fa4b1550c287eb6a6",
+    "bytes": 636
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FrMHtL56arEf8MpI5",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.4.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.5.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.o.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.q.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.p.normal"
+      }
+    ],
+    "file": "media/fe6a7adea1a93e6973feb28c8ab41a468b278b2044053d3acf8551931b9a1340.png",
+    "sha256": "fe6a7adea1a93e6973feb28c8ab41a468b278b2044053d3acf8551931b9a1340",
+    "bytes": 400
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/ZWidL-IhxCeRzLGkxuoL-",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.6.normal"
+      }
+    ],
+    "file": "media/73d2a9333bd2e0ecc3a251dc3c61fe1283ea487ed8b3720c002b8629a2aa782e.png",
+    "sha256": "73d2a9333bd2e0ecc3a251dc3c61fe1283ea487ed8b3720c002b8629a2aa782e",
+    "bytes": 500
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FD5gMhNsLf1rJkSTo",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.7.normal"
+      }
+    ],
+    "file": "media/968e42f2b10fbc0e0e53822704bd41026ddd90e75a69535b319e5e8a86c5f9b0.png",
+    "sha256": "968e42f2b10fbc0e0e53822704bd41026ddd90e75a69535b319e5e8a86c5f9b0",
+    "bytes": 452
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2F7dszCyAbNT83V87U",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.8.normal"
+      }
+    ],
+    "file": "media/12d075a3b3aef6309d98858ba21b36059aeb293de0da141b6b56914117cc9cbe.png",
+    "sha256": "12d075a3b3aef6309d98858ba21b36059aeb293de0da141b6b56914117cc9cbe",
+    "bytes": 325
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Fiy1MApvG7tpXoNEp",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.9.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1o.normal"
+      }
+    ],
+    "file": "media/0e3a94f7d50e32ed77c11b160441c62b2b1bb290a8eb9490c24062ef5518a1b3.png",
+    "sha256": "0e3a94f7d50e32ed77c11b160441c62b2b1bb290a8eb9490c24062ef5518a1b3",
+    "bytes": 520
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/sOswyIQqrSjT0TudqL33S",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.10.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.-.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects._.normal"
+      }
+    ],
+    "file": "media/4b78e33474d1ae5ff8701aee15f602c08017e6d13b2c9baa5c28cb531f2804c8.png",
+    "sha256": "4b78e33474d1ae5ff8701aee15f602c08017e6d13b2c9baa5c28cb531f2804c8",
+    "bytes": 280
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/kjWMoVS3lCaYrD-J9jACo",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.11.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.12.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.13.normal"
+      }
+    ],
+    "file": "media/4b66aaabc4f3b7e637a0529ee533a886ebece1d49101265a054f022676833fa8.png",
+    "sha256": "4b66aaabc4f3b7e637a0529ee533a886ebece1d49101265a054f022676833fa8",
+    "bytes": 285
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/mWtF5V35zSEq3zITqERJ0",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.14.normal"
+      }
+    ],
+    "file": "media/23e48fe5550f16358b4314edd2a99f166a4b07cdee0a9039b0bd74f6384b7e66.png",
+    "sha256": "23e48fe5550f16358b4314edd2a99f166a4b07cdee0a9039b0bd74f6384b7e66",
+    "bytes": 5660
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/2lFJ0NMXd6GuBZ_Axzjws",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.15.normal"
+      }
+    ],
+    "file": "media/1d2ec5833202a9ce8225e8205913da2a515bc6c860d93af523c474120fbefa30.png",
+    "sha256": "1d2ec5833202a9ce8225e8205913da2a515bc6c860d93af523c474120fbefa30",
+    "bytes": 509
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FYDHnIDmsBlIkHxxQ",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.16.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.17.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.18.normal"
+      }
+    ],
+    "file": "media/97aa60ebd66f1b69634bdc23c16a67639c26dbfa5b846ae8066a1fc0fa487062.png",
+    "sha256": "97aa60ebd66f1b69634bdc23c16a67639c26dbfa5b846ae8066a1fc0fa487062",
+    "bytes": 408
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2F5V5vU6IDp6zESEkf",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.19.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1B.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1A.normal"
+      }
+    ],
+    "file": "media/8242e101d7ff30e59b8cb71cc7d59ca89b43979b76ea2f2b6bf80843b672261f.png",
+    "sha256": "8242e101d7ff30e59b8cb71cc7d59ca89b43979b76ea2f2b6bf80843b672261f",
+    "bytes": 414
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2F87bKkROeAlY73ato",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.20.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.22.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1-.normal"
+      }
+    ],
+    "file": "media/edd21dcf94b3f4bceb8583e3586fa5fce09e1ad740f26c4f8eb10b2174816e04.png",
+    "sha256": "edd21dcf94b3f4bceb8583e3586fa5fce09e1ad740f26c4f8eb10b2174816e04",
+    "bytes": 417
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FEietpzSW3O3JExG6",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.21.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1z.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1_.normal"
+      }
+    ],
+    "file": "media/78de027cbb535eb303c9bffa48486d8f97f95003241c7088f351abb1302501d0.png",
+    "sha256": "78de027cbb535eb303c9bffa48486d8f97f95003241c7088f351abb1302501d0",
+    "bytes": 445
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FFvFmQzuvYY2WmTij",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.23.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.24.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.25.normal"
+      }
+    ],
+    "file": "media/f26170013fd3f427f58b37dfa8d80a0218fca2edc5834742d094db7749d5763f.png",
+    "sha256": "f26170013fd3f427f58b37dfa8d80a0218fca2edc5834742d094db7749d5763f",
+    "bytes": 430
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FBYJCCZISg7eD0k8U",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.26.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.27.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.2E.normal"
+      }
+    ],
+    "file": "media/4f651356a0932efde44b3ebf4276675398752f6dbe96e7c6a5a278ee044ac553.png",
+    "sha256": "4f651356a0932efde44b3ebf4276675398752f6dbe96e7c6a5a278ee044ac553",
+    "bytes": 438
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FCzgjCxYgVdWD8y9G",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.28.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.29.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.2A.normal"
+      }
+    ],
+    "file": "media/c4579eb3f92637995307532c66aa81f832f967ccc8abc4f8c68d08423501a526.png",
+    "sha256": "c4579eb3f92637995307532c66aa81f832f967ccc8abc4f8c68d08423501a526",
+    "bytes": 291
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FEUui62uNXdn8O0t9",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.n.normal"
+      }
+    ],
+    "file": "media/096a5f530f72e693b66a2af99abd365cba208449b9e050270956ed6227c94766.png",
+    "sha256": "096a5f530f72e693b66a2af99abd365cba208449b9e050270956ed6227c94766",
+    "bytes": 525
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Ffp8lQAEVBZ1JLS2C",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.x.normal"
+      }
+    ],
+    "file": "media/db3330629ebf7045b9cea3f35ac2fe85f3c1ebe05210d65c8176caa0bfc839a7.png",
+    "sha256": "db3330629ebf7045b9cea3f35ac2fe85f3c1ebe05210d65c8176caa0bfc839a7",
+    "bytes": 621
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FFVLLI4QpZTbaOgf5",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1t.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1u.normal"
+      }
+    ],
+    "file": "media/7e4987bfb6d55c7246bda8eb2a670ee2a2a183084a1ee7c0809e6b4428056cc2.png",
+    "sha256": "7e4987bfb6d55c7246bda8eb2a670ee2a2a183084a1ee7c0809e6b4428056cc2",
+    "bytes": 766
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/oBybayQAqs-C0DB2g8yIj",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.L.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.K.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.J.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.M.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.O.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.N.normal"
+      }
+    ],
+    "file": "media/926c0a27f870b51ae2f7ad73091f443e48d228b04712589b6c3ff6e24f58f806.png",
+    "sha256": "926c0a27f870b51ae2f7ad73091f443e48d228b04712589b6c3ff6e24f58f806",
+    "bytes": 291
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FV78uYBEN1oFGeCAz",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.v.normal"
+      }
+    ],
+    "file": "media/b6a5c1e3831fe1570a9ad30fd5541586f42c5ccd73bbb899d250645b0da7a7cc.png",
+    "sha256": "b6a5c1e3831fe1570a9ad30fd5541586f42c5ccd73bbb899d250645b0da7a7cc",
+    "bytes": 414
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FrKjrxlyc4X4HtUpU",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.v.highlighted"
+      }
+    ],
+    "file": "media/6e50ce6def58a2f22ebb8d3d58fe0e30c8c66652488224cd792126f6b92a710a.png",
+    "sha256": "6e50ce6def58a2f22ebb8d3d58fe0e30c8c66652488224cd792126f6b92a710a",
+    "bytes": 613
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FayqXxuIflZ8cq4KI",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.s.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.t.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.r.normal"
+      }
+    ],
+    "file": "media/13db66ce896af5b74f68c81bcf39b2350ba1e65bc37c2a5694dd9a5bd6001434.png",
+    "sha256": "13db66ce896af5b74f68c81bcf39b2350ba1e65bc37c2a5694dd9a5bd6001434",
+    "bytes": 420
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FrdTdFDrrubrjeblh",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1N.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1M.normal"
+      }
+    ],
+    "file": "media/d440399c41a29fb0297b2d186e42a5c9370b41e49276796c3def15dfcc25bab7.png",
+    "sha256": "d440399c41a29fb0297b2d186e42a5c9370b41e49276796c3def15dfcc25bab7",
+    "bytes": 1484
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FzhgFY2FJ43X75KRa",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1f.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1i.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1h.normal"
+      }
+    ],
+    "file": "media/190d7afaac8bb17359b48c9f12cf592f2f7f24325b9fc643c95b5489fa511f61.png",
+    "sha256": "190d7afaac8bb17359b48c9f12cf592f2f7f24325b9fc643c95b5489fa511f61",
+    "bytes": 526
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FNxDtHZHv6aInuBoJ",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.P.normal"
+      }
+    ],
+    "file": "media/7065d29d06f040c68b4f50901e5dd50f96835150c9575e75082a2ed3296899fa.png",
+    "sha256": "7065d29d06f040c68b4f50901e5dd50f96835150c9575e75082a2ed3296899fa",
+    "bytes": 423
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FXnsyXirMjql5gNRW",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.P.highlighted"
+      }
+    ],
+    "file": "media/e09597ba85166023c6af12b7a681fccb25a93afd76bc536bdea2281ab04c3e43.png",
+    "sha256": "e09597ba85166023c6af12b7a681fccb25a93afd76bc536bdea2281ab04c3e43",
+    "bytes": 619
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/jV5frW-W5lt10UnRLHK7U",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1Z.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1W.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1X.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1Y.normal"
+      }
+    ],
+    "file": "media/1074d39c781bd354e1b32e9e04b976991138a8bc84e32a0be284c6b7f12c4804.png",
+    "sha256": "1074d39c781bd354e1b32e9e04b976991138a8bc84e32a0be284c6b7f12c4804",
+    "bytes": 170
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FNyWPPJr4cByAkbXj",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.Z.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.a.normal"
+      }
+    ],
+    "file": "media/45b5bb560dd064d44a5aef68bf21c9219efb522fe53de3dc161d1bba9a83ca1a.png",
+    "sha256": "45b5bb560dd064d44a5aef68bf21c9219efb522fe53de3dc161d1bba9a83ca1a",
+    "bytes": 879
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2F3rpuaoYYgzDk0XxW",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1r.normal"
+      }
+    ],
+    "file": "media/cea948d9d9880f817e740ff35bcc2c4414d4deb6f5366847a4bbc5b120646ac6.png",
+    "sha256": "cea948d9d9880f817e740ff35bcc2c4414d4deb6f5366847a4bbc5b120646ac6",
+    "bytes": 498
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town-dev.appspot.com/uploads/jWPtQUVNBX941s7Y/9MGlPImpzGq2WBbGss6fRv",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.W.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1x.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.V.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.U.normal"
+      }
+    ],
+    "file": "media/052f927b7bec142fd726679c71df2358eb6d1ed3a1e489fe5ee6894ac9688905.png",
+    "sha256": "052f927b7bec142fd726679c71df2358eb6d1ed3a1e489fe5ee6894ac9688905",
+    "bytes": 1152
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/g1bf4imXtnHSMRoyhNxI0E",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1s.normal"
+      }
+    ],
+    "file": "media/f5ed3ca5a5a3b43bb1e5b85db4baa5c55748fa39077eb620e6312ae251ea6549.png",
+    "sha256": "f5ed3ca5a5a3b43bb1e5b85db4baa5c55748fa39077eb620e6312ae251ea6549",
+    "bytes": 380
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/UouxIWnZpz9JsHakRSdrVm",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1s.highlighted"
+      }
+    ],
+    "file": "media/2edba20765b9c35e2328db1d8fffe6d780c359bc4ff44f02d74de689a9324699.png",
+    "sha256": "2edba20765b9c35e2328db1d8fffe6d780c359bc4ff44f02d74de689a9324699",
+    "bytes": 746
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FLybszCIfsMFQW5Bp",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.Y.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.X.normal"
+      }
+    ],
+    "file": "media/a2dbc51feb8b275fbd0ccf353c5bd516a58780cf9c666b7ea62d9c256c5ed166.png",
+    "sha256": "a2dbc51feb8b275fbd0ccf353c5bd516a58780cf9c666b7ea62d9c256c5ed166",
+    "bytes": 1322
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/nEea1UH4u4EfzybOBk76N",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1G.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1L.normal"
+      }
+    ],
+    "file": "media/f33e174e09518bcbd5122c0e2ebea2077393c94400b3e5d3d6d3749a9389c045.png",
+    "sha256": "f33e174e09518bcbd5122c0e2ebea2077393c94400b3e5d3d6d3749a9389c045",
+    "bytes": 662
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/YJ6rIe_YdO1gYPArottDH",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1V.normal"
+      }
+    ],
+    "file": "media/15b242408bbc2627f4518c751ec4667fc77d4288427c6b9b6900f0e9b18bee2e.png",
+    "sha256": "15b242408bbc2627f4518c751ec4667fc77d4288427c6b9b6900f0e9b18bee2e",
+    "bytes": 163
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FcCJN57qHhe2cgZq4",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.i.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.2F.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.j.normal"
+      }
+    ],
+    "file": "media/a9686b7beda1fd4e749ca4b537e494abf2a2e758e4465c68b76968db78974717.png",
+    "sha256": "a9686b7beda1fd4e749ca4b537e494abf2a2e758e4465c68b76968db78974717",
+    "bytes": 276
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2F6cZATUmU53YC5PaA",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.k.normal"
+      }
+    ],
+    "file": "media/474135fa161876e1179e4f68509bca0a063c39a7ae323d865cfbed80235331ee.png",
+    "sha256": "474135fa161876e1179e4f68509bca0a063c39a7ae323d865cfbed80235331ee",
+    "bytes": 481
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FbxpDeDPw61FKt7cU",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.B.normal"
+      }
+    ],
+    "file": "media/e76a46fc5cc7be6533a330780fc06b031e023aba19435a03dea5b9e842282453.png",
+    "sha256": "e76a46fc5cc7be6533a330780fc06b031e023aba19435a03dea5b9e842282453",
+    "bytes": 444
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FJDvgh5E169RcU1fu",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1D.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1C.normal"
+      }
+    ],
+    "file": "media/91533f982f7605786e806348bd2fc5004601c5817938aeb23adc449637d5acdd.png",
+    "sha256": "91533f982f7605786e806348bd2fc5004601c5817938aeb23adc449637d5acdd",
+    "bytes": 254
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/e6ErYOGH3Rvz0wQ8K2Z1Nf",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.S.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.S.highlighted"
+      }
+    ],
+    "file": "media/4a01c8fbdcf2e913d8a809938d2a7ae3ba8309f03f6301a23ce818a194b34160.png",
+    "sha256": "4a01c8fbdcf2e913d8a809938d2a7ae3ba8309f03f6301a23ce818a194b34160",
+    "bytes": 1268
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town-dev.appspot.com/o/uploads%2FmdsnCoCVnVP1jltb%2Fassets%2Ff731a6d7-7d4d-47d3-9b71-ce5455353209",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.S.spritesheet"
+      }
+    ],
+    "file": "media/9054e86fa38c2d673c55c8f59ca68ea0cbb46acfd5a453d98ff11abd3e90725f.png",
+    "sha256": "9054e86fa38c2d673c55c8f59ca68ea0cbb46acfd5a453d98ff11abd3e90725f",
+    "bytes": 5894
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Fb8N9lqhi9wUzciLH",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1S.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1R.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1T.normal"
+      }
+    ],
+    "file": "media/56f2d03dc32ec18a32cd03ef0edb1dfc34f5b002d516e4fec15fac63b31d7266.png",
+    "sha256": "56f2d03dc32ec18a32cd03ef0edb1dfc34f5b002d516e4fec15fac63b31d7266",
+    "bytes": 411
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/XMcF40R9Ijb1fKGZdoEDhQ",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.E.normal"
+      }
+    ],
+    "file": "media/21b76fa6e77a02f027bd5a922d8d325a2274b347940cf0512b90a7e12f0ad432.png",
+    "sha256": "21b76fa6e77a02f027bd5a922d8d325a2274b347940cf0512b90a7e12f0ad432",
+    "bytes": 503
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/KdC75riSib0BVrzm7a0sw",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1F.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1K.normal"
+      }
+    ],
+    "file": "media/4485e7f8c9d42068bf16a7fb8cda1a05c0445634c2c4446ff76d1a8784f575da.png",
+    "sha256": "4485e7f8c9d42068bf16a7fb8cda1a05c0445634c2c4446ff76d1a8784f575da",
+    "bytes": 554
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FjElLyH36e3WEx6c2",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.h.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.f.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.2D.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.e.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.2C.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.2B.normal"
+      }
+    ],
+    "file": "media/41fcb543417952ec018df74c921383ed48dbcf8e14725b171e9dbb2bbb9f655c.png",
+    "sha256": "41fcb543417952ec018df74c921383ed48dbcf8e14725b171e9dbb2bbb9f655c",
+    "bytes": 527
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/y8-wakp_b6KHRqrkAHlmm",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1J.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1H.normal"
+      }
+    ],
+    "file": "media/4598c293a1b2ab2290645d95864637e0a7441fbde5a10ea45ac437ba8c15607e.png",
+    "sha256": "4598c293a1b2ab2290645d95864637e0a7441fbde5a10ea45ac437ba8c15607e",
+    "bytes": 574
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/whWgu1Q2tnl0_92NNftxD",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.I.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1X.normal"
+      }
+    ],
+    "file": "media/fb84e19a457d93ebcdc891063cb84adb87e21928622d67c138709f2a80f23649.png",
+    "sha256": "fb84e19a457d93ebcdc891063cb84adb87e21928622d67c138709f2a80f23649",
+    "bytes": 1789
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/CMeGrFhqvnO4l2wtXE8kPp",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.T.normal"
+      }
+    ],
+    "file": "media/6df39214400953667f3e62036c0956956cd009de02d45b70cec84e11d8d616ee.png",
+    "sha256": "6df39214400953667f3e62036c0956956cd009de02d45b70cec84e11d8d616ee",
+    "bytes": 1367
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/SR3jfyZV0GI7UkP6Wi4qho",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.T.highlighted"
+      }
+    ],
+    "file": "media/ee6a093f54687b0dae7aa0fe642dff90506193149280d6bec15607847fe7c616.png",
+    "sha256": "ee6a093f54687b0dae7aa0fe642dff90506193149280d6bec15607847fe7c616",
+    "bytes": 1653
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FLtJZQbAQIOeU3nM9",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.z.normal"
+      }
+    ],
+    "file": "media/75ff0cc8c919100ec59320ffc600626a4da73498f07f962e5cb75eb04d907324.png",
+    "sha256": "75ff0cc8c919100ec59320ffc600626a4da73498f07f962e5cb75eb04d907324",
+    "bytes": 425
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Fls1pwFqbRgHHwz3d",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.b.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.g.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.c.normal"
+      }
+    ],
+    "file": "media/9a0d343011c3da80af3ec74ca8cf49b304e61c58af29de5e83f9f400bf3a0af7.png",
+    "sha256": "9a0d343011c3da80af3ec74ca8cf49b304e61c58af29de5e83f9f400bf3a0af7",
+    "bytes": 234
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FEg5J7OfzPX5JXk7t",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1P.normal"
+      }
+    ],
+    "file": "media/aee5cfc1b0421d1889fcaa48e44737a75175bf25792ffb9641e9ef37a9a3422a.png",
+    "sha256": "aee5cfc1b0421d1889fcaa48e44737a75175bf25792ffb9641e9ef37a9a3422a",
+    "bytes": 415
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/H4pUflrkYsG3n5GcWw538",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.H.normal"
+      }
+    ],
+    "file": "media/7f50f1f6505a4f7574d90869ef97e116c1e9a68b64395644ba2a15aa194f1895.png",
+    "sha256": "7f50f1f6505a4f7574d90869ef97e116c1e9a68b64395644ba2a15aa194f1895",
+    "bytes": 1081
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/PU1vnWgGzZaZbB6PD53t2",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.m.normal"
+      }
+    ],
+    "file": "media/595a020047089f6d013221d6ee65692594b82cb3047069b08c7a400b71a00947.png",
+    "sha256": "595a020047089f6d013221d6ee65692594b82cb3047069b08c7a400b71a00947",
+    "bytes": 291
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/gather-events%2F1x1-transparent.png",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1y.normal"
+      }
+    ],
+    "file": "media/98e76a0dc4c1570a127248d4c4b53c67d707a5aaec265860ab982b95b277186b.png",
+    "sha256": "98e76a0dc4c1570a127248d4c4b53c67d707a5aaec265860ab982b95b277186b",
+    "bytes": 81
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/vpd3pnwWjYTt7WK-PfjZA",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1j.normal"
+      }
+    ],
+    "file": "media/cb30c7948e8ac7e175db6d2ba24627714da93ccb817d98a84e7d9763735c3521.png",
+    "sha256": "cb30c7948e8ac7e175db6d2ba24627714da93ccb817d98a84e7d9763735c3521",
+    "bytes": 1230
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/cyPLa3ck8HqJATkj0Wl-X",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.A.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1p.normal"
+      }
+    ],
+    "file": "media/77f99efb0856121917e08f1b7e2919a5b1f92d38bb707a38e40a20dc1d4cb99b.png",
+    "sha256": "77f99efb0856121917e08f1b7e2919a5b1f92d38bb707a38e40a20dc1d4cb99b",
+    "bytes": 997
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FRyVtWVH4ODe5qs5U",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1d.normal"
+      }
+    ],
+    "file": "media/1c49ba4a0a09a1beeb7338b327e52024fe97df8c72ea3e5876c873d2e3e26397.png",
+    "sha256": "1c49ba4a0a09a1beeb7338b327e52024fe97df8c72ea3e5876c873d2e3e26397",
+    "bytes": 1166
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2F42Hi7tQOBUkUeNz8",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1n.normal"
+      }
+    ],
+    "file": "media/e3ddca49acb4e7a299939853f4d9b37a908542174fefce64e8e05ec72b042b32.png",
+    "sha256": "e3ddca49acb4e7a299939853f4d9b37a908542174fefce64e8e05ec72b042b32",
+    "bytes": 1244
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/GOQTEnWkixgr1cfa2eou5j",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.d.normal"
+      }
+    ],
+    "file": "media/b5ff1b71a3e48f34a524c7bcd897342ceafb80889b6b78a294950a7881ddc7e8.png",
+    "sha256": "b5ff1b71a3e48f34a524c7bcd897342ceafb80889b6b78a294950a7881ddc7e8",
+    "bytes": 558
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/AXksoePBD3cbbXzHJ-Omr",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1O.normal"
+      }
+    ],
+    "file": "media/8f65bc033b11b60f4f92a0e96186f8d5c1161a93513d7959821522923162d71c.png",
+    "sha256": "8f65bc033b11b60f4f92a0e96186f8d5c1161a93513d7959821522923162d71c",
+    "bytes": 1193
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/29Yr0yMZkcxp3C4NiGXP8",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1O.highlighted"
+      }
+    ],
+    "file": "media/54864853b27c08af7083b1f94ab3968c3ce7ce88e5a4147f9d4cc232d2f4aca4.png",
+    "sha256": "54864853b27c08af7083b1f94ab3968c3ce7ce88e5a4147f9d4cc232d2f4aca4",
+    "bytes": 1193
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FL1jrmekzALzf81p1",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.Q.normal"
+      }
+    ],
+    "file": "media/5d7d51f84541a726f2d5acb5b75e84bfb36e8f7fec132348883d34b67f9f7e70.png",
+    "sha256": "5d7d51f84541a726f2d5acb5b75e84bfb36e8f7fec132348883d34b67f9f7e70",
+    "bytes": 386
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FItDapsCR9TqY0Fof",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.Q.highlighted"
+      }
+    ],
+    "file": "media/235654d071363bd50d7d9d2215cd08a6a9bd8da7fdd188c47e1d8752d339a398.png",
+    "sha256": "235654d071363bd50d7d9d2215cd08a6a9bd8da7fdd188c47e1d8752d339a398",
+    "bytes": 501
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FPkIvsGu2jUaAA1Im",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1b.normal"
+      }
+    ],
+    "file": "media/fa042f6c61e3ca9831479380bd6eb1237f0159750c0f7b87f50bdb0c9f6e40a5.png",
+    "sha256": "fa042f6c61e3ca9831479380bd6eb1237f0159750c0f7b87f50bdb0c9f6e40a5",
+    "bytes": 537
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FiTqanuuZyLleJdAj",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1g.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1v.normal"
+      }
+    ],
+    "file": "media/26c7546da9ef8fe8783e4477a79775354963376c15992d2c13851769a43b74ec.png",
+    "sha256": "26c7546da9ef8fe8783e4477a79775354963376c15992d2c13851769a43b74ec",
+    "bytes": 509
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2F7IUDXHLtXbsdD68W",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1E.normal"
+      }
+    ],
+    "file": "media/7daad9d23f5be162728cdc2ec5dd9ac7f7fa8cc40e4591706cd5b6168df31051.png",
+    "sha256": "7daad9d23f5be162728cdc2ec5dd9ac7f7fa8cc40e4591706cd5b6168df31051",
+    "bytes": 692
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FJLcO7fPfJlop9WvY",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1c.normal"
+      }
+    ],
+    "file": "media/cf46d613408d256369ef280eff2f9b3b6366efc9b9513b2e9e62c8d34ba96807.png",
+    "sha256": "cf46d613408d256369ef280eff2f9b3b6366efc9b9513b2e9e62c8d34ba96807",
+    "bytes": 659
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/6NUYXhnxjyYkLWZ2WWTYQ",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1Q.normal"
+      }
+    ],
+    "file": "media/093d11988334ba721ae3f386e5351d42170e3a3cddad2c6985ae00fcdbe64501.png",
+    "sha256": "093d11988334ba721ae3f386e5351d42170e3a3cddad2c6985ae00fcdbe64501",
+    "bytes": 502
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/sHVCAB2tn9j1T5n7dDT0w",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1Q.highlighted"
+      }
+    ],
+    "file": "media/2f928f388aa907db98634f1e2b79903d7f4c7bf4fe90b2c64a54e7659739b496.png",
+    "sha256": "2f928f388aa907db98634f1e2b79903d7f4c7bf4fe90b2c64a54e7659739b496",
+    "bytes": 720
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/Yl9gqN-4YME5mH5x-TPHv",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.w.normal"
+      }
+    ],
+    "file": "media/7b63242b220820acf41854e734a4a36542355229b76f2abbdc702533f71774b7.png",
+    "sha256": "7b63242b220820acf41854e734a4a36542355229b76f2abbdc702533f71774b7",
+    "bytes": 1588
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FNw59BbOju3Ht2Qss",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.l.normal"
+      }
+    ],
+    "file": "media/c276f314e211b3bca91ea8ddbf7415ef9bfdb9ae9eb64b25656193e11ae2b2cc.png",
+    "sha256": "c276f314e211b3bca91ea8ddbf7415ef9bfdb9ae9eb64b25656193e11ae2b2cc",
+    "bytes": 462
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FRCgc1oKti3mEP5XE",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1U.normal"
+      }
+    ],
+    "file": "media/24eb38e0690efda0f7d3e89424fd7fa60b39957bbaa5b02c3b11ca1c59fa5c5e.png",
+    "sha256": "24eb38e0690efda0f7d3e89424fd7fa60b39957bbaa5b02c3b11ca1c59fa5c5e",
+    "bytes": 278
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/qxzji_kPxlmcAvt9QEaaF",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1e.normal"
+      }
+    ],
+    "file": "media/184053e64b3f3269a39cc9256c1ee35dd2a2ca67c8d6ac8136bf966a5dd305a4.png",
+    "sha256": "184053e64b3f3269a39cc9256c1ee35dd2a2ca67c8d6ac8136bf966a5dd305a4",
+    "bytes": 957
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/sWkiMowVTe4dOtM7CSLdE",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.u.normal"
+      }
+    ],
+    "file": "media/262c8cbd2e771c1dc03e5530679bb415fbefa38aed8583750c512a75306fb896.png",
+    "sha256": "262c8cbd2e771c1dc03e5530679bb415fbefa38aed8583750c512a75306fb896",
+    "bytes": 450
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FnXge1v7zfdYp9y2H",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.C.normal"
+      }
+    ],
+    "file": "media/94a0da1a81a1fd48b6896844553ad3be6a0e70f640ef695c50b1818dde1e6413.png",
+    "sha256": "94a0da1a81a1fd48b6896844553ad3be6a0e70f640ef695c50b1818dde1e6413",
+    "bytes": 463
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/XnemuYt3SVFklqUzdGQP9o",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.G.normal"
+      }
+    ],
+    "file": "media/49462d19be48af90b83f2f2fb2141f993484168d342bb0fecc42fe382162f216.png",
+    "sha256": "49462d19be48af90b83f2f2fb2141f993484168d342bb0fecc42fe382162f216",
+    "bytes": 1442
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2F2fKkFmQM2gHB8lLJ",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1w.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1q.normal"
+      },
+      {
+        "map": "office-main",
+        "location": "objects.1a.normal"
+      }
+    ],
+    "file": "media/a2cac0fd5eaf26d874b7e1ccfedbdac3d044f35f4f19fdbba20a47977196680c.png",
+    "sha256": "a2cac0fd5eaf26d874b7e1ccfedbdac3d044f35f4f19fdbba20a47977196680c",
+    "bytes": 1223
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FYUriInJLmtzvKgtM",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1I.normal"
+      }
+    ],
+    "file": "media/d5db8dee45f28d742a8a04652304a01aa923c5574f78dca32fa8f042749c6644.png",
+    "sha256": "d5db8dee45f28d742a8a04652304a01aa923c5574f78dca32fa8f042749c6644",
+    "bytes": 463
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FUuPB6OLZDv1Bz7go",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1I.highlighted"
+      }
+    ],
+    "file": "media/69d731ac1c528b018f437cb95f98475af84a41649134abe477f0d33aa3b5cfb9.png",
+    "sha256": "69d731ac1c528b018f437cb95f98475af84a41649134abe477f0d33aa3b5cfb9",
+    "bytes": 575
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FJEnM3Mq7HWCKM0NQ",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1m.normal"
+      }
+    ],
+    "file": "media/657eddfae5cac9e8ddb06924387d2d765e2aa59be256b547bbc48e515de62f49.png",
+    "sha256": "657eddfae5cac9e8ddb06924387d2d765e2aa59be256b547bbc48e515de62f49",
+    "bytes": 1058
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/o1Q7kz8wLebIgXVHGBZayU",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.F.normal"
+      }
+    ],
+    "file": "media/c6b838b7e5a1b9415e313341cc42d9f97b1c234a04e4570288faca3098d157f1.png",
+    "sha256": "c6b838b7e5a1b9415e313341cc42d9f97b1c234a04e4570288faca3098d157f1",
+    "bytes": 674
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/vkNNMNmIgxyxrHSovFjLU",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.y.normal"
+      }
+    ],
+    "file": "media/8fba148c9736952435a5e1036014a83a0c1e736a9b6c738567fa1ca5c37e76f3.png",
+    "sha256": "8fba148c9736952435a5e1036014a83a0c1e736a9b6c738567fa1ca5c37e76f3",
+    "bytes": 591
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FRJjh9TztWwtQdJqd",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1k.normal"
+      }
+    ],
+    "file": "media/14ada3894b8969256935bd9c61349b54d32cc49d5e459e8241307e4ab930343a.png",
+    "sha256": "14ada3894b8969256935bd9c61349b54d32cc49d5e459e8241307e4ab930343a",
+    "bytes": 591
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/4VGhwOvkc9u6eBZ0CD7moa",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.D.normal"
+      }
+    ],
+    "file": "media/674e572e6d77f50887380b5da998329693830703547f1e992607d06dd42ad5f7.png",
+    "sha256": "674e572e6d77f50887380b5da998329693830703547f1e992607d06dd42ad5f7",
+    "bytes": 715
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FY2YExNMbOSHulO4s",
+    "usages": [
+      {
+        "map": "office-main",
+        "location": "objects.1l.normal"
+      }
+    ],
+    "file": "media/86d27881085391c40b2ec84e9b44fe0cebf33dac4b33fdba52d9aaec36e955ed.png",
+    "sha256": "86d27881085391c40b2ec84e9b44fe0cebf33dac4b33fdba52d9aaec36e955ed",
+    "bytes": 1597
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/5Ioe2ShFkyOszKZnGXlAxa",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "background"
+      }
+    ],
+    "file": "media/0529946eb6cf369fd85263646d0260080979569c8b65eb1b50b27e502b0e5462.png",
+    "sha256": "0529946eb6cf369fd85263646d0260080979569c8b65eb1b50b27e502b0e5462",
+    "bytes": 594090
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/WIkaRCmJu9KOMAifHqQcv8",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "foreground"
+      }
+    ],
+    "file": "media/e270c8e409b802a959a4387a1fc34d8322a1301d5eeea6d6189e1e55eeac90aa.png",
+    "sha256": "e270c8e409b802a959a4387a1fc34d8322a1301d5eeea6d6189e1e55eeac90aa",
+    "bytes": 416294
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/8tD95bpXZKYrHjLFf2Aqq",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.0.normal"
+      }
+    ],
+    "file": "media/3f8ed54db76449cdb4f585b58657ce39bacbbca9dc28134cdd7bda2d3959c7ed.png",
+    "sha256": "3f8ed54db76449cdb4f585b58657ce39bacbbca9dc28134cdd7bda2d3959c7ed",
+    "bytes": 664
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/_JLp8rXCO4BCAZDjVkKQ1",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.2.normal"
+      }
+    ],
+    "file": "media/6561465857c05c8b5b40c165335c58f679da519a7c8052857c6a32cf7dbd0643.png",
+    "sha256": "6561465857c05c8b5b40c165335c58f679da519a7c8052857c6a32cf7dbd0643",
+    "bytes": 740
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FdUU9bTiyl8iuOw3D",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.3.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.D.normal"
+      }
+    ],
+    "file": "media/fa56f4b0a5117687d667b89b2a857cb8cb4007b17a2211cc64cf77a6b0d3ff62.png",
+    "sha256": "fa56f4b0a5117687d667b89b2a857cb8cb4007b17a2211cc64cf77a6b0d3ff62",
+    "bytes": 1034
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/P3FI8Aq0TPscsvHHC2qxe",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.4.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.5.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.6.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.7.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.F.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.G.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.E.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.H.normal"
+      }
+    ],
+    "file": "media/7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec.png",
+    "sha256": "7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec",
+    "bytes": 859
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/og1kfOOauAtWBIG-SKBhj",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.8.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.9.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.J.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.B.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.A.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.L.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.K.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.I.normal"
+      }
+    ],
+    "file": "media/6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546.png",
+    "sha256": "6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546",
+    "bytes": 796
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Fwk1Ou20jtMn0vYAu",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.10.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.19.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.W.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.P.normal"
+      }
+    ],
+    "file": "media/d863d2ebde937a496f9a6b9a6f9a073cb4418cdba73679d3d80a3183c94da0f5.png",
+    "sha256": "d863d2ebde937a496f9a6b9a6f9a073cb4418cdba73679d3d80a3183c94da0f5",
+    "bytes": 273
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FVFicG2YQUmNJl1LL",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.11.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.16.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.T.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.Q.normal"
+      }
+    ],
+    "file": "media/174f896276516824555a04ae473b277af4760ca43fe73dae8ba0e5913c11576b.png",
+    "sha256": "174f896276516824555a04ae473b277af4760ca43fe73dae8ba0e5913c11576b",
+    "bytes": 416
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Ft3x29y0HfbjMaDZo",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.12.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.17.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.R.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.U.normal"
+      }
+    ],
+    "file": "media/dbf21685cae39d4f76ae0740ea6221709d307cebdd16726724fe7b423cd7ff30.png",
+    "sha256": "dbf21685cae39d4f76ae0740ea6221709d307cebdd16726724fe7b423cd7ff30",
+    "bytes": 324
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Fm1tu47wATKpeXeMf",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.13.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.18.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.V.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.O.normal"
+      }
+    ],
+    "file": "media/f2923a6e2b12f7616937799858005ef650145e554b5f05e35e9ea678e2a094ef.png",
+    "sha256": "f2923a6e2b12f7616937799858005ef650145e554b5f05e35e9ea678e2a094ef",
+    "bytes": 426
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FG9OR5NPY9taE9JDM",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.14.normal"
+      }
+    ],
+    "file": "media/9c0915836d359dd9b477855e447c26544c028252090144a7ebf2e16584a20498.png",
+    "sha256": "9c0915836d359dd9b477855e447c26544c028252090144a7ebf2e16584a20498",
+    "bytes": 408
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FmuBPqeQnUnwkW4rA",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.14.highlighted"
+      }
+    ],
+    "file": "media/5449a61824371df2694fba6e277562af3e5b54ade3a9f813fac845171ddf3005.png",
+    "sha256": "5449a61824371df2694fba6e277562af3e5b54ade3a9f813fac845171ddf3005",
+    "bytes": 364
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Fd51oRuXRywklYiyg",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.15.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.S.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects._.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.N.normal"
+      }
+    ],
+    "file": "media/f743de0cddef17e7ffda35f34ef2ea7bc0c0f8488132c4fa31bd36346dd6cb12.png",
+    "sha256": "f743de0cddef17e7ffda35f34ef2ea7bc0c0f8488132c4fa31bd36346dd6cb12",
+    "bytes": 600
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fpawn.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.20.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.20.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.21.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.21.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.23.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.23.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1z.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1z.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1-.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1-.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1y.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1y.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1x.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1x.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1_.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1_.highlighted"
+      }
+    ],
+    "file": "media/07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b.png",
+    "sha256": "07a219fe086298c72a865780877554a6dad5b38add6bd378c0884832cd88fc8b",
+    "bytes": 497
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Frook.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.22.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.22.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.2A.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.2A.highlighted"
+      }
+    ],
+    "file": "media/bcbecbdcb1e832c1ea02f50bf91e4f3b5e36c86d382a31952e5c8632dab0fb11.png",
+    "sha256": "bcbecbdcb1e832c1ea02f50bf91e4f3b5e36c86d382a31952e5c8632dab0fb11",
+    "bytes": 550
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fknight.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.24.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.24.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.29.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.29.highlighted"
+      }
+    ],
+    "file": "media/5e3451ef7bbe673c81f7913f9de08a339016b7fc47b273d18a1c2105b394ea9f.png",
+    "sha256": "5e3451ef7bbe673c81f7913f9de08a339016b7fc47b273d18a1c2105b394ea9f",
+    "bytes": 632
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fbishop.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.25.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.25.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.28.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.28.highlighted"
+      }
+    ],
+    "file": "media/0c71e64cab60d06af88a92ee3ad3a925b8db0345ac78cc9f3945aaf1574b7cc4.png",
+    "sha256": "0c71e64cab60d06af88a92ee3ad3a925b8db0345ac78cc9f3945aaf1574b7cc4",
+    "bytes": 560
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fqueen.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.26.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.26.highlighted"
+      }
+    ],
+    "file": "media/47c2ec050c344a87c614cffc9221136a18a40dda49f6deb633d4b209f94c62d4.png",
+    "sha256": "47c2ec050c344a87c614cffc9221136a18a40dda49f6deb633d4b209f94c62d4",
+    "bytes": 567
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fking.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.27.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.27.highlighted"
+      }
+    ],
+    "file": "media/2e18a6339441baad9946a7e57e9903d87aff77e466ce3b3f3a156ec11b28d98a.png",
+    "sha256": "2e18a6339441baad9946a7e57e9903d87aff77e466ce3b3f3a156ec11b28d98a",
+    "bytes": 568
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Fe9AZQJL6P5cuRexp",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.t.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.u.normal"
+      }
+    ],
+    "file": "media/c55fb31e57a7387589c7aff65917deb8552d7f552c3207d09424dbc791372539.png",
+    "sha256": "c55fb31e57a7387589c7aff65917deb8552d7f552c3207d09424dbc791372539",
+    "bytes": 338
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FwPVoBezIg5x1Y4SA",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1T.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1V.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1O.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1U.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1S.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1P.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1Q.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1R.normal"
+      }
+    ],
+    "file": "media/2f30a9d596e59dbd690d28ca729ee40566c5621a9c6d44c8532b3392dd95c262.png",
+    "sha256": "2f30a9d596e59dbd690d28ca729ee40566c5621a9c6d44c8532b3392dd95c262",
+    "bytes": 288
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/fOrPYrHfA-axef8ncF4je",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.h.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.j.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.g.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.k.normal"
+      }
+    ],
+    "file": "media/5878158a64b72d784e90969a256b02fee21dd0c22812444b3fc299b29f4e154c.png",
+    "sha256": "5878158a64b72d784e90969a256b02fee21dd0c22812444b3fc299b29f4e154c",
+    "bytes": 258
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/1KCcBGs3JCfyohQ7Gd2Gr",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.m.normal"
+      }
+    ],
+    "file": "media/0462475d2f7462a33240260a63cc4763a4294b07c8c8b1d7d88ff291669b329c.png",
+    "sha256": "0462475d2f7462a33240260a63cc4763a4294b07c8c8b1d7d88ff291669b329c",
+    "bytes": 267
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FuJhEIXClu9pwq9k2",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1B.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1C.normal"
+      }
+    ],
+    "file": "media/1124ddb21d4fc55ca1529e55ef2f7fd3bd84e9a1b2a915b63058c4339af07a8a.png",
+    "sha256": "1124ddb21d4fc55ca1529e55ef2f7fd3bd84e9a1b2a915b63058c4339af07a8a",
+    "bytes": 351
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/BotOikaXMeitOXyfP6JN2",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.-.normal"
+      }
+    ],
+    "file": "media/2ff70ad2d5a354e54357690fe2e6980826b785c0bc81254d8d0c9bfcf60df404.png",
+    "sha256": "2ff70ad2d5a354e54357690fe2e6980826b785c0bc81254d8d0c9bfcf60df404",
+    "bytes": 452
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/6N2O70gyGLuE9gRVCZdz3",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.n.normal"
+      }
+    ],
+    "file": "media/db4bef5d46c724389fa12ef13a8eca6982a41cb6635b97fc2ea87706eb8bd6a4.png",
+    "sha256": "db4bef5d46c724389fa12ef13a8eca6982a41cb6635b97fc2ea87706eb8bd6a4",
+    "bytes": 259
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fpawn1.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1t.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1t.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1p.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1p.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1q.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1q.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1w.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1w.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1v.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1v.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1u.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1u.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1s.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1s.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1r.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1r.highlighted"
+      }
+    ],
+    "file": "media/95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c.png",
+    "sha256": "95d6bc1ace208e36522a5e6a772d53d7fd116a749f57832485e9dc4115dd839c",
+    "bytes": 481
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/tQGfhZOT-5lnxk0u3b7eV",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1f.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1c.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1g.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1b.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1d.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1e.normal"
+      }
+    ],
+    "file": "media/70f9411cd2a1411f8d4f6a963b8008476238572fd0e08ad55450d478d8f58679.png",
+    "sha256": "70f9411cd2a1411f8d4f6a963b8008476238572fd0e08ad55450d478d8f58679",
+    "bytes": 302
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FOI6OJbxpl4YkvvD6",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1E.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1D.normal"
+      }
+    ],
+    "file": "media/a4c3eae1c02efa6c54d5b68e9e688ec6304cd9e3df75e6e776b0d6670e5148a0.png",
+    "sha256": "a4c3eae1c02efa6c54d5b68e9e688ec6304cd9e3df75e6e776b0d6670e5148a0",
+    "bytes": 373
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/BUG15xAld9T8mjbI6qFapc",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1H.normal"
+      }
+    ],
+    "file": "media/7d278366b04464fa8d60ed34fbd9bd7b129734662214c5f7b9b11cbd8d805f4c.png",
+    "sha256": "7d278366b04464fa8d60ed34fbd9bd7b129734662214c5f7b9b11cbd8d805f4c",
+    "bytes": 386
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/P2Zn0Jr83tWDbiONAvVsLw",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1H.highlighted"
+      }
+    ],
+    "file": "media/131a4b9f7040506f15b1c2d150f41ba7072c411d027fc08e227f5f79696ce924.png",
+    "sha256": "131a4b9f7040506f15b1c2d150f41ba7072c411d027fc08e227f5f79696ce924",
+    "bytes": 523
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FZpKLZJBjvqJezOLu",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.b.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.c.normal"
+      }
+    ],
+    "file": "media/feb52bb39481c2ad77b91e67d08e0c85af3c1b9fa4367bbe6c509136f8924b00.png",
+    "sha256": "feb52bb39481c2ad77b91e67d08e0c85af3c1b9fa4367bbe6c509136f8924b00",
+    "bytes": 565
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FE3pSJXRY4hyKm4Qf",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.Y.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.X.normal"
+      }
+    ],
+    "file": "media/c1af739a68c815c6cdc50e4a4603c23c421c306595776b4d4e3a118027e1f67c.png",
+    "sha256": "c1af739a68c815c6cdc50e4a4603c23c421c306595776b4d4e3a118027e1f67c",
+    "bytes": 547
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/ceHKiT1WYSPEvF20ydfjok",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1Z.normal"
+      }
+    ],
+    "file": "media/1a892c90a712848a36f999be741d97df9acadcac8ae88dd34f2cd8627843790f.png",
+    "sha256": "1a892c90a712848a36f999be741d97df9acadcac8ae88dd34f2cd8627843790f",
+    "bytes": 6305
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fknight1.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1i.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1i.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1n.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1n.highlighted"
+      }
+    ],
+    "file": "media/e96bc760326048d93ec4d490babd7521530fb22df54449b0b8ca728d3c96407c.png",
+    "sha256": "e96bc760326048d93ec4d490babd7521530fb22df54449b0b8ca728d3c96407c",
+    "bytes": 601
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fbishop1.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1j.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1j.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1m.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1m.highlighted"
+      }
+    ],
+    "file": "media/a3cc25d53d4d342f35c4f00d8064d0de33f5f0c1c9abaf0c51207f5d25c6bdad.png",
+    "sha256": "a3cc25d53d4d342f35c4f00d8064d0de33f5f0c1c9abaf0c51207f5d25c6bdad",
+    "bytes": 549
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/7gFoBzWHclXAdbeOKv6Em",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1W.normal"
+      }
+    ],
+    "file": "media/190321a0a45439ae379684afd78c70163c232d5d9dd764a25bd82c5eb3cc6a6d.png",
+    "sha256": "190321a0a45439ae379684afd78c70163c232d5d9dd764a25bd82c5eb3cc6a6d",
+    "bytes": 1538
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/LVBk2SQlk_tEY58reSXVz",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.x.normal"
+      }
+    ],
+    "file": "media/b06d085cb7bfb6f0a995347ff8b7ae8cd8fd9dbe568618241e370592f74dcf6d.png",
+    "sha256": "b06d085cb7bfb6f0a995347ff8b7ae8cd8fd9dbe568618241e370592f74dcf6d",
+    "bytes": 735
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fking1.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1k.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1k.highlighted"
+      }
+    ],
+    "file": "media/e0051ea932b0d26dfb11131941ba389b3edec78846e482046be66c77347892f7.png",
+    "sha256": "e0051ea932b0d26dfb11131941ba389b3edec78846e482046be66c77347892f7",
+    "bytes": 547
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/cpO_XhF56FQlp-ENSVPfL",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.s.normal"
+      }
+    ],
+    "file": "media/11b74b2d2c96d10dc0f29df05489f4a8a696989663793a28195e3d0140e8057c.png",
+    "sha256": "11b74b2d2c96d10dc0f29df05489f4a8a696989663793a28195e3d0140e8057c",
+    "bytes": 245
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FxeRvvthhoDUD4vHu",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1M.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1N.normal"
+      }
+    ],
+    "file": "media/4d82a7c17af03ea57b902ff08687ce82d48eb2575bc5f3249c0b1bd0ee5c7b2d.png",
+    "sha256": "4d82a7c17af03ea57b902ff08687ce82d48eb2575bc5f3249c0b1bd0ee5c7b2d",
+    "bytes": 356
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/Vbo7qZlL4qKHQfrTMRU_n",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.o.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.p.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.q.normal"
+      }
+    ],
+    "file": "media/28b89418b13bb9cc7b440d645f2e230db4ed6ae3f4d55c1270e96cac78e2f3bd.png",
+    "sha256": "28b89418b13bb9cc7b440d645f2e230db4ed6ae3f4d55c1270e96cac78e2f3bd",
+    "bytes": 257
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/Gq_ebovfmh50AmcYyTS8H",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.i.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.r.normal"
+      }
+    ],
+    "file": "media/53618012823a202b9b49f231cd158567cdb240cf74ddc68fffa7438fc03736c2.png",
+    "sha256": "53618012823a202b9b49f231cd158567cdb240cf74ddc68fffa7438fc03736c2",
+    "bytes": 261
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Fqueen1.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1l.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1l.highlighted"
+      }
+    ],
+    "file": "media/92296de2dccc7ba580ecfd664e376ad88b5bd9f9f98787adcbad989ba21b0927.png",
+    "sha256": "92296de2dccc7ba580ecfd664e376ad88b5bd9f9f98787adcbad989ba21b0927",
+    "bytes": 557
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/manually-uploaded%2Frwe%2Fchess%2Frook1.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1h.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1h.highlighted"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1o.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.1o.highlighted"
+      }
+    ],
+    "file": "media/bd11589854adfa87895f070a8055f1ad864af0dc04278ffb27126fce9481447d.png",
+    "sha256": "bd11589854adfa87895f070a8055f1ad864af0dc04278ffb27126fce9481447d",
+    "bytes": 536
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/A8A_-PWTXTOemQ02Oww1m",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.C.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.M.normal"
+      }
+    ],
+    "file": "media/58eedf28e63a2bc7ea8dc20b288f0224e6d18ac952ab45cfc36c4e0ffd5aaf92.png",
+    "sha256": "58eedf28e63a2bc7ea8dc20b288f0224e6d18ac952ab45cfc36c4e0ffd5aaf92",
+    "bytes": 759
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/s-Nh6UL7410zAtL0XOr6U",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.y.normal"
+      }
+    ],
+    "file": "media/735ab6ec3a3e5b3f9a215bebb7fbe763abbd340d44a6bea50717f82643cb07c8.png",
+    "sha256": "735ab6ec3a3e5b3f9a215bebb7fbe763abbd340d44a6bea50717f82643cb07c8",
+    "bytes": 457
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/-iaD3f3U6RiQIpd0NoWqT",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1Y.normal"
+      }
+    ],
+    "file": "media/6cd2e67b8870ca0ad53bd8b872d1e169f061c54f70471d2e9c1fecc18387f472.png",
+    "sha256": "6cd2e67b8870ca0ad53bd8b872d1e169f061c54f70471d2e9c1fecc18387f472",
+    "bytes": 10891
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-sounds%2FbqEVsgkgJUCZRO52",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1Y.sound"
+      }
+    ],
+    "file": "media/7a55e2e63859ea6a1be54c0d0b997bd8872d594df291c161c57b454d44b13aeb.mp3",
+    "sha256": "7a55e2e63859ea6a1be54c0d0b997bd8872d594df291c161c57b454d44b13aeb",
+    "bytes": 828075
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/BUD-ZRFSqIB2Z1UTHM1Ap",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.z.normal"
+      }
+    ],
+    "file": "media/9ad777a6317097ef39962322f8bf03f349ba6f86c5c083dfc56f058d1c1250e7.png",
+    "sha256": "9ad777a6317097ef39962322f8bf03f349ba6f86c5c083dfc56f058d1c1250e7",
+    "bytes": 455
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2Fr8gNLBdq1RKhLYFG",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.e.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.d.normal"
+      }
+    ],
+    "file": "media/713bc3f36c71891ab723940f1ba95266c1329bbdf6ba0c93d6fc8b60a2a96a12.png",
+    "sha256": "713bc3f36c71891ab723940f1ba95266c1329bbdf6ba0c93d6fc8b60a2a96a12",
+    "bytes": 899
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/dEQacDcFn5EE1fHZNFIIW",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1G.normal"
+      }
+    ],
+    "file": "media/0b8da48d7a64f47eed05113a604b59140716edfe805371b2feefe53aa7252adf.png",
+    "sha256": "0b8da48d7a64f47eed05113a604b59140716edfe805371b2feefe53aa7252adf",
+    "bytes": 463
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/VgGZt39ZRbK7CUXi9c1Tf",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.v.normal"
+      }
+    ],
+    "file": "media/68dd9b73b9bbdb9579f64795a7dfec71f57ebac1290a48c50e119f4b2cde46d0.png",
+    "sha256": "68dd9b73b9bbdb9579f64795a7dfec71f57ebac1290a48c50e119f4b2cde46d0",
+    "bytes": 252
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FE0Mn3bz8OHQkOtIR",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.Z.normal"
+      },
+      {
+        "map": "office-socials",
+        "location": "objects.a.normal"
+      }
+    ],
+    "file": "media/6ab00a8ccb5aee8951ce78c79edf7c9c8b95dfb9bf9ea01e69b4b6d98af4fa9a.png",
+    "sha256": "6ab00a8ccb5aee8951ce78c79edf7c9c8b95dfb9bf9ea01e69b4b6d98af4fa9a",
+    "bytes": 922
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/uploads/7O8e3S08lvQGOW3N/uOAwbytpDXCMNav1gxzmUJ",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1a.normal"
+      }
+    ],
+    "file": "media/cdbcedeba47cfa8d91606eef577d26106f2a747b144adda901bddba97ace7ea7.png",
+    "sha256": "cdbcedeba47cfa8d91606eef577d26106f2a747b144adda901bddba97ace7ea7",
+    "bytes": 1833
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/0TEGU3pLTXkYFHMtLkNAg",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.f.normal"
+      }
+    ],
+    "file": "media/e95317edad9d2e912b1a47a11875b196da95bf5c9b8d4822a3da139a9ae68216.png",
+    "sha256": "e95317edad9d2e912b1a47a11875b196da95bf5c9b8d4822a3da139a9ae68216",
+    "bytes": 252
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/remote-work%2Fror%2Fdarkcastle.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.2B.normal"
+      }
+    ],
+    "file": "media/3d7b4929a347e22adc10565599956a5588afefc5d828d3bdb36936633bf26bec.png",
+    "sha256": "3d7b4929a347e22adc10565599956a5588afefc5d828d3bdb36936633bf26bec",
+    "bytes": 4368
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/remote-work%2Fror%2Fdarkcastle_active.png",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.2B.highlighted"
+      }
+    ],
+    "file": "media/9df677b5555734fb53ccf188276e804793a3e3e48daabe2a16d3f2d76c9916be.png",
+    "sha256": "9df677b5555734fb53ccf188276e804793a3e3e48daabe2a16d3f2d76c9916be",
+    "bytes": 4582
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/Njjfm8g6txEf9Etk6AtSe",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1I.normal"
+      }
+    ],
+    "file": "media/7188fb388e199abe257b2ac7184f9ef29b75d28fbf6114c0e9ba8ba8a8301374.png",
+    "sha256": "7188fb388e199abe257b2ac7184f9ef29b75d28fbf6114c0e9ba8ba8a8301374",
+    "bytes": 2587
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/iRaRLzuoiKSo6nfaaWh40",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.l.normal"
+      }
+    ],
+    "file": "media/fbb226199ec33f4d93ac97e32a109878390bac0ff0dc49b349405f490779b829.png",
+    "sha256": "fbb226199ec33f4d93ac97e32a109878390bac0ff0dc49b349405f490779b829",
+    "bytes": 262
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/hqd2_5_AknxtrEMV7Fp3f",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1A.normal"
+      }
+    ],
+    "file": "media/90968d06c2aef0f2756cbd5c7d94a5f463c33a93be829e0bf6d309289b91820e.png",
+    "sha256": "90968d06c2aef0f2756cbd5c7d94a5f463c33a93be829e0bf6d309289b91820e",
+    "bytes": 169
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/zlQhjZL9TljYi5R9dlCRB",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1A.highlighted"
+      }
+    ],
+    "file": "media/d1723edc6e93f6d322eb53f909ba58e102545452f67def8655ef931d9c408246.png",
+    "sha256": "d1723edc6e93f6d322eb53f909ba58e102545452f67def8655ef931d9c408246",
+    "bytes": 249
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/fdlvhiYpnrdYh02iL1ZQh",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1K.normal"
+      }
+    ],
+    "file": "media/a7d9d16a4aa82c6714dc5a0ebeaf876da1909ca90ea0a292b3eb5fb3753a8c54.png",
+    "sha256": "a7d9d16a4aa82c6714dc5a0ebeaf876da1909ca90ea0a292b3eb5fb3753a8c54",
+    "bytes": 4801
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/V0BLo0Jvjal9BMs5HBiIb",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1F.normal"
+      }
+    ],
+    "file": "media/dfa9b53e60015cff02efef95aa9201dd5330f61cd32c8c9d5609461a36f80c36.png",
+    "sha256": "dfa9b53e60015cff02efef95aa9201dd5330f61cd32c8c9d5609461a36f80c36",
+    "bytes": 466
+  },
+  {
+    "source": "https://cdn.gather.town/storage.googleapis.com/gather-town.appspot.com/internal-dashboard/images/NGtrb1aTWTHan7MnH1W1-",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1L.normal"
+      }
+    ],
+    "file": "media/f7fc0bbda2b6ad1af6a0800ecb26dd491878df49d883c3d6f4a27a7cd2c03f60.png",
+    "sha256": "f7fc0bbda2b6ad1af6a0800ecb26dd491878df49d883c3d6f4a27a7cd2c03f60",
+    "bytes": 5142
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FnQIEQCMu2OBHi20G",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.1J.normal"
+      }
+    ],
+    "file": "media/945b0b05b2d8db3cfe6bc3652145cfb575eb62cf0afd1b8f126667d408a834e9.png",
+    "sha256": "945b0b05b2d8db3cfe6bc3652145cfb575eb62cf0afd1b8f126667d408a834e9",
+    "bytes": 3562
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-upload%2FVIWc0l1ky8ZzQ5gm",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.w.normal"
+      }
+    ],
+    "file": "media/d756d34737e62c1556094fcfc097051274e0649da6f898eb1ad58f80981da444.png",
+    "sha256": "d756d34737e62c1556094fcfc097051274e0649da6f898eb1ad58f80981da444",
+    "bytes": 1116
+  },
+  {
+    "source": "https://cdn.gather.town/v0/b/gather-town.appspot.com/o/internal-dashboard-sounds%2F8Q9PxE0l5Q6VAULP",
+    "usages": [
+      {
+        "map": "office-socials",
+        "location": "objects.w.sound"
+      }
+    ],
+    "file": "media/505e9db49dfa38505603de2c3500f98d85bf9b0b18a2a01b05e930f005d011ba.mp3",
+    "sha256": "505e9db49dfa38505603de2c3500f98d85bf9b0b18a2a01b05e930f005d011ba",
+    "bytes": 479494
+  }
+]

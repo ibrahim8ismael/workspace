@@ -5,6 +5,16 @@ import {
 } from '../commons-preview/avatar-position-playback';
 
 describe('orthogonal Studio avatar position playback', () => {
+  it('shows local Gather movement earlier without advancing past the server position', () => {
+    const local = new AvatarPositionPlayback({ x: 16, y: 16 }, 0, 60);
+    const remote = new AvatarPositionPlayback({ x: 16, y: 16 }, 0);
+    for (const playback of [local, remote]) playback.record({ x: 48, y: 16 }, 500, false);
+    expect(local.positionAt(530).x).toBeGreaterThan(16);
+    expect(remote.positionAt(530).x).toBe(16);
+    expect(local.positionAt(560).x).toBe(48);
+    expect(local.positionAt(800).x).toBe(48);
+  });
+
   it('fills a slow authoritative update with intermediate points and settles exactly', () => {
     const playback = new AvatarPositionPlayback({ x: 304, y: 560 }, 1000);
     playback.record({ x: 275.33, y: 560 }, 1153, false);

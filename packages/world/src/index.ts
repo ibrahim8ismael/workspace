@@ -56,3 +56,12 @@ export type {
   WorkspaceLayoutPresetId,
   WorkspaceLayoutTemplateId,
 } from './workspace-layout.js';
+export {
+  GATHER_RECEPTION,
+  type GatherFloorSize,
+  gatherDeskDetails,
+  gatherFloorViewport,
+  gatherDeskArtworkToHide,
+  GATHER_MIN_DESKS,
+  GATHER_MAX_DESKS,
+} from './gather-main.js';

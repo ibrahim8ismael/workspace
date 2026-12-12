@@ -1,0 +1,36 @@
+{
+  "space": "helloworld",
+  "maps": [
+    {
+      "id": "office-main",
+      "name": "Main Office Floor",
+      "dimensions": [
+        60,
+        60
+      ],
+      "objects": 143,
+      "spawns": 5,
+      "portals": 2,
+      "assetReferences": 93
+    },
+    {
+      "id": "office-socials",
+      "name": "Social Area",
+      "dimensions": [
+        87,
+        65
+      ],
+      "objects": 140,
+      "spawns": 8,
+      "portals": 2,
+      "assetReferences": 70
+    }
+  ],
+  "distinctAssetPaths": 162,
+  "verified": [
+    "Collision dimensions and values",
+    "Walkable spawn tiles",
+    "Portal source reachability from spawn tiles",
+    "Portal destinations exist and are walkable"
+  ]
+}

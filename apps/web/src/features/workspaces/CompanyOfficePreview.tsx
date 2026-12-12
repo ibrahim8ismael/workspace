@@ -13,6 +13,10 @@ import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
+  CircleCheck,
+  CircleMinus,
+  Clock3,
+  Check,
   Hand,
   Bell,
   ChevronDown,
@@ -95,9 +99,9 @@ const LiveCommonsScene = lazy(() =>
 );
 
 const availabilityOptions = [
-  { value: 'available', label: 'Available' },
-  { value: 'busy', label: 'Busy' },
-  { value: 'away', label: 'Away' },
+  { value: 'available', label: 'Available', icon: CircleCheck },
+  { value: 'busy', label: 'Busy', icon: CircleMinus },
+  { value: 'away', label: 'Away', icon: Clock3 },
 ] as const;
 const proximityVoiceEnabled = import.meta.env.VITE_PROXIMITY_VOICE_ENABLED !== 'false';
 function closeDisclosureOnEscape(event: ReactKeyboardEvent<HTMLDetailsElement>) {
@@ -120,11 +124,13 @@ function OfficeAvailability({
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const currentLabel = availabilityOptions.find(({ value }) => value === availability)?.label;
+  const current =
+    availabilityOptions.find(({ value }) => value === availability) ?? availabilityOptions[0];
+  const StatusIcon = current.icon;
 
   return (
     <div
-      className="office-map-disclosure"
+      className="office-map-disclosure office-status-picker"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
@@ -137,20 +143,19 @@ function OfficeAvailability({
     >
       <button
         ref={trigger}
-        className="office-availability-button"
+        className={`media-control office-status-button is-${availability}`}
         type="button"
         aria-label="Set availability"
-        aria-description={currentLabel}
+        aria-description={current.label}
+        title={`Set availability · ${current.label}`}
         aria-expanded={open}
         onClick={() => setOpen((shown) => !shown)}
       >
-        <span className={`status-dot ${availability}`} aria-hidden="true" />
-        {currentLabel}
-        <ChevronDown size={13} aria-hidden="true" />
+        <StatusIcon size={19} aria-hidden="true" />
       </button>
       {open && (
         <div className="office-map-disclosure-panel" role="group" aria-label="Availability">
-          {availabilityOptions.map(({ value, label }) => (
+          {availabilityOptions.map(({ value, label, icon: Icon }) => (
             <button
               key={value}
               className="dashboard-secondary"
@@ -158,10 +163,15 @@ function OfficeAvailability({
               aria-pressed={availability === value}
               aria-disabled={pending || availability === value}
               onClick={() => {
-                if (!pending && availability !== value) onChange(value);
+                if (pending) return;
+                if (availability !== value) onChange(value);
+                setOpen(false);
+                trigger.current?.focus();
               }}
             >
+              <Icon size={16} className={`is-${value}`} aria-hidden="true" />
               {label}
+              {availability === value && <Check size={15} aria-hidden="true" />}
             </button>
           ))}
         </div>
@@ -240,6 +250,7 @@ export function CompanyOfficePreview({
     microphonePermission.getSnapshot,
     microphonePermission.getSnapshot,
   );
+  const [micStarting, setMicStarting] = useState(false);
   const [permissionWaitLong, setPermissionWaitLong] = useState(false);
   const entryAudio = useSyncExternalStore(
     entryMicrophone.subscribe,
@@ -875,6 +886,21 @@ export function CompanyOfficePreview({
     }
     setPermissionWaitLong(false);
     setProximityAudioError('');
+    // A connected room acquires the real microphone track itself. Avoid opening
+    // and immediately stopping a second stream just to probe permission.
+    if (activeVoiceContextKey && proximityAudioStatus === 'muted') {
+      if (micStarting) return;
+      setMicStarting(true);
+      try {
+        if (await session.setMicrophoneEnabled(true)) {
+          microphonePermission.markGranted();
+          microphoneSetup.remember();
+        }
+      } finally {
+        setMicStarting(false);
+      }
+      return;
+    }
     const browserState = await currentMediaPermission('microphone');
     const current = client.getSnapshot();
     if (current.status !== 'connected' || current.ready?.participationId !== participationId)
@@ -1178,7 +1204,7 @@ export function CompanyOfficePreview({
     meetingScreenShareState.status,
   );
   const screenShareConversation =
-    activeVoiceConversation?.kind === 'meeting' ||
+    (activeVoiceConversation?.kind === 'meeting' && sharedMeeting) ||
     (activeVoiceConversation?.kind === 'proximity' && proximityVoiceEnabled)
       ? activeVoiceConversation
       : null;
@@ -1190,14 +1216,17 @@ export function CompanyOfficePreview({
         ? 'Open the office in a supported desktop browser to share your screen.'
         : !screenShareConversation
           ? 'Join a meeting or nearby conversation to share your screen.'
-          : activeScreenSharePresentation
-            ? `${screenPresenterName} is already presenting.`
-            : 'Share screen';
+          : !meetingMediaConnected
+            ? 'Waiting for the media connection…'
+            : activeScreenSharePresentation
+              ? `${screenPresenterName} is already presenting.`
+              : 'Share screen';
   const screenShareDisabled =
     !sharingScreen &&
     (screenSharePending ||
       !desktopScreenShareSupported ||
       !screenShareConversation ||
+      !meetingMediaConnected ||
       !!activeScreenSharePresentation);
 
   const invitationZoneId = activeMeetingConversation?.zoneId;
@@ -1441,6 +1470,7 @@ export function CompanyOfficePreview({
           role="status"
           aria-live="polite"
         >
+          <Hand size={18} aria-hidden="true" />
           {waveNotice.senderName} waved to you.
         </div>
       )}
@@ -1644,14 +1674,6 @@ export function CompanyOfficePreview({
             </button>
           </div>
 
-          <div className="floor-selector">
-            <LayoutGrid size={15} />
-            <span>Floor 1</span>
-            <span className="office-floor-map-name">{mapName}</span>
-          </div>
-          <p className="office-sidebar-summary">
-            Choose a room on the map and talk with your team.
-          </p>
           <WorkspacePeopleDirectory
             client={client}
             members={workspaceMembers}
@@ -1951,15 +1973,6 @@ export function CompanyOfficePreview({
           <>
             <div className="office-map-overlays">
               <div className="office-map-heading">
-                <strong>{connected ? `Live ${mapName} office` : `${mapName} office`}</strong>
-                <span className="office-preview-badge">{connected ? 'Live' : 'Read only'}</span>
-                {connected && self && (
-                  <OfficeAvailability
-                    availability={self.availability}
-                    pending={officeActionPending}
-                    onChange={(value) => void runOfficeAction(() => client.setAvailability(value))}
-                  />
-                )}
                 {connected && !meetingView && self?.seatId && (
                   <button
                     className="dashboard-secondary"
@@ -2288,6 +2301,15 @@ export function CompanyOfficePreview({
               </span>
               {connected ? (
                 <>
+                  {connected && self && (
+                    <OfficeAvailability
+                      availability={self.availability}
+                      pending={officeActionPending}
+                      onChange={(value) =>
+                        void runOfficeAction(() => client.setAvailability(value))
+                      }
+                    />
+                  )}
                   {audioPlaybackBlocked && (
                     <button
                       className="media-control muted"
@@ -2323,7 +2345,8 @@ export function CompanyOfficePreview({
                     title={microphoneHelp}
                     aria-describedby="office-microphone-help"
                     aria-pressed={microphoneEnabled}
-                    disabled={!proximityVoiceEnabled && !activeVideoCall}
+                    aria-busy={micStarting}
+                    disabled={micStarting || (!proximityVoiceEnabled && !activeVideoCall)}
                     onClick={() => void toggleConversationMicrophone()}
                   >
                     {microphoneEnabled ? <Mic size={19} /> : <MicOff size={19} />}
@@ -2363,28 +2386,29 @@ export function CompanyOfficePreview({
                   ) : (
                     <LocalCameraControl key={account.id} accountId={account.id} />
                   )}
-                  {screenSharingEnabled && (
-                    <button
-                      className={`media-control office-share-control ${sharingScreen ? 'enabled' : ''}`}
-                      type="button"
-                      aria-label={sharingScreen ? 'Stop sharing' : 'Share screen'}
-                      aria-pressed={sharingScreen}
-                      aria-disabled={screenShareDisabled}
-                      aria-description={screenShareDisabled ? screenShareHelp : undefined}
-                      aria-busy={screenSharePending}
-                      title={screenShareHelp}
-                      onClick={() => {
-                        if (sharingScreen) void meetingScreenShare.stop();
-                        else if (!screenShareDisabled) startMeetingScreenShare();
-                      }}
-                    >
-                      {sharingScreen ? (
-                        <MonitorOff size={19} aria-hidden="true" />
-                      ) : (
-                        <MonitorUp size={19} aria-hidden="true" />
-                      )}
-                    </button>
-                  )}
+                  {screenSharingEnabled &&
+                    (screenShareConversation || sharingScreen || screenSharePending) && (
+                      <button
+                        className={`media-control office-share-control ${sharingScreen ? 'enabled' : ''}`}
+                        type="button"
+                        aria-label={sharingScreen ? 'Stop sharing' : 'Share screen'}
+                        aria-pressed={sharingScreen}
+                        aria-disabled={screenShareDisabled}
+                        aria-description={screenShareDisabled ? screenShareHelp : undefined}
+                        aria-busy={screenSharePending}
+                        title={screenShareHelp}
+                        onClick={() => {
+                          if (sharingScreen) void meetingScreenShare.stop();
+                          else if (!screenShareDisabled) startMeetingScreenShare();
+                        }}
+                      >
+                        {sharingScreen ? (
+                          <MonitorOff size={19} aria-hidden="true" />
+                        ) : (
+                          <MonitorUp size={19} aria-hidden="true" />
+                        )}
+                      </button>
+                    )}
                   <button
                     className="icon-button leave-meeting"
                     type="button"

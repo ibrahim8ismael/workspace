@@ -15,6 +15,7 @@ import commonsManifest from '@gather/assets/manifests/commons-map.json' with { t
 import vivoManifest from '@gather/assets/manifests/vivo-map.json' with { type: 'json' };
 import {
   claimableDesks,
+  trustedOfficeMap,
   workspaceLayoutOfficeMap,
 } from '../dist/modules/office/office-map-registry.js';
 import { WorkspaceRoomAccess } from '../dist/modules/office/runtime/room-access.js';
@@ -86,6 +87,28 @@ function meetingFixture(count = 3, screenSharingEnabled = true) {
   };
   return { runtime, actors, reservations, room, join, currentMeeting, operate };
 }
+
+describe('Gather layout versions', () => {
+  it('resolves both published and compact desks by version without accepting mismatched layouts', () => {
+    const preset = 'gather-hello-world';
+    const layout = generateWorkspaceLayoutPreset(preset, 5);
+    const compact = workspaceLayoutOfficeMap(layout, preset);
+    const published = workspaceLayoutOfficeMap(layout, preset, 'full');
+    const earlier = workspaceLayoutOfficeMap(layout, preset, 'compact-v1');
+    expect(compact.manifest.mapVersion).not.toBe(published.manifest.mapVersion);
+    for (const map of [published, earlier, compact]) {
+      const version = map.manifest.mapVersion;
+      const resolved = trustedOfficeMap(version, layout, preset);
+      expect(resolved?.geometry).toEqual(map.geometry);
+      expect(
+        trustedOfficeMap(version, generateWorkspaceLayoutPreset(preset, 6), preset),
+      ).toBeNull();
+    }
+    expect(claimableDesks(published)[0]).toMatchObject({ claimArea: { tx: 15, ty: 50 } });
+    expect(claimableDesks(earlier)[0]).toMatchObject({ claimArea: { tx: 5, ty: 3 } });
+    expect(claimableDesks(compact)[0]).toMatchObject({ claimArea: { tx: 1, ty: 1 } });
+  });
+});
 
 describe('personal office entry', () => {
   it('cleans only temporary items in the actor’s currently occupied, claimed office', () => {
@@ -838,6 +861,49 @@ describe('office runtime reservations', () => {
     expect(() =>
       runtime.reserve(ticket(OFFICE_LIMITS.maxParticipants + 1), 'overflow-socket'),
     ).not.toThrow();
+  });
+
+  it('moves Gather routes faster than keyboard input and stops at the authorized tile center', () => {
+    const publishedPreset = 'gather-hello-world';
+    const publishedLayout = generateWorkspaceLayoutPreset(publishedPreset, 10);
+    const map = workspaceLayoutOfficeMap(publishedLayout, publishedPreset);
+    const actor = {
+      ...ticket(1, map.manifest.mapVersion),
+      publishedLayout,
+      publishedPreset,
+    } as const;
+    const move = (route: boolean) => {
+      const runtime = new OfficeRuntimeService();
+      const { participationId, ready } = runtime.reserve(actor, 'walker');
+      const start = ready.snapshot.participants[0]!.position;
+      const { tx, ty } = pixelToTile(start);
+      const now = performance.now();
+      const send = (steps: number) =>
+        runtime.setMovementIntent(
+          actor.officeId,
+          actor.workspaceId,
+          actor.userId,
+          'walker',
+          participationId,
+          {
+            eventId: randomUUID(),
+            officeEpoch: actor.officeEpoch,
+            sequence: 1,
+            dx: 0,
+            dy: route ? 0 : -1,
+            ...(route && { waypoint: { tx, ty: ty - steps } }),
+          },
+          now,
+        );
+      if (route) expect(send(2)).toBe('conflict');
+      expect(send(1)).toBeNull();
+      runtime.tick(actor.officeId, now + 50);
+      const next = runtime.tick(actor.officeId, now + 100)?.delta.participants[0]!.position;
+      expect(next?.x).toBe(start.x);
+      return start.y - next!.y;
+    };
+    expect(move(false)).toBeCloseTo(OFFICE_LIMITS.movementSpeedPixelsPerSecond / 10);
+    expect(move(true)).toBe(map.geometry.tileSize);
   });
 
   it('coalesces monotonic movement intent and broadcasts bounded server-time motion', () => {

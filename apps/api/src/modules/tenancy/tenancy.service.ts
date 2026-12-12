@@ -45,7 +45,6 @@ import type { ApiEnvironment } from '../../platform/config/environment.js';
 import { inviteLinkKey, openInviteLink, sealInviteLink } from './invite-link-secret.js';
 import { invariant } from '../../platform/http/errors.js';
 import {
-  APPROVED_OFFICE_MAP_VERSION,
   claimableDesks,
   trustedOfficeMap,
   workspaceOfficeMapVersion,
@@ -98,7 +97,12 @@ function layoutSnapshot(office: OfficeRecord): WorkspaceLayoutSnapshot {
     publishedMapVersion: office.mapVersion,
     hasUnpublishedChanges:
       (office.draftPreset ?? office.publishedPreset) !== office.publishedPreset ||
-      !isDeepStrictEqual(placements, office.publishedLayout),
+      !isDeepStrictEqual(placements, office.publishedLayout) ||
+      // A legacy Gather floor can have the same placement count but different bounds.
+      (office.publishedPreset === 'gather-hello-world' &&
+        office.publishedLayout !== undefined &&
+        workspaceLayoutOfficeMap(office.publishedLayout, office.publishedPreset).manifest
+          .mapVersion !== office.mapVersion),
   });
 }
 
@@ -290,23 +294,23 @@ export class TenancyService {
           ],
           { session: tx },
         );
-        const preset = input.officeTemplate === 'svg' ? undefined : input.officeTemplate;
-        const presetLayout =
-          preset && generateWorkspaceLayoutPreset(preset, input.privateOfficeCount);
-        const initialMap = presetLayout
-          ? {
-              mapVersion: workspaceLayoutOfficeMap(presetLayout, preset).manifest.mapVersion,
-              publishedLayout: presetLayout,
-              publishedPreset: preset,
-            }
-          : input.officeTemplate === 'svg'
-            ? { mapVersion: starterMapVersion, publishedLayout: starterLayout }
-            : {
-                mapVersion:
-                  input.roomCount === undefined
-                    ? APPROVED_OFFICE_MAP_VERSION
-                    : workspaceOfficeMapVersion(input.roomCount),
-              };
+        let initialMap: Pick<OfficeRecord, 'mapVersion' | 'publishedLayout' | 'publishedPreset'>;
+        if (input.officeTemplate === 'svg') {
+          initialMap = { mapVersion: starterMapVersion, publishedLayout: starterLayout };
+        } else if (input.roomCount !== undefined) {
+          initialMap = { mapVersion: workspaceOfficeMapVersion(input.roomCount) };
+        } else {
+          const preset = input.officeTemplate ?? 'gather-hello-world';
+          const layout = generateWorkspaceLayoutPreset(
+            preset,
+            preset === 'gather-hello-world' ? input.deskCount : input.privateOfficeCount,
+          );
+          initialMap = {
+            mapVersion: workspaceLayoutOfficeMap(layout, preset).manifest.mapVersion,
+            publishedLayout: layout,
+            publishedPreset: preset,
+          };
+        }
         await this.models.offices.create(
           [{ _id: randomUUID(), workspaceId: workspace._id, ...initialMap, createdAt: new Date() }],
           { session: tx },

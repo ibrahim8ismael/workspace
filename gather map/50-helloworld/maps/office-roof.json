@@ -1,0 +1,3254 @@
+{
+  "announcer": [
+    {
+      "x": 38,
+      "y": 21
+    }
+  ],
+  "useDrawnBG": false,
+  "floors": {},
+  "dimensions": [
+    62,
+    51
+  ],
+  "description": "totally blank -- start from scratch!",
+  "collisions": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAABAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAEAAQAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEBAQAAAAAAAAAAAAAAAAAAAAEBAAAAAQEAAAAAAQABAQEBAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAQEAAAABAQEBAQABAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAEAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAABAQEBAQEAAAAAAQAAAQAAAAAAAAAAAAAAAQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAEBAQEBAQAAAAABAAABAAAAAAEAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "id": "office-roof",
+  "objectSizes": 32,
+  "portals": [
+    {
+      "targetX": 19,
+      "x": 31,
+      "y": 31,
+      "targetY": 19,
+      "targetMap": "office-main"
+    },
+    {
+      "y": 31,
+      "targetX": 20,
+      "targetY": 19,
+      "x": 32,
+      "targetMap": "office-main"
+    }
+  ],
+  "mostRecentUpdateId": 4019233026140405,
+  "spawns": [
+    {
+      "y": 28,
+      "x": 31
+    },
+    {
+      "y": 29,
+      "x": 31
+    },
+    {
+      "y": 29,
+      "x": 32
+    },
+    {
+      "x": 32,
+      "y": 28
+    }
+  ],
+  "walls": {},
+  "objects": {
+    "0": {
+      "x": 43,
+      "_tags": [
+        "rugs"
+      ],
+      "type": 0,
+      "width": 5,
+      "y": 28,
+      "properties": {},
+      "normal": "media/9ff6b533ef0f74ce676323b4ef29096144ef82e89bb2f21de054db032bf331ac.png",
+      "orientation": 0,
+      "templateId": "AntiqueFloralRug5x5 - ReDLINCy26JiZhnc7YEax",
+      "height": 5,
+      "color": "#d9a066",
+      "_name": "Floral rug (neutral) (3x3)",
+      "id": "AntiqueFloralRug5x5 - ReDLINCy26JiZhnc7YEax_4d255522-9af5-4ff2-8973-568585524487",
+      "zIndex": 0
+    },
+    "1": {
+      "_tags": [
+        "furniture",
+        "cafe"
+      ],
+      "templateId": "Iy4YQ2KaSr-AsQR7CYm-",
+      "properties": {},
+      "zIndex": 1,
+      "id": "RoundTablewithTableclothFancy - DgmbkdoWpX18BgTM6oHqa_29d9c252-75e0-4c38-8cc8-3c4ea27e51a2",
+      "orientation": 0,
+      "normal": "media/7e017e0438b9142fa55d78523065d9988e45665b32dd6b3cd78e7bf1c8f7953a.png",
+      "height": 2,
+      "width": 1,
+      "y": 30,
+      "x": 45,
+      "type": 0,
+      "scale": 1,
+      "color": "#454345",
+      "_name": "Round table with tablecloth (Fancy)"
+    },
+    "2": {
+      "width": 5,
+      "y": 23,
+      "type": 0,
+      "id": "AntiqueFloralRug5x5 - ReDLINCy26JiZhnc7YEax_e23ee739-6316-48aa-9718-44018e56d4f5",
+      "x": 44,
+      "_tags": [
+        "rugs"
+      ],
+      "height": 5,
+      "_name": "Floral rug (neutral) (3x3)",
+      "color": "#d9a066",
+      "normal": "media/9ff6b533ef0f74ce676323b4ef29096144ef82e89bb2f21de054db032bf331ac.png",
+      "properties": {},
+      "zIndex": 2,
+      "templateId": "AntiqueFloralRug5x5 - ReDLINCy26JiZhnc7YEax",
+      "orientation": 0
+    },
+    "3": {
+      "scale": 1,
+      "color": "#454345",
+      "y": 25,
+      "_name": "Round table with tablecloth (Fancy)",
+      "type": 0,
+      "id": "RoundTablewithTableclothFancy - DgmbkdoWpX18BgTM6oHqa_b116cdf4-09a7-4cd9-895b-d684c9b5e63b",
+      "templateId": "Iy4YQ2KaSr-AsQR7CYm-",
+      "properties": {},
+      "x": 46,
+      "height": 2,
+      "width": 1,
+      "normal": "media/7e017e0438b9142fa55d78523065d9988e45665b32dd6b3cd78e7bf1c8f7953a.png",
+      "zIndex": 3,
+      "orientation": 0,
+      "_tags": [
+        "furniture",
+        "cafe"
+      ]
+    },
+    "4": {
+      "height": 5,
+      "normal": "media/9ff6b533ef0f74ce676323b4ef29096144ef82e89bb2f21de054db032bf331ac.png",
+      "width": 5,
+      "_tags": [
+        "rugs"
+      ],
+      "zIndex": 4,
+      "id": "AntiqueFloralRug5x5 - ReDLINCy26JiZhnc7YEax_c929d1d3-5c97-4057-a13a-32f44580c2c1",
+      "type": 0,
+      "y": 24,
+      "templateId": "AntiqueFloralRug5x5 - ReDLINCy26JiZhnc7YEax",
+      "properties": {},
+      "color": "#d9a066",
+      "orientation": 0,
+      "_name": "Floral rug (neutral) (3x3)",
+      "x": 37
+    },
+    "5": {
+      "height": 2,
+      "normal": "media/7e017e0438b9142fa55d78523065d9988e45665b32dd6b3cd78e7bf1c8f7953a.png",
+      "_name": "Round table with tablecloth (Fancy)",
+      "scale": 1,
+      "color": "#454345",
+      "zIndex": 5,
+      "id": "RoundTablewithTableclothFancy - DgmbkdoWpX18BgTM6oHqa_2e975090-4433-4783-bd7c-0ee205919b9f",
+      "properties": {},
+      "x": 39,
+      "templateId": "Iy4YQ2KaSr-AsQR7CYm-",
+      "width": 1,
+      "orientation": 0,
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "cafe"
+      ],
+      "y": 26
+    },
+    "6": {
+      "width": 5,
+      "orientation": 0,
+      "type": 0,
+      "y": 29,
+      "x": 36,
+      "_tags": [
+        "rugs"
+      ],
+      "color": "#d9a066",
+      "zIndex": 6,
+      "_name": "Floral rug (neutral) (3x3)",
+      "id": "AntiqueFloralRug5x5 - ReDLINCy26JiZhnc7YEax_791f59fa-7ec0-4787-9631-42aac9746479",
+      "height": 5,
+      "templateId": "AntiqueFloralRug5x5 - ReDLINCy26JiZhnc7YEax",
+      "properties": {},
+      "normal": "media/9ff6b533ef0f74ce676323b4ef29096144ef82e89bb2f21de054db032bf331ac.png"
+    },
+    "7": {
+      "_tags": [
+        "furniture",
+        "cafe"
+      ],
+      "x": 38,
+      "y": 31,
+      "properties": {},
+      "orientation": 0,
+      "width": 1,
+      "type": 0,
+      "templateId": "Iy4YQ2KaSr-AsQR7CYm-",
+      "normal": "media/7e017e0438b9142fa55d78523065d9988e45665b32dd6b3cd78e7bf1c8f7953a.png",
+      "height": 2,
+      "id": "RoundTablewithTableclothFancy - DgmbkdoWpX18BgTM6oHqa_21179b1f-c9be-48f0-b5da-76302b584bbf",
+      "scale": 1,
+      "color": "#454345",
+      "zIndex": 7,
+      "_name": "Round table with tablecloth (Fancy)"
+    },
+    "8": {
+      "color": "#d9a066",
+      "_name": "Floral rug (neutral) (5x5)",
+      "zIndex": 8,
+      "orientation": 0,
+      "type": 0,
+      "height": 7,
+      "normal": "media/0d95fd6bf30d1eec7c5879cec9ee9a42de67b7f3e25e1a21de4caf6e7b49e352.png",
+      "y": 18,
+      "properties": {},
+      "width": 7,
+      "templateId": "AntiqueFloralRug - YlJETqVJMuRFVe7FKNbmF",
+      "_tags": [
+        "rugs"
+      ],
+      "id": "AntiqueFloralRug - YlJETqVJMuRFVe7FKNbmF_28ca9cc9-569b-4fb3-8f2e-7454c398f838",
+      "x": 11
+    },
+    "9": {
+      "x": 11,
+      "offsetX": 8.271723755442451,
+      "_tags": [
+        "furniture"
+      ],
+      "type": 0,
+      "orientation": 0,
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "width": 4,
+      "y": 19,
+      "properties": {},
+      "offsetY": -4.847510189707009,
+      "normal": "media/d51c107fa0bf30ebc95e9a1c1948654b945527ebd98577b1c1c343c0434467cd.png",
+      "height": 1,
+      "color": "#639bff",
+      "scale": 1,
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_5d0f2d9f-4ed9-46f0-95c2-1858485e8348",
+      "_name": "Couch",
+      "zIndex": 9
+    },
+    "10": {
+      "zIndex": 64,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_e06a5147-eb9e-4a3e-87bf-c3b0147e7644",
+      "x": 48,
+      "width": 1,
+      "offsetX": -1.3865644025909205,
+      "height": 1,
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "y": 21,
+      "normal": "media/70d02eb8794a275ed5f867c5f386c5606a2db416e3ffa4fdb785a65a97135306.png",
+      "orientation": 3,
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "properties": {},
+      "offsetY": -5.997578166318476,
+      "_name": "Mug",
+      "color": "#ac3232",
+      "scale": 1,
+      "type": 0
+    },
+    "11": {
+      "offsetY": -0.46695052820973615,
+      "width": 1,
+      "orientation": 0,
+      "properties": {},
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "offsetX": -14.49870528720703,
+      "scale": 1,
+      "color": "#eec39a",
+      "height": 1,
+      "_name": "Mug",
+      "x": 47,
+      "normal": "media/2e8f9f73da3cf54415c3b8d95781579dba761634252c7d63ff5d911f437b9086.png",
+      "type": 0,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_d3f5c1b6-4b99-438d-8392-086d7dca979c",
+      "zIndex": 65,
+      "y": 21
+    },
+    "12": {
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "color": "#fad2dc",
+      "scale": 1,
+      "offsetX": -5.927027026006044,
+      "_name": "Mug",
+      "properties": {},
+      "type": 0,
+      "orientation": 2,
+      "y": 18,
+      "zIndex": 66,
+      "offsetY": 15.672923506214033,
+      "width": 1,
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "height": 1,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_469bc6f4-d00d-4e7e-8c82-caab9bc5f657",
+      "normal": "media/1074d39c781bd354e1b32e9e04b976991138a8bc84e32a0be284c6b7f12c4804.png",
+      "x": 46
+    },
+    "13": {
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_7c5b1a2e-afe7-40df-937c-dcb656197774",
+      "offsetX": -1.4602678907208428,
+      "orientation": 0,
+      "width": 1,
+      "zIndex": 67,
+      "offsetY": -5.718177361064932,
+      "y": 18,
+      "x": 47,
+      "normal": "media/2aa8ffd6db7b6568198a8f2ea5580ab67d8cca77e8a7bbd43fc7fc31b1be1426.png",
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "type": 0,
+      "scale": 1,
+      "color": "#fad2dc",
+      "height": 1,
+      "_name": "Mug",
+      "properties": {}
+    },
+    "14": {
+      "color": "#fad2dc",
+      "scale": 1,
+      "_name": "Mug",
+      "zIndex": 68,
+      "y": 21,
+      "orientation": 2,
+      "type": 0,
+      "height": 1,
+      "x": 45,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_798e152b-ce8f-4302-97ec-b3d6cd19f4b8",
+      "offsetY": -7.115314702678461,
+      "normal": "media/1074d39c781bd354e1b32e9e04b976991138a8bc84e32a0be284c6b7f12c4804.png",
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "width": 1,
+      "properties": {},
+      "offsetX": 5.194512688610757,
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ]
+    },
+    "15": {
+      "orientation": 2,
+      "zIndex": 69,
+      "y": 18,
+      "offsetY": -7.144244794078645,
+      "normal": "media/1074d39c781bd354e1b32e9e04b976991138a8bc84e32a0be284c6b7f12c4804.png",
+      "x": 46,
+      "_name": "Mug",
+      "scale": 1,
+      "color": "#fad2dc",
+      "height": 1,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_ed944f6c-16d1-4c2c-a238-83a1417b2cb9",
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "offsetX": -8.168012339269353,
+      "properties": {},
+      "type": 0,
+      "width": 1,
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a"
+    },
+    "16": {
+      "_name": "Adirondack chair",
+      "templateId": "AndirondackChair - u_cDzGh5AWah-M5EzpvzL",
+      "scale": 1,
+      "color": "#c4824e",
+      "zIndex": 70,
+      "offsetX": -0.7298212895955203,
+      "x": 32,
+      "properties": {},
+      "height": 1,
+      "y": 19,
+      "normal": "media/6e8d7d48edaf7691ff406061a7f6de194b375cccf0e1dc7576bbe112aa1f3c27.png",
+      "width": 1,
+      "orientation": 0,
+      "type": 0,
+      "offsetY": -0.6757591697547696,
+      "id": "AndirondackChair - ucDzGh5AWah-M5EzpvzL_0302aaec-f5d8-47ef-8121-b641fcb6a3f6",
+      "_tags": [
+        "furniture",
+        "summer"
+      ]
+    },
+    "17": {
+      "templateId": "AndirondackChair - u_cDzGh5AWah-M5EzpvzL",
+      "zIndex": 71,
+      "offsetY": -11.351331944025446,
+      "properties": {},
+      "normal": "media/3f4444cecd4c0fbb88322fb07e9e5dba30fa140c0711f336b3f51f1e440805b2.png",
+      "id": "AndirondackChair - ucDzGh5AWah-M5EzpvzL_a3cf0e73-9335-4693-9a91-ea7c5fafb994",
+      "type": 0,
+      "_name": "Adirondack chair",
+      "height": 1,
+      "scale": 1,
+      "color": "#8f563b",
+      "_tags": [
+        "furniture",
+        "summer"
+      ],
+      "x": 34,
+      "offsetX": 0.8968900270265294,
+      "orientation": 3,
+      "width": 1,
+      "y": 21
+    },
+    "18": {
+      "orientation": 0,
+      "normal": "media/87f89c69716fd351e5063fbd392c0bae7335c2ffb47b04fa6365ef17056af185.png",
+      "_tags": [
+        "furniture",
+        "antique",
+        "spring"
+      ],
+      "height": 2,
+      "width": 2,
+      "offsetX": 0.10355561209382813,
+      "id": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc_c650b39d-0c62-429c-812e-a885081cead0",
+      "zIndex": 72,
+      "y": 19,
+      "type": 0,
+      "properties": {},
+      "scale": 1,
+      "color": "#37946e",
+      "_name": "Garden bench",
+      "offsetY": -7.527900727833412,
+      "x": 30,
+      "templateId": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc"
+    },
+    "19": {
+      "_tags": [
+        "furniture",
+        "summer"
+      ],
+      "width": 1,
+      "id": "AndirondackChair - ucDzGh5AWah-M5EzpvzL_7d6e1b54-300c-47dc-a80b-52e0c468aa59",
+      "orientation": 1,
+      "normal": "media/3ed660337683ada766c488db606222f1c2892400aa9841506411d72e91d3aee6.png",
+      "y": 21,
+      "height": 1,
+      "templateId": "AndirondackChair - u_cDzGh5AWah-M5EzpvzL",
+      "type": 0,
+      "x": 29,
+      "zIndex": 73,
+      "_name": "Adirondack chair",
+      "scale": 1,
+      "color": "#8f563b",
+      "properties": {}
+    },
+    "h": {
+      "zIndex": 43,
+      "width": 1,
+      "type": 0,
+      "y": 22,
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_009ac715-5a44-4979-9632-d72e6edb91dc",
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "x": 47,
+      "height": 1,
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "properties": {},
+      "normal": "media/a1089bd2891d7bea3770c354749e373363aebb3796a28a1967850e12773a2078.png",
+      "color": "#323c39",
+      "scale": 1,
+      "_name": "Stool",
+      "orientation": 0
+    },
+    "d": {
+      "orientation": 0,
+      "x": 41,
+      "_tags": [
+        "nature"
+      ],
+      "id": "PottedPlantBirdofParadise - D4xFpTfkL0hJO9x3MzpN_15ab88a7-b1ce-432d-b7fa-3d5dcf9a587e",
+      "zIndex": 39,
+      "normal": "media/a8324c7d4557c7b48e103dd773bb1731e77f3d990a274375050bfb5e6c2c4764.png",
+      "properties": {},
+      "templateId": "PottedPlantBirdofParadise - _D4xFpTfkL0hJO9x3MzpN",
+      "type": 0,
+      "offsetY": -9.789117339079894,
+      "y": 18,
+      "width": 1,
+      "height": 2,
+      "color": "#f0b829",
+      "scale": 1,
+      "offsetX": 5.965154590499878,
+      "_name": "Potted plant (bird of paradise)"
+    },
+    "Z": {
+      "height": 1,
+      "orientation": 0,
+      "scale": 1,
+      "color": "#323c39",
+      "normal": "media/85ed2b994604e1d7ecf1c7f455245891ee6b3ff86c897d7493dbb6bf550d6bd0.png",
+      "_name": "Chair (piano stool)",
+      "offsetX": -0.10129145749328927,
+      "zIndex": 35,
+      "type": 0,
+      "y": 19,
+      "id": "PianoStool - P0jL5zTHdttyQRrWsbHUV_fd8b84a6-2ca7-4cbe-a155-b0baaa267408",
+      "width": 1,
+      "offsetY": 3.1721905015490393,
+      "_tags": [
+        "furniture",
+        "antique"
+      ],
+      "x": 37,
+      "properties": {},
+      "templateId": "PianoStool - P0jL5zTHdttyQRrWsbHUV"
+    },
+    "J": {
+      "properties": {},
+      "offsetX": -0.2356242439880134,
+      "orientation": 0,
+      "templateId": "Terrariumtabletop - 84VGYx8IwTZPe7abLrfNg",
+      "color": "#6abe30",
+      "scale": 1,
+      "_name": "Terrarium (tabletop)",
+      "offsetY": -0.5224690444453017,
+      "normal": "media/6652c9ca44b646a03cd25e1b95eaafb9a233efec8ebb6b92eaae0fe4a84ba10a.png",
+      "type": 0,
+      "_tags": [
+        "nature"
+      ],
+      "y": 25,
+      "height": 1,
+      "id": "Terrariumtabletop - 84VGYx8IwTZPe7abLrfNg_3c58796e-c37a-4f78-bb6e-f499e96cf882",
+      "x": 46,
+      "width": 1,
+      "zIndex": 19
+    },
+    "1g": {
+      "offsetX": 1.3515589488696378,
+      "normal": "media/58eedf28e63a2bc7ea8dc20b288f0224e6d18ac952ab45cfc36c4e0ffd5aaf92.png",
+      "height": 1,
+      "id": "Hosta - IrEuId0swkmc2YCIZo6BT_fe858c82-6ea4-464c-8eff-cf1fa0218be8",
+      "_name": "Hosta (large leaf)",
+      "scale": 1,
+      "color": "#6abe30",
+      "templateId": "Hosta - IrEuId0swkmc2YCIZo6BT",
+      "orientation": 0,
+      "properties": {},
+      "zIndex": 106,
+      "type": 0,
+      "offsetY": -0.07146026883378909,
+      "y": 30,
+      "_tags": [
+        "nature"
+      ],
+      "width": 1,
+      "x": 20
+    },
+    "S": {
+      "properties": {},
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_b226e967-06b8-43df-97cc-8c8d27bf6553",
+      "_tags": [
+        "furniture"
+      ],
+      "type": 0,
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "zIndex": 28,
+      "orientation": 0,
+      "normal": "media/d51c107fa0bf30ebc95e9a1c1948654b945527ebd98577b1c1c343c0434467cd.png",
+      "width": 4,
+      "height": 1,
+      "offsetY": -1.1753596915532398,
+      "x": 14,
+      "scale": 1,
+      "color": "#639bff",
+      "_name": "Couch",
+      "y": 26,
+      "offsetX": -6.2680593872785835
+    },
+    "t": {
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "normal": "media/5964cd9b6f970baee92475543665a8054669be58bd9c3c5a39acbb30067b9684.png",
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "properties": {},
+      "height": 1,
+      "orientation": 2,
+      "width": 1,
+      "offsetY": -15.715895855083431,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_af01daad-293f-4c8a-af1a-1f7b491e46e0",
+      "zIndex": 55,
+      "type": 0,
+      "y": 19,
+      "scale": 1,
+      "color": "#9badb7",
+      "x": 47,
+      "offsetX": -0.4416438548628321,
+      "_name": "Mug"
+    },
+    "1P": {
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_23293ea0-8b39-4c54-a6c4-68ee1aa70405",
+      "color": "#639bff",
+      "_name": "Mod chair",
+      "x": 40,
+      "properties": {},
+      "y": 26,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "height": 1,
+      "width": 1,
+      "type": 0,
+      "normal": "media/5c5188cc22c26d028f45c4e69bec93657d9c1cfed2c8c64870beda853d3fa8fe.png",
+      "orientation": 3,
+      "zIndex": 89,
+      "_tags": [
+        "furniture",
+        "retro"
+      ]
+    },
+    "V": {
+      "properties": {},
+      "orientation": 0,
+      "_name": "Terrarium (floor)",
+      "y": 21,
+      "templateId": "Terrariumfloor - kOJgMl--JjjKwppRYSG7H",
+      "color": "#6abe30",
+      "scale": 1,
+      "x": 14,
+      "type": 0,
+      "offsetX": -1.2168006797220983,
+      "id": "Terrariumfloor - kOJgMl--JjjKwppRYSG7H_747f624e-9f24-4391-ad24-8de75d47a67f",
+      "zIndex": 31,
+      "width": 1,
+      "_tags": [
+        "nature"
+      ],
+      "height": 1,
+      "normal": "media/cb30c7948e8ac7e175db6d2ba24627714da93ccb817d98a84e7d9763735c3521.png",
+      "offsetY": -9.23070988749646
+    },
+    "C": {
+      "zIndex": 12,
+      "offsetY": -2.7095089978297437,
+      "width": 4,
+      "y": 30,
+      "type": 0,
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "x": 14,
+      "height": 1,
+      "_tags": [
+        "furniture"
+      ],
+      "normal": "media/84447f39786403d7dfa52f83aad76624142908f41d2194adc6281544fb8e924f.png",
+      "properties": {},
+      "_name": "Couch",
+      "offsetX": -6.461416981283719,
+      "scale": 1,
+      "color": "#639bff",
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_8ce2ff34-2827-450f-a467-04235519b98e",
+      "orientation": 2
+    },
+    "1U": {
+      "_tags": [
+        "nature",
+        "spring"
+      ],
+      "offsetY": -4.097616956386105,
+      "properties": {},
+      "orientation": 0,
+      "templateId": "Garden (Raised Bed) - fVFlx54mOEIUYGz9X3zku",
+      "width": 3,
+      "y": 30,
+      "id": "Garden (Raised Bed) - fVFlx54mOEIUYGz9X3zku_d273f683-d2af-401e-9363-fe340698dbba",
+      "zIndex": 94,
+      "offsetX": 0.7714601570024797,
+      "normal": "media/2c3d042e3a8f03fd2b5eb3e2faa2fa1af77d8bed687436104d516d5fcdaa792b.png",
+      "type": 0,
+      "color": "a",
+      "scale": 1,
+      "x": 23,
+      "height": 3,
+      "_name": "Garden (raised bed 2x3)"
+    },
+    "G": {
+      "properties": {},
+      "zIndex": 16,
+      "templateId": "Terrariumtabletop - 84VGYx8IwTZPe7abLrfNg",
+      "normal": "media/6652c9ca44b646a03cd25e1b95eaafb9a233efec8ebb6b92eaae0fe4a84ba10a.png",
+      "color": "#6abe30",
+      "scale": 1,
+      "_name": "Terrarium (tabletop)",
+      "offsetY": 0.32689542588195764,
+      "type": 0,
+      "height": 1,
+      "_tags": [
+        "nature"
+      ],
+      "orientation": 0,
+      "x": 38,
+      "id": "Terrariumtabletop - 84VGYx8IwTZPe7abLrfNg_f125dace-6386-4ba8-98b1-d2a4fda9de63",
+      "y": 31,
+      "width": 1,
+      "offsetX": -0.13976823073471678
+    },
+    "k": {
+      "height": 1,
+      "x": 44,
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "width": 1,
+      "properties": {},
+      "normal": "media/a1089bd2891d7bea3770c354749e373363aebb3796a28a1967850e12773a2078.png",
+      "zIndex": 46,
+      "orientation": 0,
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "y": 22,
+      "_name": "Stool",
+      "scale": 1,
+      "color": "#323c39",
+      "type": 0,
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_510b47fa-173c-4fc0-ba15-d938ddb94f1c"
+    },
+    "P": {
+      "offsetX": 8.406300384361714,
+      "width": 4,
+      "orientation": 2,
+      "_tags": [
+        "furniture"
+      ],
+      "type": 0,
+      "y": 26,
+      "offsetY": -4.21619540536642,
+      "height": 1,
+      "scale": 1,
+      "color": "#639bff",
+      "normal": "media/84447f39786403d7dfa52f83aad76624142908f41d2194adc6281544fb8e924f.png",
+      "_name": "Couch",
+      "zIndex": 25,
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_95d2f9fa-5937-43ef-a31c-6a92123f93e9",
+      "properties": {},
+      "x": 19
+    },
+    "M": {
+      "properties": {},
+      "type": 0,
+      "templateId": "TMfTFntkSrOsj8lYYNv3",
+      "_tags": [
+        "furniture"
+      ],
+      "width": 3,
+      "id": "RoundTablewithTablecloth3x3 - 8KH1oIHGWcUjKSyGh5-P3_c17c50ac-c632-4e77-b698-ab6e3e181949",
+      "x": 13,
+      "zIndex": 22,
+      "orientation": 0,
+      "scale": 1,
+      "color": "#454345",
+      "y": 27,
+      "_name": "Round table with tablecloth (3x3)",
+      "normal": "media/5b9dc119f56b61a647351edcb477b34d6918de70afa737c058ae625d1fd689f7.png",
+      "height": 3
+    },
+    "p": {
+      "width": 1,
+      "offsetY": -4.08838434373115,
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "height": 1,
+      "y": 18,
+      "_name": "Kitchen sink",
+      "normal": "media/19c872887ce176a6e2d1c99536094d0a979ce08ba8fdba49a6488de93e1e897c.png",
+      "orientation": 0,
+      "scale": 1,
+      "color": "#9badb7",
+      "zIndex": 51,
+      "offsetX": 0.41884632723463255,
+      "properties": {},
+      "templateId": "KitchenSink - e13okauaQgPLuC0ypDwMM",
+      "id": "KitchenSink - e13okauaQgPLuC0ypDwMM_1a6ee918-29a3-41dd-aa61-18cebd2baac1",
+      "x": 44
+    },
+    "l": {
+      "y": 18,
+      "id": "Shelf2x3 - WP8UXiW6YeQjFgtm8IIs-_57a1382c-b3a6-47f0-ae77-a0700bb5e324",
+      "offsetX": -0.22272620801277299,
+      "zIndex": 47,
+      "_tags": [
+        "furniture"
+      ],
+      "width": 3,
+      "normal": "media/743ffcb63cafd99b801d36a08758bf5b02cadb94ffdaa3579f42eff6280de423.png",
+      "x": 46,
+      "orientation": 0,
+      "templateId": "Z9eub9xwT0yJIzJeEfTB",
+      "height": 2,
+      "properties": {},
+      "type": 0,
+      "offsetY": -10.200128558880124,
+      "_name": "Shelf (2x3)",
+      "scale": 1,
+      "color": "#323c39"
+    },
+    "-": {
+      "zIndex": 62,
+      "offsetX": 1.1729493284562977,
+      "width": 1,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_70ab188a-d972-4845-9fbe-2c4d7a82a7e9",
+      "type": 0,
+      "height": 1,
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "normal": "media/e82dcf797e8cbb3cbf4073499e55eb7a6f9c501843a2fc949f72b5011b696c1b.png",
+      "properties": {},
+      "orientation": 0,
+      "offsetY": -5.514451776744863,
+      "y": 18,
+      "_name": "Mug",
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "scale": 1,
+      "color": "#ac3232",
+      "x": 48
+    },
+    "f": {
+      "_tags": [
+        "furniture",
+        "social event",
+        "cafe",
+        "diner"
+      ],
+      "x": 44,
+      "y": 20,
+      "templateId": "2jAVpHtqSOqGoJtbIOs7",
+      "orientation": 2,
+      "type": 0,
+      "properties": {},
+      "width": 5,
+      "id": "Bar (Right Hook) - a-HTrOg-_IvFUDG0T4ay_e9b9967f-93f7-43c5-bf2e-8409f1f8d289",
+      "zIndex": 41,
+      "normal": "media/332dcd6095e7a35e010b76a49b00125b0a215c6ebf3c3c15ad7c1d8e3fd329ef.png",
+      "color": "#323c39",
+      "scale": 1,
+      "height": 3,
+      "_name": "Bar (right hook)"
+    },
+    "y": {
+      "properties": {},
+      "normal": "media/e82dcf797e8cbb3cbf4073499e55eb7a6f9c501843a2fc949f72b5011b696c1b.png",
+      "offsetX": 10.574663703333044,
+      "height": 1,
+      "orientation": 0,
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "width": 1,
+      "zIndex": 60,
+      "type": 0,
+      "offsetY": 4.671784696094392,
+      "y": 18,
+      "_name": "Mug",
+      "x": 46,
+      "scale": 1,
+      "color": "#ac3232",
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_bf00679f-4158-44d1-8de9-65b567dd25d4"
+    },
+    "1X": {
+      "zIndex": 97,
+      "offsetX": -0.4602146322426961,
+      "_name": "Park bench (large)",
+      "normal": "media/b5b14cd9298dc135a7ee0406cc92f7932d577008acfa0c86a44f76090df32b6f.png",
+      "scale": 1,
+      "color": "#696a6a",
+      "templateId": "Park Bench (Large) - DB_puL1eK0mEkknro5Z7u",
+      "height": 1,
+      "properties": {},
+      "y": 32,
+      "type": 0,
+      "_tags": [
+        "furniture"
+      ],
+      "orientation": 0,
+      "offsetY": 0.14574196933813255,
+      "width": 3,
+      "x": 20,
+      "id": "Park Bench (Large) - DBpuL1eK0mEkknro5Z7u_93c5c515-4f76-4ef8-82b7-0b1859817f26"
+    },
+    "x": {
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "normal": "media/e82dcf797e8cbb3cbf4073499e55eb7a6f9c501843a2fc949f72b5011b696c1b.png",
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "height": 1,
+      "properties": {},
+      "offsetX": -0.8339379326539529,
+      "width": 1,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_7916dbc1-34d5-45de-af6d-5ca40a145408",
+      "zIndex": 59,
+      "orientation": 0,
+      "y": 18,
+      "type": 0,
+      "color": "#ac3232",
+      "scale": 1,
+      "_name": "Mug",
+      "offsetY": -8.57032388431935,
+      "x": 46
+    },
+    "1i": {
+      "x": 23,
+      "height": 1,
+      "normal": "media/58eedf28e63a2bc7ea8dc20b288f0224e6d18ac952ab45cfc36c4e0ffd5aaf92.png",
+      "width": 1,
+      "_tags": [
+        "nature"
+      ],
+      "offsetX": 2.9858586220113352,
+      "zIndex": 108,
+      "id": "Hosta - IrEuId0swkmc2YCIZo6BT_bac23a2a-e8e6-4376-b902-26281d5aa6da",
+      "y": 30,
+      "color": "#6abe30",
+      "scale": 1,
+      "_name": "Hosta (large leaf)",
+      "offsetY": -0.47403907702368997,
+      "templateId": "Hosta - IrEuId0swkmc2YCIZo6BT",
+      "properties": {},
+      "orientation": 0,
+      "type": 0
+    },
+    "X": {
+      "zIndex": 33,
+      "x": 38,
+      "_name": "Spotlight indicator",
+      "orientation": 0,
+      "offsetX": 2.7410835999571646,
+      "scale": 1,
+      "color": "#df7126",
+      "height": 1,
+      "id": "Spotlight Indicator - LUtzSqRsyaGGttOlrM-Lq_0d33424e-9447-45db-87cf-9c3361c3eba4",
+      "normal": "media/c55fb31e57a7387589c7aff65917deb8552d7f552c3207d09424dbc791372539.png",
+      "y": 21,
+      "properties": {},
+      "width": 1,
+      "offsetY": -0.8560003322461398,
+      "templateId": "Spotlight Indicator - LUtzSqRsyaGGttOlrM-Lq",
+      "_tags": [
+        "wayfinding",
+        "professional event",
+        "remote work"
+      ],
+      "type": 0
+    },
+    "u": {
+      "scale": 1,
+      "color": "#9badb7",
+      "_name": "Mug",
+      "offsetY": 15.469201807636182,
+      "type": 0,
+      "y": 18,
+      "x": 48,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_2ecfa805-3bef-4f2c-86c2-aed35ae6f7fa",
+      "orientation": 0,
+      "width": 1,
+      "zIndex": 56,
+      "offsetX": -5.957418922550687,
+      "height": 1,
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "normal": "media/24eb38e0690efda0f7d3e89424fd7fa60b39957bbaa5b02c3b11ca1c59fa5c5e.png",
+      "properties": {}
+    },
+    "n": {
+      "offsetX": 0.026583335382156292,
+      "id": "Bar (1x1) - 2dfe-91bA18cPLIiO1Thi_9f596af6-0093-4f68-9be7-7873499d9658",
+      "type": 0,
+      "color": "#323c39",
+      "scale": 1,
+      "properties": {},
+      "_name": "Bar (1x1)",
+      "templateId": "R2HITq1lQfOugbHe6eb8",
+      "x": 43,
+      "offsetY": 3.6531645459785977,
+      "normal": "media/0066f5733cfb8f0de518317cc877d4642f1a0c027475e8a3358addb636751b2a.png",
+      "_tags": [
+        "furniture",
+        "social event",
+        "cafe",
+        "diner"
+      ],
+      "height": 2,
+      "width": 1,
+      "orientation": 0,
+      "y": 18,
+      "zIndex": 49
+    },
+    "F": {
+      "properties": {},
+      "zIndex": 15,
+      "scale": 1,
+      "color": "#639bff",
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "_name": "Couch",
+      "height": 1,
+      "offsetY": -2.0444226966211545,
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_5ca8c011-39a4-4d54-b147-2a2dd06f29ff",
+      "orientation": 0,
+      "normal": "media/d51c107fa0bf30ebc95e9a1c1948654b945527ebd98577b1c1c343c0434467cd.png",
+      "type": 0,
+      "y": 22,
+      "width": 4,
+      "_tags": [
+        "furniture"
+      ],
+      "offsetX": 10.277367861879725,
+      "x": 19
+    },
+    "1T": {
+      "width": 1,
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_8d001a8b-1f90-488f-ad4d-083e1b275a48",
+      "zIndex": 93,
+      "height": 1,
+      "normal": "media/e27d3d6476d86661bc4fe404b4b5180fcb71a7dfff3548483679a5d0cdb6c090.png",
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "properties": {},
+      "_name": "Mod chair",
+      "type": 0,
+      "x": 37,
+      "color": "#639bff",
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "y": 31,
+      "orientation": 1
+    },
+    "v": {
+      "type": 0,
+      "_name": "Mug",
+      "properties": {},
+      "scale": 1,
+      "color": "#9badb7",
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "offsetX": -0.25314919049606033,
+      "height": 1,
+      "width": 1,
+      "y": 18,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_0660a5ad-4c77-4509-a1ff-c0cbc6c33f7b",
+      "normal": "media/24eb38e0690efda0f7d3e89424fd7fa60b39957bbaa5b02c3b11ca1c59fa5c5e.png",
+      "offsetY": 3.6531645459785977,
+      "zIndex": 57,
+      "orientation": 0,
+      "x": 48,
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ]
+    },
+    "q": {
+      "y": 17,
+      "_tags": [
+        "decorations",
+        "cafe",
+        "diner"
+      ],
+      "id": "EspressoMachine - P5sbMBSI6XatR2cwyPQV_f7f6b12b-6ea3-4dc1-90c8-6dab26af16a1",
+      "width": 1,
+      "offsetY": 14.058338094379565,
+      "orientation": 0,
+      "x": 45,
+      "zIndex": 52,
+      "normal": "media/cf4508f46b73c0961a463cfbc0159c35c86dbd1ad656fb45fb45f475b311ae4a.png",
+      "type": 0,
+      "templateId": "EspressoMachine - P5sbM_BSI6XatR2cwyPQV",
+      "_name": "Espresso machine",
+      "height": 2,
+      "properties": {},
+      "color": "a",
+      "scale": 1,
+      "offsetX": -0.6149891998652492
+    },
+    "1J": {
+      "offsetX": 13,
+      "color": "#9badb7",
+      "scale": 1,
+      "_name": "Stepping stone (set 1)",
+      "properties": {},
+      "type": 0,
+      "templateId": "ZenSteppingStoneSet1 - ZvgRKi8Q_T7ISch_HA6vf",
+      "id": "ZenSteppingStoneSet1 - ZvgRKi8QT7ISch_HA6vf_15729125-05d8-40b4-90e6-df5971a8cccf",
+      "offsetY": 10,
+      "height": 1,
+      "width": 1,
+      "normal": "media/d6499253c52819e9f91edc17256e7ec08fe709a4eff87b98aaa68d5ff4802591.png",
+      "y": 22,
+      "orientation": 3,
+      "x": 32,
+      "zIndex": 83,
+      "_tags": [
+        "nature"
+      ]
+    },
+    "g": {
+      "height": 1,
+      "normal": "media/a1089bd2891d7bea3770c354749e373363aebb3796a28a1967850e12773a2078.png",
+      "width": 1,
+      "zIndex": 42,
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_594e7db8-aa7d-40f1-bfb2-d634a34aee47",
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "orientation": 0,
+      "properties": {},
+      "_name": "Stool",
+      "color": "#323c39",
+      "scale": 1,
+      "x": 48,
+      "y": 22,
+      "type": 0
+    },
+    "1a": {
+      "properties": {},
+      "_tags": [
+        "nature"
+      ],
+      "zIndex": 100,
+      "id": "Hostasmallleaf - lB-u6IyMcz3WAcle7Zxc_0a24b5e4-5d71-41a1-9073-605182e11c89",
+      "templateId": "Hostasmallleaf - lB-u6IyM_cz3WAcle7Zxc",
+      "offsetX": -0.4602146322426961,
+      "normal": "media/7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec.png",
+      "width": 1,
+      "height": 1,
+      "y": 31,
+      "offsetY": -4.693597865192487,
+      "type": 0,
+      "orientation": 0,
+      "x": 20,
+      "_name": "Hosta (small leaf)",
+      "scale": 1,
+      "color": "#fbf236"
+    },
+    "1h": {
+      "zIndex": 107,
+      "y": 31,
+      "id": "Hosta - IrEuId0swkmc2YCIZo6BT_00ea6b6e-4697-4abe-b404-7282ea4c0913",
+      "width": 1,
+      "_tags": [
+        "nature"
+      ],
+      "x": 21,
+      "properties": {},
+      "height": 1,
+      "templateId": "Hosta - IrEuId0swkmc2YCIZo6BT",
+      "type": 0,
+      "offsetY": -4.8948872692874374,
+      "normal": "media/58eedf28e63a2bc7ea8dc20b288f0224e6d18ac952ab45cfc36c4e0ffd5aaf92.png",
+      "orientation": 0,
+      "scale": 1,
+      "color": "#6abe30",
+      "_name": "Hosta (large leaf)",
+      "offsetX": -0.6535706571524429
+    },
+    "R": {
+      "zIndex": 27,
+      "offsetY": -2.8077191172349103,
+      "normal": "media/84447f39786403d7dfa52f83aad76624142908f41d2194adc6281544fb8e924f.png",
+      "_name": "Couch",
+      "height": 1,
+      "color": "#639bff",
+      "scale": 1,
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_36fc0d05-d29b-4cd4-8041-755fbf736998",
+      "_tags": [
+        "furniture"
+      ],
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "y": 30,
+      "properties": {},
+      "offsetX": 9.819990776423651,
+      "orientation": 2,
+      "type": 0,
+      "x": 11,
+      "width": 4
+    },
+    "1A": {
+      "properties": {},
+      "normal": "media/c24f42941cd77bd133c6135cd784d1adfad0cd7a3fbea0bee3ad4e3c2852bd71.png",
+      "templateId": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc",
+      "height": 3,
+      "zIndex": 74,
+      "scale": 1,
+      "color": "#37946e",
+      "_name": "Garden bench",
+      "_tags": [
+        "furniture",
+        "antique",
+        "spring"
+      ],
+      "y": 21,
+      "id": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc_df8c8efd-b10c-48a8-bb73-775a69488f2b",
+      "orientation": 1,
+      "type": 0,
+      "x": 29,
+      "width": 1
+    },
+    "1W": {
+      "templateId": "Garden (Raised Bed) - fVFlx54mOEIUYGz9X3zku",
+      "type": 0,
+      "properties": {},
+      "_name": "Garden (raised bed 2x3)",
+      "scale": 1,
+      "color": "a",
+      "offsetX": -0.6615193949064633,
+      "_tags": [
+        "nature",
+        "spring"
+      ],
+      "zIndex": 96,
+      "x": 20,
+      "orientation": 0,
+      "normal": "media/2c3d042e3a8f03fd2b5eb3e2faa2fa1af77d8bed687436104d516d5fcdaa792b.png",
+      "id": "Garden (Raised Bed) - fVFlx54mOEIUYGz9X3zku_c26c00f2-490f-477c-9d96-c3c74bfdee21",
+      "y": 30,
+      "width": 3,
+      "height": 3,
+      "offsetY": -4.097616956386105
+    },
+    "1B": {
+      "_name": "Adirondack chair",
+      "scale": 1,
+      "color": "#5b6ee1",
+      "orientation": 2,
+      "offsetY": -1.3863885422681506,
+      "templateId": "AndirondackChair - u_cDzGh5AWah-M5EzpvzL",
+      "properties": {},
+      "height": 1,
+      "type": 0,
+      "width": 1,
+      "id": "AndirondackChair - ucDzGh5AWah-M5EzpvzL_dd8f4cb7-6f0f-490a-b7c7-41cacaedf5ed",
+      "x": 30,
+      "normal": "media/0cf94130ae584609a259e44190e3253c5e4067658c4692659a3894169bc484ff.png",
+      "offsetX": -0.18656243387886207,
+      "zIndex": 75,
+      "y": 24,
+      "_tags": [
+        "furniture",
+        "summer"
+      ]
+    },
+    "O": {
+      "_tags": [
+        "furniture"
+      ],
+      "orientation": 0,
+      "y": 22,
+      "x": 22,
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "offsetY": -1.9373332280304112,
+      "width": 4,
+      "properties": {},
+      "normal": "media/d51c107fa0bf30ebc95e9a1c1948654b945527ebd98577b1c1c343c0434467cd.png",
+      "height": 1,
+      "type": 0,
+      "offsetX": -4.5816564600036145,
+      "_name": "Couch",
+      "zIndex": 24,
+      "color": "#639bff",
+      "scale": 1,
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_c506b9fb-31ad-4c9d-9744-10a1d5848b07"
+    },
+    "o": {
+      "offsetY": 3.4494428474007464,
+      "id": "Bar (1x1) - 2dfe-91bA18cPLIiO1Thi_e8943255-c417-4a63-8bba-f5f3b01b49bd",
+      "properties": {},
+      "color": "#9badb7",
+      "scale": 1,
+      "templateId": "R2HITq1lQfOugbHe6eb8",
+      "_name": "Bar (1x1)",
+      "type": 0,
+      "_tags": [
+        "furniture",
+        "social event",
+        "cafe",
+        "diner"
+      ],
+      "x": 44,
+      "zIndex": 50,
+      "offsetX": -1.210958347326141,
+      "normal": "media/63fe184c9313370b1c6042af5dbf4c96b4a793dc6bee0324af41754f0be500b5.png",
+      "orientation": 0,
+      "width": 1,
+      "y": 18,
+      "height": 2
+    },
+    "1c": {
+      "properties": {},
+      "width": 1,
+      "id": "Lavender - OpIZoJxhP0xNnyxQzRW__a3ff34a2-568e-4c1a-8a3a-fd4c9144ac4b",
+      "x": 23,
+      "templateId": "Lavender - OpIZoJx_hP0xNnyxQzRW_",
+      "y": 31,
+      "offsetY": -5.498816915847783,
+      "_tags": [
+        "nature",
+        "spring",
+        "summer"
+      ],
+      "_name": "Lavender",
+      "type": 0,
+      "zIndex": 102,
+      "scale": 1,
+      "color": "#76428a",
+      "orientation": 0,
+      "height": 1,
+      "offsetX": 0.3688506316748317,
+      "normal": "media/6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546.png"
+    },
+    "w": {
+      "offsetX": 11.374370092340996,
+      "color": "#ac3232",
+      "scale": 1,
+      "_name": "Mug",
+      "properties": {},
+      "type": 0,
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "offsetY": 5.486687033374778,
+      "height": 1,
+      "orientation": 0,
+      "y": 18,
+      "normal": "media/e82dcf797e8cbb3cbf4073499e55eb7a6f9c501843a2fc949f72b5011b696c1b.png",
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_35bb855b-f770-4b3b-bf00-c20509dfddb9",
+      "width": 1,
+      "zIndex": 58,
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "x": 47
+    },
+    "1M": {
+      "x": 47,
+      "color": "#639bff",
+      "_name": "Mod chair",
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_657704a7-f0f7-48ff-a10e-9cdde73ccd19",
+      "properties": {},
+      "y": 25,
+      "zIndex": 86,
+      "orientation": 3,
+      "width": 1,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "height": 1,
+      "normal": "media/5c5188cc22c26d028f45c4e69bec93657d9c1cfed2c8c64870beda853d3fa8fe.png",
+      "type": 0
+    },
+    "1L": {
+      "width": 2,
+      "zIndex": 85,
+      "properties": {},
+      "x": 31,
+      "offsetY": -1,
+      "templateId": "FirePitLit - PBa6mQESMxU_mPjdc_5P7",
+      "height": 2,
+      "sound": {
+        "src": "media/505e9db49dfa38505603de2c3500f98d85bf9b0b18a2a01b05e930f005d011ba.mp3",
+        "loop": true,
+        "volume": 0.5,
+        "maxDistance": 5
+      },
+      "y": 21,
+      "normal": "media/d756d34737e62c1556094fcfc097051274e0649da6f898eb1ad58f80981da444.png",
+      "_tags": [
+        "decorations",
+        "sounds"
+      ],
+      "_name": "Fire pit (lit)",
+      "type": 0,
+      "id": "FirePitLit - PBa6mQESMxUmPjdc_5P7_05d05576-9f33-4e78-823b-b68d927f82b2",
+      "scale": 1,
+      "color": "#df7126",
+      "orientation": 0
+    },
+    "1V": {
+      "templateId": "Park Bench (Large) - DB_puL1eK0mEkknro5Z7u",
+      "normal": "media/b5b14cd9298dc135a7ee0406cc92f7932d577008acfa0c86a44f76090df32b6f.png",
+      "type": 0,
+      "height": 1,
+      "properties": {},
+      "_tags": [
+        "furniture"
+      ],
+      "width": 3,
+      "zIndex": 95,
+      "x": 23,
+      "_name": "Park bench (large)",
+      "orientation": 0,
+      "scale": 1,
+      "color": "#696a6a",
+      "id": "Park Bench (Large) - DBpuL1eK0mEkknro5Z7u_d001ac2e-5124-4abc-8122-6c564fe19fe0",
+      "y": 32
+    },
+    "e": {
+      "_tags": [
+        "nature",
+        "japanese"
+      ],
+      "offsetY": -6.519203545465416,
+      "orientation": 0,
+      "width": 1,
+      "templateId": "ZenPlantSmall - EeNa8TgyGC8Xf6Bl63E_0",
+      "normal": "media/2ca6a2ed9029ac8db4db9d46819c256597afe0ae4fb90bd9f4b7d1daa83dde52.png",
+      "offsetX": 2.759901140354714,
+      "y": 18,
+      "height": 1,
+      "properties": {},
+      "x": 37,
+      "color": "#6abe30",
+      "scale": 1,
+      "zIndex": 40,
+      "_name": "Zen plant",
+      "type": 0,
+      "id": "ZenPlantSmall - EeNa8TgyGC8Xf6Bl63E0_c2adba82-54b6-43d3-ace6-b0a1a3dda266"
+    },
+    "s": {
+      "type": 0,
+      "properties": {},
+      "width": 1,
+      "y": 18,
+      "zIndex": 54,
+      "offsetX": 7.518791595758557,
+      "orientation": 0,
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "height": 1,
+      "x": 46,
+      "normal": "media/24eb38e0690efda0f7d3e89424fd7fa60b39957bbaa5b02c3b11ca1c59fa5c5e.png",
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "_name": "Mug",
+      "scale": 1,
+      "color": "#9badb7",
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_a643cd6c-b0d2-4f4e-ae37-7a465e3b5e9a",
+      "offsetY": 15.265480109058444
+    },
+    "j": {
+      "zIndex": 45,
+      "width": 1,
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "height": 1,
+      "type": 0,
+      "properties": {},
+      "normal": "media/a1089bd2891d7bea3770c354749e373363aebb3796a28a1967850e12773a2078.png",
+      "orientation": 0,
+      "scale": 1,
+      "color": "#323c39",
+      "y": 22,
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_3b1154ee-1284-4513-b1d8-c9ab04bb1706",
+      "_name": "Stool",
+      "x": 45
+    },
+    "1j": {
+      "_name": "Hosta (large leaf)",
+      "orientation": 0,
+      "y": 31,
+      "color": "#6abe30",
+      "scale": 1,
+      "type": 0,
+      "id": "Hosta - IrEuId0swkmc2YCIZo6BT_56bbbbdf-b7b8-4968-8ccf-1086ca757e7a",
+      "offsetX": -1.2257207112655806,
+      "x": 25,
+      "width": 1,
+      "zIndex": 109,
+      "properties": {},
+      "height": 1,
+      "offsetY": -3.2844184508389844,
+      "templateId": "Hosta - IrEuId0swkmc2YCIZo6BT",
+      "_tags": [
+        "nature"
+      ],
+      "normal": "media/58eedf28e63a2bc7ea8dc20b288f0224e6d18ac952ab45cfc36c4e0ffd5aaf92.png"
+    },
+    "c": {
+      "y": 20,
+      "offsetY": 4.484435568603885,
+      "scale": 1,
+      "color": "#c4824e",
+      "_name": "Acoustic guitar on stand",
+      "x": 37,
+      "_tags": [
+        "decorations",
+        "music"
+      ],
+      "orientation": 1,
+      "zIndex": 38,
+      "offsetX": -8.684806882396174,
+      "normal": "media/4ebe48169a5e4bd7f15ae5537aee5da81913ebc72725ff76788a5f8357adb673.png",
+      "properties": {},
+      "id": "AccousticguitaronStand - TmLwZgVnzXdsyJq-1lKN_26fd359e-c1a5-4091-b7e1-6f1b07532522",
+      "templateId": "AccousticguitaronStand - _TmLwZgVnzXdsyJq-1lKN",
+      "type": 0,
+      "width": 1,
+      "height": 2
+    },
+    "1H": {
+      "normal": "media/b6bee11969fd9a1ba8619add378d5a6fcc0a8e8cc519ef3248b5640f4ec01200.png",
+      "offsetX": 2.9334564408018196,
+      "height": 1,
+      "zIndex": 81,
+      "_name": "Stepping stone (set 1)",
+      "scale": 1,
+      "color": "#9badb7",
+      "properties": {},
+      "orientation": 0,
+      "offsetY": 5.425202665708412,
+      "_tags": [
+        "nature"
+      ],
+      "y": 21,
+      "id": "ZenSteppingStoneSet1 - ZvgRKi8QT7ISch_HA6vf_cdc2c564-6ec0-44b8-951c-09a93bfb0a84",
+      "templateId": "ZenSteppingStoneSet1 - ZvgRKi8Q_T7ISch_HA6vf",
+      "type": 0,
+      "x": 30,
+      "width": 1
+    },
+    "U": {
+      "y": 24,
+      "width": 1,
+      "offsetX": -1.1915426150786743,
+      "type": 0,
+      "_tags": [
+        "nature"
+      ],
+      "x": 22,
+      "height": 1,
+      "_name": "Terrarium (floor)",
+      "normal": "media/cb30c7948e8ac7e175db6d2ba24627714da93ccb817d98a84e7d9763735c3521.png",
+      "color": "#6abe30",
+      "scale": 1,
+      "zIndex": 30,
+      "offsetY": -8.562134188031564,
+      "properties": {},
+      "id": "Terrariumfloor - kOJgMl--JjjKwppRYSG7H_775bd3b4-c8f4-48e8-8fb9-4129d71b9320",
+      "orientation": 0,
+      "templateId": "Terrariumfloor - kOJgMl--JjjKwppRYSG7H"
+    },
+    "r": {
+      "normal": "media/f175d0e056ad5c933fb0580e2a9d06bb1023fe43fc9691eae5e73d3b0f0f725d.png",
+      "offsetY": 13.243435757099178,
+      "height": 2,
+      "y": 17,
+      "x": 43,
+      "orientation": 0,
+      "zIndex": 53,
+      "_name": "Coffee pot",
+      "scale": 1,
+      "color": "#8f563b",
+      "_tags": [
+        "decorations",
+        "remote work",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "properties": {},
+      "offsetX": 0.026583335382156292,
+      "templateId": "CoffeePot - kjZi8ZSJcbf7XAxvQ0oCM",
+      "id": "CoffeePot - kjZi8ZSJcbf7XAxvQ0oCM_34d63cd6-ee48-4bd1-a7ce-c0b9f84d836d",
+      "type": 0,
+      "width": 1
+    },
+    "1F": {
+      "normal": "media/3ce10857e1f9d7ca5ee3996137a4285d3b22aa873e173463a2421e3e4172e160.png",
+      "type": 0,
+      "properties": {},
+      "height": 1,
+      "templateId": "AndirondackChair - u_cDzGh5AWah-M5EzpvzL",
+      "_tags": [
+        "furniture",
+        "summer"
+      ],
+      "width": 1,
+      "orientation": 0,
+      "zIndex": 79,
+      "x": 33,
+      "_name": "Adirondack chair",
+      "scale": 1,
+      "color": "#5b6ee1",
+      "id": "AndirondackChair - ucDzGh5AWah-M5EzpvzL_a748b9df-b257-4481-b2ac-ddc9f4ed8694",
+      "y": 19
+    },
+    "L": {
+      "_name": "Round table with tablecloth (3x3)",
+      "id": "RoundTablewithTablecloth3x3 - 8KH1oIHGWcUjKSyGh5-P3_0f9550d1-b86d-4ab1-90d6-df5974c4bdf3",
+      "scale": 1,
+      "color": "#454345",
+      "x": 13,
+      "properties": {},
+      "y": 20,
+      "templateId": "TMfTFntkSrOsj8lYYNv3",
+      "height": 3,
+      "width": 3,
+      "type": 0,
+      "normal": "media/5b9dc119f56b61a647351edcb477b34d6918de70afa737c058ae625d1fd689f7.png",
+      "orientation": 0,
+      "zIndex": 21,
+      "_tags": [
+        "furniture"
+      ]
+    },
+    "I": {
+      "type": 0,
+      "width": 1,
+      "zIndex": 18,
+      "offsetY": -0.380906997795023,
+      "id": "Terrariumtabletop - 84VGYx8IwTZPe7abLrfNg_becfb584-66be-446c-b49b-ece046a8b6de",
+      "height": 1,
+      "templateId": "Terrariumtabletop - 84VGYx8IwTZPe7abLrfNg",
+      "orientation": 0,
+      "normal": "media/6652c9ca44b646a03cd25e1b95eaafb9a233efec8ebb6b92eaae0fe4a84ba10a.png",
+      "properties": {},
+      "_tags": [
+        "nature"
+      ],
+      "_name": "Terrarium (tabletop)",
+      "color": "#6abe30",
+      "scale": 1,
+      "offsetX": -0.20291856586914037,
+      "y": 26,
+      "x": 39
+    },
+    "Y": {
+      "properties": {},
+      "height": 2,
+      "templateId": "BabyGrandPiano - PxyxB_Cjn1NXbpuSms6jQ",
+      "y": 18,
+      "color": "#323c39",
+      "scale": 1,
+      "normal": "media/92eb35932df2d6f0028d87613a0eaa804f60ed5335ad637baf29d4af6a4ba67e.png",
+      "_name": "Baby grand piano",
+      "offsetX": -0.9187572372667319,
+      "zIndex": 34,
+      "x": 37,
+      "orientation": 0,
+      "type": 0,
+      "id": "BabyGrandPiano - PxyxBCjn1NXbpuSms6jQ_fc4520c1-2a0e-424f-91e3-bb067b135521",
+      "width": 2,
+      "offsetY": -7.5410513623425,
+      "_tags": [
+        "decorations",
+        "antique",
+        "music"
+      ]
+    },
+    "W": {
+      "orientation": 0,
+      "x": 14,
+      "offsetY": -10.600050700850034,
+      "id": "Terrariumfloor - kOJgMl--JjjKwppRYSG7H_6293c409-5a01-4ada-957c-1b2f4a25213a",
+      "y": 28,
+      "scale": 1,
+      "color": "#6abe30",
+      "_name": "Terrarium (floor)",
+      "type": 0,
+      "_tags": [
+        "nature"
+      ],
+      "templateId": "Terrariumfloor - kOJgMl--JjjKwppRYSG7H",
+      "zIndex": 32,
+      "offsetX": -0.045060368213455604,
+      "properties": {},
+      "normal": "media/cb30c7948e8ac7e175db6d2ba24627714da93ccb817d98a84e7d9763735c3521.png",
+      "width": 1,
+      "height": 1
+    },
+    "i": {
+      "width": 1,
+      "type": 0,
+      "properties": {},
+      "_tags": [
+        "furniture",
+        "cafe",
+        "diner"
+      ],
+      "orientation": 0,
+      "templateId": "Stool - M3aYpU1dew2778IeEgtAr",
+      "scale": 1,
+      "color": "#323c39",
+      "height": 1,
+      "_name": "Stool",
+      "y": 22,
+      "normal": "media/a1089bd2891d7bea3770c354749e373363aebb3796a28a1967850e12773a2078.png",
+      "x": 46,
+      "zIndex": 44,
+      "id": "Stool - M3aYpU1dew2778IeEgtAr_4425aaf8-6f2a-4ae0-bdb5-e50342a41d2d"
+    },
+    "b": {
+      "orientation": 2,
+      "_name": "Microphone",
+      "offsetY": -1.9693690094705971,
+      "color": "#cbdbfc",
+      "scale": 1,
+      "type": 0,
+      "normal": "media/68dd9b73b9bbdb9579f64795a7dfec71f57ebac1290a48c50e119f4b2cde46d0.png",
+      "y": 21,
+      "height": 1,
+      "id": "Microphone - fdXqdLkY2mEDWq9Ud9c2P_f214bb20-0170-4578-bca0-4e910376fd89",
+      "_tags": [
+        "decorations",
+        "social event",
+        "music",
+        "cafe"
+      ],
+      "width": 1,
+      "properties": {},
+      "offsetX": 7.664758187636153,
+      "templateId": "Microphone - fdXqdLkY2mEDWq9Ud9c2P",
+      "x": 37,
+      "zIndex": 37
+    },
+    "1d": {
+      "x": 24,
+      "type": 0,
+      "_tags": [
+        "nature",
+        "spring",
+        "summer"
+      ],
+      "width": 1,
+      "offsetX": 0.7794242533254305,
+      "y": 30,
+      "normal": "media/6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546.png",
+      "properties": {},
+      "height": 1,
+      "templateId": "Lavender - OpIZoJx_hP0xNnyxQzRW_",
+      "_name": "Lavender",
+      "color": "#76428a",
+      "scale": 1,
+      "offsetY": -0.47403907702368997,
+      "id": "Lavender - OpIZoJxhP0xNnyxQzRW__636bfdae-0aff-4e66-9cc7-f22cef568a12",
+      "zIndex": 103,
+      "orientation": 0
+    },
+    "1G": {
+      "normal": "media/647d13528a4da6f942ef8050f62acf88b27810ca8f04f7632687223b5d04f2f6.png",
+      "offsetX": 7.9594140786851995,
+      "y": 22,
+      "height": 1,
+      "_tags": [
+        "nature"
+      ],
+      "width": 1,
+      "properties": {},
+      "x": 30,
+      "zIndex": 80,
+      "templateId": "ZenSteppingStoneSet2 - aIiP61odT0UKh81tr8xKm",
+      "type": 0,
+      "offsetY": -5.4647928440340365,
+      "_name": "Stepping stone (set 2)",
+      "color": "#9badb7",
+      "scale": 1,
+      "orientation": 0,
+      "id": "ZenSteppingStoneSet2 - aIiP61odT0UKh81tr8xKm_96559c89-1a4f-4565-961a-3443c867d30e"
+    },
+    "_": {
+      "width": 1,
+      "zIndex": 63,
+      "offsetX": 7.345477336694785,
+      "height": 1,
+      "normal": "media/313d7b07d076063ed59b0dc17f477dc0dc190b32c8cfa309aef8e94350a253b0.png",
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "type": 0,
+      "_name": "Mug",
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_633a1062-b9bb-4db0-9da6-62fb4b58a093",
+      "scale": 1,
+      "color": "#9badb7",
+      "x": 44,
+      "offsetY": 0.15943383024989544,
+      "orientation": 1,
+      "properties": {},
+      "y": 20,
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a"
+    },
+    "1C": {
+      "zIndex": 76,
+      "color": "#c4824e",
+      "scale": 1,
+      "_name": "Adirondack chair",
+      "id": "AndirondackChair - ucDzGh5AWah-M5EzpvzL_86ec4eca-583b-4c7e-a463-24d8a245144d",
+      "height": 1,
+      "normal": "media/324c20332900465d1d6e63570e65c1405fbed07882045d08a4b66ebae69231fc.png",
+      "properties": {},
+      "templateId": "AndirondackChair - u_cDzGh5AWah-M5EzpvzL",
+      "x": 31,
+      "width": 1,
+      "_tags": [
+        "furniture",
+        "summer"
+      ],
+      "y": 24,
+      "orientation": 2,
+      "type": 0
+    },
+    "m": {
+      "orientation": 0,
+      "_tags": [
+        "furniture",
+        "social event",
+        "cafe",
+        "diner"
+      ],
+      "properties": {},
+      "offsetX": -0.0038085611624865123,
+      "width": 1,
+      "templateId": "R2HITq1lQfOugbHe6eb8",
+      "normal": "media/0066f5733cfb8f0de518317cc877d4642f1a0c027475e8a3358addb636751b2a.png",
+      "y": 18,
+      "height": 2,
+      "offsetY": 3.6531645459785977,
+      "type": 0,
+      "zIndex": 48,
+      "_name": "Bar (1x1)",
+      "x": 45,
+      "id": "Bar (1x1) - 2dfe-91bA18cPLIiO1Thi_04ed1812-1c8f-4017-924d-80532d338012",
+      "color": "#323c39",
+      "scale": 1
+    },
+    "E": {
+      "_tags": [
+        "rugs"
+      ],
+      "properties": {},
+      "width": 7,
+      "orientation": 0,
+      "id": "AntiqueFloralRug - YlJETqVJMuRFVe7FKNbmF_dff5c13f-747a-4086-9b1a-03205bc45671",
+      "templateId": "AntiqueFloralRug - YlJETqVJMuRFVe7FKNbmF",
+      "y": 21,
+      "normal": "media/0d95fd6bf30d1eec7c5879cec9ee9a42de67b7f3e25e1a21de4caf6e7b49e352.png",
+      "type": 0,
+      "height": 7,
+      "_name": "Floral rug (neutral) (5x5)",
+      "color": "#d9a066",
+      "zIndex": 14,
+      "x": 19
+    },
+    "1K": {
+      "properties": {},
+      "_name": "Stepping stone (set 2)",
+      "scale": 1,
+      "color": "#9badb7",
+      "x": 31,
+      "templateId": "ZenSteppingStoneSet2 - aIiP61odT0UKh81tr8xKm",
+      "offsetX": -7,
+      "y": 21,
+      "height": 1,
+      "width": 1,
+      "type": 0,
+      "orientation": 0,
+      "id": "ZenSteppingStoneSet2 - aIiP61odT0UKh81tr8xKm_07eb8d31-83ab-465a-aec3-3c09eafb0ce1",
+      "normal": "media/647d13528a4da6f942ef8050f62acf88b27810ca8f04f7632687223b5d04f2f6.png",
+      "offsetY": -6,
+      "zIndex": 84,
+      "_tags": [
+        "nature"
+      ]
+    },
+    "T": {
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "orientation": 2,
+      "properties": {},
+      "_name": "Couch",
+      "scale": 1,
+      "color": "#639bff",
+      "offsetY": -1.353156081376028,
+      "type": 0,
+      "y": 23,
+      "_tags": [
+        "furniture"
+      ],
+      "zIndex": 29,
+      "width": 4,
+      "x": 11,
+      "normal": "media/84447f39786403d7dfa52f83aad76624142908f41d2194adc6281544fb8e924f.png",
+      "height": 1,
+      "offsetX": 7.293829421444784,
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_16ff1847-200a-4483-9f4e-3962df0eb381"
+    },
+    "Q": {
+      "x": 22,
+      "_tags": [
+        "furniture"
+      ],
+      "offsetY": -4.121282121771287,
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_79a80790-87a8-4354-b7f5-0dd955e3ad48",
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "properties": {},
+      "width": 4,
+      "y": 26,
+      "type": 0,
+      "normal": "media/84447f39786403d7dfa52f83aad76624142908f41d2194adc6281544fb8e924f.png",
+      "orientation": 2,
+      "offsetX": -6.847952979925935,
+      "height": 1,
+      "scale": 1,
+      "color": "#639bff",
+      "zIndex": 26,
+      "_name": "Couch"
+    },
+    "N": {
+      "offsetX": -6.626957593409401,
+      "width": 4,
+      "x": 14,
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_c737495c-0195-4557-b86e-8ec6db94002f",
+      "y": 19,
+      "_tags": [
+        "furniture"
+      ],
+      "color": "#639bff",
+      "scale": 1,
+      "offsetY": -5.2302801730131705,
+      "height": 1,
+      "orientation": 0,
+      "_name": "Couch",
+      "normal": "media/d51c107fa0bf30ebc95e9a1c1948654b945527ebd98577b1c1c343c0434467cd.png",
+      "type": 0,
+      "properties": {},
+      "zIndex": 23,
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj"
+    },
+    "z": {
+      "_tags": [
+        "decorations",
+        "food",
+        "cafe",
+        "diner"
+      ],
+      "normal": "media/d2454c67483097e6ae473de53a1727c4947136ecee4b226a940b645c135fe9c5.png",
+      "height": 1,
+      "templateId": "Mug - BT60YB76ISW7nF06KOk0a",
+      "orientation": 2,
+      "offsetY": -6.125620758220521,
+      "id": "Mug - BT60YB76ISW7nF06KOk0a_f0b30f9f-d130-4981-806d-afe71fd32e6b",
+      "zIndex": 61,
+      "properties": {},
+      "width": 1,
+      "type": 0,
+      "x": 48,
+      "offsetX": -4.735119817022678,
+      "scale": 1,
+      "color": "#eec39a",
+      "y": 18,
+      "_name": "Mug"
+    },
+    "K": {
+      "_tags": [
+        "furniture"
+      ],
+      "orientation": 0,
+      "y": 23,
+      "id": "RoundTablewithTablecloth3x3 - 8KH1oIHGWcUjKSyGh5-P3_04e79cfe-586d-4705-8d63-1227fb16dd6f",
+      "x": 21,
+      "width": 3,
+      "zIndex": 20,
+      "normal": "media/5b9dc119f56b61a647351edcb477b34d6918de70afa737c058ae625d1fd689f7.png",
+      "templateId": "TMfTFntkSrOsj8lYYNv3",
+      "type": 0,
+      "color": "#454345",
+      "scale": 1,
+      "properties": {},
+      "_name": "Round table with tablecloth (3x3)",
+      "height": 3
+    },
+    "1b": {
+      "y": 30,
+      "_tags": [
+        "nature"
+      ],
+      "offsetX": -1.0244005900328261,
+      "properties": {},
+      "templateId": "Hostasmallleaf - lB-u6IyM_cz3WAcle7Zxc",
+      "x": 25,
+      "width": 1,
+      "orientation": 0,
+      "id": "Hostasmallleaf - lB-u6IyMcz3WAcle7Zxc_90024052-4a15-4472-a85d-d347603a121f",
+      "zIndex": 101,
+      "offsetY": -3.0910777844979975,
+      "normal": "media/7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec.png",
+      "type": 0,
+      "color": "#fbf236",
+      "scale": 1,
+      "height": 1,
+      "_name": "Hosta (small leaf)"
+    },
+    "1E": {
+      "orientation": 3,
+      "x": 34,
+      "zIndex": 78,
+      "normal": "media/49b8567559989a94cbed5cfcbc6dc5ef53db3c3168086b39df24fb7aa95922d4.png",
+      "id": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc_11bb4e4c-b8f7-4e4c-a1b8-97d8112bd900",
+      "type": 0,
+      "_name": "Garden bench",
+      "y": 21,
+      "color": "#37946e",
+      "scale": 1,
+      "height": 3,
+      "_tags": [
+        "furniture",
+        "antique",
+        "spring"
+      ],
+      "properties": {},
+      "width": 1,
+      "templateId": "Garden Bench - 1PVCQQtsfsLpzneWMtfjc"
+    },
+    "1O": {
+      "normal": "media/5c5188cc22c26d028f45c4e69bec93657d9c1cfed2c8c64870beda853d3fa8fe.png",
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "height": 1,
+      "type": 0,
+      "width": 1,
+      "zIndex": 88,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "properties": {},
+      "x": 39,
+      "orientation": 3,
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_eb92389d-fc77-413f-85a6-5a4bac3a0e2e",
+      "y": 31,
+      "_name": "Mod chair",
+      "color": "#639bff"
+    },
+    "1Z": {
+      "_name": "Hosta (small leaf)",
+      "scale": 1,
+      "color": "#fbf236",
+      "type": 0,
+      "id": "Hostasmallleaf - lB-u6IyMcz3WAcle7Zxc_1a7e7725-2c9c-4915-8c34-48f1f4bc6aee",
+      "offsetX": 0.17549460676502804,
+      "orientation": 0,
+      "y": 31,
+      "zIndex": 99,
+      "width": 1,
+      "templateId": "Hostasmallleaf - lB-u6IyM_cz3WAcle7Zxc",
+      "_tags": [
+        "nature"
+      ],
+      "height": 1,
+      "normal": "media/7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec.png",
+      "offsetY": -5.297496794614972,
+      "properties": {},
+      "x": 24
+    },
+    "B": {
+      "color": "#d9a066",
+      "templateId": "AntiqueFloralRug - YlJETqVJMuRFVe7FKNbmF",
+      "_name": "Floral rug (neutral) (5x5)",
+      "zIndex": 11,
+      "properties": {},
+      "height": 7,
+      "id": "AntiqueFloralRug - YlJETqVJMuRFVe7FKNbmF_70bc63fe-9003-440f-af60-eacc0a2cb6ce",
+      "normal": "media/0d95fd6bf30d1eec7c5879cec9ee9a42de67b7f3e25e1a21de4caf6e7b49e352.png",
+      "x": 11,
+      "orientation": 0,
+      "width": 7,
+      "type": 0,
+      "_tags": [
+        "rugs"
+      ],
+      "y": 25
+    },
+    "1S": {
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "orientation": 1,
+      "properties": {},
+      "y": 30,
+      "x": 44,
+      "width": 1,
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_3e52c897-b706-4b36-a795-a4d2a0b1a22f",
+      "normal": "media/e27d3d6476d86661bc4fe404b4b5180fcb71a7dfff3548483679a5d0cdb6c090.png",
+      "height": 1,
+      "color": "#639bff",
+      "zIndex": 92,
+      "_name": "Mod chair",
+      "type": 0
+    },
+    "1I": {
+      "x": 31,
+      "offsetX": -6.307598121858064,
+      "id": "ZenSteppingStoneSet2 - aIiP61odT0UKh81tr8xKm_52abbce1-922a-429e-8211-e1d3e8d1d7f2",
+      "type": 0,
+      "scale": 1,
+      "color": "#9badb7",
+      "_name": "Stepping stone (set 2)",
+      "y": 22,
+      "orientation": 0,
+      "offsetY": 9.152016526440775,
+      "templateId": "ZenSteppingStoneSet2 - aIiP61odT0UKh81tr8xKm",
+      "normal": "media/647d13528a4da6f942ef8050f62acf88b27810ca8f04f7632687223b5d04f2f6.png",
+      "height": 1,
+      "properties": {},
+      "_tags": [
+        "nature"
+      ],
+      "width": 1,
+      "zIndex": 82
+    },
+    "D": {
+      "properties": {},
+      "height": 1,
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "normal": "media/d51c107fa0bf30ebc95e9a1c1948654b945527ebd98577b1c1c343c0434467cd.png",
+      "width": 4,
+      "orientation": 0,
+      "_tags": [
+        "furniture"
+      ],
+      "offsetY": -0.11267200694123858,
+      "zIndex": 13,
+      "type": 0,
+      "y": 26,
+      "scale": 1,
+      "color": "#639bff",
+      "_name": "Couch",
+      "offsetX": 9.402912576310484,
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_b72cf12b-37f6-41fd-a0fe-beea9f420807",
+      "x": 11
+    },
+    "1f": {
+      "offsetY": -2.688452900601419,
+      "color": "#76428a",
+      "scale": 1,
+      "id": "Lavender - OpIZoJxhP0xNnyxQzRW__66a9c85f-dd78-4ea9-a81f-52d6a3dcea3e",
+      "_name": "Lavender",
+      "type": 0,
+      "orientation": 0,
+      "templateId": "Lavender - OpIZoJx_hP0xNnyxQzRW_",
+      "offsetX": 0.9568828027271365,
+      "height": 1,
+      "normal": "media/6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546.png",
+      "properties": {},
+      "y": 30,
+      "width": 1,
+      "x": 21,
+      "zIndex": 105,
+      "_tags": [
+        "nature",
+        "spring",
+        "summer"
+      ]
+    },
+    "1Y": {
+      "y": 30,
+      "properties": {},
+      "templateId": "Hostasmallleaf - lB-u6IyM_cz3WAcle7Zxc",
+      "_tags": [
+        "nature"
+      ],
+      "width": 1,
+      "x": 22,
+      "offsetX": -0.44433251530347206,
+      "orientation": 0,
+      "type": 0,
+      "id": "Hostasmallleaf - lB-u6IyMcz3WAcle7Zxc_f5f9c2a0-be45-4a08-8ec7-00a57d474d1a",
+      "zIndex": 98,
+      "_name": "Hosta (small leaf)",
+      "normal": "media/7d8752a63fba52458a32ed56e6f8e253e6e68f84455ed08e90a52eadd92641ec.png",
+      "scale": 1,
+      "color": "#fbf236",
+      "height": 1,
+      "offsetY": -4.902836007041401
+    },
+    "A": {
+      "id": "Couch - qGPPoOyaUfx-bDViJJAj_5563afcc-3eda-429c-912b-97a5d56dc6f2",
+      "width": 4,
+      "type": 0,
+      "_tags": [
+        "furniture"
+      ],
+      "offsetY": -0.8563361511359062,
+      "zIndex": 10,
+      "y": 23,
+      "_name": "Couch",
+      "scale": 1,
+      "color": "#639bff",
+      "properties": {},
+      "orientation": 2,
+      "height": 1,
+      "normal": "media/84447f39786403d7dfa52f83aad76624142908f41d2194adc6281544fb8e924f.png",
+      "offsetX": -7.417138920801278,
+      "templateId": "Couch - qGPPoOyaUfx_-bDViJJAj",
+      "x": 14
+    },
+    "1Q": {
+      "zIndex": 90,
+      "normal": "media/e27d3d6476d86661bc4fe404b4b5180fcb71a7dfff3548483679a5d0cdb6c090.png",
+      "color": "#639bff",
+      "orientation": 1,
+      "_name": "Mod chair",
+      "height": 1,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "properties": {},
+      "y": 26,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "x": 38,
+      "type": 0,
+      "width": 1,
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_c15d978b-7dc1-4d3d-a37b-f57f9b8c9b16"
+    },
+    "1R": {
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_0bad1e08-5f6e-47cc-bcfd-c61391d95432",
+      "zIndex": 91,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "width": 1,
+      "normal": "media/e27d3d6476d86661bc4fe404b4b5180fcb71a7dfff3548483679a5d0cdb6c090.png",
+      "height": 1,
+      "type": 0,
+      "y": 25,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "orientation": 1,
+      "properties": {},
+      "_name": "Mod chair",
+      "color": "#639bff",
+      "x": 45
+    },
+    "a": {
+      "_name": "Chair (piano stool)",
+      "type": 0,
+      "color": "#323c39",
+      "scale": 1,
+      "zIndex": 36,
+      "offsetX": 0.8022207196748923,
+      "y": 19,
+      "templateId": "PianoStool - P0jL5zTHdttyQRrWsbHUV",
+      "height": 1,
+      "x": 38,
+      "id": "PianoStool - P0jL5zTHdttyQRrWsbHUV_61b8c582-84fc-40bf-8dec-e02ddcc3f5a6",
+      "properties": {},
+      "normal": "media/85ed2b994604e1d7ecf1c7f455245891ee6b3ff86c897d7493dbb6bf550d6bd0.png",
+      "width": 1,
+      "orientation": 0,
+      "offsetY": 2.7634654077423875,
+      "_tags": [
+        "furniture",
+        "antique"
+      ]
+    },
+    "H": {
+      "y": 30,
+      "normal": "media/6652c9ca44b646a03cd25e1b95eaafb9a233efec8ebb6b92eaae0fe4a84ba10a.png",
+      "_tags": [
+        "nature"
+      ],
+      "height": 1,
+      "properties": {},
+      "width": 1,
+      "offsetY": -0.42883500442167133,
+      "x": 45,
+      "templateId": "Terrariumtabletop - 84VGYx8IwTZPe7abLrfNg",
+      "zIndex": 17,
+      "orientation": 0,
+      "type": 0,
+      "color": "#6abe30",
+      "scale": 1,
+      "offsetX": -0.17247390885358982,
+      "_name": "Terrarium (tabletop)",
+      "id": "Terrariumtabletop - 84VGYx8IwTZPe7abLrfNg_824c917c-0164-4bf1-b6a5-190f9bce9ce0"
+    },
+    "1e": {
+      "properties": {},
+      "orientation": 0,
+      "normal": "media/6ed4d1e1d9a6cd58b38c1d883637bbacc7dd91813e0af4fc42809a956d7e5546.png",
+      "height": 1,
+      "templateId": "Lavender - OpIZoJx_hP0xNnyxQzRW_",
+      "id": "Lavender - OpIZoJxhP0xNnyxQzRW__08bda2f0-84af-41d1-a947-b5f177a5d9bd",
+      "color": "#76428a",
+      "scale": 1,
+      "offsetX": -1.652161091286473,
+      "_name": "Lavender",
+      "zIndex": 104,
+      "type": 0,
+      "_tags": [
+        "nature",
+        "spring",
+        "summer"
+      ],
+      "y": 31,
+      "x": 22,
+      "width": 1,
+      "offsetY": -6.5053560877358905
+    },
+    "1D": {
+      "zIndex": 77,
+      "id": "AndirondackChair - ucDzGh5AWah-M5EzpvzL_c49c0a51-f85c-4f61-9a38-b6ba32421da8",
+      "x": 32,
+      "offsetY": -2.6814240758250207,
+      "width": 1,
+      "orientation": 2,
+      "height": 1,
+      "_tags": [
+        "furniture",
+        "summer"
+      ],
+      "normal": "media/3f1fba1b310a4edab108b255505ee4c40d241fe1eaf6ab2018f0d34cdbfaa8a9.png",
+      "y": 24,
+      "templateId": "AndirondackChair - u_cDzGh5AWah-M5EzpvzL",
+      "offsetX": -0.08230352281702835,
+      "_name": "Adirondack chair",
+      "color": "#8f563b",
+      "scale": 1,
+      "properties": {},
+      "type": 0
+    },
+    "1N": {
+      "x": 46,
+      "type": 0,
+      "zIndex": 87,
+      "color": "#639bff",
+      "_name": "Mod chair",
+      "id": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag_7faa1ea3-07ae-49c2-9db1-17eb77786c63",
+      "normal": "media/5c5188cc22c26d028f45c4e69bec93657d9c1cfed2c8c64870beda853d3fa8fe.png",
+      "height": 1,
+      "y": 30,
+      "_tags": [
+        "furniture",
+        "retro"
+      ],
+      "width": 1,
+      "templateId": "Mod Chair - Plhk0Z0F5I2V41-tWB2ag",
+      "properties": {},
+      "orientation": 3
+    }
+  },
+  "updatedAt": "2023-01-19T14:49:01.219Z",
+  "backgroundImagePath": "media/45cc99c015a8c22949b7be38b222ba231bfae9801003dd6bc9968dfecab88062.png",
+  "assets": [],
+  "name": "Rooftop",
+  "nooks": {
+    "area-9": {
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 29,
+            "x": 44
+          },
+          {
+            "y": 29,
+            "x": 45
+          },
+          {
+            "y": 29,
+            "x": 46
+          },
+          {
+            "x": 46,
+            "y": 30
+          },
+          {
+            "y": 30,
+            "x": 45
+          },
+          {
+            "y": 31,
+            "x": 45
+          },
+          {
+            "y": 31,
+            "x": 44
+          },
+          {
+            "x": 44,
+            "y": 30
+          },
+          {
+            "x": 46,
+            "y": 31
+          }
+        ]
+      },
+      "name": "Small Table 4",
+      "restricted": false,
+      "capacity": 2,
+      "isAmbient": false
+    },
+    "area-10": {
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 30,
+            "x": 37
+          },
+          {
+            "y": 30,
+            "x": 38
+          },
+          {
+            "y": 30,
+            "x": 39
+          },
+          {
+            "y": 31,
+            "x": 39
+          },
+          {
+            "y": 31,
+            "x": 38
+          },
+          {
+            "x": 37,
+            "y": 31
+          },
+          {
+            "y": 32,
+            "x": 37
+          },
+          {
+            "y": 32,
+            "x": 38
+          },
+          {
+            "x": 39,
+            "y": 32
+          }
+        ]
+      },
+      "name": "Small Table 3",
+      "restricted": false,
+      "capacity": 2,
+      "isAmbient": false
+    },
+    "area-2": {
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 22,
+            "x": 43
+          },
+          {
+            "y": 22,
+            "x": 44
+          },
+          {
+            "x": 45,
+            "y": 22
+          },
+          {
+            "x": 46,
+            "y": 22
+          },
+          {
+            "x": 47,
+            "y": 22
+          },
+          {
+            "y": 22,
+            "x": 48
+          },
+          {
+            "y": 21,
+            "x": 48
+          },
+          {
+            "x": 48,
+            "y": 20
+          },
+          {
+            "y": 19,
+            "x": 48
+          },
+          {
+            "y": 19,
+            "x": 47
+          },
+          {
+            "y": 19,
+            "x": 46
+          },
+          {
+            "y": 19,
+            "x": 45
+          },
+          {
+            "x": 44,
+            "y": 19
+          },
+          {
+            "y": 19,
+            "x": 43
+          },
+          {
+            "x": 43,
+            "y": 18
+          },
+          {
+            "x": 44,
+            "y": 18
+          },
+          {
+            "y": 18,
+            "x": 45
+          },
+          {
+            "x": 46,
+            "y": 18
+          },
+          {
+            "y": 18,
+            "x": 47
+          },
+          {
+            "y": 18,
+            "x": 48
+          },
+          {
+            "x": 44,
+            "y": 20
+          },
+          {
+            "y": 20,
+            "x": 43
+          },
+          {
+            "y": 21,
+            "x": 44
+          },
+          {
+            "y": 21,
+            "x": 45
+          },
+          {
+            "x": 46,
+            "y": 20
+          },
+          {
+            "x": 47,
+            "y": 20
+          },
+          {
+            "y": 21,
+            "x": 47
+          },
+          {
+            "x": 46,
+            "y": 21
+          },
+          {
+            "y": 20,
+            "x": 45
+          },
+          {
+            "x": 43,
+            "y": 21
+          }
+        ]
+      },
+      "name": "Bar",
+      "restricted": false,
+      "capacity": 6,
+      "isAmbient": false
+    },
+    "area-3": {
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 20,
+            "y": 32
+          },
+          {
+            "y": 32,
+            "x": 21
+          },
+          {
+            "x": 22,
+            "y": 32
+          },
+          {
+            "x": 23,
+            "y": 32
+          },
+          {
+            "y": 32,
+            "x": 24
+          },
+          {
+            "y": 32,
+            "x": 25
+          }
+        ]
+      },
+      "name": "Private Benches",
+      "restricted": false,
+      "capacity": 6,
+      "isAmbient": false
+    },
+    "area-5": {
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 20,
+            "y": 22
+          },
+          {
+            "y": 22,
+            "x": 21
+          },
+          {
+            "y": 22,
+            "x": 22
+          },
+          {
+            "x": 23,
+            "y": 22
+          },
+          {
+            "y": 22,
+            "x": 24
+          },
+          {
+            "y": 23,
+            "x": 24
+          },
+          {
+            "y": 23,
+            "x": 23
+          },
+          {
+            "y": 23,
+            "x": 22
+          },
+          {
+            "y": 23,
+            "x": 21
+          },
+          {
+            "x": 20,
+            "y": 23
+          },
+          {
+            "y": 24,
+            "x": 20
+          },
+          {
+            "y": 24,
+            "x": 21
+          },
+          {
+            "x": 22,
+            "y": 24
+          },
+          {
+            "x": 23,
+            "y": 24
+          },
+          {
+            "y": 24,
+            "x": 24
+          },
+          {
+            "x": 24,
+            "y": 25
+          },
+          {
+            "y": 25,
+            "x": 23
+          },
+          {
+            "x": 22,
+            "y": 25
+          },
+          {
+            "x": 21,
+            "y": 25
+          },
+          {
+            "x": 20,
+            "y": 25
+          },
+          {
+            "y": 26,
+            "x": 20
+          },
+          {
+            "y": 26,
+            "x": 21
+          },
+          {
+            "y": 26,
+            "x": 22
+          },
+          {
+            "x": 23,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 24
+          }
+        ]
+      },
+      "name": "Large Table 2",
+      "restricted": false,
+      "capacity": 8,
+      "isAmbient": false
+    },
+    "area-1": {
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 29,
+            "y": 19
+          },
+          {
+            "x": 30,
+            "y": 19
+          },
+          {
+            "x": 31,
+            "y": 19
+          },
+          {
+            "y": 19,
+            "x": 32
+          },
+          {
+            "x": 33,
+            "y": 19
+          },
+          {
+            "x": 34,
+            "y": 19
+          },
+          {
+            "x": 34,
+            "y": 20
+          },
+          {
+            "x": 34,
+            "y": 21
+          },
+          {
+            "y": 22,
+            "x": 34
+          },
+          {
+            "y": 23,
+            "x": 34
+          },
+          {
+            "x": 34,
+            "y": 24
+          },
+          {
+            "x": 33,
+            "y": 24
+          },
+          {
+            "x": 32,
+            "y": 24
+          },
+          {
+            "x": 31,
+            "y": 24
+          },
+          {
+            "y": 24,
+            "x": 30
+          },
+          {
+            "y": 24,
+            "x": 29
+          },
+          {
+            "x": 29,
+            "y": 23
+          },
+          {
+            "x": 29,
+            "y": 22
+          },
+          {
+            "y": 21,
+            "x": 29
+          },
+          {
+            "y": 20,
+            "x": 29
+          },
+          {
+            "x": 30,
+            "y": 20
+          },
+          {
+            "x": 30,
+            "y": 21
+          },
+          {
+            "x": 30,
+            "y": 22
+          },
+          {
+            "y": 23,
+            "x": 30
+          },
+          {
+            "x": 31,
+            "y": 23
+          },
+          {
+            "x": 31,
+            "y": 22
+          },
+          {
+            "y": 21,
+            "x": 31
+          },
+          {
+            "x": 31,
+            "y": 20
+          },
+          {
+            "x": 32,
+            "y": 20
+          },
+          {
+            "y": 21,
+            "x": 32
+          },
+          {
+            "x": 32,
+            "y": 22
+          },
+          {
+            "x": 32,
+            "y": 23
+          },
+          {
+            "y": 23,
+            "x": 33
+          },
+          {
+            "y": 22,
+            "x": 33
+          },
+          {
+            "x": 33,
+            "y": 21
+          },
+          {
+            "x": 33,
+            "y": 20
+          }
+        ]
+      },
+      "name": "Fire Pit",
+      "restricted": false,
+      "capacity": 15,
+      "isAmbient": false
+    },
+    "area-6": {
+      "nookCoords": {
+        "coords": [
+          {
+            "y": 26,
+            "x": 12
+          },
+          {
+            "y": 26,
+            "x": 13
+          },
+          {
+            "y": 26,
+            "x": 14
+          },
+          {
+            "x": 15,
+            "y": 26
+          },
+          {
+            "x": 16,
+            "y": 26
+          },
+          {
+            "x": 16,
+            "y": 27
+          },
+          {
+            "x": 16,
+            "y": 28
+          },
+          {
+            "x": 16,
+            "y": 29
+          },
+          {
+            "y": 30,
+            "x": 16
+          },
+          {
+            "y": 30,
+            "x": 15
+          },
+          {
+            "x": 14,
+            "y": 30
+          },
+          {
+            "x": 13,
+            "y": 30
+          },
+          {
+            "y": 30,
+            "x": 12
+          },
+          {
+            "x": 12,
+            "y": 29
+          },
+          {
+            "y": 28,
+            "x": 12
+          },
+          {
+            "x": 12,
+            "y": 27
+          },
+          {
+            "x": 13,
+            "y": 27
+          },
+          {
+            "x": 14,
+            "y": 27
+          },
+          {
+            "y": 28,
+            "x": 14
+          },
+          {
+            "x": 15,
+            "y": 28
+          },
+          {
+            "y": 29,
+            "x": 15
+          },
+          {
+            "x": 14,
+            "y": 29
+          },
+          {
+            "x": 13,
+            "y": 29
+          },
+          {
+            "x": 13,
+            "y": 28
+          },
+          {
+            "y": 27,
+            "x": 15
+          }
+        ]
+      },
+      "name": "Large Table 3",
+      "restricted": false,
+      "capacity": 8,
+      "isAmbient": false
+    },
+    "area-8": {
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 45,
+            "y": 24
+          },
+          {
+            "y": 24,
+            "x": 46
+          },
+          {
+            "y": 24,
+            "x": 47
+          },
+          {
+            "y": 25,
+            "x": 47
+          },
+          {
+            "y": 25,
+            "x": 46
+          },
+          {
+            "x": 45,
+            "y": 25
+          },
+          {
+            "x": 45,
+            "y": 26
+          },
+          {
+            "x": 46,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 47
+          }
+        ]
+      },
+      "name": "Small Table 2",
+      "restricted": false,
+      "capacity": 2,
+      "isAmbient": false
+    },
+    "area-4": {
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 12,
+            "y": 19
+          },
+          {
+            "y": 19,
+            "x": 13
+          },
+          {
+            "x": 14,
+            "y": 19
+          },
+          {
+            "x": 15,
+            "y": 19
+          },
+          {
+            "x": 16,
+            "y": 19
+          },
+          {
+            "y": 20,
+            "x": 16
+          },
+          {
+            "y": 20,
+            "x": 15
+          },
+          {
+            "x": 14,
+            "y": 20
+          },
+          {
+            "y": 20,
+            "x": 13
+          },
+          {
+            "x": 12,
+            "y": 20
+          },
+          {
+            "x": 12,
+            "y": 21
+          },
+          {
+            "x": 13,
+            "y": 21
+          },
+          {
+            "y": 21,
+            "x": 14
+          },
+          {
+            "y": 21,
+            "x": 15
+          },
+          {
+            "x": 16,
+            "y": 21
+          },
+          {
+            "x": 16,
+            "y": 22
+          },
+          {
+            "y": 22,
+            "x": 15
+          },
+          {
+            "x": 14,
+            "y": 22
+          },
+          {
+            "x": 13,
+            "y": 22
+          },
+          {
+            "x": 12,
+            "y": 22
+          },
+          {
+            "y": 23,
+            "x": 12
+          },
+          {
+            "x": 13,
+            "y": 23
+          },
+          {
+            "x": 14,
+            "y": 23
+          },
+          {
+            "y": 23,
+            "x": 15
+          },
+          {
+            "x": 16,
+            "y": 23
+          }
+        ]
+      },
+      "name": "Large Table 1",
+      "restricted": false,
+      "capacity": 8,
+      "isAmbient": false
+    },
+    "area-7": {
+      "nookCoords": {
+        "coords": [
+          {
+            "x": 38,
+            "y": 25
+          },
+          {
+            "x": 39,
+            "y": 25
+          },
+          {
+            "y": 25,
+            "x": 40
+          },
+          {
+            "x": 39,
+            "y": 26
+          },
+          {
+            "y": 26,
+            "x": 38
+          },
+          {
+            "y": 26,
+            "x": 40
+          },
+          {
+            "x": 40,
+            "y": 27
+          },
+          {
+            "y": 27,
+            "x": 39
+          },
+          {
+            "y": 27,
+            "x": 38
+          }
+        ]
+      },
+      "name": "Small Table 1",
+      "restricted": false,
+      "capacity": 2,
+      "isAmbient": false
+    }
+  },
+  "version": "v2.0.2",
+  "mostRecentNonOverwritableUpdateId": 4019233026140405,
+  "foregroundImagePath": ""
+}

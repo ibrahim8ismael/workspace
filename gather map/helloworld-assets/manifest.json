@@ -1,0 +1,143 @@
+{
+  "space": "helloworld",
+  "maps": [
+    {
+      "id": "office-main",
+      "sourceMap": "source/office-main/map.json",
+      "referenceInventory": "source/office-main/asset-inventory.json",
+      "runtimeMap": "maps/office-main.json",
+      "objects": 143,
+      "matched": 103,
+      "unmatched": 40
+    },
+    {
+      "id": "office-socials",
+      "sourceMap": "source/office-socials/map.json",
+      "referenceInventory": "source/office-socials/asset-inventory.json",
+      "runtimeMap": "maps/office-socials.json",
+      "objects": 140,
+      "matched": 79,
+      "unmatched": 61
+    }
+  ],
+  "characters": [
+    {
+      "id": "cliente-avatar",
+      "canvas": [
+        92,
+        92
+      ],
+      "footAnchor": [
+        46,
+        69
+      ],
+      "idle": {
+        "north": "assets/characters/cliente-avatar/north.png",
+        "east": "assets/characters/cliente-avatar/east.png",
+        "south": "assets/characters/cliente-avatar/south.png",
+        "west": "assets/characters/cliente-avatar/west.png"
+      },
+      "seated": {
+        "north": "assets/characters/cliente-avatar/sit-north.png",
+        "east": "assets/characters/cliente-avatar/sit-east.png",
+        "south": "assets/characters/cliente-avatar/sit-south.png",
+        "west": "assets/characters/cliente-avatar/sit-west.png"
+      },
+      "walk": {
+        "north": [
+          "assets/characters/cliente-avatar/walk-north-0.png",
+          "assets/characters/cliente-avatar/walk-north-1.png",
+          "assets/characters/cliente-avatar/walk-north-2.png",
+          "assets/characters/cliente-avatar/walk-north-3.png",
+          "assets/characters/cliente-avatar/walk-north-4.png",
+          "assets/characters/cliente-avatar/walk-north-5.png"
+        ],
+        "east": [
+          "assets/characters/cliente-avatar/walk-east-0.png",
+          "assets/characters/cliente-avatar/walk-east-1.png",
+          "assets/characters/cliente-avatar/walk-east-2.png",
+          "assets/characters/cliente-avatar/walk-east-3.png",
+          "assets/characters/cliente-avatar/walk-east-4.png",
+          "assets/characters/cliente-avatar/walk-east-5.png"
+        ],
+        "south": [
+          "assets/characters/cliente-avatar/walk-south-0.png",
+          "assets/characters/cliente-avatar/walk-south-1.png",
+          "assets/characters/cliente-avatar/walk-south-2.png",
+          "assets/characters/cliente-avatar/walk-south-3.png",
+          "assets/characters/cliente-avatar/walk-south-4.png",
+          "assets/characters/cliente-avatar/walk-south-5.png"
+        ],
+        "west": [
+          "assets/characters/cliente-avatar/walk-west-0.png",
+          "assets/characters/cliente-avatar/walk-west-1.png",
+          "assets/characters/cliente-avatar/walk-west-2.png",
+          "assets/characters/cliente-avatar/walk-west-3.png",
+          "assets/characters/cliente-avatar/walk-west-4.png",
+          "assets/characters/cliente-avatar/walk-west-5.png"
+        ]
+      }
+    },
+    {
+      "id": "cliente-avatar-mujer",
+      "canvas": [
+        92,
+        92
+      ],
+      "footAnchor": [
+        46,
+        69
+      ],
+      "idle": {
+        "north": "assets/characters/cliente-avatar-mujer/north.png",
+        "east": "assets/characters/cliente-avatar-mujer/east.png",
+        "south": "assets/characters/cliente-avatar-mujer/south.png",
+        "west": "assets/characters/cliente-avatar-mujer/west.png"
+      },
+      "seated": {
+        "north": "assets/characters/cliente-avatar-mujer/sit-north.png",
+        "east": "assets/characters/cliente-avatar-mujer/sit-east.png",
+        "south": "assets/characters/cliente-avatar-mujer/sit-south.png",
+        "west": "assets/characters/cliente-avatar-mujer/sit-west.png"
+      },
+      "walk": {
+        "north": [
+          "assets/characters/cliente-avatar-mujer/walk-north-0.png",
+          "assets/characters/cliente-avatar-mujer/walk-north-1.png",
+          "assets/characters/cliente-avatar-mujer/walk-north-2.png",
+          "assets/characters/cliente-avatar-mujer/walk-north-3.png",
+          "assets/characters/cliente-avatar-mujer/walk-north-4.png",
+          "assets/characters/cliente-avatar-mujer/walk-north-5.png"
+        ],
+        "east": [
+          "assets/characters/cliente-avatar-mujer/walk-east-0.png",
+          "assets/characters/cliente-avatar-mujer/walk-east-1.png",
+          "assets/characters/cliente-avatar-mujer/walk-east-2.png",
+          "assets/characters/cliente-avatar-mujer/walk-east-3.png",
+          "assets/characters/cliente-avatar-mujer/walk-east-4.png",
+          "assets/characters/cliente-avatar-mujer/walk-east-5.png"
+        ],
+        "south": [
+          "assets/characters/cliente-avatar-mujer/walk-south-0.png",
+          "assets/characters/cliente-avatar-mujer/walk-south-1.png",
+          "assets/characters/cliente-avatar-mujer/walk-south-2.png",
+          "assets/characters/cliente-avatar-mujer/walk-south-3.png",
+          "assets/characters/cliente-avatar-mujer/walk-south-4.png",
+          "assets/characters/cliente-avatar-mujer/walk-south-5.png"
+        ],
+        "west": [
+          "assets/characters/cliente-avatar-mujer/walk-west-0.png",
+          "assets/characters/cliente-avatar-mujer/walk-west-1.png",
+          "assets/characters/cliente-avatar-mujer/walk-west-2.png",
+          "assets/characters/cliente-avatar-mujer/walk-west-3.png",
+          "assets/characters/cliente-avatar-mujer/walk-west-4.png",
+          "assets/characters/cliente-avatar-mujer/walk-west-5.png"
+        ]
+      }
+    }
+  ],
+  "objectSpriteCount": 39,
+  "characterFrameCount": 64,
+  "originalGatherMediaIncluded": false,
+  "provenance": "Original PixelLab artwork from the Open Office project. Object assignments are approximate visual substitutes."
+}

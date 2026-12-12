@@ -33,7 +33,7 @@ export function claimableDesks(map: TrustedOfficeMap) {
     return map.geometry.objects.flatMap(({ seats }, group) =>
       seats.map((seat, index) => ({
         ...seat,
-        ...gatherDeskDetails(group * 10 + index),
+        ...gatherDeskDetails(group * 10 + index, seat.tile),
       })),
     );
   }
@@ -154,6 +154,7 @@ const maxCachedEditedMaps = 64;
 export function workspaceLayoutOfficeMap(
   layout: WorkspaceLayoutPlacementDto[],
   layoutPreset?: WorkspaceLayoutPreset,
+  originalGatherSize = false,
 ): TrustedOfficeMap {
   // Mongoose field ordering can differ from input ordering after a restart.
   layout = layout.map(({ id, name, deskCount, templateId, origin: { tx, ty } }) => ({
@@ -163,7 +164,7 @@ export function workspaceLayoutOfficeMap(
     templateId,
     origin: { tx, ty },
   }));
-  const { geometry, validated } = compileWorkspaceLayout(layout, layoutPreset);
+  const { geometry, validated } = compileWorkspaceLayout(layout, layoutPreset, originalGatherSize);
   const assetManifestVersion = commonsMap.manifest.assetManifestVersion;
   const contentHash = createHash('sha256')
     .update(
@@ -212,7 +213,11 @@ export function trustedOfficeMap(
     const cached = editedMapsByVersion.get(version);
     if (cached && cached.layoutPreset === layoutPreset && isDeepStrictEqual(cached.layout, layout))
       return cached;
-    const map = workspaceLayoutOfficeMap(layout, layoutPreset);
+    let map = workspaceLayoutOfficeMap(layout, layoutPreset);
+    if (map.manifest.mapVersion !== version && layoutPreset === 'gather-hello-world') {
+      // Old published layouts keep their map version until their owner updates them.
+      map = workspaceLayoutOfficeMap(layout, layoutPreset, true);
+    }
     if (map.manifest.mapVersion !== version) return null;
     if (editedMapsByVersion.size >= maxCachedEditedMaps) {
       const oldest = editedMapsByVersion.keys().next().value;

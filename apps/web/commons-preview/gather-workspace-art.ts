@@ -1,4 +1,4 @@
-import { gatherDeskArtworkToHide, TILE_SIZE_PX } from '@gather/world';
+import { gatherDeskArtworkToHide, gatherFloorViewport, TILE_SIZE_PX } from '@gather/world';
 import atlas from '../../../gather map/50-helloworld/atlas-data.json';
 
 const base = '../../../gather map/50-helloworld/';
@@ -9,7 +9,8 @@ const media = import.meta.glob<string>('../../../gather map/50-helloworld/media/
 });
 const main = atlas.find(({ id }) => id === 'office-main')!;
 
-export function gatherWorkspaceArt(deskCount: number) {
+export function gatherWorkspaceArt(deskCount: number, original = false) {
+  const viewport = gatherFloorViewport(deskCount, original);
   const hidden = gatherDeskArtworkToHide(deskCount);
   const sprites = main.objects
     .filter(({ zIndex }) => zIndex === undefined || !hidden.has(zIndex))
@@ -32,6 +33,12 @@ export function gatherWorkspaceArt(deskCount: number) {
   ].map(({ path, ...sprite }) => {
     const url = media[base + path];
     if (!url) throw new Error('Missing Gather artwork: ' + path);
-    return { ...sprite, key: 'gather-' + path, url };
+    return {
+      ...sprite,
+      x: sprite.x - viewport.tx * TILE_SIZE_PX,
+      y: sprite.y - viewport.ty * TILE_SIZE_PX,
+      key: 'gather-' + path,
+      url,
+    };
   });
 }

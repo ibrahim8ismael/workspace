@@ -170,11 +170,21 @@
   margin: 0;
 }
 
-.workspace-map-creation-preview {
-  display: block;
+.workspace-creation-desk-count {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+}
+.workspace-creation-desk-count output,
+.workspace-creation-desk-count span {
+  font-variant-numeric: tabular-nums;
+}
+.workspace-creation-desk-count input {
+  grid-column: 1 / -1;
   width: 100%;
-  max-height: 180px;
-  border: 1px solid #d1ded2;
-  border-radius: 6px;
-  background: #e4eae1;
+  min-height: 32px;
+}
+.workspace-creation-desk-count span:last-child {
+  justify-self: end;
 }

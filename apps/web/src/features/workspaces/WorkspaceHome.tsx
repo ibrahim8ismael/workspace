@@ -11,15 +11,7 @@ import {
 } from 'lucide-react';
 import type { WorkspaceDto } from '@gather/contracts';
 import { invitationCodeSchema } from '@gather/contracts';
-import {
-  GATHER_MIN_DESKS,
-  GATHER_MAX_DESKS,
-  TILE_SIZE_PX,
-  WORKSPACE_LAYOUT_PRESETS,
-  generateWorkspaceLayoutPreset,
-  getWorkspaceLayoutProfile,
-} from '@gather/world';
-import { WorkspaceMapLayer } from '../../../commons-preview/WorkspaceMapLayer';
+import { GATHER_MIN_DESKS, GATHER_MAX_DESKS, WORKSPACE_LAYOUT_PRESETS } from '@gather/world';
 import { ApiClient, ApiError } from '../../lib/api';
 import { SubmissionKey } from '../../lib/idempotency';
 import { messageForApi } from '../auth/messages';
@@ -216,15 +208,6 @@ export function WorkspaceHome({
     controllers.current.clear();
     onUnauthorized();
   }
-
-  const pilotPreview =
-    dialog === 'create'
-      ? generateWorkspaceLayoutPreset(
-          preset,
-          Math.min(Math.max(deskCount, GATHER_MIN_DESKS), GATHER_MAX_DESKS),
-        )
-      : [];
-  const previewSize = getWorkspaceLayoutProfile(preset, pilotPreview).size;
 
   async function createCompany(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -667,29 +650,27 @@ export function WorkspaceHome({
                     />
                   </span>
                 </label>
-                <label className="dashboard-label">
-                  Desks
+                <div className="workspace-creation-desk-count">
+                  <label className="dashboard-label" htmlFor="creation-desk-count">
+                    Desks
+                  </label>
+                  <output htmlFor="creation-desk-count">{deskCount}</output>
                   <input
-                    type="number"
+                    id="creation-desk-count"
+                    type="range"
                     min={GATHER_MIN_DESKS}
                     max={GATHER_MAX_DESKS}
-                    value={deskCount || ''}
-                    required
+                    step={1}
+                    value={deskCount}
                     disabled={mutating}
                     onChange={(event) => {
-                      setDeskCount(Math.trunc(Number(event.target.value)) || 0);
+                      setDeskCount(event.currentTarget.valueAsNumber);
                       setCreateUncertain(false);
                     }}
                   />
-                </label>
-                <svg
-                  className="workspace-map-creation-preview"
-                  viewBox={`0 0 ${previewSize.width * TILE_SIZE_PX} ${previewSize.height * TILE_SIZE_PX}`}
-                  role="img"
-                  aria-label="Workspace floor plan preview"
-                >
-                  <WorkspaceMapLayer placements={pilotPreview} preset={preset} showLabels={false} />
-                </svg>
+                  <span aria-hidden="true">{GATHER_MIN_DESKS}</span>
+                  <span aria-hidden="true">{GATHER_MAX_DESKS}</span>
+                </div>
                 {error && !loadError && (
                   <p className="form-error" role="alert">
                     {error}

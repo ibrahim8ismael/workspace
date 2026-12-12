@@ -15,6 +15,7 @@ import commonsManifest from '@gather/assets/manifests/commons-map.json' with { t
 import vivoManifest from '@gather/assets/manifests/vivo-map.json' with { type: 'json' };
 import {
   claimableDesks,
+  trustedOfficeMap,
   workspaceLayoutOfficeMap,
 } from '../dist/modules/office/office-map-registry.js';
 import { WorkspaceRoomAccess } from '../dist/modules/office/runtime/room-access.js';
@@ -86,6 +87,26 @@ function meetingFixture(count = 3, screenSharingEnabled = true) {
   };
   return { runtime, actors, reservations, room, join, currentMeeting, operate };
 }
+
+describe('Gather layout versions', () => {
+  it('resolves both published and compact desks by version without accepting mismatched layouts', () => {
+    const preset = 'gather-hello-world';
+    const layout = generateWorkspaceLayoutPreset(preset, 5);
+    const compact = workspaceLayoutOfficeMap(layout, preset);
+    const published = workspaceLayoutOfficeMap(layout, preset, true);
+    expect(compact.manifest.mapVersion).not.toBe(published.manifest.mapVersion);
+    for (const map of [published, compact]) {
+      const version = map.manifest.mapVersion;
+      const resolved = trustedOfficeMap(version, layout, preset);
+      expect(resolved?.geometry).toEqual(map.geometry);
+      expect(
+        trustedOfficeMap(version, generateWorkspaceLayoutPreset(preset, 6), preset),
+      ).toBeNull();
+    }
+    expect(claimableDesks(published)[0]).toMatchObject({ claimArea: { tx: 15, ty: 50 } });
+    expect(claimableDesks(compact)[0]).toMatchObject({ claimArea: { tx: 5, ty: 3 } });
+  });
+});
 
 describe('personal office entry', () => {
   it('cleans only temporary items in the actor’s currently occupied, claimed office', () => {

@@ -58,6 +58,7 @@ export type {
 } from './workspace-layout.js';
 export {
   gatherDeskDetails,
+  gatherFloorViewport,
   gatherDeskArtworkToHide,
   GATHER_MIN_DESKS,
   GATHER_MAX_DESKS,

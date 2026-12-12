@@ -1,5 +1,5 @@
 import { TILE_SIZE_PX, canStep, createTileCollision, isTileInBounds } from './collision.js';
-import { compileGatherMain, GATHER_MAIN_SIZE, GATHER_MAX_DESKS } from './gather-main.js';
+import { compileGatherMain, gatherFloorViewport, GATHER_MAX_DESKS } from './gather-main.js';
 import { validateOfficeGeometry } from './geometry.js';
 import type { OfficeGeometry, OfficeObjectDefinition, TilePoint, TileRect } from './types.js';
 
@@ -461,8 +461,14 @@ export function getWorkspaceLayoutProfile(
   if (preset === 'repo-campus-hall') return campusHallProfile(placements);
   if (preset === 'repo-campus') return campusProfile(placements);
   if (preset === 'studio-expandable') return expandableStudioProfile(placements);
-  if (preset === 'gather-hello-world')
-    return { size: GATHER_MAIN_SIZE, corridors: [], receptionOrigin: { tx: 18, ty: 70 } };
+  if (preset === 'gather-hello-world') {
+    const { tx, ty, width, height } = gatherFloorViewport(placements?.[0]?.deskCount ?? 50);
+    return {
+      size: { width, height },
+      corridors: [],
+      receptionOrigin: { tx: 18 - tx, ty: 70 - ty },
+    };
+  }
   return workspaceLayoutProfiles[preset ?? 'legacy'];
 }
 
@@ -909,6 +915,7 @@ function roomEdges(
 export function compileWorkspaceLayout(
   placements: readonly WorkspaceLayoutPlacement[],
   preset?: WorkspaceLayoutPresetId,
+  originalGatherSize = false,
 ) {
   if (preset === 'gather-hello-world') {
     const [plan] = placements;
@@ -921,7 +928,7 @@ export function compileWorkspaceLayout(
       plan.deskCount === undefined
     )
       throw new RangeError('The Gather floor plan must have one valid desk count.');
-    return compileGatherMain(plan.deskCount);
+    return compileGatherMain(plan.deskCount, originalGatherSize);
   }
   if (placements.some(({ deskCount }) => deskCount !== undefined))
     throw new RangeError('A desk count requires the Gather floor plan.');

@@ -10,7 +10,6 @@ export function playbackFacing(from: Point, to: Point, fallback: Facing): Facing
 }
 type TimedPoint = Point & { at: number };
 
-const delayMs = 180;
 const resumedSegmentMs = 100;
 const sampleLimit = 12;
 
@@ -18,7 +17,11 @@ const sampleLimit = 12;
 export class AvatarPositionPlayback {
   private points: TimedPoint[];
 
-  constructor(position: Point, at: number) {
+  constructor(
+    position: Point,
+    at: number,
+    private readonly delayMs = 180,
+  ) {
     this.points = [{ ...position, at }];
   }
 
@@ -32,7 +35,7 @@ export class AvatarPositionPlayback {
 
     // Resume a small movement segment after an idle or delayed update instead
     // of spreading the segment across the entire pause.
-    if (at - latest.at > delayMs) {
+    if (at - latest.at > this.delayMs) {
       this.points = [{ ...latest, at: at - resumedSegmentMs }];
     }
     this.points.push({ ...position, at: Math.max(at, latest.at + 0.001) });
@@ -44,7 +47,7 @@ export class AvatarPositionPlayback {
   }
 
   positionAt(now: number): Point {
-    const at = now - delayMs;
+    const at = now - this.delayMs;
     while (this.points.length > 1 && this.points[1]!.at <= at) this.points.shift();
     const [from, to] = this.points;
     if (!to || at <= from!.at) return from!;

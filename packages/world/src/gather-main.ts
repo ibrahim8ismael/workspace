@@ -1,7 +1,7 @@
 import { canStep, createTileCollision, TILE_SIZE_PX } from './collision.js';
 import { validateOfficeGeometry } from './geometry.js';
 import { gatherMain } from './gather-main-data.js';
-import type { OfficeGeometry, TilePoint } from './types.js';
+import type { OfficeGeometry, TilePoint, TileRect } from './types.js';
 
 export const GATHER_MAIN_SIZE = { width: gatherMain.width, height: gatherMain.height };
 export const GATHER_MIN_DESKS = 5;
@@ -18,14 +18,35 @@ export function gatherDeskArtworkToHide(count: number) {
   return new Set(gatherMain.desks.slice(count).flatMap(({ artwork }) => artwork));
 }
 
-export function compileGatherMain(count: number) {
+export function gatherFloorViewport(count: number, original = false): TileRect {
+  if (!original) {
+    // Keep reception and at least one complete meeting room. Expand along the
+    // original desk banks as each row fills, without changing tile scale.
+    if (count <= 6) return { tx: 10, ty: 47, width: 26, height: 28 };
+    if (count <= 10) return { tx: 10, ty: 47, width: 33, height: 28 };
+    if (count <= 16) return { tx: 10, ty: 47, width: 45, height: 28 };
+    if (count <= 22) return { tx: 8, ty: 46, width: 57, height: 30 };
+    if (count <= 44) return { tx: 8, ty: 39, width: 57, height: 37 };
+  }
+  return { tx: 0, ty: 0, ...GATHER_MAIN_SIZE };
+}
+
+export function compileGatherMain(count: number, original = false) {
   if (!Number.isInteger(count) || count < GATHER_MIN_DESKS || count > GATHER_MAX_DESKS)
     throw new RangeError(`Choose a desk count from ${GATHER_MIN_DESKS} to ${GATHER_MAX_DESKS}.`);
-  const { width, height, terrain, desks, zones } = gatherMain;
+  const { terrain, desks, zones } = gatherMain;
+  const { tx, ty, width, height } = gatherFloorViewport(count, original);
+  const local = (tile: TilePoint) => ({ tx: tile.tx - tx, ty: tile.ty - ty });
   const clear = new Set(desks.slice(count).flatMap(({ removable }) => removable.map(cell)));
   const blockedTiles = terrain
     .filter((offset) => !clear.has(offset))
-    .map((offset) => ({ tx: offset % width, ty: Math.floor(offset / width) }));
+    .map((offset) =>
+      local({
+        tx: offset % GATHER_MAIN_SIZE.width,
+        ty: Math.floor(offset / GATHER_MAIN_SIZE.width),
+      }),
+    )
+    .filter((tile) => tile.tx >= 0 && tile.ty >= 0 && tile.tx < width && tile.ty < height);
   const collision = createTileCollision({ blockedTiles });
   const bounds = { width: width * TILE_SIZE_PX, height: height * TILE_SIZE_PX };
   const active = desks.slice(0, count);
@@ -35,13 +56,16 @@ export function compileGatherMain(count: number) {
       objectId,
       label: 'Gather desks',
       blockedTiles: [],
-      seats: active.slice(group * 10, (group + 1) * 10).map(({ seat: tile }, index) => ({
-        seatId: `${objectId}:${index}`,
-        tile,
-        exits: neighbors
-          .map(({ tx, ty }) => ({ tx: tile.tx + tx, ty: tile.ty + ty }))
-          .filter((exit) => canStep(tile, exit, bounds, collision)),
-      })),
+      seats: active.slice(group * 10, (group + 1) * 10).map(({ seat }, index) => {
+        const tile = local(seat);
+        return {
+          seatId: `${objectId}:${index}`,
+          tile,
+          exits: neighbors
+            .map(({ tx, ty }) => ({ tx: tile.tx + tx, ty: tile.ty + ty }))
+            .filter((exit) => canStep(tile, exit, bounds, collision)),
+        };
+      }),
     };
   });
   const geometry = {
@@ -49,17 +73,36 @@ export function compileGatherMain(count: number) {
     tileSize: TILE_SIZE_PX,
     widthTiles: width,
     heightTiles: height,
-    spawn: { x: 18.5 * TILE_SIZE_PX, y: 70.5 * TILE_SIZE_PX },
+    spawn: { x: (18.5 - tx) * TILE_SIZE_PX, y: (70.5 - ty) * TILE_SIZE_PX },
     blockedTiles,
     blockedEdges: [],
     objects,
-    zones: zones.map((zone) => ({ ...zone, kind: 'meeting' as const })),
+    zones: zones
+      .filter(
+        ({ bounds: room }) =>
+          room.tx >= tx &&
+          room.ty >= ty &&
+          room.tx + room.width <= tx + width &&
+          room.ty + room.height <= ty + height,
+      )
+      .map((zone) => ({
+        ...zone,
+        bounds: { ...zone.bounds, ...local(zone.bounds) },
+        kind: 'meeting' as const,
+      })),
   } as const satisfies OfficeGeometry;
   return { geometry, validated: validateOfficeGeometry(geometry) };
 }
 
-export function gatherDeskDetails(index: number) {
+export function gatherDeskDetails(index: number, seat: TilePoint) {
   const desk = gatherMain.desks[index];
   if (!desk) throw new RangeError('Unknown Gather desk.');
-  return { label: desk.label, claimArea: desk.bounds };
+  return {
+    label: desk.label,
+    claimArea: {
+      ...desk.bounds,
+      tx: desk.bounds.tx + seat.tx - desk.seat.tx,
+      ty: desk.bounds.ty + seat.ty - desk.seat.ty,
+    },
+  };
 }

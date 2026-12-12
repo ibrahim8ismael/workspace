@@ -7,6 +7,7 @@ services:
       - ./.env.media-e2e
     environment:
       LIVEKIT_URL: wss://localhost:8443
+      SCREEN_SHARE_ENABLED: 'true'
 
   media-livekit:
     image: livekit/livekit-server:v1.13.11@sha256:25cd902de7cacbd5f1f779f6a6ac1eae20ba8f56b0935934ce6b0ab80d1e3d20

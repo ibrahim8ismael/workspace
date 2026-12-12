@@ -6103,6 +6103,14 @@ test('50 Hello World office applies desk counts and synchronizes two accounts', 
   }
 });
 
+async function zoomOutGather(page: Page, map: Locator) {
+  await expect(page.getByRole('group', { name: 'Map view' })).toHaveCount(0);
+  await expect(page.locator('.commons-scene-status')).toHaveCount(0);
+  await map.hover();
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 1200);
+  await expect(map).toHaveAttribute('data-camera-zoom', '1.00');
+}
+
 test('Gather Classic avatar shows live microphone activity and room locks on two clients', async ({
   browser,
 }) => {
@@ -6162,6 +6170,25 @@ test('Gather Classic avatar shows live microphone activity and room locks on two
       const office = await companyPage(browser, account.client, workspaceId);
       offices.push(office);
       await office.page.evaluate(() => {
+        // Count device opens separately from the screen picker. Tracks publish through LiveKit.
+        const opens = { microphone: 0, camera: 0 };
+        Object.assign(window, { __deviceOpens: opens });
+        const videoStream = async () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 320;
+          canvas.height = 180;
+          const context = canvas.getContext('2d')!;
+          const stream = canvas.captureStream(15);
+          const paint = () => {
+            if (stream.getVideoTracks()[0]?.readyState !== 'live') return;
+            context.fillStyle = Math.round(performance.now() / 100) % 2 ? '#19684f' : '#9cddd1';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            setTimeout(paint, 70);
+          };
+          paint();
+          return stream;
+        };
+        navigator.mediaDevices.getDisplayMedia = videoStream;
         let context: AudioContext;
         let gain: GainNode;
         Object.assign(window, {
@@ -6169,7 +6196,12 @@ test('Gather Classic avatar shows live microphone activity and room locks on two
             gain?.gain.setValueAtTime(audible ? 0.35 : 0, context.currentTime),
         });
         // Drive the actual published microphone track; LiveKit still does transport and VAD.
-        navigator.mediaDevices.getUserMedia = async () => {
+        navigator.mediaDevices.getUserMedia = async (constraints) => {
+          if (constraints?.video) {
+            opens.camera++;
+            return videoStream();
+          }
+          opens.microphone++;
           context = new AudioContext();
           await context.resume();
           const oscillator = context.createOscillator();
@@ -6199,6 +6231,38 @@ test('Gather Classic avatar shows live microphone activity and room locks on two
     }
 
     const [host, guest] = offices.map(({ page }) => page) as [Page, Page];
+    const guestRow = guest
+      .locator('.office-person-row')
+      .filter({ hasText: owner.account.displayName });
+    await guestRow.getByRole('button').click();
+    const actions = guest.getByRole('dialog', { name: 'Member actions' });
+    await actions
+      .getByRole('button', { name: `Wave to ${owner.account.displayName}`, exact: true })
+      .click();
+    await expect(
+      host.getByText(`${member.account.displayName} waved to you.`, { exact: true }),
+    ).toBeVisible();
+    await actions.getByRole('button', { name: 'Close member actions' }).click();
+    const verifySharing = async () => {
+      const controls = host.getByRole('group', { name: 'Office connection controls' });
+      const share = controls.getByRole('button', { name: 'Share screen', exact: true });
+      await expect(share).toHaveAttribute('aria-disabled', 'false', { timeout: 15000 });
+      await share.click();
+      const remote = guest.getByRole('region', { name: 'Meeting screen share' });
+      await expect
+        .poll(
+          () =>
+            remote
+              .locator('video')
+              .evaluateAll((nodes) =>
+                nodes.some((node) => (node as HTMLVideoElement).videoWidth > 0),
+              ),
+          { timeout: 20000 },
+        )
+        .toBe(true);
+      await controls.getByRole('button', { name: 'Stop sharing', exact: true }).click();
+      await expect(remote).toHaveCount(0);
+    };
     for (const [sender, receiver] of [
       [host, guest],
       [guest, host],
@@ -6216,18 +6280,17 @@ test('Gather Classic avatar shows live microphone activity and room locks on two
     await expect(map(guest)).toHaveAttribute('data-remote-speakers', '0', { timeout: 12_000 });
     await source(host, false);
 
-    for (const page of [guest, host]) {
-      await expect(page.getByRole('button', { name: 'Show overview', exact: true })).toBeVisible();
-      await page.getByRole('button', { name: 'Fit map', exact: true }).click();
-      await expect(map(page)).toHaveAttribute('data-camera-zoom', '1.00');
-    }
-    await studioClick(guest, doorway.outside.tx, doorway.outside.ty, map(guest));
+    await verifySharing();
+    for (const page of [guest, host]) await zoomOutGather(page, map(page));
+    const outside = await studioPoint(guest, doorway.outside.tx, doorway.outside.ty, map(guest));
+    await guest.mouse.dblclick(outside.x, outside.y);
     await expect(map(guest)).toHaveAttribute(
       'data-local-tile',
       `${doorway.outside.tx},${doorway.outside.ty}`,
       { timeout: 25_000 },
     );
-    await studioClick(host, doorway.inside.tx, doorway.inside.ty, map(host));
+    const inside = await studioPoint(host, doorway.inside.tx, doorway.inside.ty, map(host));
+    await host.mouse.dblclick(inside.x, inside.y);
     const lock = host.getByRole('button', { name: 'Lock meeting room', exact: true });
     await expect(lock).toBeVisible({ timeout: 25_000 });
     await lock.click();
@@ -6274,6 +6337,37 @@ test('Gather Classic avatar shows live microphone activity and room locks on two
       await expect(map(guest)).toHaveAttribute('data-active-room-id', doorway.zone.zoneId);
     } finally {
       await guest.keyboard.up(move);
+    }
+    for (const page of [host, guest]) {
+      await expect(page.getByRole('group', { name: 'Office view' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Share screen', exact: true })).toBeEnabled({
+        timeout: 15000,
+      });
+    }
+    const opens = () =>
+      host.evaluate(
+        () =>
+          (window as unknown as { __deviceOpens: { microphone: number; camera: number } })
+            .__deviceOpens,
+      );
+    const before = await opens();
+    const controls = host.getByRole('group', { name: 'Office connection controls' });
+    for (const cycle of [1, 2]) {
+      await controls
+        .getByRole('button', { name: 'Unmute proximity microphone', exact: true })
+        .click();
+      await controls.getByRole('button', { name: 'Turn camera on in this room' }).click();
+      const mute = controls.getByRole('button', { name: 'Mute proximity microphone', exact: true });
+      const stopCamera = controls.getByRole('button', { name: 'Turn camera off', exact: true });
+      await expect(mute).toBeEnabled();
+      await expect(stopCamera).toBeEnabled();
+      expect(await opens()).toEqual({
+        microphone: before.microphone + cycle,
+        camera: before.camera + cycle,
+      });
+      if (cycle === 1) await verifySharing();
+      await stopCamera.click();
+      await mute.click();
     }
     await host.getByRole('button', { name: 'Unlock meeting room', exact: true }).click();
     for (const page of [host, guest])
@@ -6343,12 +6437,28 @@ test('Compact Gather office supports creation, walking, desk focus and standing'
       }
       await expect(map).toHaveAttribute('data-avatar-pose', 'idle');
     }
-    await page.getByRole('button', { name: 'Fit map', exact: true }).click();
-    await expect(map).toHaveAttribute('data-camera-zoom', '1.00');
+    const picker = page
+      .getByRole('group', { name: 'Office connection controls' })
+      .getByRole('button', { name: 'Set availability' });
+    await expect(page.locator('.office-map-heading')).toBeHidden();
+    for (const label of ['Busy', 'Available']) {
+      await picker.click();
+      await page
+        .getByRole('group', { name: 'Availability' })
+        .getByRole('button', { name: label, exact: true })
+        .click();
+      await expect(picker).toHaveAttribute('aria-description', label);
+    }
+    await zoomOutGather(page, map);
     const point = await studioPoint(page, 2, 2, map);
     await page.mouse.move(point.x, point.y);
     await expect(map).toHaveAttribute('data-hovered-seat', 'gather-desks-1:0');
+    const before = await map.getAttribute('data-local-tile');
     await page.mouse.click(point.x, point.y);
+    await page.waitForTimeout(500);
+    expect(await map.getAttribute('data-local-tile')).toBe(before);
+    await expect(map).not.toHaveAttribute('data-last-clicked-tile', '2,2');
+    await page.mouse.dblclick(point.x, point.y);
     await expect(map).toHaveAttribute('data-avatar-pose', 'seated', { timeout: 20000 });
     await expect(map).toHaveAttribute('data-avatar-facing', 'south');
     await page.getByRole('button', { name: 'Claim desk', exact: true }).click();

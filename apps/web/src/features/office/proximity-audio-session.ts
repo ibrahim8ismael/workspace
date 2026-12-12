@@ -644,6 +644,7 @@ export class ProximityAudioSession {
       if (attempt !== this.generation || this.room !== room) return;
       this.microphoneEnabled = enabled;
       this.setState(enabled ? 'live' : 'muted');
+      return true;
     } catch (error) {
       if (attempt !== this.generation || this.room !== room) return;
       if (enabled) {

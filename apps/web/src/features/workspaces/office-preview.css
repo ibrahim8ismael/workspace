@@ -333,6 +333,13 @@
 
 /* OpenOfficeForAll office shell, with the versioned renderer and office client mounted inside it. */
 .office-shell {
+  --shell: #fff;
+  --surface: #f1f3f5;
+  --brand-cream: #fff;
+  --brand-cream-soft: #fff;
+  --brand-raised: #fff;
+  --brand-card: #fff;
+  background: #fff;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
 }
@@ -340,7 +347,7 @@
 .office-shell .rail {
   width: 60px;
   padding: 14px 10px 16px;
-  background: #f3f3f3;
+  background: #fff;
 }
 
 .office-shell .workspace {
@@ -356,7 +363,7 @@
   padding: 16px 14px 12px;
   overflow: hidden;
   border-radius: 18px;
-  background: #fafafa;
+  background: #fff;
   color: #222;
   box-shadow: 0 2px 10px #17171708;
 }
@@ -698,7 +705,7 @@
   bottom: -1px;
   width: 11px;
   height: 11px;
-  border: 2px solid #fafafa;
+  border: 2px solid #fff;
   border-radius: 50%;
   background: #a8aaa7;
 }
@@ -1084,8 +1091,7 @@
   position: relative;
 }
 
-.office-map-disclosure summary,
-.office-availability-button {
+.office-map-disclosure summary {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -2366,5 +2372,82 @@
 
   .office-popup-content {
     padding: 12px;
+  }
+}
+
+.office-map-heading:empty {
+  display: none;
+}
+
+.office-shell .office-people-search {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+}
+
+.office-status-picker .is-available {
+  color: #57dba5;
+}
+.office-status-picker .is-busy {
+  color: #fc858b;
+}
+.office-status-picker .is-away {
+  color: #efc770;
+}
+.office-status-button:hover,
+.office-status-button[aria-expanded='true'] {
+  background: #ffffff1f;
+}
+.office-status-picker .office-map-disclosure-panel {
+  inset: auto auto calc(100% + 16px) -6px;
+  min-width: 166px;
+  padding: 6px;
+  gap: 2px;
+  border-radius: 14px;
+  color: #fff;
+  background: #202124;
+  border: 1px solid #ffffff20;
+  box-shadow: 0 6px 20px #18182433;
+}
+.office-status-picker .office-map-disclosure-panel button {
+  display: grid;
+  grid-template-columns: 18px 1fr 16px;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #fff;
+  text-align: start;
+  font-size: 13px;
+}
+.office-status-picker .office-map-disclosure-panel button:is(:hover, [aria-pressed='true']) {
+  background: #ffffff15;
+}
+.office-wave-toast[data-wave-id] {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #202124;
+  max-width: min(90vw, 420px);
+  overflow-wrap: anywhere;
+}
+.office-wave-toast[data-wave-id] svg {
+  flex: none;
+  color: #ffcf62;
+  transform-origin: 50% 90%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .office-wave-toast[data-wave-id] svg {
+    animation: office-wave 400ms ease-in-out 3;
+  }
+}
+@keyframes office-wave {
+  25% {
+    transform: rotate(-18deg);
+  }
+  75% {
+    transform: rotate(18deg);
   }
 }

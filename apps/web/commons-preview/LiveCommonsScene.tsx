@@ -1159,6 +1159,7 @@ function mountScene(
             y: camera.scrollY + viewportHeight / 2 + (point.y - viewportHeight / 2) / camera.zoom,
           });
           let dragged = false;
+          let firstTap: { x: number; y: number; at: number } | undefined;
           const stopFollowing = () => {
             if (!follow) return;
             follow = false;
@@ -1192,6 +1193,7 @@ function mountScene(
             cameraChanged();
           };
           const wheel = (event: WheelEvent) => {
+            firstTap = undefined;
             const rect = canvas.getBoundingClientRect();
             if (!rect.width || !rect.height) return;
             event.preventDefault();
@@ -1239,15 +1241,19 @@ function mountScene(
             const dx = dragStart.x - point.x;
             const dy = dragStart.y - point.y;
             if (!dragged && Math.hypot(dx, dy) < 5) return;
+            firstTap = undefined;
             dragged = true;
             stopFollowing();
             pan(dx / camera.zoom, dy / camera.zoom);
             dragStart = point;
           });
           this.input.on('pointerupoutside', () => {
+            firstTap = undefined;
             dragStart = undefined;
           });
           this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+            const previousTap = firstTap;
+            firstTap = undefined;
             const startedInside = Boolean(dragStart);
             dragStart = undefined;
             if (isInputPaused() || !startedInside || dragged || pointer.button !== 0) return;
@@ -1271,6 +1277,18 @@ function mountScene(
             }
             const self = currentSelf();
             if (self?.seatId) return;
+            if (gatherArt) {
+              // Recognize both double clicks and touch double taps. Member selection stays single-click.
+              const at = performance.now();
+              if (
+                !previousTap ||
+                at - previousTap.at > 420 ||
+                Math.hypot(previousTap.x - point.x, previousTap.y - point.y) > 10
+              ) {
+                firstTap = { ...point, at };
+                return;
+              }
+            }
             const tile = pixelToTile(target);
             this.game.canvas.dataset.lastClickedTile = keyFor(tile);
             const seat = seatDefinitions.find((entry) => keyFor(entry.tile) === keyFor(tile));
@@ -1654,6 +1672,10 @@ function mountScene(
             lastDy = 0;
             return;
           }
+          if (gatherArt && !follow && (dx || dy) && zoomLevel > 1) {
+            follow = true;
+            updateCamera();
+          }
           if ((dx || dy) && route) stopRoute('stopped');
           const self = currentSelf();
           if (route && self && !self.seatId) {
@@ -1894,59 +1916,68 @@ export function LiveCommonsScene({
 
   return (
     <div className="live-commons-scene">
-      <p className="commons-scene-status" role="status">
-        {status === 'loading'
-          ? 'Loading live office…'
-          : status === 'error'
-            ? 'Could not load the approved office map.'
-            : bootstrap.layout
-              ? 'Click to walk. Scroll to zoom and drag to pan. Press E at a chair.'
-              : 'Live office map. Use arrow keys or WASD to move.'}
-      </p>
-      {bootstrap.layoutPreset && status === 'ready' && (
-        <div className="workspace-camera-toolbar" role="group" aria-label="Map view">
-          <button
-            type="button"
-            className="dashboard-secondary workspace-camera-control"
-            aria-pressed={follow}
-            onClick={() => {
-              renderer.current?.setFollow(!follow);
-              setFollow(!follow);
-              host.current?.focus();
-            }}
-          >
-            {follow ? 'Show overview' : 'Follow me'}
-          </button>
-          <button
-            type="button"
-            className="dashboard-secondary"
-            aria-label="Zoom out"
-            onClick={() => renderer.current?.zoomBy(1 / 1.25)}
-          >
-            −
-          </button>
-          <button
-            type="button"
-            className="dashboard-secondary"
-            aria-label="Zoom in"
-            onClick={() => renderer.current?.zoomBy(1.25)}
-          >
-            +
-          </button>
-          <button
-            type="button"
-            className="dashboard-secondary"
-            onClick={() => renderer.current?.showOverview()}
-          >
-            Fit map
-          </button>
-        </div>
+      {(status !== 'ready' || bootstrap.layoutPreset !== 'gather-hello-world') && (
+        <p className="commons-scene-status" role="status">
+          {status === 'loading'
+            ? 'Loading live office…'
+            : status === 'error'
+              ? 'Could not load the approved office map.'
+              : bootstrap.layout
+                ? 'Click to walk. Scroll to zoom and drag to pan. Press E at a chair.'
+                : 'Live office map. Use arrow keys or WASD to move.'}
+        </p>
       )}
+      {bootstrap.layoutPreset &&
+        bootstrap.layoutPreset !== 'gather-hello-world' &&
+        status === 'ready' && (
+          <div className="workspace-camera-toolbar" role="group" aria-label="Map view">
+            <button
+              type="button"
+              className="dashboard-secondary workspace-camera-control"
+              aria-pressed={follow}
+              onClick={() => {
+                renderer.current?.setFollow(!follow);
+                setFollow(!follow);
+                host.current?.focus();
+              }}
+            >
+              {follow ? 'Show overview' : 'Follow me'}
+            </button>
+            <button
+              type="button"
+              className="dashboard-secondary"
+              aria-label="Zoom out"
+              onClick={() => renderer.current?.zoomBy(1 / 1.25)}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className="dashboard-secondary"
+              aria-label="Zoom in"
+              onClick={() => renderer.current?.zoomBy(1.25)}
+            >
+              +
+            </button>
+            <button
+              type="button"
+              className="dashboard-secondary"
+              onClick={() => renderer.current?.showOverview()}
+            >
+              Fit map
+            </button>
+          </div>
+        )}
       <div
         className="commons-scene-host"
         role="group"
         tabIndex={0}
         aria-label="Live Commons office map with server-positioned participants"
+        aria-description={
+          bootstrap.layoutPreset === 'gather-hello-world'
+            ? 'Double-click a destination or use the arrow keys or WASD to move. Press E at a chair.'
+            : undefined
+        }
         onPointerDown={(event) => {
           if (!(event.target instanceof Element && event.target.closest('.room-access-overlay')))
             event.currentTarget.focus();

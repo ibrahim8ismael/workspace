@@ -863,6 +863,49 @@ describe('office runtime reservations', () => {
     ).not.toThrow();
   });
 
+  it('moves Gather routes faster than keyboard input and stops at the authorized tile center', () => {
+    const publishedPreset = 'gather-hello-world';
+    const publishedLayout = generateWorkspaceLayoutPreset(publishedPreset, 10);
+    const map = workspaceLayoutOfficeMap(publishedLayout, publishedPreset);
+    const actor = {
+      ...ticket(1, map.manifest.mapVersion),
+      publishedLayout,
+      publishedPreset,
+    } as const;
+    const move = (route: boolean) => {
+      const runtime = new OfficeRuntimeService();
+      const { participationId, ready } = runtime.reserve(actor, 'walker');
+      const start = ready.snapshot.participants[0]!.position;
+      const { tx, ty } = pixelToTile(start);
+      const now = performance.now();
+      const send = (steps: number) =>
+        runtime.setMovementIntent(
+          actor.officeId,
+          actor.workspaceId,
+          actor.userId,
+          'walker',
+          participationId,
+          {
+            eventId: randomUUID(),
+            officeEpoch: actor.officeEpoch,
+            sequence: 1,
+            dx: 0,
+            dy: route ? 0 : -1,
+            ...(route && { waypoint: { tx, ty: ty - steps } }),
+          },
+          now,
+        );
+      if (route) expect(send(2)).toBe('conflict');
+      expect(send(1)).toBeNull();
+      runtime.tick(actor.officeId, now + 50);
+      const next = runtime.tick(actor.officeId, now + 100)?.delta.participants[0]!.position;
+      expect(next?.x).toBe(start.x);
+      return start.y - next!.y;
+    };
+    expect(move(false)).toBeCloseTo(OFFICE_LIMITS.movementSpeedPixelsPerSecond / 10);
+    expect(move(true)).toBe(map.geometry.tileSize);
+  });
+
   it('coalesces monotonic movement intent and broadcasts bounded server-time motion', () => {
     const runtime = new OfficeRuntimeService();
     const active = ticket(1);
